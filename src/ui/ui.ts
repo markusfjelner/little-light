@@ -1,348 +1,251 @@
-// DOM screens: title, village (prepare / skills / quests / journey), battle HUD, results.
+// DOM screens: title, the owl's speech, battle HUD, round results and the grove between rounds.
+// Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
-import { BRANCHES, SKILLS, type Branch, type Cost } from '../data/skills';
-import { SHOP } from '../data/shop';
-import { QUESTS, DISCOVERIES, DISCOVERY_ORDER } from '../data/quests';
-import { ENEMIES } from '../data/enemies';
+import { SKILLS, type SkillDef } from '../data/skills';
+import { owlSvg } from '../render/art';
+import { sfx } from '../render/sfx';
 import {
-  activeQuests, buySkill, canAfford, compileConfig, currentChapter, level, questUnlocked, saveProfile, shopAvailable, skillState,
+  affordableSkills, buySkill, currentQuest, level, markSeen, saveProfile, seen, shopItems, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
 import type { Battle } from '../sim/battle';
-import { sfx } from '../render/sfx';
 
 const root = () => document.getElementById('ui')!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const fmt = (n: number) => (n >= 10000 ? (n / 1000).toFixed(1) + 'k' : String(Math.floor(n)));
+const OWL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(owlSvg(160));
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export type Tab = 'prepare' | 'skills' | 'quests' | 'journey';
+type Tab = 'skills' | 'supplies' | 'journey';
 
-export interface UiHandlers {
-  start: () => void;
+export interface Handlers {
+  begin: () => void;
   newGame: () => void;
-  continueGame: () => void;
-  toVillage: () => void;
+  start: () => void;
   resume: () => void;
   retreat: () => void;
   toggleSound: () => void;
+  onSkill: () => void;
 }
 
 export class UI {
-  tab: Tab = 'prepare';
+  tab: Tab = 'skills';
   buys: Record<string, number> = {};
   private hudEls: Record<string, HTMLElement> = {};
   private hudT = 0;
 
-  constructor(private p: () => Profile, private h: UiHandlers) {}
+  constructor(private p: () => Profile, private h: Handlers) {}
 
   clear() { root().innerHTML = ''; this.hudEls = {}; }
 
-  // ── Title ──
   title(hasSave: boolean) {
-    root().innerHTML = `
-      <div class="title">
-        <h1>Hearth Tree</h1>
-        <p>Keep the ember alive. Winter is coming.</p>
-        <button class="big" data-a="${hasSave ? 'continue' : 'new'}">${hasSave ? 'Continue' : 'Begin'}</button>
-        ${hasSave ? '<button class="link" data-a="new">Start a new game</button>' : ''}
-      </div>`;
-    this.bind({ continue: this.h.continueGame, new: () => {
-      if (!hasSave || confirm('Start over? Your current progress will be lost.')) this.h.newGame();
-    } });
+    root().innerHTML = `<div class="title">
+      <h1>The Guardian Tree</h1><p>A story about a tree, an owl, and a little light.</p>
+      <button class="btn" data-a="go">${hasSave ? 'Continue' : 'Begin'}</button>
+      ${hasSave ? '<button class="link" data-a="new">Start over</button>' : ''}</div>`;
+    on('go', () => { sfx.click(); this.h.begin(); });
+    on('new', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
   }
 
-  story(kicker: string, title: string, text: string, button: string, then: () => void) {
-    root().insertAdjacentHTML('beforeend', `
-      <div class="veil"><div class="card">
-        <div class="kicker">${esc(kicker)}</div><h2>${esc(title)}</h2>
-        ${text.split('\n').map((t) => `<p>${esc(t)}</p>`).join('')}
-        <button class="big" data-a="ok">${esc(button)}</button>
-      </div></div>`);
-    this.bind({ ok: () => { sfx.click(); then(); } });
+  /** Uggla speaks. Tap to go to the next line. */
+  owl(lines: string[], done: () => void) {
+    lines = lines.filter(Boolean);
+    if (!lines.length) { done(); return; }
+    let i = 0;
+    root().querySelector('.owl')?.remove();
+    root().insertAdjacentHTML('beforeend', `<div class="owl veiled"><img src="${OWL}" alt=""><div class="bubble">
+      <div class="who">Uggla</div><p></p><div class="next"></div></div></div>`);
+    const el = root().querySelector<HTMLElement>('.owl')!;
+    const show = () => {
+      el.querySelector('p')!.textContent = lines[i];
+      el.querySelector('.next')!.textContent = i < lines.length - 1 ? 'tap ›' : 'tap to continue ›';
+    };
+    show();
+    el.addEventListener('click', () => {
+      sfx.click();
+      if (++i < lines.length) show(); else { el.remove(); done(); }
+    });
   }
 
-  // ── Village ──
-  village() {
+  /** A short owl remark during battle that does not stop play. */
+  say(text: string) {
+    root().querySelector('.say')?.remove();
+    root().insertAdjacentHTML('beforeend', `<div class="say"><img src="${OWL}" alt=""><span>${esc(text)}</span></div>`);
+    const el = root().lastElementChild!;
+    setTimeout(() => el.remove(), 3700);
+  }
+
+  // ── Battle HUD ──
+  hud() {
     const p = this.p();
-    const tabs: [Tab, string, string][] = [['prepare', '🔥', 'Prepare'], ['skills', '🌳', 'Skills'], ['quests', '📜', 'Quests'], ['journey', '🗺', 'Journey']];
-    const affordable = SKILLS.some((s) => skillState(p, s) === 'available' && canAfford(p, s.cost(level(p, s.id) + 1)));
-    root().innerHTML = `
-      ${this.topbar()}
-      <div class="sheet">
-        <div class="sheet-body">${this.tabBody()}</div>
-        <nav class="tabs">${tabs.map(([id, ic, name]) =>
-          `<button class="${this.tab === id ? 'on' : ''}" data-tab="${id}"><b>${ic}</b>${name}${id === 'skills' && affordable && this.tab !== 'skills' ? '<span class="dot"></span>' : ''}</button>`).join('')}</nav>
-      </div>`;
-    root().querySelectorAll<HTMLElement>('[data-tab]').forEach((el) =>
-      el.addEventListener('click', () => { sfx.click(); this.tab = el.dataset.tab as Tab; this.village(); }));
-    this.bindVillage();
+    root().innerHTML = `<div class="hud">
+      <div class="hrow">
+        <div class="health" data-h="hp"><i></i></div>
+        <div class="clock"><span data-h="time">0:00</span>${p.bestTime > 0 ? `<small>best ${clock(p.bestTime)}</small>` : ''}</div>
+        <button class="pause" data-a="pause" aria-label="Pause">II</button>
+      </div>
+      <div class="bossbar" data-h="boss"><b>The Iron Jarl</b><div class="health"><i data-h="bosshp"></i></div></div>
+    </div>`;
+    root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
+    on('pause', () => this.pauseMenu());
   }
 
-  private topbar() {
-    const p = this.p();
-    const chips = [`<div class="chip">✦ ${fmt(p.xp)} <small>XP</small></div>`, `<div class="chip">🍞 ${fmt(p.bread)} <small>bread</small></div>`];
-    if (p.found.amber) chips.push(`<div class="chip">◆ ${fmt(p.amber)} <small>amber</small></div>`);
-    if (p.found.iron) chips.push(`<div class="chip">⚙ ${fmt(p.iron)} <small>iron</small></div>`);
-    return `<div class="topbar">${chips.join('')}</div>`;
-  }
-
-  private tabBody() {
-    switch (this.tab) {
-      case 'prepare': return this.prepareTab();
-      case 'skills': return this.skillsTab();
-      case 'quests': return this.questsTab();
-      case 'journey': return this.journeyTab();
+  updateHud(b: Battle) {
+    const now = performance.now();
+    if (now - this.hudT < 80 || !this.hudEls.hp) return;
+    this.hudT = now;
+    const f = Math.max(0, b.tree.hp / b.tree.max);
+    this.hudEls.hp.className = 'health' + (f < 0.35 ? ' low' : '');
+    (this.hudEls.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
+    this.hudEls.time.textContent = clock(b.time);
+    if (b.boss) {
+      this.hudEls.boss.classList.add('on');
+      this.hudEls.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`;
     }
   }
 
-  private spent() { return SHOP.reduce((s, i) => s + (this.buys[i.id] ?? 0) * i.cost, 0); }
-
-  private prepareTab() {
-    const p = this.p(), ch = currentChapter(p);
-    const left = p.bread - this.spent();
-    const won = p.chaptersWon.includes(ch.id);
-    const items = SHOP.filter((i) => shopAvailable(p, i)).map((i) => {
-      const n = this.buys[i.id] ?? 0;
-      return `<div class="item">
-        <div class="ic">${i.icon}</div>
-        <div class="tx"><b>${esc(i.name)}</b><small>${esc(i.desc)} · ${i.cost} 🍞</small></div>
-        <div class="stepper">
-          <button data-sub="${i.id}" ${n ? '' : 'disabled'}>−</button><span>${n}</span>
-          <button class="add" data-add="${i.id}" ${n < i.max && left >= i.cost ? '' : 'disabled'}>+</button>
-        </div></div>`;
-    }).join('');
-    return `
-      <div class="chapter-head"><h2>${esc(ch.name)}</h2><span>${won ? 'Beaten ✓' : `Best ${Math.round(p.bestProgress * 100)}%`}</span></div>
-      <div class="progress" style="margin-bottom:16px"><i style="width:${Math.round(p.bestProgress * 100)}%"></i><em style="left:80%"></em></div>
-      <div class="sec">
-        <h3>Supplies for this round</h3>
-        <div class="breadline"><span>Bread left — unspent bread spoils when the round starts</span><b>🍞 ${left}</b></div>
-        ${items}
-      </div>
-      <button class="big" data-a="start" style="margin:6px auto 8px">Defend the tree</button>
-      <div style="text-align:center;color:var(--dim);font-size:12px;margin-top:6px">Round ${p.rounds + 1}${p.rounds ? ` · ${p.wins} won` : ''}</div>`;
-  }
-
-  private skillsTab() {
+  pauseMenu() {
+    if (root().querySelector('[data-pause]')) return;
+    this.pausedHook?.(true);
     const p = this.p();
-    const order: Branch[] = ['light', 'grove', 'village', 'amber', 'iron'];
-    return order.map((br) => {
-      const list = SKILLS.filter((s) => s.branch === br && skillState(p, s) !== 'hidden');
-      if (!list.length) return '';
-      const b = BRANCHES[br];
-      return `<div class="sec"><h3>${b.name}</h3><div class="sub">${b.blurb}</div>${list.map((s) => {
-        const st = skillState(p, s), l = level(p, s.id);
-        const cost = s.cost(l + 1);
-        const can = st === 'available' && canAfford(p, cost);
-        const pips = s.maxLevel > 1 ? `<span class="pips">${Array.from({ length: s.maxLevel }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span>` : '';
-        let why = esc(s.desc);
-        if (st === 'locked') why = '🔒 ' + this.lockReason(s.id);
-        if (st === 'teaser') why = '❄ Found in the Frostmarsh (chapter II)';
-        const btn = st === 'owned' ? '<button class="buy" disabled>✓</button>'
-          : st === 'available' ? `<button class="buy" data-skill="${s.id}" ${can ? '' : 'disabled'}>${costText(cost)}</button>` : '';
-        return `<div class="item ${st} ${can ? 'can' : ''}"><div class="ic">${s.icon}</div>
-          <div class="tx"><b>${esc(s.name)}${pips}</b><small>${why}</small></div>${btn}</div>`;
-      }).join('')}</div>`;
-    }).join('');
-  }
-
-  private lockReason(id: string) {
-    const s = SKILLS.find((x) => x.id === id)!;
-    if (s.requiresDiscovery) return `Dig up something special to unlock (${DISCOVERY_ORDER.indexOf(s.requiresDiscovery) === 0 ? 'look for glowing spots in battle' : 'keep digging'})`;
-    const r = s.requires?.find((r) => level(this.p(), r.skill) < (r.level ?? 1));
-    if (r) { const n = SKILLS.find((x) => x.id === r.skill)!; return `Needs ${n.name}${(r.level ?? 1) > 1 ? ' ' + roman(r.level!) : ''}`; }
-    return 'Locked';
-  }
-
-  private questsTab() {
-    const p = this.p();
-    const active = activeQuests(p);
-    const done = QUESTS.filter((q) => p.quests[q.id]?.done);
-    const hidden = QUESTS.filter((q) => !questUnlocked(p, q)).length;
-    const disc = p.discoveries.map((d) => `<div class="note"><b>${DISCOVERIES[d].icon} ${DISCOVERIES[d].name}</b><br>${esc(DISCOVERIES[d].text)}</div>`).join('');
-    return `
-      <div class="sec"><h3>Quests</h3><div class="sub">Progress counts across rounds.</div>
-      ${active.map((q) => {
-        const pr = p.quests[q.id]?.progress ?? 0;
-        return `<div class="quest"><b>${esc(q.name)}</b><small>${esc(q.desc)}</small>
-          <div class="progress"><i style="width:${(pr / q.goal) * 100}%"></i></div>
-          <div class="rw">${Math.floor(pr)} / ${q.goal} · Reward: ${esc(q.reward.text)}</div></div>`;
-      }).join('')}
-      ${hidden ? `<div class="note">${hidden} more quest${hidden > 1 ? 's' : ''} will appear as you learn new skills and discover things.</div>` : ''}
-      </div>
-      ${p.discoveries.length ? `<div class="sec"><h3>Discoveries</h3>${disc}</div>` : ''}
-      ${done.length ? `<div class="sec"><h3>Completed</h3>${done.map((q) => `<div class="quest done"><b>✓ ${esc(q.name)}</b><small>${esc(q.reward.text)}</small></div>`).join('')}</div>` : ''}`;
-  }
-
-  private journeyTab() {
-    const p = this.p();
-    const mapFound = p.discoveries.includes('woodcutterMap') || p.chaptersWon.includes('emberGrove');
-    return `<div class="sec"><h3>The road north</h3><div class="sub">Each chapter you carry a seed of the Hearth further into winter.</div></div>
-      <div class="journey">${CHAPTERS.map((c) => {
-        const here = c.id === p.chapter, won = p.chaptersWon.includes(c.id);
-        if (c.index === 1) {
-          return `<div class="stop ${won ? 'won' : 'here'}"><div class="k">${c.subtitle} · ${c.season}</div><h3>${esc(c.name)}</h3>
-            <p>${esc(won ? c.outro! : c.intro)}</p>
-            <div class="meta">Foes: ${c.enemies.map((e) => ENEMIES[e].name).join(', ')}<br>Boss: ${ENEMIES[c.boss].name} — ${esc(c.bossTrick)}</div></div>`;
-        }
-        if (c.index === 2 && mapFound) {
-          return `<div class="stop ${here ? 'here' : ''}"><div class="k">${c.subtitle} · ${c.season}</div><h3>${esc(c.name)}</h3>
-            <p>${esc(c.teaser)}</p>
-            <div class="meta">New: ${esc(String(c.newCurrency))} · ${esc(c.newAlly ?? '')}<br>${esc(c.mapRule ?? '')}<br>${won ? '' : 'Coming in the next part of the game.'}</div></div>`;
-        }
-        return `<div class="stop fog"><div class="k">${c.subtitle} · ${c.season}</div><h3>${esc(c.name)}</h3>
-          <p>${c.index === 2 ? 'The woodcutters came from somewhere north. Maybe something buried in the grove tells you where.' : esc(c.teaser)}</p></div>`;
-      }).join('')}</div>
-      <div class="sec" style="margin-top:20px;display:flex;gap:10px;justify-content:center">
+    root().insertAdjacentHTML('beforeend', `<div class="veil" data-pause><div class="card">
+      <div class="k">Paused</div><h2>Catch your breath</h2>
+      <div class="sub">Giving up ends the round. You keep what you earned.</div>
+      <button class="btn" data-a="resume">Resume</button>
+      <div style="display:flex;justify-content:center;gap:14px;margin-top:10px">
         <button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button>
-        <button class="link" data-a="reset">Start a new game</button>
-      </div>`;
+        <button class="link" data-a="retreat">Give up</button></div></div></div>`);
+    const close = () => { root().querySelector('[data-pause]')?.remove(); this.pausedHook?.(false); };
+    on('resume', () => { close(); this.h.resume(); });
+    on('retreat', () => { close(); this.h.retreat(); });
+    on('sound', () => { this.h.toggleSound(); close(); this.pauseMenu(); });
+  }
+  pausedHook: ((on: boolean) => void) | null = null;
+
+  // ── After a round ──
+  results(sum: RoundSummary, onDone: () => void) {
+    const p = this.p(), s = sum.stats;
+    const q = sum.questDone;
+    const active = currentQuest(p);
+    const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
+    root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card">
+      <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
+      <h2>${sum.won ? 'The grove is safe!' : `It stood ${Math.floor(s.time)} seconds`}</h2>
+      <div class="sub">${sum.won ? 'The Iron Jarl runs north.' : sum.newBest ? 'Longer than ever before!' : `Your best: ${Math.floor(p.bestTime)} seconds`}</div>
+      <div class="gains">
+        <div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>
+        ${p.offeringsUnlocked ? `<div class="gain"><b>❀ ${sum.offerings}</b><span>offerings for next round</span></div>` : ''}
+      </div>
+      ${q ? `<div class="qline done"><b>Task done: ${esc(q.name)}</b><br>${esc(q.reward.text)}</div>`
+        : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
+      <button class="btn" data-a="ok">Continue</button></div></div>`);
+    on('ok', () => { sfx.click(); onDone(); });
   }
 
-  private bindVillage() {
-    const r = root(), p = this.p();
-    r.querySelectorAll<HTMLElement>('[data-add]').forEach((el) => el.addEventListener('click', () => {
-      const id = el.dataset.add!; this.buys[id] = (this.buys[id] ?? 0) + 1; sfx.buy(); this.village();
-    }));
-    r.querySelectorAll<HTMLElement>('[data-sub]').forEach((el) => el.addEventListener('click', () => {
-      const id = el.dataset.sub!; this.buys[id] = Math.max(0, (this.buys[id] ?? 0) - 1); sfx.click(); this.village();
-    }));
-    r.querySelectorAll<HTMLElement>('[data-skill]').forEach((el) => el.addEventListener('click', () => {
-      if (buySkill(p, el.dataset.skill!)) { sfx.buy(); saveProfile(p); this.onSkillBought?.(); this.village(); }
-    }));
-    this.bind({ start: this.h.start, sound: () => { this.h.toggleSound(); this.village(); }, reset: () => {
-      if (confirm('Start over? Your current progress will be lost.')) this.h.newGame();
-    } });
+  // ── The grove between rounds ──
+  tabs(): Tab[] {
+    const p = this.p(), t: Tab[] = ['skills'];
+    if (p.offeringsUnlocked) t.push('supplies');
+    if (p.rounds >= 4) t.push('journey');
+    return t;
   }
 
-  onSkillBought: (() => void) | null = null;
-
-  /** Purchases that are still affordable (bread can change between rounds). */
-  validBuys() {
+  grove() {
     const p = this.p();
-    let left = p.bread;
+    const tabs = this.tabs();
+    if (!tabs.includes(this.tab)) this.tab = 'skills';
+    const quest = currentQuest(p);
+    const names: Record<Tab, string> = { skills: 'Growth', supplies: 'Offerings', journey: 'Journey' };
+    const newSkills = visibleSkills(p).some((s) => !seen(p, 'skill:' + s.id));
+    const newItems = shopItems(p).some((i) => !seen(p, 'item:' + i.id));
+    root().innerHTML = `
+      <div class="top"><div class="chip">◉ ${Math.floor(p.rings)} <small>rings</small></div>
+        ${p.offeringsUnlocked ? `<div class="chip">❀ ${p.offerings - this.spent()} <small>offerings</small></div>` : ''}</div>
+      <div class="sheet">
+        ${tabs.length > 1 ? `<div class="tabs">${tabs.map((t) => `<button class="${t === this.tab ? 'on' : ''}" data-tab="${t}">${names[t]}${
+          (t === 'skills' && newSkills && this.tab !== 'skills') || (t === 'supplies' && newItems && this.tab !== 'supplies') ? '<span class="new"></span>' : ''}</button>`).join('')}</div>` : ''}
+        <div class="body">
+          ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
+          ${this.tab === 'skills' ? this.skillsBody() : this.tab === 'supplies' ? this.suppliesBody() : this.journeyBody()}
+        </div>
+        <div class="foot"><button class="btn" data-a="start">Defend the tree</button></div>
+      </div>`;
+    root().querySelectorAll<HTMLElement>('[data-tab]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.tab = el.dataset.tab as Tab; this.grove(); }));
+    root().querySelectorAll<HTMLElement>('[data-skill]').forEach((el) => el.addEventListener('click', () => {
+      if (buySkill(p, el.dataset.skill!)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.grove(); }
+    }));
+    root().querySelectorAll<HTMLElement>('[data-add]').forEach((el) => el.addEventListener('click', () => { this.buys[el.dataset.add!] = (this.buys[el.dataset.add!] ?? 0) + 1; sfx.buy(); this.grove(); }));
+    root().querySelectorAll<HTMLElement>('[data-sub]').forEach((el) => el.addEventListener('click', () => { this.buys[el.dataset.sub!] = Math.max(0, (this.buys[el.dataset.sub!] ?? 0) - 1); sfx.click(); this.grove(); }));
+    on('start', () => { sfx.click(); this.h.start(); });
+    on('sound', () => { this.h.toggleSound(); this.grove(); });
+    on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
+    // What is on screen now has been seen.
+    if (this.tab === 'skills') visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
+    if (this.tab === 'supplies') shopItems(p).forEach((i) => markSeen(p, 'item:' + i.id));
+    saveProfile(p);
+  }
+
+  private skillsBody() {
+    const p = this.p();
+    const vis = visibleSkills(p);
+    const card = (s: SkillDef, depth: number) => {
+      const st = skillState(p, s), l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= p.rings;
+      const pips = s.maxLevel > 1 ? `<span class="pips">${Array.from({ length: s.maxLevel }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span>` : '';
+      const isNew = !seen(p, 'skill:' + s.id) ? '<span class="newtag">NEW</span>' : '';
+      return `<div class="skill ${depth ? 'child' : ''} ${st} ${can ? 'can' : ''}" style="${depth ? `margin-left:${22 * depth}px` : ''}"><div class="ic">${s.icon}</div>
+        <div class="tx"><b>${esc(s.name)}</b>${pips}${isNew}<small>${esc(s.desc)}</small></div>
+        ${st === 'owned' ? '<button class="buy" disabled>✓</button>' : `<button class="buy" data-skill="${s.id}" ${can ? '' : 'disabled'}>◉ ${cost}</button>`}</div>`;
+    };
+    // Draw the tree: each skill, then the skills that grew from it, indented.
+    const out: string[] = [];
+    const walk = (s: SkillDef, depth: number) => {
+      out.push(card(s, depth));
+      for (const c of vis.filter((x) => x.parent?.skill === s.id)) walk(c, depth + 1);
+    };
+    for (const s of vis.filter((x) => !x.parent)) walk(s, 0);
+    const hint = p.rounds <= 2 ? '<div class="hint">Every time the tree falls it grows a new ring. Spend rings to grow stronger. New skills sprout from the ones you learn.</div>' : '';
+    return hint + out.join('');
+  }
+
+  private spent() { return shopItems(this.p()).reduce((n, i) => n + Math.min(this.buys[i.id] ?? 0, i.max) * i.cost, 0); }
+
+  validBuys() {
+    const p = this.p(); let left = p.offerings;
     const out: Record<string, number> = {};
-    for (const i of SHOP) {
-      if (!shopAvailable(p, i)) continue;
+    for (const i of shopItems(p)) {
       const n = Math.min(this.buys[i.id] ?? 0, i.max, Math.floor(left / i.cost));
       if (n > 0) { out[i.id] = n; left -= n * i.cost; }
     }
     return out;
   }
 
-  // ── Battle HUD ──
-  hud() {
-    root().innerHTML = `
-      <div class="hud">
-        <div class="hud-row">
-          <span class="lbl">🔥</span><div class="bar warm" data-h="warm"><i></i></div>
-          <button class="pause" data-a="pause">❚❚</button>
-        </div>
-        <div class="hud-row" style="margin-top:6px">
-          <span class="lbl">⏳</span><div class="bar time"><i data-h="time"></i><span class="skull">☠</span></div>
-          <span style="width:40px"></span>
-        </div>
-        <div class="stats"><div class="chip">🍞 <span data-h="bread">0</span></div><div class="chip">✦ <span data-h="xp">0</span></div><div class="chip" data-h="amberchip" style="display:none">◆ <span data-h="amber">0</span></div></div>
-        <div class="bossrow" data-h="bossrow"><div class="name" data-h="bossname"></div><div class="bar boss"><i data-h="boss"></i></div></div>
-      </div>`;
-    root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
-    this.bind({ pause: () => this.pauseMenu() });
-    this.hudT = 0;
+  private suppliesBody() {
+    const p = this.p(), left = p.offerings - this.spent();
+    return `<div class="hint">The village leaves offerings at the roots. They last until the next round starts, then they spoil.</div>` +
+      shopItems(p).map((i) => {
+        const n = this.buys[i.id] ?? 0;
+        return `<div class="skill"><div class="ic">${i.icon}</div><div class="tx"><b>${esc(i.name)}</b>${!seen(p, 'item:' + i.id) ? '<span class="newtag">NEW</span>' : ''}<small>${esc(i.desc)} · ❀ ${i.cost}</small></div>
+          <div class="stepper"><button data-sub="${i.id}" ${n ? '' : 'disabled'}>−</button><span>${n}</span>
+          <button class="add" data-add="${i.id}" ${n < i.max && left >= i.cost ? '' : 'disabled'}>+</button></div></div>`;
+      }).join('');
   }
 
-  updateHud(b: Battle) {
-    const now = performance.now();
-    if (now - this.hudT < 90) return;
-    this.hudT = now;
-    const e = this.hudEls;
-    if (!e.warm) return;
-    const f = Math.max(0, b.tree.hp / b.tree.max);
-    e.warm.className = 'bar ' + (f < 0.3 ? 'cold' : 'warm');
-    (e.warm.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
-    e.time.style.width = `${Math.min(1, b.time / b.chapter.bossAt) * 100}%`;
-    e.bread.textContent = String(Math.floor(b.stats.bread));
-    e.xp.textContent = String(Math.floor(b.stats.xp));
-    if (b.stats.amber > 0) { e.amberchip.style.display = ''; e.amber.textContent = String(b.stats.amber); }
-    if (b.boss) {
-      e.bossrow.classList.add('on');
-      e.bossname.textContent = b.boss.def.name;
-      e.boss.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`;
-    }
-  }
-
-  banner(text: string, sub?: string, tone?: string) {
-    root().querySelectorAll('.banner').forEach((b) => b.remove());
-    root().insertAdjacentHTML('beforeend', `<div class="banner ${tone ?? ''}"><h2>${esc(text)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`);
-    const el = root().lastElementChild!;
-    setTimeout(() => el.remove(), 3000);
-  }
-
-  pauseMenu() {
+  private journeyBody() {
     const p = this.p();
-    root().insertAdjacentHTML('beforeend', `
-      <div class="veil" data-pause><div class="card">
-        <div class="kicker">Paused</div><h2>Catch your breath</h2>
-        <p>Retreating ends the round. You still keep what you earned.</p>
-        <button class="big" data-a="resume">Resume</button>
-        <div style="display:flex;justify-content:center;gap:16px;margin-top:14px">
-          <button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button>
-          <button class="link" data-a="retreat">Retreat</button>
-        </div>
-      </div></div>`);
-    this.pausedHook?.(true);
-    const close = () => { root().querySelector('[data-pause]')?.remove(); this.pausedHook?.(false); };
-    this.bind({
-      resume: () => { close(); this.h.resume(); },
-      retreat: () => { close(); this.h.retreat(); },
-      sound: () => { this.h.toggleSound(); close(); this.pauseMenu(); },
-    });
-  }
-  pausedHook: ((on: boolean) => void) | null = null;
-
-  // ── Results ──
-  results(sum: RoundSummary, onDone: () => void) {
-    const s = sum.stats;
-    const ch = currentChapter(this.p());
-    const reached = s.bossKilled ? 'The Iron Jarl is beaten!' : s.reachedBoss ? 'You reached the Iron Jarl' : `You held out ${Math.round(s.progress * 100)}% of the way`;
-    const notes: string[] = [];
-    for (const c of sum.newCurrencies) notes.push(`<div class="note new"><b>New currency: ${c}</b><br>${c === 'Amber' ? 'Glimmering enemies drop amber. A new branch has grown in your skills.' : 'The Jarl\'s iron. A smith could use it, and the Frostmarsh will need it.'}</div>`);
-    for (const d of sum.discoveries) notes.push(`<div class="note new"><b>${DISCOVERIES[d].icon} ${DISCOVERIES[d].name}</b><br>${esc(DISCOVERIES[d].text)}</div>`);
-    for (const q of sum.questsDone) notes.push(`<div class="note"><b>Quest done: ${esc(q.name)}</b> — ${esc(q.reward)}</div>`);
-    if (sum.newBest && !sum.won) notes.push(`<div class="note">New best! Each round you learn, and the tree grows stronger.</div>`);
-    const cheap = SKILLS.filter((k) => skillState(this.p(), k) === 'available' && canAfford(this.p(), k.cost(level(this.p(), k.id) + 1))).length;
-    root().insertAdjacentHTML('beforeend', `
-      <div class="veil"><div class="card ${sum.won ? 'result-win' : 'result-loss'}">
-        <div class="kicker">${sum.won ? 'Victory' : 'The frost took the tree'}</div>
-        <h2>${reached}</h2>
-        <div class="progress"><i style="width:${s.progress * 100}%"></i><em style="left:80%"></em></div>
-        <div class="rewards">
-          <div class="reward"><b>✦ ${sum.xp}</b><span>XP</span></div>
-          <div class="reward"><b>🍞 ${sum.bread}</b><span>bread for next round</span></div>
-          ${sum.amber ? `<div class="reward"><b>◆ ${sum.amber}</b><span>amber</span></div>` : ''}
-          ${sum.iron ? `<div class="reward"><b>⚙ ${sum.iron}</b><span>iron</span></div>` : ''}
-        </div>
-        ${notes.join('')}
-        ${cheap ? `<div class="note">You can afford ${cheap} new skill${cheap > 1 ? 's' : ''}.</div>` : ''}
-        <button class="big" data-a="ok">${sum.chapterWon ? 'Continue' : 'Back to the village'}</button>
-      </div></div>`);
-    void ch;
-    this.bind({ ok: () => { sfx.click(); onDone(); } });
+    return `<div class="hint">The Iron Jarl works for the Winter King. Beyond the grove, winter is waiting.</div>` +
+      CHAPTERS.map((c) => {
+        const here = c.id === p.chapter;
+        return `<div class="stop ${here ? '' : 'fog'}"><div class="k">${c.subtitle} · ${c.season}</div><b>${esc(c.name)}</b>
+          <p>${here ? 'Defend the guardian tree from the Iron Jarl.' : esc(c.teaser)}</p></div>`;
+      }).join('') +
+      `<div style="text-align:center;margin-top:8px"><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`;
   }
 
-  private bind(map: Record<string, () => void>) {
-    root().querySelectorAll<HTMLElement>('[data-a]').forEach((el) => {
-      const f = map[el.dataset.a!];
-      if (f && !el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => f()); }
-    });
-  }
+  hasNews() { return affordableSkills(this.p()).length > 0; }
 }
 
-function costText(c: Cost) {
-  const parts: string[] = [];
-  if (c.xp) parts.push(`✦ ${c.xp}`);
-  if (c.amber) parts.push(`◆ ${c.amber}`);
-  if (c.iron) parts.push(`⚙ ${c.iron}`);
-  return parts.join(' ');
+function on(action: string, f: () => void) {
+  root().querySelectorAll<HTMLElement>(`[data-a="${action}"]`).forEach((el) => {
+    if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', f); }
+  });
 }
-const roman = (n: number) => ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][n] ?? String(n);
-export { compileConfig };
+export { SKILLS };

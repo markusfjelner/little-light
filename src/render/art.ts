@@ -1,0 +1,199 @@
+// Storybook art as SVG. Characters face right and stand with their feet at the bottom
+// centre of their box. Each is drawn in two walking frames.
+// To change how something looks, edit its function here; nothing else needs to change.
+
+const O = '#3a2a1e'; // outline
+const sw = 'stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"';
+
+export interface Art { key: string; w: number; h: number; svg: string }
+const art = (key: string, w: number, h: number, body: string): Art => ({ key, w, h, svg: body });
+
+function woodcutter(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`woodcutter${f}`, 48, 64, `
+    <ellipse cx="24" cy="62" rx="12" ry="2.5" fill="#000" opacity="0.18"/>
+    <path d="M20 46 L${18 + a} 60" stroke="#4a3a2c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 46 L${30 - a} 60" stroke="#5a4634" stroke-width="5" stroke-linecap="round"/>
+    <path d="M${15 + a} 61 h6 M${27 - a} 61 h6" stroke="#2a1e14" stroke-width="3" stroke-linecap="round"/>
+    <rect x="14" y="26" width="20" height="22" rx="7" fill="#c0392b" ${sw}/>
+    <path d="M14 33 h20 M14 40 h20 M21 26 v22 M28 26 v22" stroke="#8e2418" stroke-width="1.1" opacity="0.8"/>
+    <rect x="14" y="43" width="20" height="3" fill="#4a3424"/>
+    <path d="M34 30 L42 12" stroke="#8a6238" stroke-width="3" stroke-linecap="round"/>
+    <path d="M38 10 Q46 4 47 14 L42 17 Z" fill="#cfd6dc" ${sw}/>
+    <circle cx="34" cy="31" r="3.2" fill="#f0c9a0" ${sw}/>
+    <circle cx="24" cy="18" r="8.5" fill="#f0c9a0" ${sw}/>
+    <path d="M17 20 Q24 31 31 20 Q28 24 24 24 Q20 24 17 20 Z" fill="#8a5a30" ${sw}/>
+    <path d="M15.5 16 Q16 7 24 7 Q32 7 32.5 16 Z" fill="#2f6e8e" ${sw}/>
+    <circle cx="24" cy="6" r="2.6" fill="#e8e2d0" ${sw}/>
+    <circle cx="27.5" cy="16.5" r="1.2" fill="${O}"/>
+  `);
+}
+
+function hound(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`hound${f}`, 56, 40, `
+    <ellipse cx="28" cy="38" rx="16" ry="2.2" fill="#000" opacity="0.18"/>
+    <path d="M18 28 L${16 + a} 37 M24 28 L${25 - a} 37 M34 28 L${33 + a} 37 M40 28 L${41 - a} 37" stroke="#5c4a3a" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M12 22 Q4 14 6 10" stroke="#7a6450" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="27" cy="22" rx="16" ry="8" fill="#8a7258" ${sw}/>
+    <ellipse cx="24" cy="19" rx="9" ry="3" fill="#a48a6c"/>
+    <path d="M38 18 Q42 10 48 12 L54 16 Q54 20 48 21 L42 23 Z" fill="#8a7258" ${sw}/>
+    <path d="M41 13 L39 6 L45 11 Z" fill="#5c4a3a" ${sw}/>
+    <circle cx="54" cy="16.5" r="1.4" fill="${O}"/>
+    <circle cx="46" cy="14.5" r="1.1" fill="${O}"/>
+    <rect x="36" y="17" width="5" height="3" rx="1" fill="#b23a2e"/>
+  `);
+}
+
+function foreman(f: number): Art {
+  const a = f ? 2.5 : -2.5;
+  return art(`foreman${f}`, 60, 76, `
+    <ellipse cx="30" cy="74" rx="15" ry="3" fill="#000" opacity="0.2"/>
+    <path d="M24 56 L${22 + a} 72 M36 56 L${38 - a} 72" stroke="#3d3a38" stroke-width="7" stroke-linecap="round"/>
+    <rect x="14" y="30" width="32" height="28" rx="9" fill="#8d959c" ${sw}/>
+    <path d="M18 36 h24 M18 44 h24 M18 52 h24" stroke="#6b737a" stroke-width="1.4"/>
+    <circle cx="20" cy="33" r="1.4" fill="#d8dde2"/><circle cx="40" cy="33" r="1.4" fill="#d8dde2"/>
+    <path d="M44 40 L56 18" stroke="#6e4e2e" stroke-width="3.6" stroke-linecap="round"/>
+    <rect x="49" y="10" width="14" height="10" rx="2" transform="rotate(25 56 15)" fill="#6b737a" ${sw}/>
+    <circle cx="44" cy="40" r="4" fill="#8d959c" ${sw}/>
+    <circle cx="30" cy="21" r="10" fill="#e8bf98" ${sw}/>
+    <path d="M19 21 Q19 9 30 9 Q41 9 41 21 L41 23 L19 23 Z" fill="#6b737a" ${sw}/>
+    <rect x="24" y="16" width="16" height="3" rx="1" fill="#3d3a38"/>
+    <path d="M22 26 Q30 33 38 26" fill="#5a3a20" ${sw}/>
+  `);
+}
+
+function jarl(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`ironJarl${f}`, 110, 130, `
+    <ellipse cx="55" cy="127" rx="30" ry="4.5" fill="#000" opacity="0.22"/>
+    <path d="M30 50 Q14 90 22 118 L52 118 Z" fill="#8e1f17" ${sw}/>
+    <path d="M44 96 L${40 + a} 124 M66 96 L${70 - a} 124" stroke="#2a2826" stroke-width="12" stroke-linecap="round"/>
+    <rect x="28" y="50" width="54" height="50" rx="16" fill="#4a4f56" ${sw}/>
+    <path d="M34 62 h42 M34 74 h42 M34 86 h42" stroke="#33373c" stroke-width="2"/>
+    <circle cx="38" cy="56" r="2" fill="#c8ced4"/><circle cx="72" cy="56" r="2" fill="#c8ced4"/>
+    <path d="M80 72 L104 16" stroke="#5a3d22" stroke-width="6" stroke-linecap="round"/>
+    <path d="M96 6 Q118 4 112 34 L100 30 Z" fill="#d4dae0" ${sw}/>
+    <circle cx="80" cy="70" r="7" fill="#4a4f56" ${sw}/>
+    <circle cx="55" cy="36" r="17" fill="#e8bf98" ${sw}/>
+    <path d="M38 40 Q55 66 72 40 Q66 50 55 50 Q44 50 38 40 Z" fill="#c9762e" ${sw}/>
+    <path d="M37 34 Q37 16 55 16 Q73 16 73 34 L73 36 L37 36 Z" fill="#33373c" ${sw}/>
+    <path d="M38 24 Q26 18 26 6 Q32 16 42 20 Z" fill="#efe6d0" ${sw}/>
+    <path d="M72 24 Q84 18 84 6 Q78 16 68 20 Z" fill="#efe6d0" ${sw}/>
+    <circle cx="62" cy="38" r="2" fill="#b3261e"/>
+  `);
+}
+
+function hedgehog(f: number): Art {
+  const a = f ? 1.5 : -1.5;
+  const spikes = Array.from({ length: 11 }, (_, i) => {
+    const t = Math.PI * (1.02 + i * 0.085), x = 22 + Math.cos(t) * 15, y = 24 + Math.sin(t) * 13;
+    const x2 = 22 + Math.cos(t) * 21, y2 = 24 + Math.sin(t) * 18;
+    return `<path d="M${x - 2} ${y} L${x2} ${y2} L${x + 2} ${y + 1}" fill="#5a3e26" ${sw}/>`;
+  }).join('');
+  return art(`hedgehog${f}`, 44, 36, `
+    <ellipse cx="22" cy="34" rx="13" ry="2.2" fill="#000" opacity="0.18"/>
+    <path d="M14 30 L${13 + a} 34 M28 30 L${29 - a} 34" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/>
+    ${spikes}
+    <path d="M7 28 Q8 12 22 11 Q34 11 37 24 Q38 30 30 31 L12 31 Q7 31 7 28 Z" fill="#7a5636" ${sw}/>
+    <path d="M30 16 Q40 18 42 26 Q40 30 34 30 Q30 28 29 22 Z" fill="#ecd2a8" ${sw}/>
+    <circle cx="42" cy="25.5" r="1.8" fill="${O}"/>
+    <circle cx="34.5" cy="21" r="1.4" fill="${O}"/>
+    <path d="M31 25 Q33 27 35 26" stroke="#c98a7a" stroke-width="1.2" fill="none"/>
+  `);
+}
+
+export const owlSvg = (w = 80) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90" width="${w}" height="${w * 1.125}">
+  <ellipse cx="40" cy="86" rx="18" ry="3" fill="#000" opacity="0.15"/>
+  <path d="M18 40 Q14 70 26 84 L54 84 Q66 70 62 40 Z" fill="#9c7048" ${sw}/>
+  <path d="M26 54 Q40 48 54 54 Q56 72 40 82 Q24 72 26 54 Z" fill="#e8d2ae" ${sw}/>
+  <path d="M30 60 q3 3 6 0 M38 64 q3 3 6 0 M30 70 q3 3 6 0 M42 72 q3 3 6 0" stroke="#b08a62" stroke-width="1.3" fill="none"/>
+  <path d="M14 46 Q8 62 18 76" stroke="${O}" stroke-width="1.6" fill="#7e5636"/>
+  <path d="M66 46 Q72 62 62 76" stroke="${O}" stroke-width="1.6" fill="#7e5636"/>
+  <circle cx="40" cy="30" r="22" fill="#a87a4e" ${sw}/>
+  <path d="M20 16 L16 2 L28 12 Z M60 16 L64 2 L52 12 Z" fill="#7e5636" ${sw}/>
+  <circle cx="31" cy="30" r="10" fill="#f2e6cc" ${sw}/><circle cx="49" cy="30" r="10" fill="#f2e6cc" ${sw}/>
+  <circle cx="31" cy="30" r="6" fill="#f2a93a"/><circle cx="49" cy="30" r="6" fill="#f2a93a"/>
+  <circle cx="32" cy="30" r="3.2" fill="${O}"/><circle cx="50" cy="30" r="3.2" fill="${O}"/>
+  <circle cx="33" cy="28.6" r="1" fill="#fff"/><circle cx="51" cy="28.6" r="1" fill="#fff"/>
+  <path d="M37 38 L40 45 L43 38 Z" fill="#e0a040" ${sw}/>
+  <path d="M33 84 v4 M38 84 v4 M42 84 v4 M47 84 v4" stroke="#e0a040" stroke-width="2" stroke-linecap="round"/>
+</svg>`;
+
+function treeTrunk(): Art {
+  return art('trunk', 220, 230, `
+    <ellipse cx="110" cy="214" rx="96" ry="16" fill="#000" opacity="0.18"/>
+    <path d="M86 40 Q80 120 70 180 Q50 196 18 206 Q60 210 84 200 Q96 214 110 220 Q124 214 136 200 Q160 210 202 206 Q170 196 150 180 Q140 120 134 40 Z" fill="#7b5a3c" ${sw}/>
+    <path d="M96 60 Q92 120 86 178 M118 70 Q120 120 124 172 M106 100 Q104 140 106 190" stroke="#5e4329" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M90 50 Q88 100 84 150" stroke="#9a7650" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+    <path d="M70 180 Q40 190 6 186 M150 180 Q180 190 214 188 M100 204 Q96 222 88 228 M122 204 Q130 222 140 226" stroke="#6a4c30" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="116" cy="128" rx="6" ry="9" fill="#4a3420" ${sw}/>
+  `);
+}
+
+function treeCrown(): Art {
+  const blob = (x: number, y: number, r: number, c: string, hl: string) =>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${sw}/><circle cx="${x - r * 0.3}" cy="${y - r * 0.32}" r="${r * 0.55}" fill="${hl}"/>`;
+  const sparkles = [[80, 70], [150, 40], [210, 90], [120, 120], [250, 140], [60, 150], [180, 160], [140, 90], [220, 50], [95, 190]]
+    .map(([x, y], i) => `<path d="M${x} ${y - 6} L${x + 1.6} ${y - 1.6} L${x + 6} ${y} L${x + 1.6} ${y + 1.6} L${x} ${y + 6} L${x - 1.6} ${y + 1.6} L${x - 6} ${y} L${x - 1.6} ${y - 1.6} Z" fill="#f4fbff" opacity="${0.75 + (i % 3) * 0.08}"/>`).join('');
+  return art('crown', 300, 250, `
+    ${blob(70, 160, 52, '#3f7f55', '#4f9466')}
+    ${blob(232, 158, 54, '#3f7f55', '#4f9466')}
+    ${blob(150, 186, 56, '#3b7650', '#4a8c60')}
+    ${blob(104, 104, 62, '#4a9160', '#5ea873')}
+    ${blob(200, 100, 60, '#4a9160', '#5ea873')}
+    ${blob(150, 64, 56, '#58a46c', '#72bd84')}
+    ${blob(150, 128, 50, '#4f9a66', '#66b07a')}
+    ${sparkles}
+  `);
+}
+
+function forestTree(v: number): Art {
+  const c1 = v ? '#355f45' : '#2f5a3f', c2 = v ? '#427556' : '#3b6c4c';
+  return art(`ftree${v}`, 140, 180, `
+    <ellipse cx="70" cy="174" rx="44" ry="7" fill="#000" opacity="0.18"/>
+    <path d="M62 120 L60 172 L80 172 L78 120 Z" fill="#6a4c32" ${sw}/>
+    <circle cx="44" cy="96" r="34" fill="${c1}" ${sw}/>
+    <circle cx="96" cy="96" r="34" fill="${c1}" ${sw}/>
+    <circle cx="70" cy="62" r="42" fill="${c2}" ${sw}/>
+    <circle cx="58" cy="48" r="18" fill="${v ? '#558b69' : '#4b805e'}"/>
+  `);
+}
+
+function bush(): Art {
+  return art('bush', 70, 44, `
+    <ellipse cx="35" cy="41" rx="28" ry="3.5" fill="#000" opacity="0.16"/>
+    <circle cx="20" cy="28" r="14" fill="#4e8a5a" ${sw}/><circle cx="50" cy="28" r="14" fill="#4e8a5a" ${sw}/>
+    <circle cx="35" cy="20" r="17" fill="#5c9c68" ${sw}/>
+    <circle cx="28" cy="18" r="2.5" fill="#f4e7f0"/><circle cx="44" cy="26" r="2.5" fill="#f4e7f0"/><circle cx="18" cy="30" r="2.5" fill="#f4e7f0"/>
+  `);
+}
+
+function burrow(): Art {
+  return art('burrow', 90, 50, `
+    <ellipse cx="45" cy="40" rx="42" ry="10" fill="#000" opacity="0.15"/>
+    <path d="M6 42 Q14 10 45 10 Q76 10 84 42 Z" fill="#8a6a44" ${sw}/>
+    <ellipse cx="45" cy="36" rx="14" ry="9" fill="#2e2016" ${sw}/>
+    <path d="M14 30 q4 -4 8 0 M64 26 q4 -4 8 0 M36 16 q4 -4 8 0" stroke="#5e8f4e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  `);
+}
+
+function digSpot(): Art {
+  return art('digspot', 70, 40, `
+    <ellipse cx="35" cy="22" rx="30" ry="15" fill="#fff6c8" opacity="0.55"/>
+    <ellipse cx="35" cy="22" rx="18" ry="9" fill="#fff9e0" opacity="0.8"/>
+    <path d="M35 10 L37 19 L46 22 L37 25 L35 34 L33 25 L24 22 L33 19 Z" fill="#ffffff"/>
+  `);
+}
+
+export function allArt(): Art[] {
+  return [
+    woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
+    hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
+    { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
+  ];
+}
+
+export function toSvg(a: Art, scale: number) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${a.w} ${a.h}" width="${a.w * scale}" height="${a.h * scale}">${a.svg}</svg>`;
+}

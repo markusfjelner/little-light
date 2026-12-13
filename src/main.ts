@@ -4,9 +4,10 @@ import { GameScene } from './render/GameScene';
 import { UI } from './ui/ui';
 import { Battle } from './sim/battle';
 import { setSound, unlockAudio } from './render/sfx';
-import { DISCOVERIES, DISCOVERY_ORDER } from './data/quests';
+import { STORY } from './data/story';
 import {
-  applyRound, compileConfig, currentChapter, loadProfile, newProfile, resetProfile, saveProfile, type Profile,
+  applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen,
+  type Profile,
 } from './meta/profile';
 
 let profile: Profile = loadProfile();
@@ -14,81 +15,83 @@ setSound(profile.sound);
 
 const scene = new GameScene();
 new Phaser.Game({
-  type: Phaser.AUTO,
-  parent: 'game',
-  width: 720,
-  height: 1280,
-  backgroundColor: '#0f1710',
+  type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#2f5a3f',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  render: { antialias: true },
-  scene: [scene],
+  render: { antialias: true }, scene: [scene],
 });
 
+const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+
 const ui = new UI(() => profile, {
+  begin,
+  newGame: () => { resetProfile(); profile = newProfile(); setSound(true); ui.buys = {}; begin(); },
   start: startRound,
-  newGame: () => { resetProfile(); profile = newProfile(); setSound(true); ui.buys = {}; showIntro(); },
-  continueGame: () => (profile.seenIntro ? toVillage() : showIntro()),
-  toVillage,
   resume: () => (scene.paused = false),
   retreat: () => scene.battle?.retreat(),
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
+  onSkill: () => scene.showGrove(level(profile, 'burrow') > 0),
 });
 ui.pausedHook = (on) => (scene.paused = on);
-ui.onSkillBought = () => scene.showVillage(compileConfig(profile, {}).buildings);
 
-function toVillage() {
-  scene.showVillage(compileConfig(profile, {}).buildings);
-  ui.village();
+function begin() {
+  unlockAudio();
+  if (profile.rounds === 0) {
+    ui.clear();
+    ui.owl(STORY.intro, startRound); // the first round starts straight away: just you and the light
+  } else toGrove();
 }
 
-function showIntro() {
-  const ch = currentChapter(profile);
-  toVillage();
-  ui.story(`${ch.subtitle} · ${ch.season}`, ch.name, ch.intro, 'To the grove', () => {
-    profile.seenIntro = true; saveProfile(profile); toVillage();
-  });
+function toGrove() {
+  scene.showGrove(level(profile, 'burrow') > 0);
+  ui.grove();
 }
 
 function startRound() {
   unlockAudio();
-  const ch = currentChapter(profile);
   const buys = ui.validBuys();
   const cfg = compileConfig(profile, buys);
-  ui.buys = { ...buys }; // next time, the same supplies are pre-selected
-  profile.bread = 0; // bought or spoiled
+  ui.buys = { ...buys }; // same supplies pre-selected next time
+  profile.offerings = 0; // spent or spoiled
   saveProfile(profile);
-  const names = DISCOVERY_ORDER.filter((d) => !profile.discoveries.includes(d)).map((d) => DISCOVERIES[d].name);
-  const battle = new Battle(ch, cfg, Date.now(), names);
-  scene.startBattle(battle);
+  scene.startBattle(new Battle(currentChapter(profile), cfg, Date.now()));
   ui.hud();
-  if (profile.rounds === 0) setTimeout(() => ui.banner('Drag the light', 'Hold it over the woodcutters to burn them.'), 600);
-  else if (profile.rounds === 1) setTimeout(() => ui.banner('Losing is part of it', 'Every round makes the tree stronger.'), 600);
 }
 
 scene.onHud = (b) => ui.updateHud(b);
-scene.onBanner = (t, s, tone) => ui.banner(t, s, tone);
+scene.onFirst = (enemy) => {
+  const line = enemy === 'hound' ? STORY.houndsFirst : enemy === 'foreman' ? STORY.foremanFirst : '';
+  if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line); }
+};
+scene.onBoss = (k) => ui.say(k === 'spawn' ? STORY.jarlArrives : 'He runs! Hoo-hoo!');
+scene.onDig = () => ui.say('You found something! Look closer after the round.');
+
 scene.onEnd = (b) => {
   const sum = applyRound(profile, b.stats, b.outcome === 'win');
   saveProfile(profile);
   ui.results(sum, () => {
-    if (sum.chapterWon) {
-      const ch = currentChapter(profile);
-      toVillage();
-      ui.story(`${ch.subtitle} · complete`, 'The grove is safe — for now', ch.outro!, 'Back to the village', () => { ui.tab = 'journey'; toVillage(); });
-    } else toVillage();
+    const lines: string[] = [];
+    if (sum.won) lines.push(...STORY.win);
+    else if (profile.rounds === 1) lines.push(...STORY.afterFirst);
+    else lines.push(sum.newBest ? pick(STORY.better) : pick(STORY.loss));
+    if (sum.questDone?.owlDone) lines.push(sum.questDone.owlDone);
+    const next = currentQuest(profile);
+    if (next && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); lines.push(next.owlGive); }
+    saveProfile(profile);
+    scene.showGrove(level(profile, 'burrow') > 0, false); // the stump stays while Uggla talks
+    ui.grove();
+    ui.owl(lines, () => { scene.regrowTree(); ui.grove(); });
   });
 };
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && scene.battle && !scene.battle.outcome && !scene.paused) ui.pauseMenu();
+  if (document.hidden && scene.battle && !scene.battle.outcome) ui.pauseMenu();
 });
 window.addEventListener('pointerdown', unlockAudio, { once: true });
 
 scene.whenReady().then(() => {
-  scene.setChapter(currentChapter(profile));
-  scene.showVillage(compileConfig(profile, {}).buildings);
-  ui.title(profile.rounds > 0 || profile.seenIntro);
+  scene.showGrove(level(profile, 'burrow') > 0);
+  ui.title(profile.rounds > 0);
 });
 
-// Handle for automated browser tests (tools/shot.mjs).
-(window as unknown as { __hearth: unknown }).__hearth = { scene, ui, get profile() { return profile; } };
+// Handle for automated browser tests (tools/*.mjs).
+(window as unknown as { __game: unknown }).__game = { scene, ui, get profile() { return profile; } };

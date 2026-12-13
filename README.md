@@ -1,24 +1,17 @@
-# Hearth Tree
+# The Guardian Tree
 
-Mobile top-down defence game: drag the light, protect the tree. Phaser 4 + TypeScript + Vite.
-See DESIGN.md for the full design (chapters I–V, economy, rules).
+Mobile defence game in a storybook 3/4 view: drag the light, protect the guardian tree.
+Phaser 4 + TypeScript + Vite. The full design is in DESIGN.md.
 
 ```bash
 npm install
-npm run dev        # play on your phone: open the Network URL Vite prints
-npm run build      # dist/index.html, one self-contained file
-npm run bot        # headless balance check: rounds needed to beat chapter I
+npm run dev      # play on your phone: open the Network URL Vite prints
+npm run build    # dist/index.html, one self-contained file
+npm run bot      # headless balance check: how long the tree stands, round by round
 ```
 
-Browser checks with Playwright (needs Chrome): `node tools/touch.mjs`, `node tools/boss.mjs`
-(after `npm run build`; screenshots go to `shots/`).
+Browser checks (after `npm run build`, needs Chrome): `node tools/flow.mjs` plays the opening
+with real touch input, `node tools/advanced.mjs` loads a mid-chapter save. Screenshots go to `shots/`.
+`node tools/sheet.mjs` (after `npx tsx` writes shots/sheet.html) shows all the art on one page.
 
-Phaser 4 skills for coding agents ship inside `node_modules/phaser/skills/`.
-
-## Where things live
-
-- `src/data/` all content: chapters, enemies, units, skills, quests, shop
-- `src/sim/battle.ts` the battle rules, no Phaser (used by the bot too)
-- `src/meta/profile.ts` save file, compiling upgrades into a round, applying results
-- `src/render/` Phaser scene, procedural textures, synthesized sound
-- `src/ui/` DOM screens and HUD
+Phaser 4 skills for coding agents ship in `node_modules/phaser/skills/`.

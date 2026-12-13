@@ -1,92 +1,94 @@
 import type { DiscoveryId } from './types';
 
-/** What a battle reports back. Quests read these numbers. */
 export interface RoundStats {
-  kills: Record<string, number>; // by enemy id
-  killsBy: Record<string, number>; // by source: light, hedgehog, badger, owl, burn, shrine
-  badgerArmoredKills: number;
+  time: number; // seconds the tree stood
+  kills: Record<string, number>;
+  killsBy: Record<string, number>;
   burned: number;
-  marked: number;
   digs: number;
-  glimmers: number;
-  bread: number;
-  xp: number;
-  amber: number;
-  iron: number;
+  rings: number;
   reachedBoss: boolean;
   bossKilled: boolean;
-  bossDamageFrac: number;
-  progress: number; // 0..1 how far into the round you got
-  evadesForced: number;
 }
 
+/**
+ * The owl hands out one quest at a time, in this order. A quest waits until its
+ * `needs` are met (a skill learned, a quest done).
+ */
 export interface QuestDef {
   id: string;
   name: string;
   desc: string;
   goal: number;
+  mode: 'round' | 'total'; // best in one round, or added up over rounds
   track: (s: RoundStats) => number;
-  reward: { xp?: number; amber?: number; skill?: string; text: string };
-  unlockedBy: 'start' | { skill: string } | { discovery: DiscoveryId } | { quest: string };
+  needs?: { skill?: string; quest?: string };
+  reward: { text: string; income?: number; rings?: number; unlock?: 'offerings' | 'dig'; skill?: string };
+  owlGive: string; // what the owl says when giving it
+  owlDone: string; // what the owl says when it is done
 }
 
 export const QUESTS: QuestDef[] = [
   {
-    id: 'firstLight', name: 'First Light', desc: 'Burn 40 enemies with the light.', goal: 40,
-    track: (s) => s.killsBy.light ?? 0, reward: { xp: 40, text: '+40 XP' }, unlockedBy: 'start',
+    id: 'drive12', name: 'Show the village', desc: 'Drive off 12 woodcutters in one round.', goal: 12, mode: 'round',
+    track: (s) => s.kills.woodcutter ?? 0,
+    reward: { text: 'The villagers start bringing offerings', unlock: 'offerings' },
+    owlGive: 'The villagers are watching from their windows. Drive off a dozen woodcutters, and they will believe in the tree again.',
+    owlDone: 'They saw it! Look at the roots: milk, bread, a little honey. The village brings offerings now. Spend them before each defence. They spoil by the next.',
   },
   {
-    id: 'reachBoss', name: 'Face the Jarl', desc: 'Survive until the Iron Jarl arrives.', goal: 1,
-    track: (s) => (s.reachedBoss ? 1 : 0), reward: { xp: 80, text: '+80 XP' }, unlockedBy: { quest: 'firstLight' },
+    id: 'stand30', name: 'Half a minute', desc: 'Keep the tree standing for 30 seconds.', goal: 30, mode: 'round',
+    track: (s) => s.time,
+    reward: { text: 'Glowing spots appear in the moss', unlock: 'dig' },
+    owlGive: 'Thirty heartbeats of the tree. Hold that long, and I will show you a secret of this grove.',
+    owlDone: 'Well held. Now, a secret: things are buried in this moss. When a spot glows, rest your light on it, and it will dig.',
   },
   {
-    id: 'hounds', name: 'Hound Hunter', desc: 'Defeat 60 hunting hounds.', goal: 60,
-    track: (s) => s.kills.hound ?? 0, reward: { xp: 60, text: '+60 XP' }, unlockedBy: { quest: 'firstLight' },
+    id: 'dig1', name: 'Under the moss', desc: 'Dig up a glowing spot.', goal: 1, mode: 'total',
+    track: (s) => s.digs, needs: { quest: 'stand30' },
+    reward: { text: 'You found the old hedgehog burrow' },
+    owlGive: 'Find a glowing spot and keep your light on it until it opens.',
+    owlDone: 'An old burrow! The hedgehogs who lived here fled from the axes. Learn to call them back.',
   },
   {
-    id: 'digger', name: 'Under the Moss', desc: 'Dig up 3 spots.', goal: 3,
-    track: (s) => s.digs, reward: { xp: 70, text: '+70 XP' }, unlockedBy: { discovery: 'owlFeather' },
+    id: 'hounds20', name: 'Bad dogs', desc: 'Drive off 20 hunting hounds.', goal: 20, mode: 'total',
+    track: (s) => s.kills.hound ?? 0, needs: { quest: 'dig1' },
+    reward: { text: '+3 offerings every round', income: 3 },
+    owlGive: 'The Jarl lets his hounds loose. Fast and many, but they bite badly into hedgehog spines.',
+    owlDone: 'The hounds whimper home. The village is grateful: more offerings from now on.',
   },
   {
-    id: 'burn60', name: 'Kindle the Grove', desc: 'Set 60 enemies burning.', goal: 60,
-    track: (s) => s.burned, reward: { skill: 'wildfire', text: 'Wildfire for free' }, unlockedBy: { skill: 'kindling' },
+    id: 'burn40', name: 'Kindle', desc: 'Set 40 enemies burning.', goal: 40, mode: 'total',
+    track: (s) => s.burned, needs: { skill: 'kindling', quest: 'dig1' },
+    reward: { text: 'Wildfire, learned for free', skill: 'wildfire' },
+    owlGive: 'Your light has learned to kindle. Let it spread.',
+    owlDone: 'The fire jumps from one to the next now. Careful, little light.',
   },
   {
-    id: 'badgerForemen', name: 'Crack the Armour', desc: 'Badgers defeat 12 armoured enemies.', goal: 12,
-    track: (s) => s.badgerArmoredKills, reward: { xp: 150, text: '+150 XP' }, unlockedBy: { skill: 'badgers' },
+    id: 'stand60', name: 'A full minute', desc: 'Keep the tree standing for 60 seconds.', goal: 60, mode: 'round',
+    track: (s) => s.time, needs: { quest: 'dig1' },
+    reward: { text: '+4 offerings every round', income: 4 },
+    owlGive: 'A whole minute. The Jarl will notice.',
+    owlDone: 'A full minute! The village sings about the tree again.',
   },
   {
-    id: 'mark150', name: 'Eyes in the Dark', desc: 'Owls mark 150 enemies.', goal: 150,
-    track: (s) => s.marked, reward: { skill: 'keenEyes', text: 'Keen Eyes I for free' }, unlockedBy: { skill: 'owls' },
+    id: 'meetJarl', name: 'Face the Jarl', desc: 'Hold out until the Iron Jarl comes himself.', goal: 1, mode: 'total',
+    track: (s) => (s.reachedBoss ? 1 : 0), needs: { quest: 'stand60' },
+    reward: { text: '+60 growth rings', rings: 60 },
+    owlGive: 'Hold long enough and the Iron Jarl will come himself. He dodges light. But while he chops, he cannot.',
+    owlDone: 'You have seen him now. Big, slow to think, quick on his feet. Next time, catch him while he chops.',
   },
   {
-    id: 'bread300', name: 'Full Larder', desc: 'Earn 300 bread in total.', goal: 300,
-    track: (s) => s.bread, reward: { xp: 100, text: '+100 XP, Honey Cakes in the shop' }, unlockedBy: { skill: 'bakery' },
-  },
-  {
-    id: 'glimmer5', name: 'Glimmer Hunter', desc: 'Catch 5 glimmering enemies.', goal: 5,
-    track: (s) => s.glimmers, reward: { amber: 5, text: '+5 Amber' }, unlockedBy: { quest: 'firstLight' },
-  },
-  {
-    id: 'outfox', name: 'Outfox the Jarl', desc: 'Make the Iron Jarl dodge the light 10 times.', goal: 10,
-    track: (s) => s.evadesForced, reward: { xp: 120, text: '+120 XP' }, unlockedBy: { quest: 'reachBoss' },
+    id: 'jarl', name: 'The Iron Jarl', desc: 'Defeat the Iron Jarl.', goal: 1, mode: 'total',
+    track: (s) => (s.bossKilled ? 1 : 0), needs: { quest: 'meetJarl' },
+    reward: { text: 'The grove is safe' },
+    owlGive: 'Defeat the Jarl, and the grove is safe. For now.',
+    owlDone: '',
   },
 ];
 
-export const questById = (id: string) => QUESTS.find((q) => q.id === id)!;
-
 export const DISCOVERIES: Record<DiscoveryId, { name: string; icon: string; text: string }> = {
-  owlFeather: {
-    name: 'Owl Feather', icon: '🪶',
-    text: 'A silver feather under the moss. Somewhere, owls are watching. (Owl Nest can now be learned.)',
-  },
-  warmStone: {
-    name: 'Warm Stone', icon: '🜂',
-    text: 'A stone still warm from an old hearth. (Ember Shrine can now be learned.)',
-  },
-  woodcutterMap: {
-    name: 'Woodcutter\'s Map', icon: '🗺',
-    text: 'A map with a road marked north, into a marsh drawn with snowflakes. (The Frostmarsh appears on your journey.)',
-  },
+  burrow: { name: 'The Old Burrow', icon: '🦔', text: 'Hedgehogs once lived under the tree. They can be called back.' },
+  warmStone: { name: 'Warm Stone', icon: '◈', text: 'A stone still warm from an old hearth.' },
+  woodcutterMap: { name: 'Woodcutter\'s Map', icon: '🗺', text: 'A road marked north, into a marsh drawn with snowflakes.' },
 };
-export const DISCOVERY_ORDER: DiscoveryId[] = ['owlFeather', 'warmStone', 'woodcutterMap'];
