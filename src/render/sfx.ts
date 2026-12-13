@@ -1,0 +1,64 @@
+// Small synthesized sounds (Web Audio), so there are no audio files to load.
+let ctx: AudioContext | null = null;
+let master: GainNode | null = null;
+let enabled = true;
+const last: Record<string, number> = {};
+
+export function setSound(on: boolean) { enabled = on; }
+
+export function unlockAudio() {
+  try {
+    if (!ctx) {
+      ctx = new AudioContext();
+      master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') void ctx.resume();
+  } catch { ctx = null; }
+}
+
+function tone(freq: number, dur: number, type: OscillatorType, vol: number, slide = 0, delay = 0) {
+  if (!ctx || !master || !enabled) return;
+  const t = ctx.currentTime + delay;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+
+function noise(dur: number, vol: number, freq = 1200) {
+  if (!ctx || !master || !enabled) return;
+  const t = ctx.currentTime;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = ctx.createBufferSource(); s.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+  const g = ctx.createGain(); g.gain.value = vol;
+  s.connect(f).connect(g).connect(master); s.start(t);
+}
+
+function limited(key: string, ms: number) {
+  const now = performance.now();
+  if ((last[key] ?? 0) + ms > now) return false;
+  last[key] = now; return true;
+}
+
+export const sfx = {
+  tick(pulse: boolean) { if (limited('tick', 100)) tone(pulse ? 180 : 120, pulse ? 0.35 : 0.12, 'sine', pulse ? 0.25 : 0.06, pulse ? -60 : -30); },
+  hit() { if (limited('hit', 60)) noise(0.05, 0.08, 2400); },
+  die() { if (limited('die', 50)) tone(320 + Math.random() * 120, 0.12, 'triangle', 0.08, -180); },
+  treeHit(boss: boolean) { if (limited('tree', boss ? 0 : 140)) { noise(boss ? 0.25 : 0.08, boss ? 0.4 : 0.12, 300); tone(boss ? 70 : 110, 0.2, 'sine', boss ? 0.4 : 0.1, -30); } },
+  boss() { tone(73, 1.4, 'sawtooth', 0.12, -10); tone(110, 1.4, 'sawtooth', 0.08, -15, 0.1); noise(0.8, 0.2, 200); },
+  dig() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.5, 'sine', 0.12, 0, i * 0.08)); },
+  amber() { [880, 1320, 1760].forEach((f, i) => tone(f, 0.3, 'sine', 0.08, 0, i * 0.05)); },
+  spawn() { if (limited('spawn', 200)) tone(660, 0.12, 'sine', 0.05, 200); },
+  unitDie() { if (limited('udie', 120)) tone(500, 0.2, 'sine', 0.07, -300); },
+  evade() { noise(0.15, 0.15, 800); },
+  win() { [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, 0.8, 'triangle', 0.1, 0, i * 0.12)); },
+  lose() { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.7, 'sine', 0.1, 0, i * 0.18)); },
+  click() { tone(700, 0.06, 'sine', 0.06); },
+  buy() { tone(600, 0.1, 'sine', 0.08, 400); },
+};

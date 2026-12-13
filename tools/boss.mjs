@@ -1,0 +1,27 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+const errs = [];
+page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+await page.goto('file://' + process.cwd() + '/dist/index.html');
+await page.waitForTimeout(1500);
+await page.tap('[data-a="new"]'); await page.waitForTimeout(300);
+await page.tap('[data-a="ok"]'); await page.waitForTimeout(300);
+// give the save some progress so the village shows buildings
+await page.evaluate(() => { const p = window.__hearth.profile; Object.assign(p.skills, { moreHedgehogs: 1, burrow: 1, bakery: 1, badgers: 1, quills: 1, kindling: 1, brighter: 3 }); p.discoveries.push('owlFeather'); p.skills.owls = 1; p.found.amber = true; p.amber = 4; });
+await page.tap('[data-tab="skills"]'); await page.tap('[data-tab="prepare"]'); await page.waitForTimeout(1200);
+await page.screenshot({ path: 'shots/10-village-built.png' });
+await page.tap('[data-a="start"]');
+await page.waitForFunction(() => !window.__hearth.scene.cameras.main.zoomEffect.isRunning, null, { timeout: 30000 });
+await page.evaluate(() => { const b = window.__hearth.scene.battle; b.cfg.tree.regen = 0; b.tree.hp = b.tree.max = 99999; b.time = 176; b.setTarget(360, 330); });
+await page.waitForFunction(() => window.__hearth.scene.battle.boss && window.__hearth.scene.battle.boss.y > 250, null, { timeout: 90000 });
+await page.screenshot({ path: 'shots/11-boss.png' });
+await page.evaluate(() => { const b = window.__hearth.scene.battle; b.boss.hp = 5; b.damage(b.boss, 100, 'crush', 'badger'); });
+await page.waitForSelector('.result-win', { timeout: 60000 });
+await page.screenshot({ path: 'shots/12-win.png' });
+await page.tap('[data-a="ok"]'); await page.waitForTimeout(800);
+await page.screenshot({ path: 'shots/13-outro.png' });
+console.log(errs.join('\n') || 'no errors');
+await browser.close();
