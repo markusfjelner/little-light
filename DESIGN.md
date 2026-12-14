@@ -1,117 +1,96 @@
 # The Guardian Tree — design bible
 
-A mobile, top-down defence game. You are the light of the Hearth Tree: a glowing circle you
-drag with your finger. It burns every enemy inside it, warms the animals that defend the tree,
-and digs up secrets in the ground. Enemies come from the edges of the map to fell the tree.
-
-This file is the "trilogy plan": chapter 1 is built, chapters 2–5 are designed far enough that
-everything built now points somewhere.
+A mobile defence game in a storybook 3/4 view. You are the light of a guardian tree: sunlight
+caught in its leaves, which you drag with your finger. Woodcutters come from every side to fell
+the tree. Chapter 1 is built; chapters 2–5 are planned so that what is built now points somewhere.
 
 ## Story
 
-Above a small village stands a **guardian tree** (a *vårdträd*: people once planted one by every farm,
-believed it protected them, and left it offerings of milk and beer). You are the tree's spirit: a
-little **light**, a swarm of fireflies you drag with your finger.
+Above a small village stands a **guardian tree** (a *vårdträd*: people once planted one by every
+farm and believed it protected them). **Uggla**, an old owl who lives in it, tells the story: she
+wakes you, comments after every round and hands out one task at a time.
 
-**Uggla**, an old owl who lives in the tree, tells the story. She wakes you in the first seconds of the
-game, comments after every round and hands out one task at a time.
+The **Iron Jarl** wants the tree's wood for the **Winter King's** ships. His woodcutters are hired
+men, not villains: when your light reaches them they drop their tools and run.
 
-The **Iron Jarl** wants the tree's wood for the **Winter King's** ships. His woodcutters are not evil,
-just hired men: when your light reaches them they drop their tools and run.
+**Why you lose, again and again:** a guardian tree does not die. When it is felled the roots
+survive and it grows back with a new **growth ring**. Rings are the only currency, so every lost
+round is the tree growing stronger.
 
-**Why you lose, again and again:** a guardian tree does not die. When it is felled, the roots survive
-and it grows back with a new **growth ring**. Rings are the permanent currency (XP), so every lost round
-is literally the tree growing stronger. When the village sees the tree fight back, they start leaving
-**offerings** at the roots, spent before the next round.
+**Sun-amber:** for a thousand summers the tree has dropped sap that hardened in the sun into amber,
+and the moss hid it. Amber is stored sunlight. Dug up, it can be released once, as a spell.
 
-When the Jarl is beaten he drops a map pointing north, into the Frostmarsh, where the Winter King's frost
-begins. The tree gives you a seed of itself; each chapter you plant it further north, and the light,
-the owl and the animals go with you.
+When the Jarl is beaten he drops a map pointing north, into the Frostmarsh, where the Winter
+King's frost begins. The tree gives you a seed of itself; each chapter you plant it further north.
 
-| # | Chapter | Season / look | Enemies (new) | Boss and its trick | New currency | New ally | New map rule |
-|---|---|---|---|---|---|---|---|
-| 1 | **The Guardian Grove** | Late summer meadow | Woodcutters, hounds, armoured foremen | **The Iron Jarl**: dodges the light, cannot dodge while chopping, calls hounds when hurt | Offerings | Hedgehogs | none |
-| 2 | **The Frostmarsh** | First snow: teal, reeds, fog, black ice | Frost wisps (spirits), bog trolls (regenerate unless burning), ice skaters | **The Rime Hag**: splits into crows when the light touches her; only the real one casts a shadow | Frost shards | Fox | Fog hides the edges |
-| 3 | **Trollheim Pass** | Deep winter: granite, blizzards | Stone trolls, boulder throwers | **The Mountain King**: his stomp freezes the light; tap to break free | Troll gold | Elk | Fewer directions, denser waves |
-| 4 | **The Glacier Halls** | Polar night, aurora | Ice spirits, mirror sentries | **The Aurora Serpent**: fast ribbons; predict, do not chase | Aurora glass | Snow owls | Darkness |
-| 5 | **Heart of Winter** | The Winter King's court | All earlier types | **The Winter King**: three phases reusing earlier tricks | none | none | All rules. Ending: spring returns |
+| # | Chapter | Look | Enemies | Boss | New |
+|---|---|---|---|---|---|
+| 1 | **The Guardian Grove** | Late summer meadow | Woodcutters, hounds, armoured foremen | **The Iron Jarl** | Hedgehogs, bees, sun-amber |
+| 2 | **The Frostmarsh** | First snow, reeds, fog | Axe-throwers, helmeted men (cannot be lit from above), frost wisps | **The Rime Hag**: splits into crows when the light touches her | Fox, frost shards |
+| 3 | **Trollheim Pass** | Deep winter, granite | Stone trolls, boulder throwers | **The Mountain King**: his stomp freezes the light | Elk |
+| 4 | **The Glacier Halls** | Polar night, aurora | Ice spirits, mirror sentries | **The Aurora Serpent**: fast ribbons | Snow owls |
+| 5 | **Heart of Winter** | The Winter King's court | All earlier types | **The Winter King**: three phases | Ending: spring |
+
+Each chapter: three enemy types plus a boss. More would be noise.
 
 ## Teaching by unlocking
 
-Nothing is shown before it matters:
-
 | When | What appears |
 |---|---|
-| Start | Uggla's intro, then round 1 straight away: only the light and woodcutters. The tree falls in about 18 seconds. |
-| After round 1 | The tree regrows. *Growth* (skills) opens with 3 skills. First task: drive off 12 woodcutters. |
-| Task 1 done | Offerings and the *Offerings* tab (one item: a bowl of milk). Village Friendship skill. |
-| Task 2 (hold 30 s) | Glowing dig spots appear. |
-| Task 3 (dig one up) | The Old Burrow: the Hedgehog Friends skill appears. |
-| Later | Hounds (25 s), foremen (50 s), the Jarl (2 min). *Journey* tab from round 5. |
-
-Skills **sprout**: learning one reveals the skills that grow from it. Some skills add items to the
-offerings shop (Wider Glow adds lantern oil, Kindling adds pine resin, Hedgehog Friends adds extra hedgehogs).
-
-## Pillars
-
-1. **The light is the game.** Every system touches the circle: units are stronger inside it,
-   digging needs it, bosses fight it.
-2. **Losing is progress.** You are meant to lose 8–16 times per chapter. Every round pays XP,
-   most rounds unlock something, and quests give a next goal.
-3. **Grow visibly.** The village gets buildings, the tree grows, new animals join.
-4. **Beautiful and readable.** Procedural shapes with lots of light. The tree's health *is*
-   its warmth: as it takes damage, frost creeps in from the edges.
+| Start | Uggla's intro, then round 1 straight away: only the light and woodcutters. The tree falls in under 20 s. |
+| After round 1 | The tree regrows. The skill tree opens with three buds: Brighter Light, Hedgehog Friends, Deep Roots. Task: drive off 12 woodcutters. |
+| Task 1 done | Glowing dig spots appear. Task: dig one up. |
+| First dig | Golden sun-amber (Sunburst). Green (Root Grip) from the 3rd dig, white (Owl's Screech) from the 6th. |
+| Later | Hounds from 25 s, foremen from 50 s, the Jarl at sunset (2 min). Journey tab from round 5. |
 
 ## Core rules
 
-- **Round**: an ambush from the first second (one woodcutter a second, then two at a time,
-  growing). How long the tree stands is the measure of progress: 18 s, 40 s, 90 s, then the
-  Jarl at 2 minutes. Beating him wins the chapter.
-- **View**: storybook 3/4 angle. The simulation runs on a flat ground plane; the renderer squashes
-  y by 0.72 and sorts by height on screen. Enemies attack the roots, never under the crown, and
-  the crown turns see-through when anything is behind it.
-- **Allies** think for themselves, drift a little toward the light, and have clear counters:
-  hounds hurt themselves on hedgehog spines, axes hurt hedgehogs badly.
-- **Circle**: grab it (touch inside it) and drag. It follows the finger at a capped speed
-  and stays where you leave it. It deals warmth damage every tick to all enemies inside.
-- **Damage types × enemy classes**:
+- **Round:** an ambush from the first second (one woodcutter a second, then two at a time, growing).
+  How long the tree stands is the measure of progress.
+- **The sky is the clock:** morning, golden afternoon, sunset when the Jarl comes. A small sun moves
+  along an arc in the HUD.
+- **The light:** small (52), pulses every 0.55 s. Grab it and drag; it stays where you let go.
+- **Sunburn** (skill): pulses may sunburn enemies: they turn red, steam, and keep taking damage for
+  3 s after leaving the light. Damage over time that fits sunlight, not fire.
+- **Enemies:** woodcutters (weak, many), hounds (fast, **skittish**: they jump out of the light after
+  a moment, arrive loosely from two directions), foremen (armour: the light does half damage).
+- **Friends:** **hedgehogs** guard the tree and bite armour well (crush); axes hurt them badly.
+  **Bees** live in a hive in the tree, fly anywhere and chase fast enemies (sting: great vs hounds,
+  useless vs armour). Allies think for themselves; some skills make them follow the light.
+- **The Iron Jarl — every rule is visible:**
+  - When the light touches him he raises his **shield** ("Shield!", takes 20%), then jumps away.
+  - At the tree he swings; the axe gets **stuck** in the bark for 2.4 s ("Stuck!", takes double, cannot move).
+  - The regular stream stops when he arrives. Every 14 s he blows his **horn** (horn shown for 2 s),
+    then a group arrives from one side.
+  - Beaten: 150 rings the first time, the chapter is won, his men flee.
+- **Sun-amber:** up to 3 pieces, kept between rounds, released with a tap at the light's position.
+  - Sunburst (gold): 60 damage and sunburn around the light.
+  - Root Grip (green): everything around the light is held for 4 s.
+  - Owl's Screech (white): every enemy runs away for 2.5 s.
+- **Camping on the tree** is handled by the light being small: it cannot cover the whole root ring.
 
-  |        | common | swarm | armored | spirit |
-  |--------|--------|-------|---------|--------|
-  | warmth | 1.0    | 1.5   | 0.8     | 2.0    |
-  | cut    | 1.2    | 1.0   | 0.5     | 0.25   |
-  | crush  | 1.0    | 0.75  | 1.75    | 0.25   |
+## Skill tree
 
-- **Statuses**: *Burning* (damage over time, can spread with Wildfire), *Marked* (takes more
-  damage, from owls), *Warmed* (units in the light hit harder).
+Drawn as a tree: **Light** branches up left, **Friends** up right, **Roots** underground. Learning a
+bud opens the buds that grow from it; closed buds show where something will grow. Only the grown
+part of the tree is drawn, so it gets taller as you progress. Every bud shows *Now* and *Next* in
+plain numbers. Percentage buds sit near the trunk; play-changing ones further out (Sun Trail,
+Moth Pull, Little Sister, Bees Love Light, Follow the Light).
 
-## Economy
+## After a round
 
-| Currency | Earned | Spent on | Kept? |
-|---|---|---|---|
-| **Growth rings** (XP) | Time the tree stood, enemies driven off, tasks | Skills (permanent) | Yes, can be saved |
-| **Offerings** | Each round once the village believes: 10 + task bonuses + Village Friendship + time stood | Items for the next round only | No: they spoil |
-| Later (designed) | Amber from rare golden enemies, Iron from the Jarl, frost shards, troll gold, aurora glass | Their own skill branches | Yes |
-
-New currencies are never shown before they are found.
-
-## Tasks
-
-Uggla gives one task at a time, in order (`src/data/quests.ts`). Early tasks unlock mechanics
-(offerings, digging, hedgehogs), later ones give +offerings every round, a free skill or rings.
+Results first: time stood, who was driven off, by whom, what hurt the tree most, what was dug up,
+rings earned, task progress. **Again** restarts straight away when Uggla has nothing important to
+say; otherwise **To the tree** shows her lines, then the tree regrows.
 
 ## Code structure (for agents)
 
-- `src/data/` — all content as data: chapters, enemies, skills, tasks, shop, the owl's lines (`story.ts`).
-  A new chapter is mostly a new entry here plus a palette in `src/render/textures.ts`.
-- `src/sim/` — the battle simulation in plain TypeScript. No Phaser imports. Deterministic
-  with a seed, so `tools/bot.ts` can play hundreds of rounds headless for balance.
-- `src/meta/` — save file and how round results change it.
-- `src/render/` — the Phaser 4 scene, and `art.ts`: every character as an SVG drawing.
-- `src/ui/` — the DOM screens between rounds and the battle HUD.
+- `src/data/` — all content: chapters, enemies, skills (with tree positions), tasks, amber, Uggla's lines.
+- `src/sim/` — the battle in plain TypeScript, no Phaser. `tools/bot.ts` plays it headless for balance.
+- `src/meta/` — the save file, compiling skills into a round, applying results.
+- `src/render/` — the Phaser 4 scene; `art.ts` has every character as an SVG drawing.
+- `src/ui/` — DOM screens: owl, HUD, results, the skill tree.
 
-## Ideas parked for later
+## Parked for later
 
-- Enemies that target buildings instead of the tree.
-- A harder replay of each chapter after its boss ("Ember Grove — Deep Autumn").
-- Haptics on boss hits, music layers that grow with the village.
+Shop or second currency (revisit when the core is fun) · music · left-handed mode · warnings at the edges.

@@ -127,7 +127,6 @@ function treeTrunk(): Art {
     <path d="M96 60 Q92 120 86 178 M118 70 Q120 120 124 172 M106 100 Q104 140 106 190" stroke="#5e4329" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     <path d="M90 50 Q88 100 84 150" stroke="#9a7650" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
     <path d="M70 180 Q40 190 6 186 M150 180 Q180 190 214 188 M100 204 Q96 222 88 228 M122 204 Q130 222 140 226" stroke="#6a4c30" stroke-width="7" fill="none" stroke-linecap="round"/>
-    <ellipse cx="116" cy="128" rx="6" ry="9" fill="#4a3420" ${sw}/>
   `);
 }
 
@@ -186,10 +185,67 @@ function digSpot(): Art {
   `);
 }
 
+
+function bee(f: number): Art {
+  const w = f ? 'M9 6 Q4 -1 2 4 Q4 8 9 7 M11 6 Q14 -1 18 3 Q16 8 11 7' : 'M9 6 Q3 2 1 7 Q4 10 9 7 M11 6 Q16 2 19 6 Q16 10 11 7';
+  return art(`bee${f}`, 22, 16, `
+    <path d="${w}" fill="#eef6ff" stroke="#3a2a1e" stroke-width="0.9" opacity="0.9"/>
+    <ellipse cx="10" cy="10" rx="7" ry="4.6" fill="#f2c23a" stroke="#3a2a1e" stroke-width="1.1"/>
+    <path d="M8 6 v8 M11 5.6 v8.6" stroke="#3a2a1e" stroke-width="1.6"/>
+    <circle cx="17" cy="9.5" r="2.6" fill="#3a2a1e"/>
+    <path d="M3 10 L1 10" stroke="#3a2a1e" stroke-width="1.2"/>
+  `);
+}
+
+function hive(): Art {
+  return art('hive', 44, 58, `
+    <path d="M22 0 V6" stroke="#5e4329" stroke-width="2.5"/>
+    <path d="M22 6 C40 6 42 30 38 42 C34 54 10 54 6 42 C2 30 4 6 22 6 Z" fill="#e2b04a" ${sw}/>
+    <path d="M7 18 Q22 22 37 18 M5 28 Q22 33 39 28 M6 38 Q22 43 38 38" stroke="#b88324" stroke-width="1.6" fill="none"/>
+    <ellipse cx="22" cy="44" rx="5" ry="4" fill="#3a2a1e"/>
+  `);
+}
+
+/** The tree's face, drawn onto the bark. */
+function face(kind: 'calm' | 'worried' | 'scared' | 'happy' | 'blink'): Art {
+  const eye = (x: number) => kind === 'blink'
+    ? `<path d="M${x - 5} 12 Q${x} 15 ${x + 5} 12" stroke="#2e1f12" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : kind === 'happy'
+      ? `<path d="M${x - 5} 13 Q${x} 7 ${x + 5} 13" stroke="#2e1f12" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      : `<ellipse cx="${x}" cy="12" rx="${kind === 'scared' ? 4.4 : 3.6}" ry="${kind === 'scared' ? 5.4 : 4.4}" fill="#2e1f12"/><circle cx="${x + 1.2}" cy="10.6" r="1.2" fill="#fff"/>`;
+  const brow = kind === 'worried' || kind === 'scared'
+    ? `<path d="M10 4 L18 6 M38 4 L30 6" stroke="#2e1f12" stroke-width="2" stroke-linecap="round"/>` : '';
+  const mouth = {
+    calm: '<path d="M18 24 Q24 28 30 24" stroke="#2e1f12" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    blink: '<path d="M18 24 Q24 28 30 24" stroke="#2e1f12" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    happy: '<path d="M16 22 Q24 32 32 22 Z" fill="#2e1f12"/>',
+    worried: '<path d="M18 27 Q24 23 30 27" stroke="#2e1f12" stroke-width="2" fill="none" stroke-linecap="round"/>',
+    scared: '<ellipse cx="24" cy="26" rx="4" ry="5" fill="#2e1f12"/>',
+  }[kind];
+  return art(`face_${kind}`, 48, 34, `${brow}${eye(14)}${eye(34)}${mouth}`);
+}
+
+function shield(): Art {
+  return art('shield', 40, 44, `
+    <path d="M20 2 L37 8 Q37 30 20 42 Q3 30 3 8 Z" fill="#9aa3ab" ${sw}/>
+    <path d="M20 7 L32 11 Q32 27 20 36 Z" fill="#c9d0d6"/>
+    <path d="M11 9 L15 5 M8 15 L18 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+  `);
+}
+
+function horn(): Art {
+  return art('horn', 48, 36, `
+    <path d="M4 28 Q8 8 30 6 L44 2 L42 18 L30 14 Q16 16 12 30 Z" fill="#efe1c0" ${sw}/>
+    <path d="M30 6 L30 14" stroke="#b9a37a" stroke-width="2"/>
+    <path d="M38 -2 q4 4 0 8 M44 -4 q6 7 0 14" stroke="#fff3c4" stroke-width="2" fill="none" stroke-linecap="round"/>
+  `);
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
+    bee(0), bee(1), hive(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }

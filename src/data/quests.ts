@@ -1,20 +1,20 @@
-import type { DiscoveryId } from './types';
+import type { AmberKind } from './types';
 
+/** What a battle reports back. */
 export interface RoundStats {
-  time: number; // seconds the tree stood
-  kills: Record<string, number>;
-  killsBy: Record<string, number>;
-  burned: number;
+  time: number;
+  kills: Record<string, number>; // driven off, by enemy
+  killsBy: Record<string, number>; // driven off, by who: light, sunburn, hedgehog, bee, thorns, amber
+  treeDamage: Record<string, number>; // damage to the tree, by enemy
   digs: number;
+  amberUsed: number;
+  amberFound: AmberKind[];
   rings: number;
   reachedBoss: boolean;
   bossKilled: boolean;
 }
 
-/**
- * The owl hands out one quest at a time, in this order. A quest waits until its
- * `needs` are met (a skill learned, a quest done).
- */
+/** Uggla hands out one task at a time, in this order. */
 export interface QuestDef {
   id: string;
   name: string;
@@ -22,73 +22,66 @@ export interface QuestDef {
   goal: number;
   mode: 'round' | 'total'; // best in one round, or added up over rounds
   track: (s: RoundStats) => number;
-  needs?: { skill?: string; quest?: string };
-  reward: { text: string; income?: number; rings?: number; unlock?: 'offerings' | 'dig'; skill?: string };
-  owlGive: string; // what the owl says when giving it
-  owlDone: string; // what the owl says when it is done
+  reward: { text: string; rings?: number; unlock?: 'dig' };
+  owlGive: string;
+  owlDone: string;
 }
 
 export const QUESTS: QuestDef[] = [
   {
-    id: 'drive12', name: 'Show the village', desc: 'Drive off 12 woodcutters in one round.', goal: 12, mode: 'round',
+    id: 'drive12', name: 'Show them', desc: 'Drive off 12 woodcutters in one round.', goal: 12, mode: 'round',
     track: (s) => s.kills.woodcutter ?? 0,
-    reward: { text: 'The villagers start bringing offerings', unlock: 'offerings' },
-    owlGive: 'The villagers are watching from their windows. Drive off a dozen woodcutters, and they will believe in the tree again.',
-    owlDone: 'They saw it! Look at the roots: milk, bread, a little honey. The village brings offerings now. Spend them before each defence. They spoil by the next.',
-  },
-  {
-    id: 'stand30', name: 'Half a minute', desc: 'Keep the tree standing for 30 seconds.', goal: 30, mode: 'round',
-    track: (s) => s.time,
-    reward: { text: 'Glowing spots appear in the moss', unlock: 'dig' },
-    owlGive: 'Thirty heartbeats of the tree. Hold that long, and I will show you a secret of this grove.',
-    owlDone: 'Well held. Now, a secret: things are buried in this moss. When a spot glows, rest your light on it, and it will dig.',
+    reward: { text: 'Uggla shows you a secret of the grove', unlock: 'dig', rings: 10 },
+    owlGive: 'Drive off a dozen woodcutters in one go, and I will show you a secret of this grove.',
+    owlDone: 'Well done! Now, the secret: the tree has dropped sap for a thousand summers. It hardened in the sun into amber, and the moss hid it. When you see a spot glowing, rest your light on it.',
   },
   {
     id: 'dig1', name: 'Under the moss', desc: 'Dig up a glowing spot.', goal: 1, mode: 'total',
-    track: (s) => s.digs, needs: { quest: 'stand30' },
-    reward: { text: 'You found the old hedgehog burrow' },
+    track: (s) => s.digs,
+    reward: { text: '+20 rings', rings: 20 },
     owlGive: 'Find a glowing spot and keep your light on it until it opens.',
-    owlDone: 'An old burrow! The hedgehogs who lived here fled from the axes. Learn to call them back.',
+    owlDone: 'Sun-amber is old sunlight, stored. Tap it during a fight and the sunlight comes out all at once. Keep it for when you need it most.',
   },
   {
-    id: 'hounds20', name: 'Bad dogs', desc: 'Drive off 20 hunting hounds.', goal: 20, mode: 'total',
-    track: (s) => s.kills.hound ?? 0, needs: { quest: 'dig1' },
-    reward: { text: '+3 offerings every round', income: 3 },
-    owlGive: 'The Jarl lets his hounds loose. Fast and many, but they bite badly into hedgehog spines.',
-    owlDone: 'The hounds whimper home. The village is grateful: more offerings from now on.',
+    id: 'stand45', name: 'Hold on', desc: 'Keep the tree standing for 45 seconds.', goal: 45, mode: 'round',
+    track: (s) => s.time,
+    reward: { text: '+30 rings', rings: 30 },
+    owlGive: 'Forty-five heartbeats of the tree. Show me you can hold that long.',
+    owlDone: 'Forty-five! The roots feel it. They are holding on too.',
   },
   {
-    id: 'burn40', name: 'Kindle', desc: 'Set 40 enemies burning.', goal: 40, mode: 'total',
-    track: (s) => s.burned, needs: { skill: 'kindling', quest: 'dig1' },
-    reward: { text: 'Wildfire, learned for free', skill: 'wildfire' },
-    owlGive: 'Your light has learned to kindle. Let it spread.',
-    owlDone: 'The fire jumps from one to the next now. Careful, little light.',
+    id: 'amber3', name: 'Stored sunlight', desc: 'Release 3 pieces of sun-amber.', goal: 3, mode: 'total',
+    track: (s) => s.amberUsed,
+    reward: { text: '+40 rings', rings: 40 },
+    owlGive: 'Amber is no good in your pocket. Release three pieces of it.',
+    owlDone: 'Did you see them run? Every piece of amber holds a different summer. Keep digging: not all of it is golden.',
   },
   {
-    id: 'stand60', name: 'A full minute', desc: 'Keep the tree standing for 60 seconds.', goal: 60, mode: 'round',
-    track: (s) => s.time, needs: { quest: 'dig1' },
-    reward: { text: '+4 offerings every round', income: 4 },
-    owlGive: 'A whole minute. The Jarl will notice.',
-    owlDone: 'A full minute! The village sings about the tree again.',
+    id: 'foremen8', name: 'Iron and bark', desc: 'Drive off 8 armoured foremen.', goal: 8, mode: 'total',
+    track: (s) => s.kills.foreman ?? 0,
+    reward: { text: '+60 rings', rings: 60 },
+    owlGive: 'The foremen wear iron. Your light barely warms them. Find a way.',
+    owlDone: 'Eight foremen, walking home with dented helmets. Hoo!',
   },
   {
     id: 'meetJarl', name: 'Face the Jarl', desc: 'Hold out until the Iron Jarl comes himself.', goal: 1, mode: 'total',
-    track: (s) => (s.reachedBoss ? 1 : 0), needs: { quest: 'stand60' },
-    reward: { text: '+60 growth rings', rings: 60 },
-    owlGive: 'Hold long enough and the Iron Jarl will come himself. He dodges light. But while he chops, he cannot.',
-    owlDone: 'You have seen him now. Big, slow to think, quick on his feet. Next time, catch him while he chops.',
+    track: (s) => (s.reachedBoss ? 1 : 0),
+    reward: { text: '+60 rings', rings: 60 },
+    owlGive: 'Hold long enough, until sunset, and the Iron Jarl will come himself.',
+    owlDone: 'You have seen him now. When your light touches him his shield flashes, and he jumps away. But when his axe is stuck in the bark, he cannot move. That is your moment.',
   },
   {
     id: 'jarl', name: 'The Iron Jarl', desc: 'Defeat the Iron Jarl.', goal: 1, mode: 'total',
-    track: (s) => (s.bossKilled ? 1 : 0), needs: { quest: 'meetJarl' },
+    track: (s) => (s.bossKilled ? 1 : 0),
     reward: { text: 'The grove is safe' },
     owlGive: 'Defeat the Jarl, and the grove is safe. For now.',
     owlDone: '',
   },
 ];
 
-export const DISCOVERIES: Record<DiscoveryId, { name: string; icon: string; text: string }> = {
-  burrow: { name: 'The Old Burrow', icon: '🦔', text: 'Hedgehogs once lived under the tree. They can be called back.' },
-  warmStone: { name: 'Warm Stone', icon: '◈', text: 'A stone still warm from an old hearth.' },
-  woodcutterMap: { name: 'Woodcutter\'s Map', icon: '🗺', text: 'A road marked north, into a marsh drawn with snowflakes.' },
+export const AMBER: Record<AmberKind, { name: string; color: string; text: string; discoverAt: number }> = {
+  gold: { name: 'Sunburst', color: '#f2b632', text: 'Golden amber: a burst of sunlight that hurts everything around your light.', discoverAt: 1 },
+  green: { name: 'Root Grip', color: '#6dbb5a', text: 'Green amber: roots burst up and hold everything around your light for 4 seconds.', discoverAt: 3 },
+  white: { name: 'Owl\'s Screech', color: '#e8eef2', text: 'White amber: Uggla\'s screech. Every enemy on the map runs away for a moment.', discoverAt: 6 },
 };
+export const AMBER_MAX = 3;

@@ -5,7 +5,7 @@ import { Battle, WORLD, dist } from '../src/sim/battle';
 import { CHAPTERS } from '../src/data/chapters';
 import { SKILLS } from '../src/data/skills';
 import {
-  applyRound, buySkill, compileConfig, currentQuest, level, newProfile, shopItems, skillState, type Profile,
+  applyRound, buySkill, compileConfig, currentQuest, level, newProfile, skillState, type Profile,
 } from '../src/meta/profile';
 
 const players = Number(process.argv[2] ?? 8);
@@ -17,14 +17,11 @@ function spend(p: Profile) {
     const opts = SKILLS.filter((s) => skillState(p, s) === 'available').sort((a, b) => a.cost(level(p, a.id) + 1) - b.cost(level(p, b.id) + 1));
     if (!opts.length || !buySkill(p, opts[0].id)) break;
   }
-  const buys: Record<string, number> = {};
-  let left = p.offerings;
-  for (const it of shopItems(p)) while ((buys[it.id] ?? 0) < it.max && left >= it.cost) { buys[it.id] = (buys[it.id] ?? 0) + 1; left -= it.cost; }
-  return buys;
 }
 
 function play(p: Profile, seed: number) {
-  const b = new Battle(ch, compileConfig(p, spend(p)), seed);
+  spend(p);
+  const b = new Battle(ch, compileConfig(p), { seed, digsSoFar: p.digsTotal, amberKnown: p.amberKnown });
   let think = 0;
   while (!b.outcome && b.time < 400) {
     think -= 1 / 30;
@@ -33,13 +30,16 @@ function play(p: Profile, seed: number) {
       const threat = [...b.enemies].filter((e) => !e.fleeing)
         .sort((a, c) => dist(a.x, a.y, WORLD.cx, WORLD.cy) - dist(c.x, c.y, WORLD.cx, WORLD.cy))[0];
       const dig = b.digs.find((s) => s.state === 'open');
-      if (dig && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 200 || currentQuest(p)?.id === 'dig1')) b.setTarget(dig.x, dig.y);
+      const near = b.enemies.filter((e) => !e.fleeing && dist(e.x, e.y, b.light.x, b.light.y) < 140).length;
+      if (b.amber.length && (near >= 6 || (b.boss && b.boss.state === 'stuck'))) b.castAmber(0);
+      if (b.boss && b.boss.state === 'stuck') b.setTarget(b.boss.x, b.boss.y);
+      else if (dig && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 200 || currentQuest(p)?.id === 'dig1')) b.setTarget(dig.x, dig.y);
       else if (threat) b.setTarget(threat.x + (Math.random() - 0.5) * 80 * (1 - skill), threat.y + (Math.random() - 0.5) * 80 * (1 - skill));
     }
     b.update(1 / 30);
     b.events.length = 0;
   }
-  return applyRound(p, b.stats, b.outcome === 'win');
+  return applyRound(p, b.stats, b.outcome === 'win', b.amber);
 }
 
 const totals: number[] = [];
@@ -50,7 +50,7 @@ for (let i = 0; i < players; i++) {
   for (; r < 40; r++) {
     const s = play(p, 77 * i + r);
     times.push(s.won ? 'WIN' : `${Math.round(s.stats.time)}s`);
-    if (i === 0) console.log(`r${r + 1} ${s.won ? 'WIN' : Math.round(s.stats.time) + 's'} rings+${s.rings} off ${s.offerings} quest ${s.questDone?.id ?? '-'} kills ${JSON.stringify(s.stats.kills)} skills ${Object.entries(p.skills).map(([k, v]) => k + v).join(' ')}`);
+    if (i === 0) console.log(`r${r + 1} ${s.won ? 'WIN' : Math.round(s.stats.time) + 's'} rings+${s.rings} amber ${p.amber.join(',')} quest ${s.questDone?.id ?? '-'} kills ${JSON.stringify(s.stats.kills)} skills ${Object.entries(p.skills).map(([k, v]) => k + v).join(' ')}`);
     if (s.won) break;
   }
   totals.push(r + 1);

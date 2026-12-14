@@ -1,21 +1,28 @@
-// DOM screens: title, the owl's speech, battle HUD, round results and the grove between rounds.
-// Only what the player has unlocked is shown.
+// DOM screens: title, Uggla's speech, battle HUD, round results, and the grove with the
+// skill tree. Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
-import { SKILLS, type SkillDef } from '../data/skills';
+import { SKILLS, skillById, type SkillDef } from '../data/skills';
+import { AMBER } from '../data/quests';
+import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
 import { sfx } from '../render/sfx';
 import {
-  affordableSkills, buySkill, currentQuest, level, markSeen, saveProfile, seen, shopItems, skillState, visibleSkills,
-  type Profile, type RoundSummary,
+  buySkill, currentQuest, level, markSeen, saveProfile, seen, skillState, visibleSkills, type Profile, type RoundSummary,
 } from '../meta/profile';
 import type { Battle } from '../sim/battle';
 
 const root = () => document.getElementById('ui')!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const OWL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(owlSvg(160));
+const OWL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(owlSvg(240));
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const ENEMY_PLURAL: Record<string, [string, string]> = {
+  woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarls'],
+};
+const SOURCE: Record<string, string> = { light: 'your light', sunburn: 'sunburn', hedgehog: 'hedgehogs', bee: 'bees', thorns: 'thorn bark', amber: 'amber' };
+const TREE_H = 760; // full height of the skill tree drawing (width 360); only the grown part is shown
 
-type Tab = 'skills' | 'supplies' | 'journey';
+type Tab = 'growth' | 'journey';
 
 export interface Handlers {
   begin: () => void;
@@ -25,13 +32,15 @@ export interface Handlers {
   retreat: () => void;
   toggleSound: () => void;
   onSkill: () => void;
+  cast: (index: number) => void;
 }
 
 export class UI {
-  tab: Tab = 'skills';
-  buys: Record<string, number> = {};
+  tab: Tab = 'growth';
+  selected: string | null = null;
   private hudEls: Record<string, HTMLElement> = {};
   private hudT = 0;
+  private amberKey = '';
 
   constructor(private p: () => Profile, private h: Handlers) {}
 
@@ -46,27 +55,26 @@ export class UI {
     on('new', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
   }
 
-  /** Uggla speaks. Tap to go to the next line. */
+  /** Uggla speaks. A tap anywhere shows the next line. */
   owl(lines: string[], done: () => void) {
     lines = lines.filter(Boolean);
     if (!lines.length) { done(); return; }
     let i = 0;
     root().querySelector('.owl')?.remove();
-    root().insertAdjacentHTML('beforeend', `<div class="owl veiled"><img src="${OWL}" alt=""><div class="bubble">
-      <div class="who">Uggla</div><p></p><div class="next"></div></div></div>`);
+    root().insertAdjacentHTML('beforeend', `<div class="owl"><div class="owl-row"><img src="${OWL}" alt=""><div class="bubble">
+      <div class="who">Uggla</div><p></p></div></div><div class="next">Tap anywhere to continue</div></div>`);
     const el = root().querySelector<HTMLElement>('.owl')!;
+    const img = el.querySelector('img')!;
     const show = () => {
       el.querySelector('p')!.textContent = lines[i];
-      el.querySelector('.next')!.textContent = i < lines.length - 1 ? 'tap ›' : 'tap to continue ›';
+      el.querySelector('.next')!.textContent = `Tap anywhere to continue${lines.length > 1 ? `  ·  ${i + 1}/${lines.length}` : ''}`;
+      img.classList.remove('talk'); void img.offsetWidth; img.classList.add('talk');
     };
     show();
-    el.addEventListener('click', () => {
-      sfx.click();
-      if (++i < lines.length) show(); else { el.remove(); done(); }
-    });
+    el.addEventListener('click', () => { sfx.click(); if (++i < lines.length) show(); else { el.remove(); done(); } });
   }
 
-  /** A short owl remark during battle that does not stop play. */
+  /** A short remark during battle that does not stop play. */
   say(text: string) {
     root().querySelector('.say')?.remove();
     root().insertAdjacentHTML('beforeend', `<div class="say"><img src="${OWL}" alt=""><span>${esc(text)}</span></div>`);
@@ -83,23 +91,36 @@ export class UI {
         <div class="clock"><span data-h="time">0:00</span>${p.bestTime > 0 ? `<small>best ${clock(p.bestTime)}</small>` : ''}</div>
         <button class="pause" data-a="pause" aria-label="Pause">II</button>
       </div>
+      <div class="sunrow"><svg viewBox="0 0 200 40" class="sunarc"><path d="M6 36 Q100 -18 194 36" stroke="#fff6d6" stroke-width="2" fill="none" stroke-dasharray="3 5" opacity="0.8"/>
+        <text x="194" y="38" font-size="12" text-anchor="middle">⚔</text><circle data-h="sun" r="7" fill="#ffd54a" stroke="#5a3d22" stroke-width="1.5" cx="6" cy="36"/></svg></div>
       <div class="bossbar" data-h="boss"><b>The Iron Jarl</b><div class="health"><i data-h="bosshp"></i></div></div>
-    </div>`;
+    </div><div class="amberbar" data-h="amber"></div>`;
     root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
     on('pause', () => this.pauseMenu());
+    this.amberKey = '-';
   }
 
   updateHud(b: Battle) {
     const now = performance.now();
     if (now - this.hudT < 80 || !this.hudEls.hp) return;
     this.hudT = now;
+    const e = this.hudEls;
     const f = Math.max(0, b.tree.hp / b.tree.max);
-    this.hudEls.hp.className = 'health' + (f < 0.35 ? ' low' : '');
-    (this.hudEls.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
-    this.hudEls.time.textContent = clock(b.time);
-    if (b.boss) {
-      this.hudEls.boss.classList.add('on');
-      this.hudEls.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`;
+    e.hp.className = 'health' + (f < 0.35 ? ' low' : '');
+    (e.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
+    e.time.textContent = clock(b.time);
+    const t = Math.min(1, b.time / b.chapter.bossAt);
+    e.sun.setAttribute('cx', String(6 + 188 * t));
+    e.sun.setAttribute('cy', String(36 - 108 * t * (1 - t)));
+    e.sun.setAttribute('fill', t > 0.7 ? '#ff8a4a' : '#ffd54a');
+    if (b.boss) { e.boss.classList.add('on'); e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
+    const key = b.amber.join(',');
+    if (key !== this.amberKey) {
+      this.amberKey = key;
+      e.amber.innerHTML = b.amber.map((k, i) => `<button class="amber ${k}" data-cast="${i}"><span>${AMBER[k].name}</span></button>`).join('');
+      e.amber.querySelectorAll<HTMLElement>('[data-cast]').forEach((el) => el.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation(); this.h.cast(Number(el.dataset.cast));
+      }));
     }
   }
 
@@ -121,126 +142,149 @@ export class UI {
   }
   pausedHook: ((on: boolean) => void) | null = null;
 
-  // ── After a round ──
-  results(sum: RoundSummary, onDone: () => void) {
+  // ── After a round: what happened ──
+  results(sum: RoundSummary, canAgain: boolean, onTree: () => void, onAgain: () => void) {
     const p = this.p(), s = sum.stats;
-    const q = sum.questDone;
-    const active = currentQuest(p);
+    const kills = Object.entries(s.kills).filter(([, n]) => n > 0)
+      .map(([id, n]) => plural(n, ENEMY_PLURAL[id]?.[0] ?? id, ENEMY_PLURAL[id]?.[1] ?? id)).join(', ') || 'nobody';
+    const by = Object.entries(s.killsBy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SOURCE[k] ?? k} ${n}`).join(' · ');
+    const dmg = Object.entries(s.treeDamage).sort((a, b) => b[1] - a[1]);
+    const total = dmg.reduce((n, [, d]) => n + d, 0);
+    const worst = dmg[0] ? `${ENEMY_PLURAL[dmg[0][0]]?.[1] ?? dmg[0][0]} (${Math.round((dmg[0][1] / total) * 100)}% of the damage)` : '';
+    const q = sum.questDone, active = currentQuest(p);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
-    root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card">
+    root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
       <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
-      <h2>${sum.won ? 'The grove is safe!' : `It stood ${Math.floor(s.time)} seconds`}</h2>
-      <div class="sub">${sum.won ? 'The Iron Jarl runs north.' : sum.newBest ? 'Longer than ever before!' : `Your best: ${Math.floor(p.bestTime)} seconds`}</div>
-      <div class="gains">
-        <div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>
-        ${p.offeringsUnlocked ? `<div class="gain"><b>❀ ${sum.offerings}</b><span>offerings for next round</span></div>` : ''}
+      <h2>${sum.won ? 'The grove is safe!' : `It stood ${clock(s.time)}`}</h2>
+      <div class="sub">${sum.won ? 'The Iron Jarl runs north.' : sum.newBest ? 'Longer than ever before!' : `Your best: ${clock(p.bestTime)}`}</div>
+      <div class="stats">
+        <div><span>Driven off</span><b>${esc(kills)}</b></div>
+        ${by ? `<div><span>By</span><b>${esc(by)}</b></div>` : ''}
+        ${worst && !sum.won ? `<div><span>Hurt most by</span><b>${esc(worst)}</b></div>` : ''}
+        ${s.amberFound.length ? `<div><span>Dug up</span><b>${s.amberFound.map((k) => AMBER[k].name).join(', ')}</b></div>` : ''}
       </div>
-      ${q ? `<div class="qline done"><b>Task done: ${esc(q.name)}</b><br>${esc(q.reward.text)}</div>`
+      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div></div>
+      ${q ? `<div class="qline done"><b>Task done: ${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
-      <button class="btn" data-a="ok">Continue</button></div></div>`);
-    on('ok', () => { sfx.click(); onDone(); });
+      <div class="btns">${canAgain ? '<button class="btn ghost" data-a="again">Again</button>' : ''}<button class="btn" data-a="tree">${sum.won ? 'Continue' : 'To the tree'}</button></div>
+    </div></div>`);
+    on('tree', () => { sfx.click(); onTree(); });
+    on('again', () => { sfx.click(); onAgain(); });
   }
 
-  // ── The grove between rounds ──
-  tabs(): Tab[] {
-    const p = this.p(), t: Tab[] = ['skills'];
-    if (p.offeringsUnlocked) t.push('supplies');
-    if (p.rounds >= 4) t.push('journey');
-    return t;
-  }
-
+  // ── The grove ──
   grove() {
     const p = this.p();
-    const tabs = this.tabs();
-    if (!tabs.includes(this.tab)) this.tab = 'skills';
+    const tabs: Tab[] = p.rounds >= 4 ? ['growth', 'journey'] : ['growth'];
+    if (!tabs.includes(this.tab)) this.tab = 'growth';
     const quest = currentQuest(p);
-    const names: Record<Tab, string> = { skills: 'Growth', supplies: 'Offerings', journey: 'Journey' };
-    const newSkills = visibleSkills(p).some((s) => !seen(p, 'skill:' + s.id));
-    const newItems = shopItems(p).some((i) => !seen(p, 'item:' + i.id));
     root().innerHTML = `
       <div class="top"><div class="chip">◉ ${Math.floor(p.rings)} <small>rings</small></div>
-        ${p.offeringsUnlocked ? `<div class="chip">❀ ${p.offerings - this.spent()} <small>offerings</small></div>` : ''}</div>
+        ${p.amber.length ? `<div class="chip">${p.amber.map((k) => `<i class="dot ${k}"></i>`).join('')}<small>amber</small></div>` : ''}</div>
       <div class="sheet">
-        ${tabs.length > 1 ? `<div class="tabs">${tabs.map((t) => `<button class="${t === this.tab ? 'on' : ''}" data-tab="${t}">${names[t]}${
-          (t === 'skills' && newSkills && this.tab !== 'skills') || (t === 'supplies' && newItems && this.tab !== 'supplies') ? '<span class="new"></span>' : ''}</button>`).join('')}</div>` : ''}
-        <div class="body">
-          ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
-          ${this.tab === 'skills' ? this.skillsBody() : this.tab === 'supplies' ? this.suppliesBody() : this.journeyBody()}
-        </div>
+        ${tabs.length > 1 ? `<div class="tabs">${tabs.map((t) => `<button class="${t === this.tab ? 'on' : ''}" data-tab="${t}">${t === 'growth' ? 'Growth' : 'Journey'}</button>`).join('')}</div>` : ''}
+        ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
+        <div class="body">${this.tab === 'growth' ? this.treeBody() : this.journeyBody()}</div>
+        ${this.tab === 'growth' ? `<div class="detail">${this.detail()}</div>` : ''}
         <div class="foot"><button class="btn" data-a="start">Defend the tree</button></div>
       </div>`;
     root().querySelectorAll<HTMLElement>('[data-tab]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.tab = el.dataset.tab as Tab; this.grove(); }));
-    root().querySelectorAll<HTMLElement>('[data-skill]').forEach((el) => el.addEventListener('click', () => {
-      if (buySkill(p, el.dataset.skill!)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.grove(); }
-    }));
-    root().querySelectorAll<HTMLElement>('[data-add]').forEach((el) => el.addEventListener('click', () => { this.buys[el.dataset.add!] = (this.buys[el.dataset.add!] ?? 0) + 1; sfx.buy(); this.grove(); }));
-    root().querySelectorAll<HTMLElement>('[data-sub]').forEach((el) => el.addEventListener('click', () => { this.buys[el.dataset.sub!] = Math.max(0, (this.buys[el.dataset.sub!] ?? 0) - 1); sfx.click(); this.grove(); }));
+    root().querySelectorAll<HTMLElement>('[data-bud]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.selected = el.dataset.bud!; this.refreshTree(); }));
+    this.bindDetail();
     on('start', () => { sfx.click(); this.h.start(); });
     on('sound', () => { this.h.toggleSound(); this.grove(); });
     on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
-    // What is on screen now has been seen.
-    if (this.tab === 'skills') visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
-    if (this.tab === 'supplies') shopItems(p).forEach((i) => markSeen(p, 'item:' + i.id));
+    visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
     saveProfile(p);
   }
 
-  private skillsBody() {
+  private refreshTree() {
+    const body = root().querySelector('.body'), det = root().querySelector('.detail');
+    if (!body || !det) return;
+    const scroll = body.scrollTop;
+    body.innerHTML = this.treeBody();
+    det.innerHTML = this.detail();
+    body.scrollTop = scroll;
+    root().querySelectorAll<HTMLElement>('[data-bud]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.selected = el.dataset.bud!; this.refreshTree(); }));
+    this.bindDetail();
+    const top = root().querySelector('.top .chip');
+    if (top) top.innerHTML = `◉ ${Math.floor(this.p().rings)} <small>rings</small>`;
+  }
+
+  private bindDetail() {
+    on('buy', () => {
+      const p = this.p();
+      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refreshTree(); }
+    });
+  }
+
+  /** The skill tree, drawn as a tree: Light up left, Friends up right, Roots underground. */
+  private treeBody() {
     const p = this.p();
-    const vis = visibleSkills(p);
-    const card = (s: SkillDef, depth: number) => {
-      const st = skillState(p, s), l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= p.rings;
-      const pips = s.maxLevel > 1 ? `<span class="pips">${Array.from({ length: s.maxLevel }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</span>` : '';
-      const isNew = !seen(p, 'skill:' + s.id) ? '<span class="newtag">NEW</span>' : '';
-      return `<div class="skill ${depth ? 'child' : ''} ${st} ${can ? 'can' : ''}" style="${depth ? `margin-left:${22 * depth}px` : ''}"><div class="ic">${s.icon}</div>
-        <div class="tx"><b>${esc(s.name)}</b>${pips}${isNew}<small>${esc(s.desc)}</small></div>
-        ${st === 'owned' ? '<button class="buy" disabled>✓</button>' : `<button class="buy" data-skill="${s.id}" ${can ? '' : 'disabled'}>◉ ${cost}</button>`}</div>`;
+    const vis = new Set(visibleSkills(p).map((s) => s.id));
+    // closed buds: skills that will grow from something you can already see
+    const closed = SKILLS.filter((s) => !vis.has(s.id) && s.parent && vis.has(s.parent.skill));
+    // Only draw the part of the tree that has grown so far: it gets taller as you learn.
+    const ys = [...SKILLS.filter((s) => vis.has(s.id)), ...closed].map((s) => s.pos[1]);
+    const minY = Math.min(420, ...ys) - 48, maxY = Math.max(500, ...ys) + 40, H = maxY - minY;
+    const X = (x: number) => (x / 360) * 100, Y = (y: number) => ((y - minY) / H) * 100;
+    const TRUNK_TOP: [number, number] = [180, 420], TRUNK_BASE: [number, number] = [180, 480];
+    const from = (s: SkillDef): [number, number] => s.parent ? skillById(s.parent.skill).pos : s.branch === 'roots' ? TRUNK_BASE : TRUNK_TOP;
+    const branch = (a: [number, number], b: [number, number], w: number, col: string) => {
+      const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) - 10;
+      return `<path d="M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
     };
-    // Draw the tree: each skill, then the skills that grew from it, indented.
-    const out: string[] = [];
-    const walk = (s: SkillDef, depth: number) => {
-      out.push(card(s, depth));
-      for (const c of vis.filter((x) => x.parent?.skill === s.id)) walk(c, depth + 1);
-    };
-    for (const s of vis.filter((x) => !x.parent)) walk(s, 0);
-    const hint = p.rounds <= 2 ? '<div class="hint">Every time the tree falls it grows a new ring. Spend rings to grow stronger. New skills sprout from the ones you learn.</div>' : '';
-    return hint + out.join('');
+    const lines = [...SKILLS.filter((s) => vis.has(s.id)), ...closed].map((s) => {
+      const col = s.branch === 'roots' ? '#6a4c30' : '#7b5a3c';
+      return branch(from(s), s.pos, s.parent ? 6 : 10, col);
+    }).join('');
+    const buds = SKILLS.filter((s) => vis.has(s.id)).map((s) => {
+      const l = level(p, s.id), st = skillState(p, s), cost = s.cost(l + 1);
+      const can = st === 'available' && cost <= p.rings;
+      const cls = [st, can ? 'can' : '', this.selected === s.id ? 'sel' : '', !seen(p, 'skill:' + s.id) ? 'fresh' : ''].join(' ');
+      return `<button class="bud ${cls}" data-bud="${s.id}" style="left:${X(s.pos[0])}%;top:${Y(s.pos[1])}%">
+        <span class="ic">${s.icon}</span>${s.maxLevel > 1 ? `<span class="lv">${l}/${s.maxLevel}</span>` : ''}</button>`;
+    }).join('');
+    const shut = closed.map((s) => `<button class="bud closed" data-bud="${s.id}" style="left:${X(s.pos[0])}%;top:${Y(s.pos[1])}%"></button>`).join('');
+    const hint = p.rounds <= 2 ? '<div class="hint">Every time the tree falls it grows a new ring. Tap a bud to see what it does. New buds grow from the ones you learn.</div>' : '';
+    return `${hint}<div class="tree" style="aspect-ratio:360/${H}">
+      <svg viewBox="0 ${minY} 360 ${H}" preserveAspectRatio="none">
+        <rect x="0" y="480" width="360" height="${TREE_H}" fill="#e9dcbc"/>
+        <path d="M0 480 Q90 470 180 480 T360 480" stroke="#b9a37a" stroke-width="2" fill="none"/>
+        ${lines}
+        <path d="M160 490 Q164 450 166 420 L194 420 Q196 450 200 490 Z" fill="#7b5a3c" stroke="#3a2a1e" stroke-width="2"/>
+        <text x="14" y="${minY + 22}" class="lbl">Light</text><text x="346" y="${minY + 22}" class="lbl" text-anchor="end">Friends</text><text x="14" y="${maxY - 10}" class="lbl">Roots</text>
+      </svg>${shut}${buds}</div>`;
   }
 
-  private spent() { return shopItems(this.p()).reduce((n, i) => n + Math.min(this.buys[i.id] ?? 0, i.max) * i.cost, 0); }
-
-  validBuys() {
-    const p = this.p(); let left = p.offerings;
-    const out: Record<string, number> = {};
-    for (const i of shopItems(p)) {
-      const n = Math.min(this.buys[i.id] ?? 0, i.max, Math.floor(left / i.cost));
-      if (n > 0) { out[i.id] = n; left -= n * i.cost; }
+  private detail() {
+    const p = this.p();
+    if (!this.selected) return '<div class="d-empty">Tap a bud to see what it does.</div>';
+    const s = skillById(this.selected);
+    const st = skillState(p, s);
+    if (st === 'hidden') {
+      const par = skillById(s.parent!.skill);
+      return `<div class="d-empty">A closed bud. It opens when <b>${esc(par.name)}</b> reaches level ${s.parent!.level}.</div>`;
     }
-    return out;
-  }
-
-  private suppliesBody() {
-    const p = this.p(), left = p.offerings - this.spent();
-    return `<div class="hint">The village leaves offerings at the roots. They last until the next round starts, then they spoil.</div>` +
-      shopItems(p).map((i) => {
-        const n = this.buys[i.id] ?? 0;
-        return `<div class="skill"><div class="ic">${i.icon}</div><div class="tx"><b>${esc(i.name)}</b>${!seen(p, 'item:' + i.id) ? '<span class="newtag">NEW</span>' : ''}<small>${esc(i.desc)} · ❀ ${i.cost}</small></div>
-          <div class="stepper"><button data-sub="${i.id}" ${n ? '' : 'disabled'}>−</button><span>${n}</span>
-          <button class="add" data-add="${i.id}" ${n < i.max && left >= i.cost ? '' : 'disabled'}>+</button></div></div>`;
-      }).join('');
+    const l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= p.rings;
+    return `<div class="d-row"><div class="d-ic">${s.icon}</div><div class="d-tx">
+        <b>${esc(s.name)}</b>${s.maxLevel > 1 ? ` <small>level ${l} of ${s.maxLevel}</small>` : ''}
+        ${l > 0 ? `<div class="now">Now: ${esc(s.info(l))}</div>` : ''}
+        ${st !== 'owned' ? `<div class="next">${l > 0 ? 'Next' : 'Learn'}: ${esc(s.info(l + 1))}</div>` : '<div class="next">Fully grown.</div>'}
+      </div>
+      ${st === 'owned' ? '' : `<button class="buy" data-a="buy" ${can ? '' : 'disabled'}>◉ ${cost}</button>`}</div>`;
   }
 
   private journeyBody() {
     const p = this.p();
     return `<div class="hint">The Iron Jarl works for the Winter King. Beyond the grove, winter is waiting.</div>` +
       CHAPTERS.map((c) => {
-        const here = c.id === p.chapter;
-        return `<div class="stop ${here ? '' : 'fog'}"><div class="k">${c.subtitle} · ${c.season}</div><b>${esc(c.name)}</b>
-          <p>${here ? 'Defend the guardian tree from the Iron Jarl.' : esc(c.teaser)}</p></div>`;
+        const here = c.id === p.chapter, won = p.chaptersWon.includes(c.id);
+        return `<div class="stop ${here ? '' : 'fog'}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}</div><b>${esc(c.name)}</b>
+          <p>${here ? `Defend the guardian tree from the ${ENEMIES[c.boss]?.name ?? 'Jarl'}.` : esc(c.teaser)}</p></div>`;
       }).join('') +
       `<div style="text-align:center;margin-top:8px"><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`;
   }
-
-  hasNews() { return affordableSkills(this.p()).length > 0; }
 }
 
 function on(action: string, f: () => void) {
@@ -248,4 +292,3 @@ function on(action: string, f: () => void) {
     if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', f); }
   });
 }
-export { SKILLS };

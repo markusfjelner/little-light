@@ -10,8 +10,8 @@ npm run build    # dist/index.html, one self-contained file
 npm run bot      # headless balance check: how long the tree stands, round by round
 ```
 
-Browser checks (after `npm run build`, needs Chrome): `node tools/flow.mjs` plays the opening
-with real touch input, `node tools/advanced.mjs` loads a mid-chapter save. Screenshots go to `shots/`.
-`node tools/sheet.mjs` (after `npx tsx` writes shots/sheet.html) shows all the art on one page.
+Browser checks (after `npm run build`, needs Chrome), screenshots go to `shots/`:
+`node tools/flow.mjs` plays the opening with real touch input, `node tools/advanced.mjs` loads a
+mid-chapter save and fights the Jarl, `node tools/grove.mjs` shows the skill tree at two stages.
 
 Phaser 4 skills for coding agents ship in `node_modules/phaser/skills/`.

@@ -1,64 +1,55 @@
 import { SKILLS, skillById, type SkillDef } from '../data/skills';
-import { SHOP, SHOP_BASE, type ShopItem } from '../data/shop';
-import { QUESTS, type QuestDef, type RoundStats } from '../data/quests';
+import { QUESTS, AMBER, AMBER_MAX, type QuestDef, type RoundStats } from '../data/quests';
 import { CHAPTERS } from '../data/chapters';
-import type { DiscoveryId, RunConfig } from '../data/types';
+import type { AmberKind, RunConfig } from '../data/types';
 
 export interface Profile {
-  v: 2;
-  rings: number; // growth rings: the permanent currency (XP)
-  offerings: number; // spend before the next round, then they spoil
-  income: number; // extra offerings per round from quests
-  offeringsUnlocked: boolean;
+  v: 3;
+  rings: number; // growth rings: the only currency
   digUnlocked: boolean;
-  discoveries: DiscoveryId[];
+  amber: AmberKind[]; // pieces carried between rounds
+  amberKnown: AmberKind[];
+  digsTotal: number;
   skills: Record<string, number>;
   quests: Record<string, { progress: number; done: boolean }>;
   chapter: string;
   chaptersWon: string[];
   rounds: number;
   bestTime: number;
-  seen: string[]; // story beats and hints already shown
+  seen: string[];
   sound: boolean;
 }
 
 export function newProfile(): Profile {
   return {
-    v: 2, rings: 0, offerings: 0, income: 0, offeringsUnlocked: false, digUnlocked: false,
-    discoveries: [], skills: {}, quests: {}, chapter: 'grove', chaptersWon: [],
-    rounds: 0, bestTime: 0, seen: [], sound: true,
+    v: 3, rings: 0, digUnlocked: false, amber: [], amberKnown: [], digsTotal: 0, skills: {}, quests: {},
+    chapter: 'grove', chaptersWon: [], rounds: 0, bestTime: 0, seen: [], sound: true,
   };
 }
 
-const KEY = 'guardian-tree-save-v2';
+const KEY = 'guardian-tree-save-v3';
 export function loadProfile(): Profile {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return { ...newProfile(), ...JSON.parse(raw) };
-  } catch { /* storage unavailable */ }
+  try { const raw = localStorage.getItem(KEY); if (raw) return { ...newProfile(), ...JSON.parse(raw) }; } catch { /* unavailable */ }
   return newProfile();
 }
 export function saveProfile(p: Profile) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* ignore */ } }
 export function resetProfile() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
 
 export const level = (p: Profile, id: string) => p.skills[id] ?? 0;
-export const seen = (p: Profile, beat: string) => p.seen.includes(beat);
-export const markSeen = (p: Profile, beat: string) => { if (!seen(p, beat)) p.seen.push(beat); };
+export const seen = (p: Profile, k: string) => p.seen.includes(k);
+export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.push(k); };
 
-// ── Skills: the tree reveals new skills as you learn ──
+// ── Skills ──
 export type SkillState = 'hidden' | 'available' | 'owned';
 export function skillState(p: Profile, s: SkillDef): SkillState {
   if (level(p, s.id) >= s.maxLevel) return 'owned';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
-  if (s.revealedBy === 'offerings' && !p.offeringsUnlocked) return 'hidden';
-  if (s.revealedBy && s.revealedBy !== 'offerings' && !p.discoveries.includes(s.revealedBy)) return 'hidden';
   return 'available';
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) !== 'hidden');
-export const affordableSkills = (p: Profile) =>
-  SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= p.rings);
+export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= p.rings);
 
-export function buySkill(p: Profile, id: string): boolean {
+export function buySkill(p: Profile, id: string) {
   const s = skillById(id);
   if (skillState(p, s) !== 'available') return false;
   const c = s.cost(level(p, id) + 1);
@@ -68,43 +59,32 @@ export function buySkill(p: Profile, id: string): boolean {
   return true;
 }
 
-// ── Shop ──
-export function shopItems(p: Profile): ShopItem[] {
-  if (!p.offeringsUnlocked) return [];
-  const ids = new Set(SHOP_BASE);
-  for (const s of SKILLS) if (s.shopItem && level(p, s.id) > 0) ids.add(s.shopItem);
-  return SHOP.filter((i) => ids.has(i.id));
-}
-
-export function offeringsPerRound(p: Profile, timeSurvived: number) {
-  if (!p.offeringsUnlocked) return 0;
-  return 10 + p.income + 4 * level(p, 'friends') + Math.floor(timeSurvived / 15);
-}
-
-// ── Quests: one at a time ──
+// ── Tasks: one at a time ──
 export function currentQuest(p: Profile): QuestDef | undefined {
   if (p.rounds < 1) return undefined;
-  return QUESTS.find((q) => {
-    if (p.quests[q.id]?.done) return false;
-    if (q.needs?.skill && level(p, q.needs.skill) < 1) return false;
-    if (q.needs?.quest && !p.quests[q.needs.quest]?.done) return false;
-    return true;
-  });
+  return QUESTS.find((q) => !p.quests[q.id]?.done);
 }
 
 // ── What a battle needs ──
-export function compileConfig(p: Profile, buys: Record<string, number>): RunConfig {
+export function compileConfig(p: Profile): RunConfig {
   const cfg: RunConfig = {
-    light: { radius: 70, damage: 5, interval: 0.4, speed: 540, burnChance: 0, burnDps: 0, wildfire: false, pulseEvery: 0 },
-    tree: { maxHp: 85, thorns: 0 },
-    hedgehog: { hp: 40, damage: 5, attackInterval: 0.7, speed: 85, guard: 240, thorns: 2, radius: 12, damageType: 'cut', start: 0 },
+    light: { radius: 52, damage: 6, interval: 0.55, speed: 470, sunburnChance: 0, sunburnDps: 0, trail: 0, pull: 0, twin: 0 },
+    tree: { maxHp: 80, thorns: 0, regen: 0, bramble: 0 },
+    hedgehog: { start: 0, hp: 40, damage: 6, interval: 0.7, speed: 85, followLight: false },
     burrow: false,
-    digTime: 2.5,
+    bees: { count: 0, damage: 3, followLight: false },
+    digTime: 2.2,
     digSpots: p.digUnlocked ? 1 : 0,
+    amber: [...p.amber],
   };
   for (const s of SKILLS) { const l = level(p, s.id); if (l > 0) s.apply(cfg, l); }
-  for (const item of shopItems(p)) { const n = buys[item.id] ?? 0; if (n > 0) item.apply(cfg, n); }
   return cfg;
+}
+
+/** Which kind of amber the next dig gives. New kinds appear as you dig more. */
+export function amberFor(digNumber: number, known: AmberKind[], rand: () => number): AmberKind {
+  for (const k of Object.keys(AMBER) as AmberKind[]) if (!known.includes(k) && digNumber >= AMBER[k].discoverAt) return k;
+  return known[Math.floor(rand() * known.length)] ?? 'gold';
 }
 
 // ── After a round ──
@@ -112,24 +92,21 @@ export interface RoundSummary {
   won: boolean;
   stats: RoundStats;
   rings: number;
-  offerings: number;
   newBest: boolean;
   questDone?: QuestDef;
-  discoveries: DiscoveryId[];
+  newAmber: AmberKind[];
   chapterWon: boolean;
 }
 
-export function applyRound(p: Profile, s: RoundStats, won: boolean): RoundSummary {
-  const sum: RoundSummary = { won, stats: s, rings: s.rings, offerings: 0, newBest: false, discoveries: [], chapterWon: false };
-  const q = currentQuest(p); // the quest that was active during this round
+export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
+  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, newAmber: [], chapterWon: false };
+  const q = currentQuest(p);
   p.rounds++;
   if (s.time > p.bestTime + 0.5 && p.rounds > 1) sum.newBest = true;
   p.bestTime = Math.max(p.bestTime, s.time);
-
-  for (let i = 0; i < s.digs; i++) {
-    if (!p.discoveries.includes('burrow')) { p.discoveries.push('burrow'); sum.discoveries.push('burrow'); }
-    else sum.rings += 10;
-  }
+  p.digsTotal += s.digs;
+  for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
+  p.amber = amberLeft.slice(0, AMBER_MAX);
 
   if (q) {
     const st = (p.quests[q.id] ??= { progress: 0, done: false });
@@ -138,19 +115,12 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean): RoundSummar
     if (st.progress >= q.goal) {
       st.done = true;
       sum.questDone = q;
-      const r = q.reward;
-      if (r.unlock === 'offerings') p.offeringsUnlocked = true;
-      if (r.unlock === 'dig') p.digUnlocked = true;
-      if (r.income) p.income += r.income;
-      if (r.rings) sum.rings += r.rings;
-      if (r.skill) p.skills[r.skill] = Math.min(skillById(r.skill).maxLevel, level(p, r.skill) + 1);
+      if (q.reward.unlock === 'dig') p.digUnlocked = true;
+      sum.rings += q.reward.rings ?? 0;
     }
   }
-
-  if (won && !p.chaptersWon.includes(p.chapter)) { p.chaptersWon.push(p.chapter); sum.chapterWon = true; }
+  if (won && !p.chaptersWon.includes(p.chapter)) { p.chaptersWon.push(p.chapter); sum.chapterWon = true; sum.rings += 150; }
   p.rings += sum.rings;
-  sum.offerings = offeringsPerRound(p, s.time);
-  p.offerings = sum.offerings; // last round's leftovers spoil
   return sum;
 }
 

@@ -5,6 +5,7 @@ import { UI } from './ui/ui';
 import { Battle } from './sim/battle';
 import { setSound, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
+import { AMBER } from './data/quests';
 import {
   applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen,
   type Profile,
@@ -21,39 +22,37 @@ new Phaser.Game({
 });
 
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(profile, 'hive') > 0 });
 
 const ui = new UI(() => profile, {
   begin,
-  newGame: () => { resetProfile(); profile = newProfile(); setSound(true); ui.buys = {}; begin(); },
+  newGame: () => { resetProfile(); profile = newProfile(); setSound(true); begin(); },
   start: startRound,
   resume: () => (scene.paused = false),
   retreat: () => scene.battle?.retreat(),
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
-  onSkill: () => scene.showGrove(level(profile, 'burrow') > 0),
+  onSkill: () => scene.showGrove(groveLook(), false),
+  cast: (i) => scene.battle?.castAmber(i),
 });
 ui.pausedHook = (on) => (scene.paused = on);
 
 function begin() {
   unlockAudio();
-  if (profile.rounds === 0) {
-    ui.clear();
-    ui.owl(STORY.intro, startRound); // the first round starts straight away: just you and the light
-  } else toGrove();
+  if (profile.rounds === 0) { ui.clear(); ui.owl(STORY.intro, startRound); } // round 1 starts straight away
+  else toGrove();
 }
 
 function toGrove() {
-  scene.showGrove(level(profile, 'burrow') > 0);
+  scene.showGrove(groveLook());
   ui.grove();
 }
 
 function startRound() {
   unlockAudio();
-  const buys = ui.validBuys();
-  const cfg = compileConfig(profile, buys);
-  ui.buys = { ...buys }; // same supplies pre-selected next time
-  profile.offerings = 0; // spent or spoiled
+  const b = new Battle(currentChapter(profile), compileConfig(profile), { digsSoFar: profile.digsTotal, amberKnown: profile.amberKnown });
+  profile.amber = []; // carried into the battle; what is left comes back afterwards
   saveProfile(profile);
-  scene.startBattle(new Battle(currentChapter(profile), cfg, Date.now()));
+  scene.startBattle(b);
   ui.hud();
 }
 
@@ -62,25 +61,30 @@ scene.onFirst = (enemy) => {
   const line = enemy === 'hound' ? STORY.houndsFirst : enemy === 'foreman' ? STORY.foremanFirst : '';
   if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line); }
 };
-scene.onBoss = (k) => ui.say(k === 'spawn' ? STORY.jarlArrives : 'He runs! Hoo-hoo!');
-scene.onDig = () => ui.say('You found something! Look closer after the round.');
+scene.onBoss = (k) => ui.say(k === 'spawn' ? STORY.jarlArrives : k === 'horn' ? STORY.horn : 'He runs! Hoo-hoo!');
+scene.onDig = (kind, isNew) => {
+  if (!kind) ui.say('Your pockets are full of amber. The moss gives you rings instead.');
+  else if (isNew && !profile.amberKnown.length) ui.say(STORY.amberFirst);
+  else if (isNew) ui.say(`${STORY.amberNew} ${AMBER[kind].text}`);
+  else ui.say(`${AMBER[kind].name} amber!`);
+};
 
 scene.onEnd = (b) => {
-  const sum = applyRound(profile, b.stats, b.outcome === 'win');
+  const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber);
+  // What Uggla needs to say. If it is only small talk, "Again" can skip it.
+  const important: string[] = [];
+  if (sum.won) important.push(...STORY.win);
+  else if (profile.rounds === 1) important.push(...STORY.afterFirst);
+  if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
+  const next = currentQuest(profile);
+  if (next && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); important.push(next.owlGive); }
   saveProfile(profile);
-  ui.results(sum, () => {
-    const lines: string[] = [];
-    if (sum.won) lines.push(...STORY.win);
-    else if (profile.rounds === 1) lines.push(...STORY.afterFirst);
-    else lines.push(sum.newBest ? pick(STORY.better) : pick(STORY.loss));
-    if (sum.questDone?.owlDone) lines.push(sum.questDone.owlDone);
-    const next = currentQuest(profile);
-    if (next && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); lines.push(next.owlGive); }
-    saveProfile(profile);
-    scene.showGrove(level(profile, 'burrow') > 0, false); // the stump stays while Uggla talks
+  const talk = important.length ? important : [sum.newBest ? pick(STORY.better) : pick(STORY.loss)];
+  ui.results(sum, important.length === 0, () => {
+    scene.showGrove(groveLook(), false); // the stump stays while Uggla talks
     ui.grove();
-    ui.owl(lines, () => { scene.regrowTree(); ui.grove(); });
-  });
+    ui.owl(talk, () => { scene.regrowTree(); ui.grove(); });
+  }, startRound);
 };
 
 document.addEventListener('visibilitychange', () => {
@@ -89,7 +93,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pointerdown', unlockAudio, { once: true });
 
 scene.whenReady().then(() => {
-  scene.showGrove(level(profile, 'burrow') > 0);
+  scene.showGrove(groveLook());
   ui.title(profile.rounds > 0);
 });
 

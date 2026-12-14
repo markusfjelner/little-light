@@ -1,14 +1,14 @@
-export type DamageType = 'light' | 'cut' | 'crush';
+export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
 export type EnemyClass = 'common' | 'swarm' | 'armored';
-export type UnitId = 'hedgehog';
-export type BuildingId = 'burrow';
-export type DiscoveryId = 'burrow' | 'warmStone' | 'woodcutterMap';
+export type UnitKind = 'hedgehog' | 'bee';
+export type AmberKind = 'gold' | 'green' | 'white';
 
 /** How much each kind of damage hurts each kind of enemy. */
 export const DAMAGE_MATRIX: Record<DamageType, Record<EnemyClass, number>> = {
-  light: { common: 1.0, swarm: 1.3, armored: 0.6 },
-  cut: { common: 1.0, swarm: 1.2, armored: 0.4 },
+  light: { common: 1.0, swarm: 1.0, armored: 0.5 },
+  cut: { common: 1.0, swarm: 1.0, armored: 0.45 },
   crush: { common: 1.0, swarm: 0.8, armored: 1.8 },
+  sting: { common: 0.8, swarm: 1.6, armored: 0.3 },
 };
 
 export interface EnemyDef {
@@ -20,30 +20,20 @@ export interface EnemyDef {
   radius: number;
   damage: number;
   attackInterval: number;
-  rings: number; // growth rings (XP) when defeated
-  vsHedgehog: number; // damage multiplier against hedgehogs (axes are bad news, teeth are not)
+  rings: number; // growth rings when driven off
+  vsHedgehog: number; // damage multiplier against hedgehogs
+  skittish?: boolean; // jumps out of the light
   boss?: boolean;
 }
 
-export interface UnitStats {
-  hp: number;
-  damage: number;
-  attackInterval: number;
-  speed: number;
-  guard: number;
-  thorns: number; // damage dealt back to anything that bites it
-  radius: number;
-  damageType: DamageType;
-}
-
-/** A stream of enemies: from `from` seconds, `perSecond` (growing by `growth` each second). */
+/** A stream of enemies from `from` seconds, `perSecond` growing by `growth` each second. */
 export interface SpawnStream {
   enemy: string;
   from: number;
   perSecond: number;
   growth: number;
   max: number;
-  pack?: number; // arrive in groups of this size
+  pack?: number; // arrive in loose groups of this size, split over two directions
 }
 
 export interface ChapterDef {
@@ -56,19 +46,24 @@ export interface ChapterDef {
   teaser: string;
   boss: string;
   bossAt: number;
-  openers: number[]; // the first single enemies (seconds)
+  openers: number[];
   streams: SpawnStream[];
-  newCurrency?: string;
-  newAlly?: string;
-  mapRule?: string;
-  bossTrick?: string;
+  horn: { every: number; group: string[] }; // what the boss calls in with his horn
 }
 
 export interface RunConfig {
-  light: { radius: number; damage: number; interval: number; speed: number; burnChance: number; burnDps: number; wildfire: boolean; pulseEvery: number };
-  tree: { maxHp: number; thorns: number };
-  hedgehog: UnitStats & { start: number };
+  light: {
+    radius: number; damage: number; interval: number; speed: number;
+    sunburnChance: number; sunburnDps: number;
+    trail: number; // seconds a trail patch keeps shining (0 = no trail)
+    pull: number; // how hard enemies are drawn into the light (0 = none)
+    twin: number; // size of the second little light, as a share of the first (0 = none)
+  };
+  tree: { maxHp: number; thorns: number; regen: number; bramble: number };
+  hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number; followLight: boolean };
   burrow: boolean;
+  bees: { count: number; damage: number; followLight: boolean };
   digTime: number;
   digSpots: number;
+  amber: AmberKind[]; // pieces carried into the round
 }

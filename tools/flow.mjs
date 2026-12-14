@@ -13,7 +13,7 @@ await page.waitForTimeout(2500);
 await shot('a1-title');
 await page.tap('[data-a="go"]'); await page.waitForTimeout(500);
 await shot('a2-owl');
-for (let i = 0; i < 4; i++) { await page.tap('.owl .bubble'); await page.waitForTimeout(250); }
+for (let i = 0; i < 4; i++) { await page.tap('.owl'); await page.waitForTimeout(250); }
 await page.waitForFunction(() => !window.__game.scene.cameras.main.zoomEffect.isRunning, null, { timeout: 30000 });
 const cdp = await ctx.newCDPSession(page);
 const box = await page.locator('canvas').boundingBox();
@@ -29,11 +29,13 @@ for (let i = 0; i < 40; i++) {
   if (i === 12) await shot('a3-battle');
 }
 await touch('touchEnd');
-await page.waitForSelector('.card [data-a="ok"]', { timeout: 120000 });
+await page.waitForSelector('.card [data-a="tree"]', { timeout: 120000 });
 await shot('a4-result');
-await page.tap('[data-a="ok"]'); await page.waitForTimeout(800);
+await page.tap('[data-a="tree"]'); await page.waitForTimeout(800);
 await shot('a5-owl-after');
-while (await page.$('.owl')) { await page.tap('.owl .bubble'); await page.waitForTimeout(200); }
+while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(200); }
+await page.waitForTimeout(1200);
+await page.tap('[data-bud="roots"]'); await page.waitForTimeout(200);
 await page.waitForTimeout(900);
 await shot('a6-grove');
 console.log(JSON.stringify(await page.evaluate(() => { const p = window.__game.profile; return { rounds: p.rounds, rings: p.rings, best: p.bestTime }; })));
