@@ -18,7 +18,7 @@ const scene = new GameScene();
 new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#2f5a3f',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  render: { antialias: true }, scene: [scene],
+  render: { antialias: true }, input: { activePointers: 3 }, scene: [scene],
 });
 
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -31,8 +31,10 @@ const ui = new UI(() => profile, {
   resume: () => (scene.paused = false),
   retreat: () => scene.battle?.retreat(),
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
-  onSkill: () => scene.showGrove(groveLook(), false),
+  onSkill: () => scene.setLook(groveLook()),
   cast: (i) => scene.battle?.castAmber(i),
+  showBuds: (v) => scene.setBuds(v),
+  focus: (y) => scene.focusGrove(y),
 });
 ui.pausedHook = (on) => (scene.paused = on);
 
@@ -57,6 +59,7 @@ function startRound() {
 }
 
 scene.onHud = (b) => ui.updateHud(b);
+scene.onBud = (id) => ui.select(id);
 scene.onFirst = (enemy) => {
   const line = enemy === 'hound' ? STORY.houndsFirst : enemy === 'foreman' ? STORY.foremanFirst : '';
   if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line); }

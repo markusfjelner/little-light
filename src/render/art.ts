@@ -241,11 +241,18 @@ function horn(): Art {
   `);
 }
 
+function hand(): Art {
+  return art('hand', 48, 60, `
+    <path d="M18 30 V8 Q18 3 22.5 3 Q27 3 27 8 V24 Q28 20 32 21 Q36 22 35.5 27 Q37 24 41 25.5 Q44 27 43 32 L42 44 Q41 54 32 57 L22 57 Q14 55 10 46 L5 36 Q3 31 7.5 30 Q11 29 13.5 33 L18 39 Z" fill="#fffaf0" ${sw}/>
+    <path d="M27 24 V33 M35.5 27 V34" stroke="#3a2a1e" stroke-width="1.4" stroke-linecap="round"/>
+  `);
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
-    bee(0), bee(1), hive(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
+    bee(0), bee(1), hive(), hand(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }

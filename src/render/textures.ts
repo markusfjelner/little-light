@@ -61,6 +61,38 @@ export function makeTextures(scene: Phaser.Scene) {
       c.fillStyle = '#d6d1c2'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.2, s * 0.45, s * 0.25, 0, 0, Math.PI * 2); c.fill();
     }
   });
+  // A cross-section of the soil under the tree, shown between rounds for the root buds.
+  make(scene, 'soil', 560, 400, (c) => {
+    const r = seeded(17), W = 560, H = 400;
+    c.save();
+    c.beginPath(); c.moveTo(0, 26);
+    for (let x = 0; x <= W; x += 20) c.lineTo(x, 18 + Math.sin(x / 37) * 7 + r() * 4);
+    c.lineTo(W, H - 40); c.quadraticCurveTo(W, H, W - 40, H); c.lineTo(40, H); c.quadraticCurveTo(0, H, 0, H - 40); c.closePath();
+    c.clip();
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#9a7650'); g.addColorStop(0.35, '#80603f'); g.addColorStop(1, '#5e4429');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4; i++) { c.fillStyle = `rgba(0,0,0,${0.05 + i * 0.02})`; c.fillRect(0, 90 + i * 80, W, 3); }
+    for (let i = 0; i < 70; i++) {
+      const x = r() * W, y = 40 + r() * (H - 50), sz = 3 + r() * 8;
+      c.fillStyle = r() < 0.5 ? '#a89a86' : '#6e5a44';
+      c.beginPath(); c.ellipse(x, y, sz, sz * 0.7, r() * 3, 0, Math.PI * 2); c.fill();
+    }
+    // roots
+    c.strokeStyle = '#5a3d22'; c.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (0.12 + 0.76 * (i / 8)), len = 160 + r() * 140;
+      c.lineWidth = 12 - Math.abs(i - 4) * 1.5;
+      c.beginPath(); c.moveTo(W / 2, 0);
+      c.quadraticCurveTo(W / 2 + Math.cos(a) * len * 0.4, Math.sin(a) * len * 0.5, W / 2 + Math.cos(a) * len, Math.sin(a) * len);
+      c.stroke();
+    }
+    c.restore();
+    c.strokeStyle = '#3a2a1e'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, 26);
+    for (let x = 0; x <= W; x += 20) c.lineTo(x, 18 + Math.sin(x / 37) * 7);
+    c.stroke();
+  });
   // The light: a soft disc and a ring, drawn as circles and squashed by the scene.
   make(scene, 'lightDisc', 256, 256, (c) => {
     const g = c.createRadialGradient(128, 128, 0, 128, 128, 128);

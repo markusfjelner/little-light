@@ -2,12 +2,14 @@
 // skill tree. Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
 import { SKILLS, skillById, type SkillDef } from '../data/skills';
+import { LOGS } from '../data/logs';
+import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
 import { sfx } from '../render/sfx';
 import {
-  buySkill, currentQuest, level, markSeen, saveProfile, seen, skillState, visibleSkills, type Profile, type RoundSummary,
+  buySkill, compileConfig, configAt, currentQuest, level, markSeen, saveProfile, seen, skillState, visibleSkills, type Profile, type RoundSummary,
 } from '../meta/profile';
 import type { Battle } from '../sim/battle';
 
@@ -20,9 +22,7 @@ const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarls'],
 };
 const SOURCE: Record<string, string> = { light: 'your light', sunburn: 'sunburn', hedgehog: 'hedgehogs', bee: 'bees', thorns: 'thorn bark', amber: 'amber' };
-const TREE_H = 760; // full height of the skill tree drawing (width 360); only the grown part is shown
 
-type Tab = 'growth' | 'journey';
 
 export interface Handlers {
   begin: () => void;
@@ -33,10 +33,11 @@ export interface Handlers {
   toggleSound: () => void;
   onSkill: () => void;
   cast: (index: number) => void;
+  showBuds: (views: BudView[]) => void;
+  focus: (y: number) => void;
 }
 
 export class UI {
-  tab: Tab = 'growth';
   selected: string | null = null;
   private hudEls: Record<string, HTMLElement> = {};
   private hudT = 0;
@@ -62,12 +63,11 @@ export class UI {
     let i = 0;
     root().querySelector('.owl')?.remove();
     root().insertAdjacentHTML('beforeend', `<div class="owl"><div class="owl-row"><img src="${OWL}" alt=""><div class="bubble">
-      <div class="who">Uggla</div><p></p></div></div><div class="next">Tap anywhere to continue</div></div>`);
+      <div class="who">Uggla</div><p></p><span class="more">▾</span></div></div></div>`);
     const el = root().querySelector<HTMLElement>('.owl')!;
     const img = el.querySelector('img')!;
     const show = () => {
       el.querySelector('p')!.textContent = lines[i];
-      el.querySelector('.next')!.textContent = `Tap anywhere to continue${lines.length > 1 ? `  ·  ${i + 1}/${lines.length}` : ''}`;
       img.classList.remove('talk'); void img.offsetWidth; img.classList.add('talk');
     };
     show();
@@ -94,9 +94,14 @@ export class UI {
       <div class="sunrow"><svg viewBox="0 0 200 40" class="sunarc"><path d="M6 36 Q100 -18 194 36" stroke="#fff6d6" stroke-width="2" fill="none" stroke-dasharray="3 5" opacity="0.8"/>
         <text x="194" y="38" font-size="12" text-anchor="middle">⚔</text><circle data-h="sun" r="7" fill="#ffd54a" stroke="#5a3d22" stroke-width="1.5" cx="6" cy="36"/></svg></div>
       <div class="bossbar" data-h="boss"><b>The Iron Jarl</b><div class="health"><i data-h="bosshp"></i></div></div>
-    </div><div class="amberbar" data-h="amber"></div>`;
+    </div><div class="amberbar">${[0, 1, 2].map((i) => `<button class="amber empty" data-cast="${i}"><span></span></button>`).join('')}</div>`;
     root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
     on('pause', () => this.pauseMenu());
+    // Amber buttons stay in place (never re-created mid-touch), so touches are never lost.
+    root().querySelectorAll<HTMLElement>('[data-cast]').forEach((el) => el.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!el.classList.contains('empty')) this.h.cast(Number(el.dataset.cast));
+    }));
     this.amberKey = '-';
   }
 
@@ -117,10 +122,11 @@ export class UI {
     const key = b.amber.join(',');
     if (key !== this.amberKey) {
       this.amberKey = key;
-      e.amber.innerHTML = b.amber.map((k, i) => `<button class="amber ${k}" data-cast="${i}"><span>${AMBER[k].name}</span></button>`).join('');
-      e.amber.querySelectorAll<HTMLElement>('[data-cast]').forEach((el) => el.addEventListener('pointerdown', (ev) => {
-        ev.stopPropagation(); this.h.cast(Number(el.dataset.cast));
-      }));
+      root().querySelectorAll<HTMLElement>('[data-cast]').forEach((el, i) => {
+        const k = b.amber[i];
+        el.className = 'amber ' + (k ?? 'empty');
+        el.querySelector('span')!.textContent = k ? AMBER[k].name : '';
+      });
     }
   }
 
@@ -150,7 +156,7 @@ export class UI {
     const by = Object.entries(s.killsBy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SOURCE[k] ?? k} ${n}`).join(' · ');
     const dmg = Object.entries(s.treeDamage).sort((a, b) => b[1] - a[1]);
     const total = dmg.reduce((n, [, d]) => n + d, 0);
-    const worst = dmg[0] ? `${ENEMY_PLURAL[dmg[0][0]]?.[1] ?? dmg[0][0]} (${Math.round((dmg[0][1] / total) * 100)}% of the damage)` : '';
+    const worst = dmg.length > 1 ? `${ENEMY_PLURAL[dmg[0][0]]?.[1] ?? dmg[0][0]} (${Math.round((dmg[0][1] / total) * 100)}%)` : '';
     const q = sum.questDone, active = currentQuest(p);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
     root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
@@ -159,11 +165,12 @@ export class UI {
       <div class="sub">${sum.won ? 'The Iron Jarl runs north.' : sum.newBest ? 'Longer than ever before!' : `Your best: ${clock(p.bestTime)}`}</div>
       <div class="stats">
         <div><span>Driven off</span><b>${esc(kills)}</b></div>
-        ${by ? `<div><span>By</span><b>${esc(by)}</b></div>` : ''}
+        ${Object.keys(s.killsBy).length > 1 ? `<div><span>By</span><b>${esc(by)}</b></div>` : ''}
         ${worst && !sum.won ? `<div><span>Hurt most by</span><b>${esc(worst)}</b></div>` : ''}
         ${s.amberFound.length ? `<div><span>Dug up</span><b>${s.amberFound.map((k) => AMBER[k].name).join(', ')}</b></div>` : ''}
       </div>
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div></div>
+      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count} driven off</b> — +${l.rings} rings${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
       ${q ? `<div class="qline done"><b>Task done: ${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
       <div class="btns">${canAgain ? '<button class="btn ghost" data-a="again">Again</button>' : ''}<button class="btn" data-a="tree">${sum.won ? 'Continue' : 'To the tree'}</button></div>
@@ -172,118 +179,121 @@ export class UI {
     on('again', () => { sfx.click(); onAgain(); });
   }
 
-  // ── The grove ──
+  // ── The grove: the tree itself is the skill tree ──
   grove() {
     const p = this.p();
-    const tabs: Tab[] = p.rounds >= 4 ? ['growth', 'journey'] : ['growth'];
-    if (!tabs.includes(this.tab)) this.tab = 'growth';
     const quest = currentQuest(p);
     root().innerHTML = `
-      <div class="top"><div class="chip">◉ ${Math.floor(p.rings)} <small>rings</small></div>
-        ${p.amber.length ? `<div class="chip">${p.amber.map((k) => `<i class="dot ${k}"></i>`).join('')}<small>amber</small></div>` : ''}</div>
+      <div class="top"><div class="chip">◉ <span data-rings>${Math.floor(p.rings)}</span></div>
+        ${p.amber.length ? `<div class="chip">${p.amber.map((k) => `<i class="dot ${k}"></i>`).join('')}</div>` : ''}
+        <span class="spacer"></span>
+        ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Hunting log">📖</button>' : ''}
+        ${p.rounds >= 4 ? '<button class="iconbtn" data-a="journey" aria-label="Journey">🗺</button>' : ''}</div>
       <div class="sheet">
-        ${tabs.length > 1 ? `<div class="tabs">${tabs.map((t) => `<button class="${t === this.tab ? 'on' : ''}" data-tab="${t}">${t === 'growth' ? 'Growth' : 'Journey'}</button>`).join('')}</div>` : ''}
         ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
-        <div class="body">${this.tab === 'growth' ? this.treeBody() : this.journeyBody()}</div>
-        ${this.tab === 'growth' ? `<div class="detail">${this.detail()}</div>` : ''}
+        <div class="detail">${this.detail()}</div>
         <div class="foot"><button class="btn" data-a="start">Defend the tree</button></div>
       </div>`;
-    root().querySelectorAll<HTMLElement>('[data-tab]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.tab = el.dataset.tab as Tab; this.grove(); }));
-    root().querySelectorAll<HTMLElement>('[data-bud]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.selected = el.dataset.bud!; this.refreshTree(); }));
-    this.bindDetail();
     on('start', () => { sfx.click(); this.h.start(); });
-    on('sound', () => { this.h.toggleSound(); this.grove(); });
-    on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
+    on('log', () => { sfx.click(); this.logModal(); });
+    on('journey', () => { sfx.click(); this.journeyModal(); });
+    this.bindDetail();
+    this.h.showBuds(this.budViews());
     visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
     saveProfile(p);
   }
 
-  private refreshTree() {
-    const body = root().querySelector('.body'), det = root().querySelector('.detail');
-    if (!body || !det) return;
-    const scroll = body.scrollTop;
-    body.innerHTML = this.treeBody();
-    det.innerHTML = this.detail();
-    body.scrollTop = scroll;
-    root().querySelectorAll<HTMLElement>('[data-bud]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.selected = el.dataset.bud!; this.refreshTree(); }));
+  select(id: string) {
+    sfx.click();
+    this.selected = this.selected === id ? null : id;
+    this.refresh();
+    if (this.selected) this.h.focus(skillById(id).spot[1]);
+  }
+
+  private refresh() {
+    const det = root().querySelector('.detail');
+    if (det) det.innerHTML = this.detail();
+    const rings = root().querySelector('[data-rings]');
+    if (rings) rings.textContent = String(Math.floor(this.p().rings));
     this.bindDetail();
-    const top = root().querySelector('.top .chip');
-    if (top) top.innerHTML = `◉ ${Math.floor(this.p().rings)} <small>rings</small>`;
+    this.h.showBuds(this.budViews());
   }
 
   private bindDetail() {
     on('buy', () => {
       const p = this.p();
-      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refreshTree(); }
+      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refresh(); }
     });
   }
 
-  /** The skill tree, drawn as a tree: Light up left, Friends up right, Roots underground. */
-  private treeBody() {
+  budViews(): BudView[] {
     const p = this.p();
-    const vis = new Set(visibleSkills(p).map((s) => s.id));
-    // closed buds: skills that will grow from something you can already see
-    const closed = SKILLS.filter((s) => !vis.has(s.id) && s.parent && vis.has(s.parent.skill));
-    // Only draw the part of the tree that has grown so far: it gets taller as you learn.
-    const ys = [...SKILLS.filter((s) => vis.has(s.id)), ...closed].map((s) => s.pos[1]);
-    const minY = Math.min(420, ...ys) - 48, maxY = Math.max(500, ...ys) + 40, H = maxY - minY;
-    const X = (x: number) => (x / 360) * 100, Y = (y: number) => ((y - minY) / H) * 100;
-    const TRUNK_TOP: [number, number] = [180, 420], TRUNK_BASE: [number, number] = [180, 480];
-    const from = (s: SkillDef): [number, number] => s.parent ? skillById(s.parent.skill).pos : s.branch === 'roots' ? TRUNK_BASE : TRUNK_TOP;
-    const branch = (a: [number, number], b: [number, number], w: number, col: string) => {
-      const mx = (a[0] + b[0]) / 2, my = Math.max(a[1], b[1]) - 10;
-      return `<path d="M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
-    };
-    const lines = [...SKILLS.filter((s) => vis.has(s.id)), ...closed].map((s) => {
-      const col = s.branch === 'roots' ? '#6a4c30' : '#7b5a3c';
-      return branch(from(s), s.pos, s.parent ? 6 : 10, col);
-    }).join('');
-    const buds = SKILLS.filter((s) => vis.has(s.id)).map((s) => {
-      const l = level(p, s.id), st = skillState(p, s), cost = s.cost(l + 1);
-      const can = st === 'available' && cost <= p.rings;
-      const cls = [st, can ? 'can' : '', this.selected === s.id ? 'sel' : '', !seen(p, 'skill:' + s.id) ? 'fresh' : ''].join(' ');
-      return `<button class="bud ${cls}" data-bud="${s.id}" style="left:${X(s.pos[0])}%;top:${Y(s.pos[1])}%">
-        <span class="ic">${s.icon}</span>${s.maxLevel > 1 ? `<span class="lv">${l}/${s.maxLevel}</span>` : ''}</button>`;
-    }).join('');
-    const shut = closed.map((s) => `<button class="bud closed" data-bud="${s.id}" style="left:${X(s.pos[0])}%;top:${Y(s.pos[1])}%"></button>`).join('');
-    const hint = p.rounds <= 2 ? '<div class="hint">Every time the tree falls it grows a new ring. Tap a bud to see what it does. New buds grow from the ones you learn.</div>' : '';
-    return `${hint}<div class="tree" style="aspect-ratio:360/${H}">
-      <svg viewBox="0 ${minY} 360 ${H}" preserveAspectRatio="none">
-        <rect x="0" y="480" width="360" height="${TREE_H}" fill="#e9dcbc"/>
-        <path d="M0 480 Q90 470 180 480 T360 480" stroke="#b9a37a" stroke-width="2" fill="none"/>
-        ${lines}
-        <path d="M160 490 Q164 450 166 420 L194 420 Q196 450 200 490 Z" fill="#7b5a3c" stroke="#3a2a1e" stroke-width="2"/>
-        <text x="14" y="${minY + 22}" class="lbl">Light</text><text x="346" y="${minY + 22}" class="lbl" text-anchor="end">Friends</text><text x="14" y="${maxY - 10}" class="lbl">Roots</text>
-      </svg>${shut}${buds}</div>`;
+    const shown = (id: string) => { const st = skillState(p, skillById(id)); return st === 'available' || st === 'owned'; };
+    const views: BudView[] = [];
+    for (const s of SKILLS) {
+      const st = skillState(p, s);
+      const parentShown = !s.parent || shown(s.parent.skill);
+      if (st === 'hidden' && !(s.parent && parentShown)) continue;
+      const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : [360, 628];
+      const closed = st === 'hidden' || st === 'gated';
+      const l = level(p, s.id);
+      views.push({
+        id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: s.maxLevel, from,
+        state: closed ? 'closed' : st === 'owned' ? 'owned' : s.cost(l + 1) <= p.rings ? 'can' : 'available',
+        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id),
+      });
+    }
+    return views;
   }
 
+  /** The card for the tapped bud: what it does, and its numbers before → after. */
   private detail() {
     const p = this.p();
-    if (!this.selected) return '<div class="d-empty">Tap a bud to see what it does.</div>';
+    if (!this.selected) return '';
     const s = skillById(this.selected);
     const st = skillState(p, s);
-    if (st === 'hidden') {
-      const par = skillById(s.parent!.skill);
-      return `<div class="d-empty">A closed bud. It opens when <b>${esc(par.name)}</b> reaches level ${s.parent!.level}.</div>`;
+    if (st === 'hidden' || st === 'gated') {
+      const why = st === 'hidden'
+        ? `Opens when ${esc(skillById(s.parent!.skill).name)} reaches level ${s.parent!.level}.`
+        : `Opens after driving off ${s.gate!.count} ${esc(ENEMY_PLURAL[s.gate!.enemy]?.[1] ?? s.gate!.enemy)} (${Math.min(s.gate!.count, p.log[s.gate!.enemy] ?? 0)} so far).`;
+      return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
     const l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= p.rings;
+    const now = s.show(l > 0 ? compileConfig(p) : configAt(p, s.id, 0));
+    const next = st === 'owned' ? null : s.show(configAt(p, s.id, l + 1));
+    const rows = now.map(([label, v], i) => `<div class="d-stat"><span>${esc(label)}</span><b>${esc(v)}${next ? ` <i>→</i> <em>${esc(next[i][1])}</em>` : ''}</b></div>`).join('');
     return `<div class="d-row"><div class="d-ic">${s.icon}</div><div class="d-tx">
-        <b>${esc(s.name)}</b>${s.maxLevel > 1 ? ` <small>level ${l} of ${s.maxLevel}</small>` : ''}
-        ${l > 0 ? `<div class="now">Now: ${esc(s.info(l))}</div>` : ''}
-        ${st !== 'owned' ? `<div class="next">${l > 0 ? 'Next' : 'Learn'}: ${esc(s.info(l + 1))}</div>` : '<div class="next">Fully grown.</div>'}
-      </div>
+        <b>${esc(s.name)}</b>${s.maxLevel > 1 ? ` <small>${l}/${s.maxLevel}</small>` : ''}
+        <div class="d-desc">${esc(s.desc)}</div>${rows}</div>
       ${st === 'owned' ? '' : `<button class="buy" data-a="buy" ${can ? '' : 'disabled'}>◉ ${cost}</button>`}</div>`;
   }
 
-  private journeyBody() {
+  private modal(title: string, body: string) {
+    root().insertAdjacentHTML('beforeend', `<div class="veil" data-modal><div class="card modal"><h2>${esc(title)}</h2>${body}
+      <button class="btn" data-a="close">Close</button></div></div>`);
+    on('close', () => root().querySelector('[data-modal]')?.remove());
+  }
+
+  private logModal() {
     const p = this.p();
-    return `<div class="hint">The Iron Jarl works for the Winter King. Beyond the grove, winter is waiting.</div>` +
-      CHAPTERS.map((c) => {
-        const here = c.id === p.chapter, won = p.chaptersWon.includes(c.id);
-        return `<div class="stop ${here ? '' : 'fog'}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}</div><b>${esc(c.name)}</b>
-          <p>${here ? `Defend the guardian tree from the ${ENEMIES[c.boss]?.name ?? 'Jarl'}.` : esc(c.teaser)}</p></div>`;
-      }).join('') +
-      `<div style="text-align:center;margin-top:8px"><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`;
+    this.modal('Hunting log', LOGS.map((lg) => {
+      const n = p.log[lg.enemy] ?? 0;
+      const next = lg.milestones.find((m) => m.count > n);
+      const opens = next ? SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === next.count).map((k) => k.name) : [];
+      return `<div class="logrow"><div class="logtop"><b>${esc(lg.name)}</b><span>${n}${next ? ` / ${next.count}` : ' ✓'}</span></div>
+        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>+${next.rings} rings${opens.length ? ` · opens ${esc(opens.join(', '))}` : ''}</small>` : ''}</div>`;
+    }).join(''));
+  }
+
+  private journeyModal() {
+    const p = this.p();
+    this.modal('The road north', CHAPTERS.map((c) => {
+      const here = c.id === p.chapter, won = p.chaptersWon.includes(c.id);
+      return `<div class="stop ${here ? '' : 'fog'}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}</div><b>${esc(c.name)}</b>
+        <p>${here ? `Defend the guardian tree from the ${ENEMIES[c.boss]?.name ?? 'Jarl'}.` : esc(c.teaser)}</p></div>`;
+    }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`);
+    on('sound', () => { this.h.toggleSound(); root().querySelector('[data-modal]')?.remove(); this.journeyModal(); });
+    on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
   }
 }
 

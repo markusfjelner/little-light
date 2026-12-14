@@ -13,6 +13,14 @@ const AMBER_TINT: Record<AmberKind, number> = { gold: 0xffc23a, green: 0x7ad15a,
 
 interface Ent { body: Phaser.GameObjects.Image }
 
+/** A skill bud as the grove shows it on the tree. */
+export interface BudView {
+  id: string; icon: string; x: number; y: number; level: number; max: number;
+  state: 'closed' | 'available' | 'can' | 'owned'; selected: boolean; fresh: boolean;
+  from: [number, number]; // where its vine starts
+}
+const GROVE = { zoom: 1.7, top: 712, bottom: 905 };
+
 export class GameScene extends Phaser.Scene {
   battle: Battle | null = null;
   paused = false;
@@ -21,6 +29,7 @@ export class GameScene extends Phaser.Scene {
   onFirst: ((enemy: string) => void) | null = null;
   onBoss: ((kind: 'spawn' | 'beaten' | 'horn') => void) | null = null;
   onDig: ((kind: AmberKind | null, isNew: boolean) => void) | null = null;
+  onBud: ((id: string) => void) | null = null;
 
   private readyP: Promise<void>;
   private resolveReady!: () => void;
@@ -31,7 +40,13 @@ export class GameScene extends Phaser.Scene {
   private hive!: Phaser.GameObjects.Image;
   private burrow!: Phaser.GameObjects.Image;
   private light!: { disc: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; tdisc: Phaser.GameObjects.Image; tring: Phaser.GameObjects.Image };
-  private hint!: Phaser.GameObjects.Text;
+  private hand!: Phaser.GameObjects.Image;
+  private soil!: Phaser.GameObjects.Image;
+  private vines!: Phaser.GameObjects.Graphics;
+  private buds: Phaser.GameObjects.Container[] = [];
+  private budViews: BudView[] = [];
+  private grove = false;
+  private groveDrag: { y: number; scroll: number; moved: boolean } | null = null;
   private sky!: Phaser.GameObjects.Rectangle;
   private bars!: Phaser.GameObjects.Graphics;
   private ground!: Phaser.GameObjects.Graphics;
@@ -42,6 +57,7 @@ export class GameScene extends Phaser.Scene {
   private ents = new Map<number, Ent>();
   private digSprites = new Map<number, Phaser.GameObjects.Image>();
   private dragging = false;
+  private dragPointer = -1; // which finger holds the light (another finger can tap amber)
   private dragOffset = { x: 0, y: 0 };
   private everDragged = false;
   private endTimer = -1;
@@ -81,7 +97,9 @@ export class GameScene extends Phaser.Scene {
       tdisc: this.add.image(0, 0, 'lightDisc').setDepth(-500),
       tring: this.add.image(0, 0, 'lightRing').setDepth(-499),
     };
-    this.hint = this.add.text(0, 0, 'Drag the light', { fontFamily: 'Georgia, serif', fontSize: '30px', color: '#fffbe8', stroke: '#5a3d22', strokeThickness: 6 }).setOrigin(0.5).setDepth(6000);
+    this.hand = this.add.image(0, 0, 'hand').setOrigin(0.35, 0.05).setScale(ART_SCALE * 1.5).setDepth(6000).setVisible(false);
+    this.soil = this.add.image(WORLD.cx, BASE_Y + 8, 'soil').setOrigin(0.5, 0).setDepth(-300).setAlpha(0);
+    this.vines = this.add.graphics().setDepth(BASE_Y + 5);
     this.sky = this.add.rectangle(360, 640, 760, 1320, 0xffffff, 0).setDepth(7000).setScrollFactor(0);
     this.bars = this.add.graphics().setDepth(5500);
     this.ground = this.add.graphics().setDepth(-480);
@@ -100,10 +118,10 @@ export class GameScene extends Phaser.Scene {
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.pointerDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.pointerMove(p));
-    this.input.on('pointerup', () => (this.dragging = false));
-    this.input.on('pointerupoutside', () => (this.dragging = false));
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.pointerUp(p));
+    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => { if (p.id === this.dragPointer) this.dragging = false; this.groveDrag = null; });
     this.showLight(false);
-    this.cameras.main.centerOn(WORLD.cx, 847).setZoom(1.25);
+    this.cameras.main.centerOn(WORLD.cx, GROVE.top).setZoom(GROVE.zoom);
     this.resolveReady();
   }
 
@@ -158,14 +176,82 @@ export class GameScene extends Phaser.Scene {
     this.hive?.setVisible(o.hive);
     this.face?.setTexture('face_happy');
     this.sky?.setFillStyle(0xffffff, 0);
-    this.cameras.main.pan(WORLD.cx, 847, 900, 'Sine.easeInOut', true);
-    this.cameras.main.zoomTo(1.25, 900, 'Sine.easeInOut', true);
+    this.grove = true;
+    this.tweens.add({ targets: this.soil, alpha: 1, duration: 600 });
+    this.cameras.main.pan(WORLD.cx, GROVE.top, 900, 'Sine.easeInOut', true);
+    this.cameras.main.zoomTo(GROVE.zoom, 900, 'Sine.easeInOut', true);
+  }
+
+  /** Burrow and hive appear as soon as they are learned. */
+  setLook(o: { burrow: boolean; hive: boolean }) {
+    if (o.burrow && !this.burrow.visible) { this.burrow.setVisible(true).setScale(0); this.tweens.add({ targets: this.burrow, scale: ART_SCALE, duration: 500, ease: 'Back.easeOut' }); }
+    if (o.hive && !this.hive.visible) { this.hive.setVisible(true).setAlpha(1).setScale(0); this.tweens.add({ targets: this.hive, scale: ART_SCALE * 1.2, duration: 500, ease: 'Back.easeOut' }); }
+  }
+
+  /** Draw the skill buds on the tree. */
+  setBuds(views: BudView[]) {
+    this.budViews = views;
+    for (const b of this.buds) b.destroy();
+    this.buds = [];
+    const v = this.vines; v.clear();
+    if (!this.grove) return;
+    for (const b of views) {
+      v.lineStyle(b.state === 'closed' ? 3 : 5, b.state === 'owned' ? 0xf2c04a : 0xe8f5c8, b.state === 'closed' ? 0.6 : 0.9);
+      const [fx, fy] = b.from, mx = (fx + b.x) / 2, my = Math.max(fy, b.y) - 6;
+      v.beginPath(); v.moveTo(fx, fy);
+      const steps = 12;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps, x = (1 - t) * (1 - t) * fx + 2 * (1 - t) * t * mx + t * t * b.x, y = (1 - t) * (1 - t) * fy + 2 * (1 - t) * t * my + t * t * b.y;
+        v.lineTo(x, y);
+      }
+      v.strokePath();
+    }
+    for (const b of views) {
+      const c = this.add.container(b.x, b.y).setDepth(BASE_Y + 6);
+      const g = this.add.graphics();
+      if (b.state === 'closed') {
+        g.fillStyle(0xa9c48a, 1).lineStyle(2.5, 0x4a6a3a, 1);
+        g.fillEllipse(0, 0, 18, 24).strokeEllipse(0, 0, 18, 24);
+        c.add(g); this.buds.push(c); continue;
+      }
+      const r = b.selected ? 25 : 21;
+      if (b.state === 'can') { g.fillStyle(0xd6f0b0, 0.55).fillCircle(0, 0, r + 8); }
+      if (b.selected) { g.lineStyle(5, 0xf2c04a, 1).strokeCircle(0, 0, r + 5); }
+      g.fillStyle(b.state === 'owned' ? 0xffe9a8 : b.state === 'can' ? 0xeef8de : 0xfbf3df, 1).fillCircle(0, 0, r);
+      g.lineStyle(3, 0x3a2a1e, 1).strokeCircle(0, 0, r);
+      c.add(g);
+      c.add(this.add.text(0, 1, b.icon, { fontSize: `${Math.round(r * 0.95)}px`, color: '#3a2a1e', fontFamily: 'Georgia, serif' }).setOrigin(0.5));
+      if (b.max > 1) {
+        const pip = this.add.graphics();
+        for (let i = 0; i < b.max; i++) {
+          const x = (i - (b.max - 1) / 2) * 8;
+          pip.fillStyle(i < b.level ? 0xf2c04a : 0xfbf3df, 1).fillCircle(x, r + 6, 3.2).lineStyle(1.5, 0x3a2a1e, 1).strokeCircle(x, r + 6, 3.2);
+        }
+        c.add(pip);
+      }
+      if (b.fresh) {
+        const dot = this.add.graphics().fillStyle(0xc0392b, 1).fillCircle(r * 0.75, -r * 0.75, 6).lineStyle(2, 0xfbf3df, 1).strokeCircle(r * 0.75, -r * 0.75, 6);
+        c.add(dot);
+      }
+      if (b.state === 'can') this.tweens.add({ targets: c, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.buds.push(c);
+    }
+  }
+
+  /** Scroll the grove view to a bud (e.g. the roots). */
+  focusGrove(y: number) {
+    const cam = this.cameras.main, v = cam.worldView;
+    if (y > v.y + 50 && y < v.y + v.height * 0.68) return; // already in view above the panel
+    const target = Phaser.Math.Clamp(y + 90, GROVE.top, GROVE.bottom);
+    cam.pan(WORLD.cx, target, 500, 'Sine.easeInOut', true);
   }
 
   startBattle(b: Battle) {
     this.clearBattle();
     this.battle = b;
     this.felled = false; this.regrowTree();
+    this.grove = false; this.setBuds([]);
+    this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     this.paused = false; this.endTimer = -1; this.ended = false; this.acc = 0;
     this.burrow.setVisible(b.cfg.burrow);
     this.hive.setVisible(b.cfg.bees.count > 0);
@@ -188,21 +274,41 @@ export class GameScene extends Phaser.Scene {
 
   private showLight(on: boolean) {
     for (const o of Object.values(this.light)) o.setVisible(on);
-    this.hint.setVisible(on && !this.everDragged);
+    this.hand.setVisible(on && !this.everDragged);
   }
 
   // ── Input: grab the light and drag it ──
   private pointerDown(p: Phaser.Input.Pointer) {
+    if (this.grove && !this.battle) { this.groveDrag = { y: p.y, scroll: this.cameras.main.scrollY, moved: false }; return; }
     const b = this.battle; if (!b || this.paused || b.outcome) return;
     const gx = p.worldX, gy = p.worldY / PERSP;
     if (Math.hypot(gx - b.light.x, gy - b.light.y) <= b.cfg.light.radius + 50) {
-      this.dragging = true; this.everDragged = true; this.hint.setVisible(false);
+      this.dragging = true; this.dragPointer = p.id; this.everDragged = true; this.hand.setVisible(false);
       this.dragOffset = { x: b.light.x - gx, y: b.light.y - gy };
       b.setTarget(b.light.x, b.light.y);
     }
   }
+  private pointerUp(p: Phaser.Input.Pointer) {
+    if (p.id === this.dragPointer) this.dragging = false;
+    const g = this.groveDrag; this.groveDrag = null;
+    if (!g || g.moved || !this.grove) return;
+    let best: BudView | null = null, bd = 34;
+    for (const b of this.budViews) { const d = Math.hypot(b.x - p.worldX, b.y - p.worldY); if (d < bd) { bd = d; best = b; } }
+    if (best) this.onBud?.(best.id);
+  }
+
   private pointerMove(p: Phaser.Input.Pointer) {
-    if (!this.dragging || !this.battle || !p.isDown) return;
+    if (this.groveDrag && p.isDown) {
+      const g = this.groveDrag, dy = p.y - g.y;
+      if (Math.abs(dy) > 8) g.moved = true;
+      if (g.moved) {
+        const cam = this.cameras.main;
+        cam.panEffect.reset();
+        cam.scrollY = Phaser.Math.Clamp(g.scroll - dy / cam.zoom, GROVE.top - cam.height / 2, GROVE.bottom - cam.height / 2);
+      }
+      return;
+    }
+    if (!this.dragging || !this.battle || !p.isDown || p.id !== this.dragPointer) return;
     this.battle.setTarget(p.worldX + this.dragOffset.x, p.worldY / PERSP + this.dragOffset.y);
   }
 
@@ -293,7 +399,10 @@ export class GameScene extends Phaser.Scene {
       const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
       this.fx.flies.emitParticleAt(x + Math.cos(a) * d, y + Math.sin(a) * d * PERSP - 6, 1);
     }
-    this.hint.setPosition(x, y - r * PERSP - 40).setAlpha(0.65 + Math.sin(this.time.now / 250) * 0.35);
+    if (this.hand.visible) {
+      const k = (this.time.now / 1600) % 1, e = k < 0.15 ? 0 : k > 0.75 ? 1 : (k - 0.15) / 0.6;
+      this.hand.setPosition(x + 6 + e * 110, y + 4 - e * 30).setAlpha(k > 0.85 ? (1 - k) / 0.15 : 1);
+    }
   }
 
   private ent(id: number, key: string) {

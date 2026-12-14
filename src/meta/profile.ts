@@ -1,16 +1,18 @@
 import { SKILLS, skillById, type SkillDef } from '../data/skills';
 import { QUESTS, AMBER, AMBER_MAX, type QuestDef, type RoundStats } from '../data/quests';
 import { CHAPTERS } from '../data/chapters';
+import { LOGS } from '../data/logs';
 import type { AmberKind, RunConfig } from '../data/types';
 
 export interface Profile {
-  v: 3;
+  v: 4;
   rings: number; // growth rings: the only currency
   digUnlocked: boolean;
   amber: AmberKind[]; // pieces carried between rounds
   amberKnown: AmberKind[];
   digsTotal: number;
   skills: Record<string, number>;
+  log: Record<string, number>; // enemies driven off, all time
   quests: Record<string, { progress: number; done: boolean }>;
   chapter: string;
   chaptersWon: string[];
@@ -22,12 +24,12 @@ export interface Profile {
 
 export function newProfile(): Profile {
   return {
-    v: 3, rings: 0, digUnlocked: false, amber: [], amberKnown: [], digsTotal: 0, skills: {}, quests: {},
+    v: 4, rings: 0, digUnlocked: false, amber: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
     chapter: 'grove', chaptersWon: [], rounds: 0, bestTime: 0, seen: [], sound: true,
   };
 }
 
-const KEY = 'guardian-tree-save-v3';
+const KEY = 'guardian-tree-save-v4';
 export function loadProfile(): Profile {
   try { const raw = localStorage.getItem(KEY); if (raw) return { ...newProfile(), ...JSON.parse(raw) }; } catch { /* unavailable */ }
   return newProfile();
@@ -40,13 +42,14 @@ export const seen = (p: Profile, k: string) => p.seen.includes(k);
 export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.push(k); };
 
 // ── Skills ──
-export type SkillState = 'hidden' | 'available' | 'owned';
+export type SkillState = 'hidden' | 'gated' | 'available' | 'owned';
 export function skillState(p: Profile, s: SkillDef): SkillState {
   if (level(p, s.id) >= s.maxLevel) return 'owned';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
+  if (s.gate && (p.log[s.gate.enemy] ?? 0) < s.gate.count) return 'gated';
   return 'available';
 }
-export const visibleSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) !== 'hidden');
+export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
 export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= p.rings);
 
 export function buySkill(p: Profile, id: string) {
@@ -63,6 +66,11 @@ export function buySkill(p: Profile, id: string) {
 export function currentQuest(p: Profile): QuestDef | undefined {
   if (p.rounds < 1) return undefined;
   return QUESTS.find((q) => !p.quests[q.id]?.done);
+}
+
+/** The config as it would be with one skill at another level (for "before → after"). */
+export function configAt(p: Profile, id: string, lvl: number): RunConfig {
+  return compileConfig({ ...p, skills: { ...p.skills, [id]: lvl } });
 }
 
 // ── What a battle needs ──
@@ -94,12 +102,13 @@ export interface RoundSummary {
   rings: number;
   newBest: boolean;
   questDone?: QuestDef;
+  logs: { name: string; count: number; rings: number; opens: string[] }[];
   newAmber: AmberKind[];
   chapterWon: boolean;
 }
 
 export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
-  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, newAmber: [], chapterWon: false };
+  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false };
   const q = currentQuest(p);
   p.rounds++;
   if (s.time > p.bestTime + 0.5 && p.rounds > 1) sum.newBest = true;
@@ -107,6 +116,19 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   p.digsTotal += s.digs;
   for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
   p.amber = amberLeft.slice(0, AMBER_MAX);
+
+  // Hunting logs: milestones give rings and can open buds.
+  for (const lg of LOGS) {
+    const before = p.log[lg.enemy] ?? 0, after = before + (s.kills[lg.enemy] ?? 0);
+    p.log[lg.enemy] = after;
+    for (const m of lg.milestones) {
+      if (before < m.count && after >= m.count) {
+        const opens = SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === m.count).map((k) => k.name);
+        sum.logs.push({ name: lg.name, count: m.count, rings: m.rings, opens });
+        sum.rings += m.rings;
+      }
+    }
+  }
 
   if (q) {
     const st = (p.quests[q.id] ??= { progress: 0, done: false });

@@ -35,7 +35,8 @@ await page.tap('[data-a="tree"]'); await page.waitForTimeout(800);
 await shot('a5-owl-after');
 while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(200); }
 await page.waitForTimeout(1200);
-await page.tap('[data-bud="roots"]'); await page.waitForTimeout(200);
+await page.evaluate(() => { const b = window.__game.ui.budViews().find((v) => v.id === 'roots'); window.__game.ui.select(b.id); });
+await page.waitForTimeout(800);
 await page.waitForTimeout(900);
 await shot('a6-grove');
 console.log(JSON.stringify(await page.evaluate(() => { const p = window.__game.profile; return { rounds: p.rounds, rings: p.rings, best: p.bestTime }; })));

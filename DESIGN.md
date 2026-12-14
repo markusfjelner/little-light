@@ -47,6 +47,7 @@ Each chapter: three enemy types plus a boss. More would be noise.
 
 - **Round:** an ambush from the first second (one woodcutter a second, then two at a time, growing).
   How long the tree stands is the measure of progress.
+- **Little text:** the game explains itself through what it shows (a hand demonstrates dragging, a bouncing arrow means "more").
 - **The sky is the clock:** morning, golden afternoon, sunset when the Jarl comes. A small sun moves
   along an arc in the HUD.
 - **The light:** small (52), pulses every 0.55 s. Grab it and drag; it stays where you let go.
@@ -69,13 +70,21 @@ Each chapter: three enemy types plus a boss. More would be noise.
   - Owl's Screech (white): every enemy runs away for 2.5 s.
 - **Camping on the tree** is handled by the light being small: it cannot cover the whole root ring.
 
-## Skill tree
+## Skill tree: the tree itself
 
-Drawn as a tree: **Light** branches up left, **Friends** up right, **Roots** underground. Learning a
-bud opens the buds that grow from it; closed buds show where something will grow. Only the grown
-part of the tree is drawn, so it gets taller as you progress. Every bud shows *Now* and *Next* in
-plain numbers. Percentage buds sit near the trunk; play-changing ones further out (Sun Trail,
-Moth Pull, Little Sister, Bees Love Light, Follow the Light).
+Between rounds the camera rests on the guardian tree, and the buds grow on it: **Light** in the left
+of the crown, **Friends** in the right, **Roots** in a cross-section of the soil below (drag to scroll
+down). Learning a bud opens the buds that grow from it; closed buds show where something will grow.
+Tapping a bud opens a card with its numbers as **before → after** (Damage 6 → 7.5, Tree health
+80 → 108), computed from the real game config, never as percentages.
+
+## Goals
+
+- **Uggla's tasks:** one at a time, teaching the game (dig, amber, hold longer, meet the Jarl).
+- **Hunting logs:** every enemy type counts toward milestones (woodcutters 40/150/400, hounds
+  20/80/200, foremen 5/25/60). Milestones give rings, and some open buds: 40 woodcutters open Thorn
+  Bark, 20 hounds open the Beehive, 5 foremen open Sharp Quills. Still an experiment: the right
+  tasks and rewards will show themselves with play.
 
 ## After a round
 

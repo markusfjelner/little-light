@@ -7,20 +7,16 @@ const errs = [];
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 const save = {
-  v: 3, rings: 160, digUnlocked: true, amber: ['gold', 'green'], amberKnown: ['gold', 'green'], digsTotal: 3,
+  v: 4, rings: 160, log: { woodcutter: 120, hound: 30, foreman: 8 }, digUnlocked: true, amber: ['gold', 'green'], amberKnown: ['gold', 'green'], digsTotal: 3,
   skills: { brighter: 3, quick: 2, wider: 2, swift: 1, sunburn: 1, trail: 1, twin: 1, hedgehogs: 1, family: 1, quills: 1, hive: 1, roots: 3, thorns: 1 },
   quests: { drive12: { progress: 12, done: true }, dig1: { progress: 1, done: true }, stand45: { progress: 45, done: true } },
   chapter: 'grove', chaptersWon: [], rounds: 7, bestTime: 70, seen: ['give:drive12', 'give:dig1', 'give:stand45', 'give:amber3'], sound: false,
 };
 await page.goto('file://' + process.cwd() + '/dist/index.html');
-await page.evaluate((s) => localStorage.setItem('guardian-tree-save-v3', JSON.stringify(s)), save);
+await page.evaluate((s) => localStorage.setItem('guardian-tree-save-v4', JSON.stringify(s)), save);
 await page.reload();
 await page.waitForTimeout(2500);
 await page.tap('[data-a="go"]'); await page.waitForTimeout(1300);
-await page.tap('[data-bud="sunburn"]'); await page.waitForTimeout(200);
-await page.screenshot({ path: 'shots/b1-tree.png' });
-await page.evaluate(() => { document.querySelector('.body').scrollTop = 9999; });
-await page.screenshot({ path: 'shots/b1b-tree-roots.png' });
 await page.tap('[data-a="start"]');
 await page.waitForFunction(() => !window.__game.scene.cameras.main.zoomEffect.isRunning, null, { timeout: 30000 });
 await page.evaluate(() => {

@@ -57,11 +57,11 @@ export const QUESTS: QuestDef[] = [
     owlDone: 'Did you see them run? Every piece of amber holds a different summer. Keep digging: not all of it is golden.',
   },
   {
-    id: 'foremen8', name: 'Iron and bark', desc: 'Drive off 8 armoured foremen.', goal: 8, mode: 'total',
-    track: (s) => s.kills.foreman ?? 0,
+    id: 'stand90', name: 'Into the afternoon', desc: 'Keep the tree standing for 90 seconds.', goal: 90, mode: 'round',
+    track: (s) => s.time,
     reward: { text: '+60 rings', rings: 60 },
-    owlGive: 'The foremen wear iron. Your light barely warms them. Find a way.',
-    owlDone: 'Eight foremen, walking home with dented helmets. Hoo!',
+    owlGive: 'See how the light turns golden in the afternoon? Hold until then.',
+    owlDone: 'The sun is getting low. Somewhere out there, the Jarl is getting impatient.',
   },
   {
     id: 'meetJarl', name: 'Face the Jarl', desc: 'Hold out until the Iron Jarl comes himself.', goal: 1, mode: 'total',

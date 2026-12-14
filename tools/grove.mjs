@@ -1,19 +1,21 @@
-// Screenshots the skill tree at a few stages of growth.
-import { chromium } from 'playwright';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
-const page = await ctx.newPage();
-const base = { v: 3, digUnlocked: true, amber: [], amberKnown: [], digsTotal: 0, quests: { drive12: { progress: 12, done: true } }, chapter: 'grove', chaptersWon: [], bestTime: 40, seen: ['give:drive12', 'give:dig1'], sound: false };
+// Screenshots the tree-as-skill-tree at a few stages of growth.
+import { open, load, settle, tapBud, base } from './helpers.mjs';
+const { browser, page, errs } = await open();
+const seen = ['give:drive12', 'give:dig1', 'give:stand45', 'give:amber3'];
 const stages = {
-  early: { ...base, rings: 30, rounds: 2, skills: { roots: 1 } },
-  mid: { ...base, rings: 160, rounds: 7, skills: { brighter: 3, quick: 2, wider: 2, swift: 1, sunburn: 1, trail: 1, twin: 1, hedgehogs: 1, family: 1, quills: 1, hive: 1, roots: 3, thorns: 1 } },
+  early: { ...base, rings: 30, rounds: 1, skills: {}, seen, select: 'brighter' },
+  mid: { ...base, rings: 160, rounds: 7, digUnlocked: true, log: { woodcutter: 120, hound: 14, foreman: 6 }, quests: { drive12: { progress: 12, done: true }, dig1: { progress: 1, done: true } },
+    skills: { brighter: 3, quick: 2, wider: 2, swift: 1, sunburn: 1, hedgehogs: 1, family: 1, quills: 1, roots: 3, thorns: 1 }, seen, select: 'hive' },
+  late: { ...base, rings: 400, rounds: 12, digUnlocked: true, log: { woodcutter: 300, hound: 90, foreman: 30 },
+    skills: { brighter: 5, quick: 4, wider: 3, swift: 3, sunburn: 2, pull: 1, twin: 1, trail: 1, hedgehogs: 1, family: 2, quills: 2, burrow: 1, hive: 1, swarm: 1, march: 1, roots: 4, thorns: 2, regrow: 1 }, seen, select: 'regrow' },
 };
-await page.goto('file://' + process.cwd() + '/dist/index.html');
 for (const [name, save] of Object.entries(stages)) {
-  await page.evaluate((s) => localStorage.setItem('guardian-tree-save-v3', JSON.stringify(s)), save);
-  await page.reload(); await page.waitForTimeout(2200);
-  await page.tap('[data-a="go"]'); await page.waitForTimeout(1300);
-  await page.tap(name === 'early' ? '[data-bud="brighter"]' : '[data-bud="sunburn"]'); await page.waitForTimeout(200);
+  await load(page, save);
+  await page.tap('[data-a="go"]'); await settle(page); await page.waitForTimeout(300);
+  await tapBud(page, save.select); await page.waitForTimeout(700); await settle(page);
   await page.screenshot({ path: `shots/c-${name}.png` });
 }
+await page.tap('[data-a="log"]'); await page.waitForTimeout(300);
+await page.screenshot({ path: 'shots/c-log.png' });
+console.log(errs.join('\n') || 'no errors');
 await browser.close();
