@@ -1,14 +1,14 @@
 export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
-export type EnemyClass = 'common' | 'swarm' | 'armored';
-export type UnitKind = 'hedgehog' | 'bee';
-export type AmberKind = 'gold' | 'green' | 'white';
+export type EnemyClass = 'common' | 'swarm' | 'armored' | 'helmet' | 'spirit';
+export type UnitKind = 'hedgehog' | 'bee' | 'fox';
+export type AmberKind = 'gold' | 'green' | 'white' | 'blue';
 
 /** How much each kind of damage hurts each kind of enemy. */
 export const DAMAGE_MATRIX: Record<DamageType, Record<EnemyClass, number>> = {
-  light: { common: 1.0, swarm: 1.0, armored: 0.5 },
-  cut: { common: 1.0, swarm: 1.0, armored: 0.45 },
-  crush: { common: 1.0, swarm: 0.8, armored: 1.8 },
-  sting: { common: 0.8, swarm: 1.6, armored: 0.3 },
+  light: { common: 1.0, swarm: 1.0, armored: 0.5, helmet: 0, spirit: 1.5 },
+  cut: { common: 1.0, swarm: 1.0, armored: 0.45, helmet: 1.0, spirit: 0.2 },
+  crush: { common: 1.0, swarm: 0.8, armored: 1.8, helmet: 1.4, spirit: 0.2 },
+  sting: { common: 0.8, swarm: 1.6, armored: 0.3, helmet: 0.7, spirit: 0.1 },
 };
 
 export interface EnemyDef {
@@ -21,8 +21,11 @@ export interface EnemyDef {
   damage: number;
   attackInterval: number;
   rings: number; // growth rings when driven off
-  vsHedgehog: number; // damage multiplier against hedgehogs
+  vsHedgehog: number; // damage multiplier against hedgehogs and foxes
   skittish?: boolean; // jumps out of the light
+  thrower?: number; // stops this far from the tree and throws axes
+  freezes?: boolean; // touching an ally freezes it
+  floats?: boolean; // drawn above the ground
   boss?: boolean;
 }
 
@@ -36,6 +39,11 @@ export interface SpawnStream {
   pack?: number; // arrive in loose groups of this size, split over two directions
 }
 
+export interface BossPlan {
+  every: number; // seconds between calls (horn, wail)
+  waves: string[][]; // what is called in, one list per phase (phase 1, 2, 3)
+}
+
 export interface ChapterDef {
   id: string;
   index: number;
@@ -46,24 +54,31 @@ export interface ChapterDef {
   teaser: string;
   boss: string;
   bossAt: number;
-  openers: number[];
+  openers: string[]; // the first single enemies, one a second
   streams: SpawnStream[];
-  horn: { every: number; group: string[] }; // what the boss calls in with his horn
+  plan: BossPlan;
+  /** Frozen channels: enemies on them slide in much faster. Polylines on the ground plane. */
+  channels?: [number, number][][];
+  fog?: boolean; // enemies far from the tree are hidden unless the light is near
+  /** Later chapters make everything tougher, since the skill tree carries over. */
+  scale?: { hp: number; damage: number; rings: number };
 }
 
 export interface RunConfig {
   light: {
     radius: number; damage: number; interval: number; speed: number;
     sunburnChance: number; sunburnDps: number;
-    trail: number; // seconds a trail patch keeps shining (0 = no trail)
-    pull: number; // how hard enemies are drawn into the light (0 = none)
-    twin: number; // size of the second little light, as a share of the first (0 = none)
+    trail: number; pull: number; twin: number;
+    pierce: number; // how much of the light gets past helmets (0 = none)
+    reveal: number; // how far the light reveals through fog, as a share of its size
   };
-  tree: { maxHp: number; thorns: number; regen: number; bramble: number };
+  tree: { maxHp: number; thorns: number; regen: number; bramble: number; axeGuard: number };
   hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number; followLight: boolean };
   burrow: boolean;
   bees: { count: number; damage: number; followLight: boolean };
+  fox: { count: number; damage: number };
+  warmAllies: boolean; // allies near the light cannot be frozen
   digTime: number;
   digSpots: number;
-  amber: AmberKind[]; // pieces carried into the round
+  amber: AmberKind[];
 }

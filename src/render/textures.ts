@@ -23,9 +23,67 @@ function make(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: 
 }
 function seeded(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; }
 
+/** The Frostmarsh: snow, black ice, frozen channels and reeds. */
+export function makeMarsh(scene: Phaser.Scene, channels: [number, number][][], persp: number) {
+  make(scene, 'ground_frostmarsh', 720, 1280, (c) => {
+    const r = seeded(9), W = 720, H = 1280;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#dfe8ee'); g.addColorStop(0.5, '#eef3f6'); g.addColorStop(1, '#e2eaef');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 80; i++) {
+      const x = r() * W, y = r() * H, rx = 40 + r() * 120;
+      c.fillStyle = r() < 0.5 ? 'rgba(190,210,222,0.35)' : 'rgba(255,255,255,0.5)';
+      c.beginPath(); c.ellipse(x, y, rx, rx * 0.5, 0, 0, Math.PI * 2); c.fill();
+    }
+    // black ice ponds
+    for (let i = 0; i < 9; i++) {
+      const x = r() * W, y = 200 + r() * (H - 300), rx = 40 + r() * 70;
+      c.fillStyle = 'rgba(70,100,120,0.55)'; c.beginPath(); c.ellipse(x, y, rx, rx * 0.45, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2; c.beginPath(); c.ellipse(x - rx * 0.2, y - 4, rx * 0.5, rx * 0.12, 0, 0, Math.PI); c.stroke();
+    }
+    // frozen channels: where the enemies slide in fast
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (const ch of channels) {
+      for (const [w, col] of [[64, 'rgba(60,90,110,0.55)'], [46, 'rgba(150,200,225,0.9)'], [10, 'rgba(255,255,255,0.8)']] as [number, string][]) {
+        c.strokeStyle = col; c.lineWidth = w;
+        c.beginPath(); ch.forEach(([x, y], i) => (i ? c.lineTo(x, y * persp) : c.moveTo(x, y * persp))); c.stroke();
+      }
+    }
+    // the dry clearing where the seed was planted
+    c.fillStyle = 'rgba(214,200,170,0.6)'; c.beginPath(); c.ellipse(360, 700, 200, 130, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(160,170,120,0.5)'; c.beginPath(); c.ellipse(360, 704, 130, 84, 0, 0, Math.PI * 2); c.fill();
+    for (let i = 0; i < 500; i++) {
+      const x = r() * W, y = r() * H;
+      c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(x, y, 1 + r() * 1.5, 0, Math.PI * 2); c.fill();
+    }
+    for (let i = 0; i < 300; i++) {
+      const x = r() * W, y = r() * H;
+      c.strokeStyle = `rgba(${120 + r() * 30},${110 + r() * 30},${70},0.5)`; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y - 6 - r() * 5); c.moveTo(x, y); c.lineTo(x + 2, y - 6 - r() * 5); c.stroke();
+    }
+  });
+}
+
 export function makeTextures(scene: Phaser.Scene) {
+  // Fog at the edges of the map (the Frostmarsh).
+  make(scene, 'fog', 360, 640, (c) => {
+    const g = c.createRadialGradient(180, 330, 120, 180, 330, 420);
+    g.addColorStop(0, 'rgba(236,243,248,0)'); g.addColorStop(0.4, 'rgba(236,243,248,0.7)'); g.addColorStop(1, 'rgba(236,243,248,1)');
+    c.fillStyle = g; c.fillRect(0, 0, 360, 640);
+  });
+  make(scene, 'shadow', 64, 32, (c) => {
+    c.save(); c.scale(1, 0.5);
+    const g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
+    g.addColorStop(0, 'rgba(40,36,24,0.5)'); g.addColorStop(0.65, 'rgba(40,36,24,0.3)'); g.addColorStop(1, 'rgba(40,36,24,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64); c.restore();
+  });
+  make(scene, 'beam', 64, 256, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 256);
+    g.addColorStop(0, 'rgba(255,250,215,0)'); g.addColorStop(0.6, 'rgba(255,240,170,0.6)'); g.addColorStop(1, 'rgba(255,250,220,0.95)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(20, 0); c.lineTo(44, 0); c.lineTo(60, 256); c.lineTo(4, 256); c.closePath(); c.fill();
+  });
   // Meadow seen at an angle: lighter clearing around the tree, grass, flowers, stones.
-  make(scene, 'ground', 720, 1280, (c) => {
+  make(scene, 'ground_grove', 720, 1280, (c) => {
     const r = seeded(5), W = 720, H = 1280;
     const g = c.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#9fb57a'); g.addColorStop(0.5, '#b4c788'); g.addColorStop(1, '#a6bb7e');

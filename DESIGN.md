@@ -103,3 +103,13 @@ say; otherwise **To the tree** shows her lines, then the tree regrows.
 ## Parked for later
 
 Shop or second currency (revisit when the core is fun) · music · left-handed mode · warnings at the edges.
+
+## v5 — Chapter II and the long game
+
+- **Lighting:** time of day grades the whole map (cool morning → noon → golden → sunset); every creature casts a shadow that swings with the sun. The sun arc is gone.
+- **Sunbeams (gold amber):** six beams land on the six densest groups of enemies and burn there for ~2 s.
+- **Results:** two tables — *Your side* (drove off / damage per source) and *The tree* (what hurt it), plus healing.
+- **Bosses in three phases:** health in thirds; each third he staggers (no one-shot through a stuck window). Calls come every plan.every s with bigger waves per phase. Jarl dodges at most every 4 s and sweeps hedgehogs away.
+- **Skills carry over:** each chapter visited adds +2 max levels to skills marked `grows`, and opens a new branch (Winter for the Frostmarsh: warmth, pierce, lantern, axe guard).
+- **Chapter II — the Frostmarsh:** fog (only what's near the tree or the light is visible), frozen channels that speed enemies up, axe-throwers (ranged), helmets (immune to light), frost wisps (only light hurts them; they freeze allies). Fox ally hunts throwers. Blue amber *Frostbite* slows and weakens everything. Boss: the Rime Hag freezes the tree's friends and scatters into crows when lit — only the real one casts a shadow.
+- **Bot balance:** grove 13 rounds (median), frostmarsh 10.

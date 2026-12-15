@@ -11,7 +11,6 @@ const art = (key: string, w: number, h: number, body: string): Art => ({ key, w,
 function woodcutter(f: number): Art {
   const a = f ? 3 : -3;
   return art(`woodcutter${f}`, 48, 64, `
-    <ellipse cx="24" cy="62" rx="12" ry="2.5" fill="#000" opacity="0.18"/>
     <path d="M20 46 L${18 + a} 60" stroke="#4a3a2c" stroke-width="5" stroke-linecap="round"/>
     <path d="M28 46 L${30 - a} 60" stroke="#5a4634" stroke-width="5" stroke-linecap="round"/>
     <path d="M${15 + a} 61 h6 M${27 - a} 61 h6" stroke="#2a1e14" stroke-width="3" stroke-linecap="round"/>
@@ -32,7 +31,6 @@ function woodcutter(f: number): Art {
 function hound(f: number): Art {
   const a = f ? 3 : -3;
   return art(`hound${f}`, 56, 40, `
-    <ellipse cx="28" cy="38" rx="16" ry="2.2" fill="#000" opacity="0.18"/>
     <path d="M18 28 L${16 + a} 37 M24 28 L${25 - a} 37 M34 28 L${33 + a} 37 M40 28 L${41 - a} 37" stroke="#5c4a3a" stroke-width="3.2" stroke-linecap="round"/>
     <path d="M12 22 Q4 14 6 10" stroke="#7a6450" stroke-width="3" fill="none" stroke-linecap="round"/>
     <ellipse cx="27" cy="22" rx="16" ry="8" fill="#8a7258" ${sw}/>
@@ -48,7 +46,6 @@ function hound(f: number): Art {
 function foreman(f: number): Art {
   const a = f ? 2.5 : -2.5;
   return art(`foreman${f}`, 60, 76, `
-    <ellipse cx="30" cy="74" rx="15" ry="3" fill="#000" opacity="0.2"/>
     <path d="M24 56 L${22 + a} 72 M36 56 L${38 - a} 72" stroke="#3d3a38" stroke-width="7" stroke-linecap="round"/>
     <rect x="14" y="30" width="32" height="28" rx="9" fill="#8d959c" ${sw}/>
     <path d="M18 36 h24 M18 44 h24 M18 52 h24" stroke="#6b737a" stroke-width="1.4"/>
@@ -66,7 +63,6 @@ function foreman(f: number): Art {
 function jarl(f: number): Art {
   const a = f ? 3 : -3;
   return art(`ironJarl${f}`, 110, 130, `
-    <ellipse cx="55" cy="127" rx="30" ry="4.5" fill="#000" opacity="0.22"/>
     <path d="M30 50 Q14 90 22 118 L52 118 Z" fill="#8e1f17" ${sw}/>
     <path d="M44 96 L${40 + a} 124 M66 96 L${70 - a} 124" stroke="#2a2826" stroke-width="12" stroke-linecap="round"/>
     <rect x="28" y="50" width="54" height="50" rx="16" fill="#4a4f56" ${sw}/>
@@ -92,7 +88,6 @@ function hedgehog(f: number): Art {
     return `<path d="M${x - 2} ${y} L${x2} ${y2} L${x + 2} ${y + 1}" fill="#5a3e26" ${sw}/>`;
   }).join('');
   return art(`hedgehog${f}`, 44, 36, `
-    <ellipse cx="22" cy="34" rx="13" ry="2.2" fill="#000" opacity="0.18"/>
     <path d="M14 30 L${13 + a} 34 M28 30 L${29 - a} 34" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/>
     ${spikes}
     <path d="M7 28 Q8 12 22 11 Q34 11 37 24 Q38 30 30 31 L12 31 Q7 31 7 28 Z" fill="#7a5636" ${sw}/>
@@ -122,7 +117,6 @@ export const owlSvg = (w = 80) => `<svg xmlns="http://www.w3.org/2000/svg" viewB
 
 function treeTrunk(): Art {
   return art('trunk', 220, 230, `
-    <ellipse cx="110" cy="214" rx="96" ry="16" fill="#000" opacity="0.18"/>
     <path d="M86 40 Q80 120 70 180 Q50 196 18 206 Q60 210 84 200 Q96 214 110 220 Q124 214 136 200 Q160 210 202 206 Q170 196 150 180 Q140 120 134 40 Z" fill="#7b5a3c" ${sw}/>
     <path d="M96 60 Q92 120 86 178 M118 70 Q120 120 124 172 M106 100 Q104 140 106 190" stroke="#5e4329" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     <path d="M90 50 Q88 100 84 150" stroke="#9a7650" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
@@ -248,11 +242,147 @@ function hand(): Art {
   `);
 }
 
+function thrower(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`thrower${f}`, 48, 64, `
+    <path d="M20 46 L${18 + a} 60" stroke="#3e3a44" stroke-width="5" stroke-linecap="round"/>
+    <path d="M28 46 L${30 - a} 60" stroke="#4a4652" stroke-width="5" stroke-linecap="round"/>
+    <rect x="14" y="26" width="20" height="22" rx="7" fill="#3f6f8e" ${sw}/>
+    <path d="M14 33 h20 M14 40 h20" stroke="#2c5068" stroke-width="1.1"/>
+    <path d="M16 28 L32 44" stroke="#8a6238" stroke-width="2.5"/>
+    <g transform="rotate(-30 36 18)"><path d="M33 8 L36 26" stroke="#8a6238" stroke-width="2.4" stroke-linecap="round"/><path d="M32 6 Q40 2 41 10 L36 12 Z" fill="#cfd6dc" ${sw}/></g>
+    <g transform="rotate(25 12 22)"><path d="M12 12 L12 30" stroke="#8a6238" stroke-width="2.4" stroke-linecap="round"/><path d="M8 10 Q4 4 12 4 L12 12 Z" fill="#cfd6dc" ${sw}/></g>
+    <circle cx="24" cy="18" r="8.5" fill="#f0c9a0" ${sw}/>
+    <path d="M15.5 17 Q16 6 24 6 Q32 6 32.5 17 L32.5 19 L15.5 19 Z" fill="#9a3b2e" ${sw}/>
+    <path d="M15.5 19 L32.5 19" stroke="#e8e2d0" stroke-width="3"/>
+    <circle cx="27.5" cy="21" r="1.2" fill="${O}"/>
+  `);
+}
+
+function helmet(f: number): Art {
+  const a = f ? 2.5 : -2.5;
+  return art(`helmet${f}`, 52, 66, `
+    <path d="M21 50 L${19 + a} 64 M31 50 L${33 - a} 64" stroke="#3a3430" stroke-width="6" stroke-linecap="round"/>
+    <rect x="13" y="30" width="26" height="22" rx="8" fill="#6e7d4a" ${sw}/>
+    <path d="M38 38 L48 30" stroke="#6e4e2e" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="49" cy="29" r="4.5" fill="#6b737a" ${sw}/>
+    <circle cx="26" cy="26" r="9" fill="#e8bf98" ${sw}/>
+    <path d="M8 26 Q8 6 26 6 Q44 6 44 26 Z" fill="#8d959c" ${sw}/>
+    <path d="M6 26 H46" stroke="#3a2a1e" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M14 12 Q20 8 26 8" stroke="#dfe4e8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="29" r="1.3" fill="${O}"/>
+  `);
+}
+
+function wisp(f: number): Art {
+  const w = f ? 'M12 30 Q8 40 14 46 Q16 38 20 44 Q22 36 26 44 Q30 38 32 46 Q38 40 34 30' : 'M12 30 Q6 38 12 46 Q16 40 20 46 Q24 38 26 46 Q30 40 34 46 Q40 38 34 30';
+  return art(`wisp${f}`, 46, 50, `
+    <path d="${w} Z" fill="#cfefff" stroke="#5a8aa8" stroke-width="1.4" stroke-linejoin="round" opacity="0.92"/>
+    <circle cx="23" cy="22" r="13" fill="#e8f8ff" stroke="#5a8aa8" stroke-width="1.6" opacity="0.95"/>
+    <ellipse cx="19" cy="21" rx="2.2" ry="3.2" fill="#2e5a78"/><ellipse cx="28" cy="21" rx="2.2" ry="3.2" fill="#2e5a78"/>
+    <path d="M20 28 Q23.5 26 27 28" stroke="#2e5a78" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M10 12 l2 3 M36 10 l-2 3 M23 4 v3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+  `);
+}
+
+function hag(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`rimeHag${f}`, 96, 124, `
+    <path d="M30 40 Q18 80 ${22 + a} 120 L74 120 Q${78 - a} 80 66 40 Z" fill="#dfe9f0" ${sw}/>
+    <path d="M30 40 Q22 80 26 118 M66 40 Q74 80 70 118 M48 44 V118" stroke="#a8c0d0" stroke-width="2" fill="none"/>
+    <path d="M${26 + a} 120 l6 -10 l6 10 l6 -10 l6 10 l6 -10 l6 10 l6 -10 l6 10" stroke="${O}" stroke-width="1.6" fill="#dfe9f0"/>
+    <path d="M66 54 L88 24" stroke="#7a8a9a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M86 26 l4 -12 l4 12 l-4 4 z" fill="#bfe8ff" ${sw}/>
+    <circle cx="48" cy="30" r="15" fill="#c9d8e4" ${sw}/>
+    <path d="M33 30 Q30 50 40 58 Q48 46 56 58 Q66 50 63 30" fill="#f4f8fb" ${sw}/>
+    <path d="M34 18 l3 -14 l4 12 l4 -16 l4 16 l4 -12 l4 14 Z" fill="#bfe8ff" ${sw}/>
+    <ellipse cx="43" cy="30" rx="2.4" ry="3" fill="#2a5a8a"/><ellipse cx="53" cy="30" rx="2.4" ry="3" fill="#2a5a8a"/>
+    <path d="M44 38 Q48 36 52 38" stroke="${O}" stroke-width="1.4" fill="none"/>
+  `);
+}
+
+function crow(f: number): Art {
+  const w = f ? 'M20 18 Q10 4 2 8 Q10 14 14 20 M28 18 Q38 4 46 8 Q38 14 34 20' : 'M20 20 Q8 22 2 30 Q12 26 16 24 M28 20 Q40 22 46 30 Q36 26 32 24';
+  return art(`crow${f}`, 48, 34, `
+    <path d="${w}" fill="#2a2a34" stroke="#2a2a34" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="24" cy="21" rx="10" ry="6.5" fill="#33333f" ${sw}/>
+    <circle cx="34" cy="17" r="5" fill="#33333f" ${sw}/>
+    <path d="M38 16 L45 18 L38 20 Z" fill="#e0a040" ${sw}/>
+    <circle cx="35.5" cy="15.8" r="1.3" fill="#bfe8ff"/>
+  `);
+}
+
+function fox(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`fox${f}`, 60, 40, `
+    <path d="M10 22 Q-2 14 4 6 Q8 16 16 18" fill="#e07a2e" ${sw}/>
+    <path d="M4 6 Q2 2 6 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 28 L${16 + a} 38 M24 28 L${25 - a} 38 M36 28 L${35 + a} 38 M42 28 L${43 - a} 38" stroke="#3a2a1e" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="30" cy="22" rx="16" ry="8" fill="#e07a2e" ${sw}/>
+    <path d="M24 26 Q30 30 38 26" stroke="#fff4e0" stroke-width="3" fill="none"/>
+    <path d="M42 18 Q48 10 56 16 L58 20 Q54 24 48 24 Z" fill="#e07a2e" ${sw}/>
+    <path d="M46 13 L45 5 L50 11 Z M51 12 L53 5 L55 13 Z" fill="#e07a2e" ${sw}/>
+    <path d="M50 22 Q55 23 58 20" stroke="#fff4e0" stroke-width="2" fill="none"/>
+    <circle cx="58" cy="19.5" r="1.4" fill="${O}"/><circle cx="51" cy="16" r="1.2" fill="${O}"/>
+  `);
+}
+
+function pine(v: number): Art {
+  const g = v ? '#3c6a5a' : '#355f52';
+  return art(`pine${v}`, 110, 190, `
+    <ellipse cx="55" cy="184" rx="34" ry="6" fill="#000" opacity="0.15"/>
+    <rect x="49" y="150" width="12" height="34" fill="#6a4c32" ${sw}/>
+    <path d="M55 92 L96 160 L14 160 Z" fill="${g}" ${sw}/>
+    <path d="M55 52 L88 116 L22 116 Z" fill="${g}" ${sw}/>
+    <path d="M55 12 L80 72 L30 72 Z" fill="${g}" ${sw}/>
+    <path d="M55 12 L66 38 Q58 34 55 40 Q50 34 44 38 Z M55 52 L72 84 Q62 78 56 86 Q48 78 38 84 Z M55 92 L78 130 Q66 122 56 132 Q44 122 32 130 Z" fill="#f4f8fb"/>
+    <path d="M14 160 Q30 152 40 160 Q55 150 70 160 Q82 152 96 160" fill="#f4f8fb" ${sw}/>
+  `);
+}
+
+function reeds(): Art {
+  return art('reeds', 60, 60, `
+    <ellipse cx="30" cy="56" rx="24" ry="4" fill="#000" opacity="0.12"/>
+    <path d="M18 56 Q16 30 12 14 M26 56 Q26 26 24 8 M34 56 Q36 30 40 12 M42 56 Q46 36 52 22" stroke="#8a7a4a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="24" cy="14" rx="3" ry="7" fill="#6a4a2a" ${sw}/><ellipse cx="40" cy="16" rx="3" ry="7" fill="#6a4a2a" ${sw}/>
+    <path d="M10 56 Q30 50 50 56" stroke="#f4f8fb" stroke-width="4" fill="none" stroke-linecap="round"/>
+  `);
+}
+
+function snowcap(): Art {
+  return art('snowcap', 300, 250, `
+    <path d="M48 120 Q50 80 80 64 Q96 40 130 22 Q150 10 172 22 Q206 34 220 62 Q252 76 256 116 Q240 96 220 102 Q212 80 196 86 Q180 62 160 74 Q150 56 136 70 Q118 60 104 82 Q86 76 80 98 Q60 96 48 120 Z" fill="#f6fbff" stroke="#3a2a1e" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M70 92 Q74 84 82 82 M120 40 Q130 32 142 32 M196 52 Q208 56 214 66" stroke="#cfe2ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+  `);
+}
+
+function axe(): Art {
+  return art('axe', 30, 30, `
+    <path d="M8 26 L22 6" stroke="#8a6238" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 4 Q28 2 28 12 L22 12 Z" fill="#cfd6dc" ${sw}/>
+  `);
+}
+
+function ice(): Art {
+  return art('ice', 50, 50, `
+    <path d="M8 44 L4 18 L16 6 L36 4 L46 16 L44 42 L28 48 Z" fill="#cfefff" stroke="#5a8aa8" stroke-width="1.8" opacity="0.75"/>
+    <path d="M14 14 L20 10 M38 12 L42 18 M12 30 L16 36" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  `);
+}
+
+function heat(): Art {
+  return art('heat', 30, 26, `
+    <path d="M6 24 Q2 18 6 13 Q10 8 6 2 M15 24 Q11 18 15 13 Q19 8 15 2 M24 24 Q20 18 24 13 Q28 8 24 2" stroke="#ff7a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  `);
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
-    bee(0), bee(1), hive(), hand(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
+    bee(0), bee(1), hive(), hand(),
+    thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
+    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }

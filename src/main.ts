@@ -7,7 +7,7 @@ import { setSound, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import {
-  applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen,
+  applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
   type Profile,
 } from './meta/profile';
 
@@ -35,6 +35,17 @@ const ui = new UI(() => profile, {
   cast: (i) => scene.battle?.castAmber(i),
   showBuds: (v) => scene.setBuds(v),
   focus: (y) => scene.focusGrove(y),
+  travel: (id) => {
+    const first = travel(profile, id);
+    saveProfile(profile);
+    scene.setChapter(currentChapter(profile));
+    toGrove();
+    const lines = first ? [...(STORY.arrive[id] ?? [])] : [];
+    const q = currentQuest(profile);
+    if (q && !seen(profile, 'give:' + q.id)) { markSeen(profile, 'give:' + q.id); lines.push(q.owlGive); }
+    saveProfile(profile);
+    if (lines.length) ui.owl(lines, () => ui.grove());
+  },
 });
 ui.pausedHook = (on) => (scene.paused = on);
 
@@ -61,10 +72,13 @@ function startRound() {
 scene.onHud = (b) => ui.updateHud(b);
 scene.onBud = (id) => ui.select(id);
 scene.onFirst = (enemy) => {
-  const line = enemy === 'hound' ? STORY.houndsFirst : enemy === 'foreman' ? STORY.foremanFirst : '';
+  const line = STORY.first[enemy];
   if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line); }
 };
-scene.onBoss = (k) => ui.say(k === 'spawn' ? STORY.jarlArrives : k === 'horn' ? STORY.horn : 'He runs! Hoo-hoo!');
+scene.onBoss = (k) => {
+  const boss = currentChapter(profile).boss;
+  ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : 'Beaten! Hoo-hoo!');
+};
 scene.onDig = (kind, isNew) => {
   if (!kind) ui.say('Your pockets are full of amber. The moss gives you rings instead.');
   else if (isNew && !profile.amberKnown.length) ui.say(STORY.amberFirst);
@@ -76,7 +90,7 @@ scene.onEnd = (b) => {
   const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber);
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
-  if (sum.won) important.push(...STORY.win);
+  if (sum.chapterWon) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
   const next = currentQuest(profile);
@@ -96,6 +110,7 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pointerdown', unlockAudio, { once: true });
 
 scene.whenReady().then(() => {
+  scene.setChapter(currentChapter(profile));
   scene.showGrove(groveLook());
   ui.title(profile.rounds > 0);
 });

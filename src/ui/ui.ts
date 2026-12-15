@@ -9,7 +9,8 @@ import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
 import { sfx } from '../render/sfx';
 import {
-  buySkill, compileConfig, configAt, currentQuest, level, markSeen, saveProfile, seen, skillState, visibleSkills, type Profile, type RoundSummary,
+  affordableSkills, buySkill, canTravel, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
+  type Profile, type RoundSummary,
 } from '../meta/profile';
 import type { Battle } from '../sim/battle';
 
@@ -19,9 +20,12 @@ const OWL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(owlSvg(240)
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const ENEMY_PLURAL: Record<string, [string, string]> = {
-  woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarls'],
+  woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
+  thrower: ['axe-thrower', 'axe-throwers'], helmet: ['helmet-wearer', 'helmet-wearers'], wisp: ['frost wisp', 'frost wisps'], rimeHag: ['Rime Hag', 'Rime Hag'],
 };
-const SOURCE: Record<string, string> = { light: 'your light', sunburn: 'sunburn', hedgehog: 'hedgehogs', bee: 'bees', thorns: 'thorn bark', amber: 'amber' };
+const SOURCE: Record<string, string> = {
+  light: 'Light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', fox: 'Foxes', thorns: 'Thorn bark', amber: 'Amber',
+};
 
 
 export interface Handlers {
@@ -35,6 +39,7 @@ export interface Handlers {
   cast: (index: number) => void;
   showBuds: (views: BudView[]) => void;
   focus: (y: number) => void;
+  travel: (chapter: string) => void;
 }
 
 export class UI {
@@ -91,9 +96,7 @@ export class UI {
         <div class="clock"><span data-h="time">0:00</span>${p.bestTime > 0 ? `<small>best ${clock(p.bestTime)}</small>` : ''}</div>
         <button class="pause" data-a="pause" aria-label="Pause">II</button>
       </div>
-      <div class="sunrow"><svg viewBox="0 0 200 40" class="sunarc"><path d="M6 36 Q100 -18 194 36" stroke="#fff6d6" stroke-width="2" fill="none" stroke-dasharray="3 5" opacity="0.8"/>
-        <text x="194" y="38" font-size="12" text-anchor="middle">⚔</text><circle data-h="sun" r="7" fill="#ffd54a" stroke="#5a3d22" stroke-width="1.5" cx="6" cy="36"/></svg></div>
-      <div class="bossbar" data-h="boss"><b>The Iron Jarl</b><div class="health"><i data-h="bosshp"></i></div></div>
+      <div class="bossbar" data-h="boss"><b data-h="bossname"></b><div class="health thirds"><i data-h="bosshp"></i></div></div>
     </div><div class="amberbar">${[0, 1, 2].map((i) => `<button class="amber empty" data-cast="${i}"><span></span></button>`).join('')}</div>`;
     root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
     on('pause', () => this.pauseMenu());
@@ -114,11 +117,7 @@ export class UI {
     e.hp.className = 'health' + (f < 0.35 ? ' low' : '');
     (e.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
     e.time.textContent = clock(b.time);
-    const t = Math.min(1, b.time / b.chapter.bossAt);
-    e.sun.setAttribute('cx', String(6 + 188 * t));
-    e.sun.setAttribute('cy', String(36 - 108 * t * (1 - t)));
-    e.sun.setAttribute('fill', t > 0.7 ? '#ff8a4a' : '#ffd54a');
-    if (b.boss) { e.boss.classList.add('on'); e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
+    if (b.boss) { e.boss.classList.add('on'); e.bossname.textContent = b.boss.def.name; e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
     const key = b.amber.join(',');
     if (key !== this.amberKey) {
       this.amberKey = key;
@@ -151,27 +150,26 @@ export class UI {
   // ── After a round: what happened ──
   results(sum: RoundSummary, canAgain: boolean, onTree: () => void, onAgain: () => void) {
     const p = this.p(), s = sum.stats;
-    const kills = Object.entries(s.kills).filter(([, n]) => n > 0)
-      .map(([id, n]) => plural(n, ENEMY_PLURAL[id]?.[0] ?? id, ENEMY_PLURAL[id]?.[1] ?? id)).join(', ') || 'nobody';
-    const by = Object.entries(s.killsBy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SOURCE[k] ?? k} ${n}`).join(' · ');
-    const dmg = Object.entries(s.treeDamage).sort((a, b) => b[1] - a[1]);
-    const total = dmg.reduce((n, [, d]) => n + d, 0);
-    const worst = dmg.length > 1 ? `${ENEMY_PLURAL[dmg[0][0]]?.[1] ?? dmg[0][0]} (${Math.round((dmg[0][1] / total) * 100)}%)` : '';
+    const sources = Object.keys({ ...s.damageBy, ...s.killsBy }).filter((k) => (s.damageBy[k] ?? 0) >= 1 || (s.killsBy[k] ?? 0) > 0)
+      .sort((a, b) => (s.damageBy[b] ?? 0) - (s.damageBy[a] ?? 0));
+    const maxDmg = Math.max(1, ...sources.map((k) => s.damageBy[k] ?? 0));
+    const ours = sources.map((k) => `<tr><td>${esc(SOURCE[k] ?? k)}</td><td>${s.killsBy[k] ?? 0}</td><td><span class="mini" style="width:${((s.damageBy[k] ?? 0) / maxDmg) * 100}%"></span>${Math.round(s.damageBy[k] ?? 0)}</td></tr>`).join('');
+    const hurt = Object.entries(s.treeDamage).sort((a, b) => b[1] - a[1]);
+    const maxHurt = Math.max(1, ...hurt.map(([, d]) => d));
+    const theirs = hurt.map(([k, d]) => `<tr><td>${esc(cap(ENEMY_PLURAL[k]?.[1] ?? k))}</td><td>${s.kills[k] ?? 0}</td><td><span class="mini red" style="width:${(d / maxHurt) * 100}%"></span>${Math.round(d)}</td></tr>`).join('');
     const q = sum.questDone, active = currentQuest(p);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
     root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
       <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
-      <h2>${sum.won ? 'The grove is safe!' : `It stood ${clock(s.time)}`}</h2>
-      <div class="sub">${sum.won ? 'The Iron Jarl runs north.' : sum.newBest ? 'Longer than ever before!' : `Your best: ${clock(p.bestTime)}`}</div>
-      <div class="stats">
-        <div><span>Driven off</span><b>${esc(kills)}</b></div>
-        ${Object.keys(s.killsBy).length > 1 ? `<div><span>By</span><b>${esc(by)}</b></div>` : ''}
-        ${worst && !sum.won ? `<div><span>Hurt most by</span><b>${esc(worst)}</b></div>` : ''}
-        ${s.amberFound.length ? `<div><span>Dug up</span><b>${s.amberFound.map((k) => AMBER[k].name).join(', ')}</b></div>` : ''}
-      </div>
+      <h2>${sum.won ? `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is beaten!` : `It stood ${clock(s.time)}`}</h2>
+      <div class="sub">${sum.won ? `In ${clock(s.time)}` : sum.newBest ? 'Longer than ever before!' : `Best: ${clock(p.bestTime)}`}</div>
+      ${ours ? `<table class="tbl"><thead><tr><th>Your side</th><th>Drove off</th><th>Damage</th></tr></thead><tbody>${ours}</tbody></table>` : ''}
+      ${theirs || s.treeHealed ? `<table class="tbl"><thead><tr><th>The tree</th><th>Driven off</th><th>Hurt it</th></tr></thead><tbody>${theirs}
+        ${s.treeHealed ? `<tr class="heal"><td>Healed</td><td></td><td>+${Math.round(s.treeHealed)}</td></tr>` : ''}</tbody></table>` : ''}
+      ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div></div>
-      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count} driven off</b> — +${l.rings} rings${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
-      ${q ? `<div class="qline done"><b>Task done: ${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
+      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — +${l.rings} rings${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
+      ${q ? `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
       <div class="btns">${canAgain ? '<button class="btn ghost" data-a="again">Again</button>' : ''}<button class="btn" data-a="tree">${sum.won ? 'Continue' : 'To the tree'}</button></div>
     </div></div>`);
@@ -184,15 +182,15 @@ export class UI {
     const p = this.p();
     const quest = currentQuest(p);
     root().innerHTML = `
-      <div class="top"><div class="chip">◉ <span data-rings>${Math.floor(p.rings)}</span></div>
+      <div class="top">
         ${p.amber.length ? `<div class="chip">${p.amber.map((k) => `<i class="dot ${k}"></i>`).join('')}</div>` : ''}
         <span class="spacer"></span>
         ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Hunting log">📖</button>' : ''}
-        ${p.rounds >= 4 ? '<button class="iconbtn" data-a="journey" aria-label="Journey">🗺</button>' : ''}</div>
+        ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Journey">🗺${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
       <div class="sheet">
         ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
         <div class="detail">${this.detail()}</div>
-        <div class="foot"><button class="btn" data-a="start">Defend the tree</button></div>
+        <div class="foot">${this.footHtml()}</div>
       </div>`;
     on('start', () => { sfx.click(); this.h.start(); });
     on('log', () => { sfx.click(); this.logModal(); });
@@ -201,6 +199,13 @@ export class UI {
     this.h.showBuds(this.budViews());
     visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
     saveProfile(p);
+  }
+
+  private footHtml() {
+    const p = this.p(), ready = affordableSkills(p).length;
+    const chapterName = CHAPTERS.find((c) => c.id === p.chapter)?.name ?? '';
+    return `<div class="footrow"><div class="purse"><b>◉ <span data-rings>${Math.floor(p.rings)}</span></b>${ready ? `<small>${ready} bud${ready > 1 ? 's' : ''} ready</small>` : `<small>${esc(chapterName)}</small>`}</div>
+      <button class="btn ${ready ? 'calm' : ''}" data-a="start">Defend</button></div>`;
   }
 
   select(id: string) {
@@ -213,8 +218,8 @@ export class UI {
   private refresh() {
     const det = root().querySelector('.detail');
     if (det) det.innerHTML = this.detail();
-    const rings = root().querySelector('[data-rings]');
-    if (rings) rings.textContent = String(Math.floor(this.p().rings));
+    const foot = root().querySelector('.foot');
+    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); }
     this.bindDetail();
     this.h.showBuds(this.budViews());
   }
@@ -234,11 +239,11 @@ export class UI {
       const st = skillState(p, s);
       const parentShown = !s.parent || shown(s.parent.skill);
       if (st === 'hidden' && !(s.parent && parentShown)) continue;
-      const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : [360, 628];
+      const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : [360, 628];
       const closed = st === 'hidden' || st === 'gated';
       const l = level(p, s.id);
       views.push({
-        id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: s.maxLevel, from,
+        id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: maxLevel(p, s), from,
         state: closed ? 'closed' : st === 'owned' ? 'owned' : s.cost(l + 1) <= p.rings ? 'can' : 'available',
         selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id),
       });
@@ -263,7 +268,7 @@ export class UI {
     const next = st === 'owned' ? null : s.show(configAt(p, s.id, l + 1));
     const rows = now.map(([label, v], i) => `<div class="d-stat"><span>${esc(label)}</span><b>${esc(v)}${next ? ` <i>→</i> <em>${esc(next[i][1])}</em>` : ''}</b></div>`).join('');
     return `<div class="d-row"><div class="d-ic">${s.icon}</div><div class="d-tx">
-        <b>${esc(s.name)}</b>${s.maxLevel > 1 ? ` <small>${l}/${s.maxLevel}</small>` : ''}
+        <b>${esc(s.name)}</b>${maxLevel(p, s) > 1 ? ` <small>${l}/${maxLevel(p, s)}</small>` : ''}
         <div class="d-desc">${esc(s.desc)}</div>${rows}</div>
       ${st === 'owned' ? '' : `<button class="buy" data-a="buy" ${can ? '' : 'disabled'}>◉ ${cost}</button>`}</div>`;
   }
@@ -289,9 +294,11 @@ export class UI {
     const p = this.p();
     this.modal('The road north', CHAPTERS.map((c) => {
       const here = c.id === p.chapter, won = p.chaptersWon.includes(c.id);
-      return `<div class="stop ${here ? '' : 'fog'}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}</div><b>${esc(c.name)}</b>
-        <p>${here ? `Defend the guardian tree from the ${ENEMIES[c.boss]?.name ?? 'Jarl'}.` : esc(c.teaser)}</p></div>`;
+      const go = !here && canTravel(p, c.id);
+      return `<div class="stop ${here || go ? '' : 'fog'} ${here ? 'here' : ''}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}${here ? ' · you are here' : ''}</div><b>${esc(c.name)}</b>
+        <p>${esc(c.teaser)}</p>${go ? `<button class="btn travel" data-travel="${c.id}">${p.visited.includes(c.id) ? 'Go back' : 'Travel'}</button>` : ''}</div>`;
     }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`);
+    root().querySelectorAll<HTMLElement>('[data-travel]').forEach((el) => el.addEventListener('click', () => { root().querySelector('[data-modal]')?.remove(); this.h.travel(el.dataset.travel!); }));
     on('sound', () => { this.h.toggleSound(); root().querySelector('[data-modal]')?.remove(); this.journeyModal(); });
     on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
   }
@@ -302,3 +309,5 @@ function on(action: string, f: () => void) {
     if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', f); }
   });
 }
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

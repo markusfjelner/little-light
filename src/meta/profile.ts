@@ -16,6 +16,7 @@ export interface Profile {
   quests: Record<string, { progress: number; done: boolean }>;
   chapter: string;
   chaptersWon: string[];
+  visited: string[]; // chapters you have played in
   rounds: number;
   bestTime: number;
   seen: string[];
@@ -25,7 +26,7 @@ export interface Profile {
 export function newProfile(): Profile {
   return {
     v: 4, rings: 0, digUnlocked: false, amber: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
-    chapter: 'grove', chaptersWon: [], rounds: 0, bestTime: 0, seen: [], sound: true,
+    chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, seen: [], sound: true,
   };
 }
 
@@ -42,9 +43,13 @@ export const seen = (p: Profile, k: string) => p.seen.includes(k);
 export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.push(k); };
 
 // ── Skills ──
+/** How far a skill can grow: some grow further in every chapter you reach. */
+export const maxLevel = (p: Profile, s: SkillDef) => s.maxLevel + (s.grows ? 2 * (p.visited.length - 1) : 0);
+
 export type SkillState = 'hidden' | 'gated' | 'available' | 'owned';
 export function skillState(p: Profile, s: SkillDef): SkillState {
-  if (level(p, s.id) >= s.maxLevel) return 'owned';
+  if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
+  if (s.chapter && !p.visited.includes(s.chapter)) return 'hidden';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
   if (s.gate && (p.log[s.gate.enemy] ?? 0) < s.gate.count) return 'gated';
   return 'available';
@@ -65,7 +70,7 @@ export function buySkill(p: Profile, id: string) {
 // ── Tasks: one at a time ──
 export function currentQuest(p: Profile): QuestDef | undefined {
   if (p.rounds < 1) return undefined;
-  return QUESTS.find((q) => !p.quests[q.id]?.done);
+  return QUESTS.find((q) => q.chapter === p.chapter && !p.quests[q.id]?.done);
 }
 
 /** The config as it would be with one skill at another level (for "before → after"). */
@@ -76,11 +81,13 @@ export function configAt(p: Profile, id: string, lvl: number): RunConfig {
 // ── What a battle needs ──
 export function compileConfig(p: Profile): RunConfig {
   const cfg: RunConfig = {
-    light: { radius: 52, damage: 6, interval: 0.55, speed: 470, sunburnChance: 0, sunburnDps: 0, trail: 0, pull: 0, twin: 0 },
-    tree: { maxHp: 80, thorns: 0, regen: 0, bramble: 0 },
+    light: { radius: 52, damage: 6, interval: 0.55, speed: 470, sunburnChance: 0, sunburnDps: 0, trail: 0, pull: 0, twin: 0, pierce: 0, reveal: 2.2 },
+    tree: { maxHp: 80, thorns: 0, regen: 0, bramble: 0, axeGuard: 0 },
     hedgehog: { start: 0, hp: 40, damage: 6, interval: 0.7, speed: 85, followLight: false },
     burrow: false,
     bees: { count: 0, damage: 3, followLight: false },
+    fox: { count: 0, damage: 9 },
+    warmAllies: false,
     digTime: 2.2,
     digSpots: p.digUnlocked ? 1 : 0,
     amber: [...p.amber],
@@ -90,9 +97,29 @@ export function compileConfig(p: Profile): RunConfig {
 }
 
 /** Which kind of amber the next dig gives. New kinds appear as you dig more. */
-export function amberFor(digNumber: number, known: AmberKind[], rand: () => number): AmberKind {
-  for (const k of Object.keys(AMBER) as AmberKind[]) if (!known.includes(k) && digNumber >= AMBER[k].discoverAt) return k;
+export function amberFor(digNumber: number, known: AmberKind[], rand: () => number, chapter: string): AmberKind {
+  for (const k of Object.keys(AMBER) as AmberKind[]) {
+    const a = AMBER[k];
+    if (known.includes(k)) continue;
+    if (a.chapter ? a.chapter === chapter : digNumber >= a.discoverAt) return k;
+  }
   return known[Math.floor(rand() * known.length)] ?? 'gold';
+}
+
+/** Travel to another chapter (one you have won, or the next one). */
+export function canTravel(p: Profile, chapterId: string) {
+  const ch = CHAPTERS.find((c) => c.id === chapterId);
+  if (!ch?.playable) return false;
+  if (ch.index === 1) return true;
+  const prev = CHAPTERS.find((c) => c.index === ch.index - 1)!;
+  return p.chaptersWon.includes(prev.id);
+}
+export function travel(p: Profile, chapterId: string): boolean {
+  if (!canTravel(p, chapterId)) return false;
+  p.chapter = chapterId;
+  const first = !p.visited.includes(chapterId);
+  if (first) p.visited.push(chapterId);
+  return first;
 }
 
 // ── After a round ──

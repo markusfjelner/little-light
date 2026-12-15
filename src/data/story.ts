@@ -15,19 +15,39 @@ export const STORY = {
   loss: [
     'Down again. Up again. That is how trees grow.',
     'Another ring. The roots go deeper each time.',
-    'The Jarl has more men than sense. We have time.',
+    'They have more men than sense. We have time.',
     'Rest, little light. The tree is already growing back.',
   ],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
-  houndsFirst: 'Hounds! Skittish things. They jump out of your light.',
-  foremanFirst: 'An armoured foreman. Your light barely warms that iron.',
-  jarlArrives: 'Sunset. The Iron Jarl himself!',
-  horn: 'He blows his horn! More are coming.',
+  first: {
+    hound: 'Hounds! Skittish things. They jump out of your light.',
+    foreman: 'An armoured foreman. Your light barely warms that iron.',
+    thrower: 'That one stops far out and throws. Go and get him!',
+    helmet: 'An iron hat! Your light slides right off it. Let your friends handle him.',
+    wisp: 'Frost wisps. Claws pass through them, and they freeze whatever they touch. Only light hurts them.',
+  } as Record<string, string>,
+  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', rimeHag: 'Sunset. The Rime Hag rises out of the ice!' } as Record<string, string>,
+  bossCalls: { ironJarl: 'He blows his horn! More are coming.', rimeHag: 'She wails! The marsh answers.' } as Record<string, string>,
+  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', rimeHag: 'She shrieks! Not beaten yet.' } as Record<string, string>,
   amberFirst: 'Sun-amber! Tap it below to release the sunlight.',
   amberNew: 'A new kind of amber!',
-  win: [
-    'The Jarl runs! He dropped his map in the moss, and look where it points: north, into the Frostmarsh.',
-    'That is where the Winter King\'s frost begins. The tree gives you a seed of itself. Plant it there, and the light goes with you.',
-    'But not tonight. Tonight the grove is safe.',
-  ],
+  win: {
+    grove: [
+      'The Jarl runs! He dropped his map in the moss, and look where it points: north, into the Frostmarsh.',
+      'That is where the Winter King\'s frost begins. The tree gives you a seed of itself. Plant it there, and everything the tree has learned goes with it.',
+      'Whenever you are ready, little light. The road north is on the map.',
+    ],
+    frostmarsh: [
+      'The Rime Hag is gone, and the ice is cracking. Listen: frogs!',
+      'The tree has grown here too. But the wind from the mountains is colder still. Trollheim Pass, where the Mountain King lives.',
+      'That road is still snowed in. Rest now. The marsh is safe.',
+    ],
+  } as Record<string, string[]>,
+  arrive: {
+    frostmarsh: [
+      'Brr. The Frostmarsh. You planted the seed in the only dry spot, and look: the same tree, with every ring it ever grew.',
+      'Out here the fog hides them until they are close, and the ice carries them fast. Watch the frozen channels.',
+      'Here they come. Hoo, it is cold!',
+    ],
+  } as Record<string, string[]>,
 };

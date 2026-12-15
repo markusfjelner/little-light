@@ -10,7 +10,7 @@ import type { RunConfig } from './types';
  * milestone (`gate`). `show` lists the numbers the bud changes; the card shows them
  * as "before → after", computed from the real game config.
  */
-export type Branch = 'light' | 'friends' | 'roots';
+export type Branch = 'light' | 'friends' | 'roots' | 'winter';
 
 export interface SkillDef {
   id: string;
@@ -21,6 +21,8 @@ export interface SkillDef {
   cost: (nextLevel: number) => number;
   parent?: { skill: string; level: number };
   gate?: { enemy: string; count: number };
+  chapter?: string; // hidden until this chapter has been reached
+  grows?: boolean; // gains 2 more levels in every new chapter you reach
   spot: [number, number];
   desc: string;
   show: (c: RunConfig) => [string, string][];
@@ -34,31 +36,31 @@ const s = (v: number) => `${Math.round(v * 100) / 100} s`;
 export const SKILLS: SkillDef[] = [
   // ── Light: the left of the crown ──
   {
-    id: 'brighter', name: 'Brighter Light', icon: '✦', branch: 'light', maxLevel: 5, cost: grow(12, 1.65), spot: [298, 592],
+    id: 'brighter', name: 'Brighter Light', icon: '✦', branch: 'light', maxLevel: 5, grows: true, cost: grow(12, 1.65), spot: [298, 592],
     desc: 'Every pulse of light hits harder.',
     show: (c) => [['Damage', n(c.light.damage)]],
     apply: (c, l) => { c.light.damage *= 1 + 0.25 * l; },
   },
   {
-    id: 'quick', name: 'Quick Pulse', icon: '❖', branch: 'light', maxLevel: 4, cost: grow(20, 1.7), spot: [232, 540], parent: { skill: 'brighter', level: 1 },
+    id: 'quick', name: 'Quick Pulse', icon: '❖', branch: 'light', maxLevel: 4, grows: true, cost: grow(20, 1.7), spot: [232, 540], parent: { skill: 'brighter', level: 1 },
     desc: 'The light pulses more often.',
     show: (c) => [['Pulse every', s(c.light.interval)]],
     apply: (c, l) => { c.light.interval /= 1 + 0.15 * l; },
   },
   {
-    id: 'wider', name: 'Wider Glow', icon: '◎', branch: 'light', maxLevel: 3, cost: grow(24, 1.8), spot: [322, 518], parent: { skill: 'brighter', level: 1 },
+    id: 'wider', name: 'Wider Glow', icon: '◎', branch: 'light', maxLevel: 3, grows: true, cost: grow(24, 1.8), spot: [322, 518], parent: { skill: 'brighter', level: 1 },
     desc: 'A bigger light.',
     show: (c) => [['Size', n(c.light.radius)]],
     apply: (c, l) => { c.light.radius *= 1 + 0.1 * l; },
   },
   {
-    id: 'swift', name: 'Swift Light', icon: '➶', branch: 'light', maxLevel: 3, cost: grow(22, 1.8), spot: [302, 450], parent: { skill: 'wider', level: 1 },
+    id: 'swift', name: 'Swift Light', icon: '➶', branch: 'light', maxLevel: 3, grows: true, cost: grow(22, 1.8), spot: [302, 450], parent: { skill: 'wider', level: 1 },
     desc: 'The light keeps up with your finger.',
     show: (c) => [['Speed', n(c.light.speed)]],
     apply: (c, l) => { c.light.speed *= 1 + 0.2 * l; },
   },
   {
-    id: 'sunburn', name: 'Sunburn', icon: '☀', branch: 'light', maxLevel: 3, cost: grow(45, 1.8), spot: [222, 462], parent: { skill: 'quick', level: 1 },
+    id: 'sunburn', name: 'Sunburn', icon: '☀', branch: 'light', maxLevel: 3, grows: true, cost: grow(45, 1.8), spot: [222, 462], parent: { skill: 'quick', level: 1 },
     desc: 'Pulses can sunburn. Sunburnt enemies keep hurting for 3 s, even out of the light.',
     show: (c) => [['Chance', `${Math.round(c.light.sunburnChance * 100)}%`], ['Burn a second', n(c.light.sunburnDps)]],
     apply: (c, l) => { c.light.sunburnChance = 0.2 + 0.12 * l; c.light.sunburnDps = 3 + 2.5 * l; },
@@ -90,13 +92,13 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.hedgehog.start += 2; },
   },
   {
-    id: 'family', name: 'Big Family', icon: '♥', branch: 'friends', maxLevel: 3, cost: grow(30, 1.7), spot: [400, 522], parent: { skill: 'hedgehogs', level: 1 },
+    id: 'family', name: 'Big Family', icon: '♥', branch: 'friends', maxLevel: 3, grows: true, cost: grow(30, 1.7), spot: [400, 522], parent: { skill: 'hedgehogs', level: 1 },
     desc: 'More hedgehogs every round.',
     show: (c) => [['Hedgehogs', String(c.hedgehog.start)]],
     apply: (c, l) => { c.hedgehog.start += l; },
   },
   {
-    id: 'quills', name: 'Sharp Quills', icon: '✶', branch: 'friends', maxLevel: 3, cost: grow(25, 1.7), spot: [488, 540],
+    id: 'quills', name: 'Sharp Quills', icon: '✶', branch: 'friends', maxLevel: 3, grows: true, cost: grow(25, 1.7), spot: [488, 540],
     parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'foreman', count: 5 },
     desc: 'Harder hedgehog bites.',
     show: (c) => [['Bite', n(c.hedgehog.damage)]],
@@ -116,7 +118,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.bees.count = 3; },
   },
   {
-    id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, cost: grow(55, 1.7), spot: [502, 398], parent: { skill: 'hive', level: 1 },
+    id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, grows: true, cost: grow(55, 1.7), spot: [502, 398], parent: { skill: 'hive', level: 1 },
     desc: 'More bees with sharper stings.',
     show: (c) => [['Bees', String(c.bees.count)], ['Sting', n(c.bees.damage)]],
     apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.2 * l; },
@@ -134,22 +136,56 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.bees.followLight = true; },
   },
 
+  {
+    id: 'fox', name: 'Fox Den', icon: '🦊', branch: 'friends', maxLevel: 2, cost: grow(80, 1.7), spot: [538, 612],
+    parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'thrower', count: 10 }, chapter: 'frostmarsh',
+    desc: 'Foxes run far out and hunt axe-throwers first.',
+    show: (c) => [['Foxes', String(c.fox.count)]],
+    apply: (c, l) => { c.fox.count = l; },
+  },
+
+  // ── Winter: a new branch on top of the crown, from the Frostmarsh on ──
+  {
+    id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'frostmarsh',
+    desc: 'Friends inside your light cannot be frozen.',
+    show: (c) => [['Friends in the light', c.warmAllies ? 'safe from frost' : 'can freeze']],
+    apply: (c) => { c.warmAllies = true; },
+  },
+  {
+    id: 'pierce', name: 'Piercing Rays', icon: '⟡', branch: 'winter', maxLevel: 2, cost: grow(90, 1.7), spot: [286, 244], parent: { skill: 'warmth', level: 1 },
+    desc: 'Light gets past helmets.',
+    show: (c) => [['Light through helmets', ['none', 'a third', 'two thirds'][Math.round(c.light.pierce * 3)] ?? 'none']],
+    apply: (c, l) => { c.light.pierce = l / 3; },
+  },
+  {
+    id: 'lantern', name: 'Lantern Light', icon: '☼', branch: 'winter', maxLevel: 2, cost: grow(70, 1.7), spot: [434, 244], parent: { skill: 'warmth', level: 1 },
+    desc: 'Your light shows more through the fog.',
+    show: (c) => [['Sees through fog', n(c.light.radius * c.light.reveal)]],
+    apply: (c, l) => { c.light.reveal += 0.8 * l; },
+  },
+  {
+    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(80, 1.7), spot: [360, 204], parent: { skill: 'warmth', level: 1 },
+    desc: 'Thrown axes bounce off the bark.',
+    show: (c) => [['Thrown axe damage', n(6 * (1 - c.tree.axeGuard))]],
+    apply: (c, l) => { c.tree.axeGuard = 0.25 * l; },
+  },
+
   // ── Roots: underground ──
   {
-    id: 'roots', name: 'Deep Roots', icon: '❦', branch: 'roots', maxLevel: 5, cost: grow(10, 1.6), spot: [360, 800],
+    id: 'roots', name: 'Deep Roots', icon: '❦', branch: 'roots', maxLevel: 5, grows: true, cost: grow(10, 1.6), spot: [360, 800],
     desc: 'A tougher tree.',
     show: (c) => [['Tree health', n(c.tree.maxHp)]],
     apply: (c, l) => { c.tree.maxHp *= 1 + 0.35 * l; },
   },
   {
-    id: 'thorns', name: 'Thorn Bark', icon: '⟁', branch: 'roots', maxLevel: 3, cost: grow(30, 1.7), spot: [262, 878],
+    id: 'thorns', name: 'Thorn Bark', icon: '⟁', branch: 'roots', maxLevel: 3, grows: true, cost: grow(30, 1.7), spot: [262, 878],
     parent: { skill: 'roots', level: 1 }, gate: { enemy: 'woodcutter', count: 40 },
     desc: 'Axes that strike the tree get hurt back.',
     show: (c) => [['Thorns', n(c.tree.thorns)]],
     apply: (c, l) => { c.tree.thorns = 3 * l; },
   },
   {
-    id: 'regrow', name: 'Living Wood', icon: '❀', branch: 'roots', maxLevel: 3, cost: grow(40, 1.7), spot: [458, 878], parent: { skill: 'roots', level: 2 },
+    id: 'regrow', name: 'Living Wood', icon: '❀', branch: 'roots', maxLevel: 3, grows: true, cost: grow(40, 1.7), spot: [458, 878], parent: { skill: 'roots', level: 2 },
     desc: 'The tree heals during the fight.',
     show: (c) => [['Heals a second', n(c.tree.regen)]],
     apply: (c, l) => { c.tree.regen = l; },
