@@ -42,6 +42,7 @@ export interface SpawnStream {
 export interface BossPlan {
   every: number; // seconds between calls (horn, wail)
   waves: string[][]; // what is called in, one list per phase (phase 1, 2, 3)
+  elite: string; // one more of these joins every call: 1 at the first call, 2 at the second…
 }
 
 export interface ChapterDef {
@@ -67,18 +68,19 @@ export interface ChapterDef {
 export interface RunConfig {
   light: {
     radius: number; damage: number; interval: number; speed: number;
-    sunburnChance: number; sunburnDps: number;
-    trail: number; pull: number; twin: number;
+    sunburnChance: number; sunburnDps: number; sunburnSpread: number;
+    trail: number; pull: number;
+    mirror: number; // size of the mirror light across the tree, as a share of yours (0 = none)
     pierce: number; // how much of the light gets past helmets (0 = none)
     reveal: number; // how far the light reveals through fog, as a share of its size
   };
-  tree: { maxHp: number; thorns: number; regen: number; bramble: number; axeGuard: number };
-  hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number; followLight: boolean };
-  burrow: boolean;
-  bees: { count: number; damage: number; followLight: boolean };
+  tree: { maxHp: number; thorns: number; ironThorns: boolean; regen: number; bramble: number; axeGuard: number };
+  hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number };
+  burrow: number; // seconds between hedgehogs from the burrow (0 = closed)
+  bees: { count: number; damage: number; queen: boolean };
   fox: { count: number; damage: number };
   warmAllies: boolean; // allies near the light cannot be frozen
   digTime: number;
-  digSpots: number;
+  digChance: number; // chance that a glowing spot appears, rolled every DIG_EVERY seconds (0 = digging not found yet)
   amber: AmberKind[];
 }

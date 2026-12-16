@@ -1,7 +1,7 @@
 // Draws the battle and the calm grove between rounds, in a storybook 3/4 view.
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
-import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, dist } from '../sim/battle';
+import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, MOVES, dist } from '../sim/battle';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind } from '../data/types';
 import { loadArt, makeTextures, makeMarsh, ART_SCALE } from './textures';
@@ -18,6 +18,7 @@ interface Ent { body: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image
 export interface BudView {
   id: string; icon: string; x: number; y: number; level: number; max: number;
   state: 'closed' | 'available' | 'can' | 'owned'; selected: boolean; fresh: boolean;
+  amber?: boolean; // bought with amber: a golden ring and a small diamond
   from: [number, number]; // where its vine starts
 }
 const GROVE = { zoom: 1.7, home: 666, top: 520, bottom: 905 };
@@ -54,7 +55,7 @@ export class GameScene extends Phaser.Scene {
   private bossShield!: Phaser.GameObjects.Image;
   private bossHorn!: Phaser.GameObjects.Image;
   private bossLabel!: Phaser.GameObjects.Text;
-  private fx!: Record<'stars' | 'dust' | 'leaves' | 'sparkle' | 'flies' | 'steam', Phaser.GameObjects.Particles.ParticleEmitter>;
+  private fx!: Record<'stars' | 'dust' | 'leaves' | 'sparkle' | 'flies' | 'steam' | 'sparks', Phaser.GameObjects.Particles.ParticleEmitter>;
   private ents = new Map<number, Ent>();
   private digSprites = new Map<number, Phaser.GameObjects.Image>();
   private dragging = false;
@@ -127,6 +128,7 @@ export class GameScene extends Phaser.Scene {
       sparkle: this.add.particles(WORLD.cx, BASE_Y - 210, 'star', { frequency: 260, lifespan: 1200, scale: { start: 0.45, end: 0 }, alpha: { start: 1, end: 0 }, speedY: { min: -12, max: 4 }, tint: [0xf4fbff, 0xd6f0ff], emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, 260, 190) } as never }).setDepth(BASE_Y + 4),
       flies: this.add.particles(0, 0, 'glow', { emitting: false, lifespan: 900, scale: { start: 0.12, end: 0 }, speedY: { min: -40, max: -10 }, speedX: { min: -20, max: 20 }, blendMode: 'ADD', tint: [0xfff6c8, 0xffe08a] }).setDepth(5050),
       steam: this.add.particles(0, 0, 'dot', { emitting: false, lifespan: 700, scale: { start: 0.7, end: 0 }, speedY: { min: -60, max: -30 }, speedX: { min: -10, max: 10 }, alpha: { start: 0.8, end: 0 }, tint: 0xffffff }).setDepth(5060),
+      sparks: this.add.particles(0, 0, 'glow', { emitting: false, lifespan: 550, scale: { start: 0.16, end: 0 }, speedY: { min: -90, max: -40 }, speedX: { min: -25, max: 25 }, blendMode: 'ADD', tint: [0xff7a2a, 0xffb040, 0xffe080] }).setDepth(5465),
     };
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.pointerDown(p));
@@ -254,6 +256,11 @@ export class GameScene extends Phaser.Scene {
       if (b.selected) { g.lineStyle(5, 0xf2c04a, 1).strokeCircle(0, 0, r + 5); }
       g.fillStyle(b.state === 'owned' ? 0xffe9a8 : b.state === 'can' ? 0xeef8de : 0xfbf3df, 1).fillCircle(0, 0, r);
       g.lineStyle(3, 0x3a2a1e, 1).strokeCircle(0, 0, r);
+      if (b.amber) {
+        g.lineStyle(3, 0xd89a2a, 1).strokeCircle(0, 0, r - 5);
+        g.fillStyle(0xd89a2a, 1).lineStyle(2, 0x3a2a1e, 1);
+        g.beginPath(); g.moveTo(r * 0.72, -r * 0.98); g.lineTo(r * 0.9, -r * 0.72); g.lineTo(r * 0.72, -r * 0.46); g.lineTo(r * 0.54, -r * 0.72); g.closePath(); g.fillPath(); g.strokePath();
+      }
       c.add(g);
       c.add(this.add.text(0, 1, b.icon, { fontSize: `${Math.round(r * 0.95)}px`, color: '#3a2a1e', fontFamily: 'Georgia, serif' }).setOrigin(0.5));
       if (b.max > 1) {
@@ -288,10 +295,9 @@ export class GameScene extends Phaser.Scene {
     this.grove = false; this.setBuds([]);
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     this.paused = false; this.endTimer = -1; this.ended = false; this.acc = 0;
-    this.burrow.setVisible(b.cfg.burrow);
+    this.burrow.setVisible(b.cfg.burrow > 0);
     this.hive.setVisible(b.cfg.bees.count > 0);
     this.fog.setVisible(!!b.chapter.fog);
-    for (const d of b.digs) this.digSprites.set(d.id, this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * 1.4).setDepth(-490).setVisible(false));
     this.cameras.main.pan(WORLD.cx, 640, 500, 'Sine.easeInOut', true);
     this.cameras.main.zoomTo(1, 500, 'Sine.easeInOut', true);
     this.showLight(true);
@@ -445,12 +451,14 @@ export class GameScene extends Phaser.Scene {
     L.disc.setPosition(x, y).setScale((2 * r * beat) / 256, (2 * r * PERSP * beat) / 256).setAlpha(this.dragging ? 1 : 0.85);
     L.ring.setPosition(x, y).setScale((2 * r * beat) / 512, (2 * r * PERSP * beat) / 512);
     L.glow.setPosition(x, y - 10).setScale((r * 3.2) / 128, (r * 2.2) / 128).setAlpha(0.26);
-    const twin = c.twin > 0;
-    L.tdisc.setVisible(twin); L.tring.setVisible(twin);
-    if (twin) {
-      const tp = b.twinPos(), tr = r * c.twin;
-      L.tdisc.setPosition(tp.x, sy(tp.y)).setScale((2 * tr) / 256, (2 * tr * PERSP) / 256).setAlpha(0.8);
-      L.tring.setPosition(tp.x, sy(tp.y)).setScale((2 * tr) / 512, (2 * tr * PERSP) / 512);
+    // The mirror light: on the far side of the tree, a cooler, paler light.
+    const mirror = c.mirror > 0;
+    L.tdisc.setVisible(mirror); L.tring.setVisible(mirror);
+    if (mirror) {
+      const mp = b.mirrorPos(), mr = r * c.mirror * beat;
+      L.tdisc.setPosition(mp.x, sy(mp.y)).setScale((2 * mr) / 256, (2 * mr * PERSP) / 256).setAlpha(1).setTint(0xe4efff);
+      L.tring.setPosition(mp.x, sy(mp.y)).setScale((2 * mr) / 512, (2 * mr * PERSP) / 512).setTint(0x8fc0ff).setAlpha(1);
+      if (Math.random() < 0.3) this.fx.sparkle.emitParticleAt(mp.x + (Math.random() - 0.5) * mr, sy(mp.y) - 6, 1);
     }
     if (Math.random() < 0.5) {
       const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r;
@@ -507,15 +515,16 @@ export class GameScene extends Phaser.Scene {
       }
       e.body.setAlpha(alpha); e.shadow.setAlpha(alpha);
       if (en.flash > 0) e.body.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-      else if (en.holdT > 0) e.body.setTint(0xa8e08a).setTintMode(Phaser.TintModes.MULTIPLY);
+      else if (en.holdT > 0 || en.rootHp > 0) e.body.setTint(0xa8e08a).setTintMode(Phaser.TintModes.MULTIPLY);
       else if (en.slowT > 0) e.body.setTint(0x9fd8ff).setTintMode(Phaser.TintModes.MULTIPLY);
       else if (en.sunT > 0) e.body.setTint(0xff6a48).setTintMode(Phaser.TintModes.MULTIPLY);
       else if (id === 'ironJarl' && en.state === 'stuck') e.body.setTint(0xfff0a0).setTintMode(Phaser.TintModes.MULTIPLY);
       else e.body.clearTint();
-      // Sunburnt: heat waves above the head, and a little steam.
-      const heat = this.overlay(e, en.sunT > 0 && alpha > 0.5 ? 'heat' : null);
-      if (heat) heat.setPosition(en.x, s - 78 * (boss ? 1.4 : 1) + Math.sin(t * 6) * 3).setScale(ART_SCALE * 1.6).setDepth(5460).setAlpha(0.6 + Math.sin(t * 8) * 0.3);
-      if (en.sunT > 0 && Math.random() < 0.15) this.fx.steam.emitParticleAt(en.x + (Math.random() - 0.5) * 16, s - 40, 1);
+      // Trapped by roots, or sunburnt: heat waves above the head, and sparks.
+      const ov = this.overlay(e, en.rootHp > 0 ? 'snare' : en.sunT > 0 && alpha > 0.5 ? 'heat' : null);
+      if (ov && en.rootHp > 0) ov.setPosition(en.x, s - 8).setScale(ART_SCALE * 1.5).setDepth(s + 1).setAlpha(1);
+      else if (ov) ov.setPosition(en.x, s - 78 * (boss ? 1.4 : 1) + Math.sin(t * 6) * 3).setScale(ART_SCALE * 1.8).setDepth(5460).setAlpha(0.7 + Math.sin(t * 8) * 0.3);
+      if (en.sunT > 0 && Math.random() < 0.3) this.fx.sparks.emitParticleAt(en.x + (Math.random() - 0.5) * 20, s - 30 - Math.random() * 30, 1);
       if (en.holdT > 0 && Math.random() < 0.05) this.fx.leaves.emitParticleAt(en.x, s - 10, 1);
     }
     for (const u of b.units) live.add(u.id);
@@ -530,22 +539,28 @@ export class GameScene extends Phaser.Scene {
         const k = 'bee' + (Math.floor(t * 18 + u.id) % 2);
         if (e.body.texture.key !== k) e.body.setTexture(k);
         const s = sy(u.y) - BEE_HEIGHT + Math.sin(t * 9 + u.id) * 3;
-        e.body.setPosition(u.x, s).setDepth(5400).setFlipX(u.dir < 0).setScale(ART_SCALE * 1.6);
-        this.placeShadow(e.shadow, u.x, sy(u.y), 10, BEE_HEIGHT);
+        e.body.setPosition(u.x, s).setDepth(5400).setFlipX(u.dir < 0).setScale(ART_SCALE * (u.queen ? 2.6 : 1.6)).setRotation(u.kT > 0 ? t * 20 : 0);
+        if (u.queen) e.body.setTint(0xffd36a).setTintMode(Phaser.TintModes.MULTIPLY);
+        this.placeShadow(e.shadow, u.x, sy(u.y), u.queen ? 16 : 10, BEE_HEIGHT);
         e.shadow.setAlpha(0.5);
+        const dz = this.overlay(e, u.stunT > 0 && u.kT <= 0 ? 'dizzy' : null);
+        if (dz) dz.setPosition(u.x, s - 16).setScale(ART_SCALE * 1.1).setDepth(5401).setRotation(Math.sin(t * 6) * 0.2);
         continue;
       }
       const e = this.ent(u.id, u.kind + '0');
       const k = u.kind + (u.freezeT > 0 ? 0 : Math.floor(u.walk / (u.kind === 'fox' ? 12 : 8)) % 2);
       if (e.body.texture.key !== k) e.body.setTexture(k);
       const s = sy(u.y);
-      e.body.setPosition(u.x, s).setDepth(s).setFlipX(u.dir < 0).setScale(ART_SCALE * (u.kind === 'fox' ? 1.1 : 1.15));
+      // Thrown by a boss: tumbling through the air.
+      const air = u.kT > 0 ? Math.sin((u.kT / 0.5) * Math.PI) * 50 : 0;
+      e.body.setPosition(u.x, s - air).setDepth(u.kT > 0 ? 5440 : s).setFlipX(u.dir < 0).setScale(ART_SCALE * (u.kind === 'fox' ? 1.1 : 1.15)).setRotation(u.kT > 0 ? t * 16 : 0);
       this.placeShadow(e.shadow, u.x, s, u.kind === 'fox' ? 30 : 24);
       if (u.flash > 0) e.body.setTint(0xff8a8a).setTintMode(Phaser.TintModes.FILL);
       else if (u.freezeT > 0) e.body.setTint(0xbfe8ff).setTintMode(Phaser.TintModes.MULTIPLY);
       else e.body.clearTint();
-      const ice = this.overlay(e, u.freezeT > 0 ? 'ice' : null);
-      if (ice) ice.setPosition(u.x, s - 14).setScale(ART_SCALE * 1.3).setDepth(s + 1).setAlpha(0.85);
+      const ice = this.overlay(e, u.freezeT > 0 ? 'ice' : u.stunT > 0 && u.kT <= 0 ? 'dizzy' : null);
+      if (ice && u.freezeT > 0) ice.setPosition(u.x, s - 14).setScale(ART_SCALE * 1.3).setDepth(s + 1).setAlpha(0.85).setRotation(0);
+      else if (ice) ice.setPosition(u.x, s - 44).setScale(ART_SCALE * 1.3).setDepth(5401).setAlpha(1).setRotation(Math.sin(t * 6) * 0.2);
     }
   }
 
@@ -572,11 +587,19 @@ export class GameScene extends Phaser.Scene {
     if (b.cfg.light.trail > 0) {
       for (const p of b.trail) {
         const a = Math.max(0, p.t / b.cfg.light.trail);
-        g.fillStyle(0xfff0b0, 0.45 * a).fillEllipse(p.x, sy(p.y), b.cfg.light.radius * 0.9, b.cfg.light.radius * 0.9 * PERSP);
+        g.fillStyle(0xfff0b0, 0.35 * a).fillEllipse(p.x, sy(p.y), b.cfg.light.radius * 1.6, b.cfg.light.radius * 1.6 * PERSP);
       }
     }
+    // A boss winding up a big move: a red ring on the ground shows how far it reaches.
+    const j = b.boss;
+    if (j && !j.dead && j.state === 'windup' && j.move) {
+      const m = MOVES[j.move], k = 1 - Math.max(0, j.stateT) / m.windup;
+      g.lineStyle(5, 0xd8402a, 0.5 + 0.4 * k).strokeEllipse(j.x, sy(j.y), 2 * m.reach * k, 2 * m.reach * k * PERSP);
+      g.fillStyle(0xd8402a, 0.12 * k).fillEllipse(j.x, sy(j.y), 2 * m.reach, 2 * m.reach * PERSP);
+    }
     for (const d of b.digs) {
-      const s = this.digSprites.get(d.id)!;
+      let s = this.digSprites.get(d.id);
+      if (!s) { s = this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * 1.4).setDepth(-490).setVisible(false); this.digSprites.set(d.id, s); }
       const open = d.state === 'open';
       s.setVisible(open);
       if (!open) continue;
@@ -600,7 +623,8 @@ export class GameScene extends Phaser.Scene {
     const calling = j.calling > 0;
     this.bossHorn.setVisible(calling && j.def.id === 'ironJarl').setPosition(x, top - 10).setRotation(Math.sin(t * 12) * 0.1);
     this.bossLabel.setPosition(x, top + (calling ? -60 : 0)).setScale(1);
-    if (j.state === 'stagger') this.bossLabel.setText('Staggered!').setColor('#ffe0c0');
+    if (j.state === 'windup' && j.move) this.bossLabel.setText(MOVES[j.move].name).setColor('#ffd0c0').setScale(1 + Math.sin(t * 14) * 0.08);
+    else if (j.state === 'stagger') this.bossLabel.setText('Staggered!').setColor('#ffe0c0');
     else if (j.state === 'stuck') this.bossLabel.setText('Stuck!').setColor('#fff3c4').setScale(1 + Math.sin(t * 10) * 0.06);
     else if (guard) this.bossLabel.setText('Shield!').setColor('#dbe6ee');
     else if (calling && j.def.id === 'rimeHag') this.bossLabel.setText('❄ wail ❄').setColor('#dff4ff');
@@ -680,6 +704,22 @@ export class GameScene extends Phaser.Scene {
           break;
         }
         case 'freeze': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 20, 8); break;
+        case 'spread': {
+          // Fire jumps: a short line of sparks between the two.
+          for (let i = 1; i <= 4; i++) this.fx.sparks.emitParticleAt(ev.x + ((ev.x2 - ev.x) * i) / 5, sy(ev.y + ((ev.y2 - ev.y) * i) / 5) - 30, 1);
+          break;
+        }
+        case 'chop': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), ev.freed ? 12 : 3); if (ev.freed) this.fx.leaves.emitParticleAt(ev.x, sy(ev.y), 8); break;
+        case 'windup': sfx.boss(); break;
+        case 'move': {
+          const m = MOVES[ev.move];
+          this.burst(ev.x, sy(ev.y), m.reach, ev.move === 'gust' ? 0xdff4ff : ev.move === 'whirl' ? 0xe8f0d0 : 0xd8b088);
+          this.burst(ev.x, sy(ev.y), m.reach * 0.6, ev.move === 'gust' ? 0xdff4ff : 0xffffff);
+          if (ev.move === 'slam') { this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 40); this.cameras.main.shake(350, 0.012); sfx.treeHit(true); }
+          if (ev.move === 'whirl') { this.fx.leaves.emitParticleAt(ev.x, sy(ev.y) - 40, 40); this.cameras.main.shake(200, 0.005); sfx.evade(); }
+          if (ev.move === 'gust') { this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 40, 40); this.cameras.main.shake(250, 0.006); sfx.evade(); }
+          break;
+        }
         case 'sweep': this.burst(ev.x, sy(ev.y), 110, 0xd8c8a8); this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 24); this.cameras.main.shake(200, 0.006); sfx.treeHit(true); break;
         case 'poof': this.fx.dust.emitParticleAt(ev.x, sy(ev.y) - 60, 12); break;
         case 'split': this.fx.dust.emitParticleAt(ev.x, sy(ev.y) - 40, 20); sfx.evade(); break;

@@ -5,11 +5,12 @@ import { SKILLS, skillById, type SkillDef } from '../data/skills';
 import { LOGS } from '../data/logs';
 import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
+import { copyLog } from '../meta/playlog';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
 import { sfx } from '../render/sfx';
 import {
-  affordableSkills, buySkill, canTravel, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
+  affordableSkills, buySkill, canTravel, purse, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
 import type { Battle } from '../sim/battle';
@@ -24,7 +25,8 @@ const ENEMY_PLURAL: Record<string, [string, string]> = {
   thrower: ['axe-thrower', 'axe-throwers'], helmet: ['helmet-wearer', 'helmet-wearers'], wisp: ['frost wisp', 'frost wisps'], rimeHag: ['Rime Hag', 'Rime Hag'],
 };
 const SOURCE: Record<string, string> = {
-  light: 'Light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', fox: 'Foxes', thorns: 'Thorn bark', amber: 'Amber',
+  light: 'Light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
+  fox: 'Foxes', thorns: 'Thorn bark', sunbeams: 'Sunbeams', amber: 'Amber',
 };
 
 
@@ -139,11 +141,19 @@ export class UI {
       <button class="btn" data-a="resume">Resume</button>
       <div style="display:flex;justify-content:center;gap:14px;margin-top:10px">
         <button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button>
+        <button class="link" data-a="copylog">Copy play log</button>
         <button class="link" data-a="retreat">Give up</button></div></div></div>`);
     const close = () => { root().querySelector('[data-pause]')?.remove(); this.pausedHook?.(false); };
     on('resume', () => { close(); this.h.resume(); });
     on('retreat', () => { close(); this.h.retreat(); });
     on('sound', () => { this.h.toggleSound(); close(); this.pauseMenu(); });
+    on('copylog', () => this.copyLog());
+  }
+
+  private copyLog() {
+    copyLog(this.p()).then((ok) => {
+      root().querySelectorAll<HTMLElement>('[data-a="copylog"]').forEach((el) => (el.textContent = ok ? 'Copied ✓' : 'Could not copy'));
+    });
   }
   pausedHook: ((on: boolean) => void) | null = null;
 
@@ -156,6 +166,8 @@ export class UI {
     const ours = sources.map((k) => `<tr><td>${esc(SOURCE[k] ?? k)}</td><td>${s.killsBy[k] ?? 0}</td><td><span class="mini" style="width:${((s.damageBy[k] ?? 0) / maxDmg) * 100}%"></span>${Math.round(s.damageBy[k] ?? 0)}</td></tr>`).join('');
     const hurt = Object.entries(s.treeDamage).sort((a, b) => b[1] - a[1]);
     const maxHurt = Math.max(1, ...hurt.map(([, d]) => d));
+    const kinds = Object.keys(s.amberCast) as (keyof typeof AMBER)[];
+    const amberRows = kinds.map((k) => `<tr><td><i class="dot ${k}"></i> ${esc(AMBER[k].name)}</td><td>${s.amberCast[k]}</td><td>${s.amberHit[k] ?? 0}</td></tr>`).join('');
     const theirs = hurt.map(([k, d]) => `<tr><td>${esc(cap(ENEMY_PLURAL[k]?.[1] ?? k))}</td><td>${s.kills[k] ?? 0}</td><td><span class="mini red" style="width:${(d / maxHurt) * 100}%"></span>${Math.round(d)}</td></tr>`).join('');
     const q = sum.questDone, active = currentQuest(p);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
@@ -166,8 +178,9 @@ export class UI {
       ${ours ? `<table class="tbl"><thead><tr><th>Your side</th><th>Drove off</th><th>Damage</th></tr></thead><tbody>${ours}</tbody></table>` : ''}
       ${theirs || s.treeHealed ? `<table class="tbl"><thead><tr><th>The tree</th><th>Driven off</th><th>Hurt it</th></tr></thead><tbody>${theirs}
         ${s.treeHealed ? `<tr class="heal"><td>Healed</td><td></td><td>+${Math.round(s.treeHealed)}</td></tr>` : ''}</tbody></table>` : ''}
+      ${amberRows ? `<table class="tbl"><thead><tr><th>Amber</th><th>Used</th><th>Caught</th></tr></thead><tbody>${amberRows}</tbody></table>` : ''}
       ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
-      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div></div>
+      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
       ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — +${l.rings} rings${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
       ${q ? `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
@@ -183,7 +196,7 @@ export class UI {
     const quest = currentQuest(p);
     root().innerHTML = `
       <div class="top">
-        ${p.amber.length ? `<div class="chip">${p.amber.map((k) => `<i class="dot ${k}"></i>`).join('')}</div>` : ''}
+        ${p.amberBank > 0 || SKILLS.some((k) => k.currency === 'amber' && level(p, k.id) > 0) ? `<div class="chip amberchip">◆ <span data-bank>${p.amberBank}</span></div>` : ''}
         <span class="spacer"></span>
         ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Hunting log">📖</button>' : ''}
         ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Journey">🗺${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
@@ -220,6 +233,8 @@ export class UI {
     if (det) det.innerHTML = this.detail();
     const foot = root().querySelector('.foot');
     if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); }
+    const bank = root().querySelector('[data-bank]');
+    if (bank) bank.textContent = String(this.p().amberBank);
     this.bindDetail();
     this.h.showBuds(this.budViews());
   }
@@ -244,8 +259,8 @@ export class UI {
       const l = level(p, s.id);
       views.push({
         id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: maxLevel(p, s), from,
-        state: closed ? 'closed' : st === 'owned' ? 'owned' : s.cost(l + 1) <= p.rings ? 'can' : 'available',
-        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id),
+        state: closed ? 'closed' : st === 'owned' ? 'owned' : s.cost(l + 1) <= purse(p, s) ? 'can' : 'available',
+        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id), amber: s.currency === 'amber',
       });
     }
     return views;
@@ -263,14 +278,14 @@ export class UI {
         : `Opens after driving off ${s.gate!.count} ${esc(ENEMY_PLURAL[s.gate!.enemy]?.[1] ?? s.gate!.enemy)} (${Math.min(s.gate!.count, p.log[s.gate!.enemy] ?? 0)} so far).`;
       return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
-    const l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= p.rings;
+    const l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= purse(p, s);
     const now = s.show(l > 0 ? compileConfig(p) : configAt(p, s.id, 0));
     const next = st === 'owned' ? null : s.show(configAt(p, s.id, l + 1));
     const rows = now.map(([label, v], i) => `<div class="d-stat"><span>${esc(label)}</span><b>${esc(v)}${next ? ` <i>→</i> <em>${esc(next[i][1])}</em>` : ''}</b></div>`).join('');
     return `<div class="d-row"><div class="d-ic">${s.icon}</div><div class="d-tx">
         <b>${esc(s.name)}</b>${maxLevel(p, s) > 1 ? ` <small>${l}/${maxLevel(p, s)}</small>` : ''}
         <div class="d-desc">${esc(s.desc)}</div>${rows}</div>
-      ${st === 'owned' ? '' : `<button class="buy" data-a="buy" ${can ? '' : 'disabled'}>◉ ${cost}</button>`}</div>`;
+      ${st === 'owned' ? '' : `<button class="buy ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}>${s.currency === 'amber' ? '◆' : '◉'} ${cost}</button>`}</div>`;
   }
 
   private modal(title: string, body: string) {
@@ -297,9 +312,10 @@ export class UI {
       const go = !here && canTravel(p, c.id);
       return `<div class="stop ${here || go ? '' : 'fog'} ${here ? 'here' : ''}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}${here ? ' · you are here' : ''}</div><b>${esc(c.name)}</b>
         <p>${esc(c.teaser)}</p>${go ? `<button class="btn travel" data-travel="${c.id}">${p.visited.includes(c.id) ? 'Go back' : 'Travel'}</button>` : ''}</div>`;
-    }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`);
+    }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="copylog">Copy play log</button><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`);
     root().querySelectorAll<HTMLElement>('[data-travel]').forEach((el) => el.addEventListener('click', () => { root().querySelector('[data-modal]')?.remove(); this.h.travel(el.dataset.travel!); }));
     on('sound', () => { this.h.toggleSound(); root().querySelector('[data-modal]')?.remove(); this.journeyModal(); });
+    on('copylog', () => this.copyLog());
     on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
   }
 }

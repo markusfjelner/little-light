@@ -1,7 +1,7 @@
 // Plays a strong save through: chapter I battle and boss, results, travel north, chapter II battle and boss.
 import { open, load, settle, base } from './helpers.mjs';
 const { browser, page, errs } = await open();
-const all = { brighter: 5, quick: 4, wider: 3, swift: 2, sunburn: 2, trail: 1, twin: 1, hedgehogs: 1, family: 2, quills: 2, burrow: 1, hive: 1, swarm: 2, roots: 4, thorns: 2, regrow: 1 };
+const all = { brighter: 5, quick: 4, wider: 3, swift: 2, sunburn: 2, trail: 1, mirror: 1, hedgehogs: 1, family: 2, quills: 2, burrow: 1, hive: 1, swarm: 2, roots: 4, thorns: 2, regrow: 1 };
 const save = { ...base, rings: 300, rounds: 12, digUnlocked: true, amber: ['gold', 'blue'], amberKnown: ['gold', 'green'], digsTotal: 4,
   log: { woodcutter: 300, hound: 90, foreman: 30, thrower: 12 }, skills: all, seen: ['give:drive12', 'give:dig1', 'give:stand45', 'give:amber3', 'give:stand90', 'give:meetJarl', 'give:jarl'],
   quests: { drive12: { progress: 12, done: true }, dig1: { progress: 1, done: true }, stand45: { progress: 45, done: true }, amber3: { progress: 3, done: true }, stand90: { progress: 90, done: true }, meetJarl: { progress: 1, done: true } } };

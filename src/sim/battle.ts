@@ -13,7 +13,16 @@ export const PERSP = 0.72;
 export const WORLD = { w: 720, h: 1778, cx: 360, cy: 972, treeR: 50 };
 export const BURROW_POS = { x: WORLD.cx - 118, y: WORLD.cy + 70 };
 export const HIVE_POS = { x: WORLD.cx + 92, y: WORLD.cy - 40 };
-export const BOSS = { guard: 0.45, swing: 0.8, stuck: 2.0, stuckMul: 1.6, pull: 0.5, dodgeCd: 4, call: 2, stagger: 2.4, sweepEvery: 6 };
+export const BOSS = { guard: 0.45, swing: 0.8, stuck: 2.0, stuckMul: 1.6, pull: 0.5, dodgeCd: 4, call: 2, stagger: 2.4, moveCd: 7 };
+/** The bosses' big moves against crowding friends: how long the wind-up shows, and how far it reaches. */
+export const MOVES = {
+  whirl: { windup: 0.7, reach: 240, throwTo: 330, stun: 4, name: 'Whirlwind!' },
+  slam: { windup: 1.0, reach: 210, throwTo: 270, stun: 2, hurt: 15, name: 'Shockwave!' },
+  gust: { windup: 0.8, reach: 230, throwTo: 250, stun: 2, name: 'Blizzard!' },
+} as const;
+export type BossMove = keyof typeof MOVES;
+export const DIG = { first: 6, every: 15, lasts: 25, maxOpen: 2 };
+export const ROOT = { reach: 280, hp: 30, lasts: 12 };
 
 export function rng(seed: number) {
   let a = seed >>> 0;
@@ -25,7 +34,7 @@ export function rng(seed: number) {
   };
 }
 
-export type BossState = 'walk' | 'guard' | 'dash' | 'swing' | 'stuck' | 'pull' | 'stagger' | 'cast' | 'crows';
+export type BossState = 'walk' | 'guard' | 'dash' | 'swing' | 'stuck' | 'pull' | 'stagger' | 'cast' | 'crows' | 'windup';
 
 export interface Enemy {
   id: number; def: EnemyDef; x: number; y: number; hp: number; maxHp: number;
@@ -33,13 +42,17 @@ export interface Enemy {
   attackT: number; attacking: 'tree' | 'throw' | number | null;
   dir: number; flash: number; dead: boolean; fleeing: boolean; curve: number; walk: number;
   litT: number; jumpCd: number; dashT: number; dashX: number; dashY: number;
+  rootHp: number; rootT: number; // trapped by green amber until the roots are chopped or wither
+  inTrail: boolean; trailCd: number; spreadT: number;
   // bosses
-  state: BossState; stateT: number; callT: number; calling: number; phase: number; sweepT: number; splitCd: number;
+  state: BossState; stateT: number; callT: number; calling: number; calls: number; phase: number; splitCd: number;
+  move: BossMove | null; moveCd: number;
   homeX: number; homeY: number;
 }
 export interface Unit {
   id: number; kind: UnitKind; x: number; y: number; hp: number; maxHp: number; target: number | null;
   attackT: number; dir: number; flash: number; dead: boolean; fromBurrow: boolean; spot: number; walk: number; warm: boolean; freezeT: number;
+  stunT: number; kx: number; ky: number; kT: number; queen: boolean;
 }
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone' }
 export interface TrailPatch { x: number; y: number; t: number }
@@ -58,6 +71,10 @@ export type BattleEvent =
   | { t: 'dig'; x: number; y: number; kind: AmberKind | null; isNew: boolean }
   | { t: 'jump'; x: number; y: number }
   | { t: 'sunburn'; x: number; y: number }
+  | { t: 'spread'; x: number; y: number; x2: number; y2: number }
+  | { t: 'chop'; x: number; y: number; freed: boolean }
+  | { t: 'move'; move: BossMove; x: number; y: number }
+  | { t: 'windup'; move: BossMove; x: number; y: number }
   | { t: 'amber'; kind: AmberKind; x: number; y: number; r: number }
   | { t: 'beam'; x: number; y: number }
   | { t: 'freeze'; x: number; y: number }
@@ -72,7 +89,7 @@ export class Battle {
   time = 0;
   readonly rand: () => number;
   tree: { hp: number; max: number };
-  light: { x: number; y: number; tx: number; ty: number; tickT: number; trailT: number; twinA: number };
+  light: { x: number; y: number; tx: number; ty: number; tickT: number; trailT: number };
   enemies: Enemy[] = [];
   units: Unit[] = [];
   digs: DigSpot[] = [];
@@ -86,6 +103,7 @@ export class Battle {
   boss: Enemy | null = null;
   stats: RoundStats = {
     time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, amberUsed: 0, amberFound: [],
+    amberCast: {}, amberHit: {}, digsSeen: 0, lightNearTree: 0,
     rings: 0, reachedBoss: false, bossKilled: false,
   };
   private nextId = 1;
@@ -94,6 +112,7 @@ export class Battle {
   private pending: { at: number; enemy: string; x: number; y: number }[] = [];
   private seenTypes = new Set<string>();
   private burrowT = 2;
+  private digT = DIG.first;
   private winT = 0;
   private digsSoFar: number;
   private amberKnown: AmberKind[];
@@ -104,25 +123,19 @@ export class Battle {
     this.amberKnown = [...(opts.amberKnown ?? [])];
     this.amber = [...cfg.amber];
     this.tree = { hp: cfg.tree.maxHp, max: cfg.tree.maxHp };
-    this.light = { x: WORLD.cx, y: WORLD.cy - 260, tx: WORLD.cx, ty: WORLD.cy - 260, tickT: 0, trailT: 0, twinA: 0 };
+    this.light = { x: WORLD.cx, y: WORLD.cy - 260, tx: WORLD.cx, ty: WORLD.cy - 260, tickT: 0, trailT: 0 };
     this.streamAcc = chapter.streams.map(() => 0);
     for (let i = 0; i < cfg.hedgehog.start; i++) this.spawnUnit('hedgehog', WORLD.cx + Math.cos(i * 2.1) * 80, WORLD.cy + Math.sin(i * 2.1) * 80, false);
     for (let i = 0; i < cfg.fox.count; i++) this.spawnUnit('fox', WORLD.cx + (i ? 60 : -60), WORLD.cy + 110, false);
     for (let i = 0; i < cfg.bees.count; i++) this.spawnUnit('bee', HIVE_POS.x, HIVE_POS.y, false);
-    for (let i = 0; i < cfg.digSpots; i++) {
-      const a = this.rand() * Math.PI * 2, r = 280 + this.rand() * 120, appearAt = 5 + this.rand() * 6;
-      this.digs.push({
-        id: this.nextId++, x: clamp(WORLD.cx + Math.cos(a) * r, 80, WORLD.w - 80), y: clamp(WORLD.cy + Math.sin(a) * r, 330, WORLD.h - 160),
-        progress: 0, appearAt, expireAt: appearAt + 35, state: 'waiting',
-      });
-    }
+    if (cfg.bees.queen) this.spawnUnit('bee', HIVE_POS.x, HIVE_POS.y, false, true);
   }
 
   setTarget(x: number, y: number) { this.light.tx = clamp(x, 0, WORLD.w); this.light.ty = clamp(y, 0, WORLD.h); }
 
-  twinPos() {
-    const r = this.cfg.light.radius * 1.45;
-    return { x: this.light.x + Math.cos(this.light.twinA) * r, y: this.light.y + Math.sin(this.light.twinA) * r };
+  /** The mirror light shines on the far side of the tree. */
+  mirrorPos() {
+    return { x: clamp(2 * WORLD.cx - this.light.x, 0, WORLD.w), y: clamp(2 * WORLD.cy - this.light.y, 0, WORLD.h) };
   }
 
   update(dt: number) {
@@ -138,6 +151,7 @@ export class Battle {
     this.updateAxes(dt);
     this.updateCrows(dt);
     this.updateDigs(dt);
+    if (dist(this.light.x, this.light.y, WORLD.cx, WORLD.cy) < 220) this.stats.lightNearTree += dt;
     if (this.cfg.tree.regen && this.tree.hp < this.tree.max) {
       const h = Math.min(this.tree.max - this.tree.hp, this.cfg.tree.regen * dt);
       this.tree.hp += h; this.stats.treeHealed += h;
@@ -155,6 +169,7 @@ export class Battle {
     this.stats.time = Math.round(this.time * 10) / 10;
     this.stats.rings = Math.round(this.stats.rings + this.time * 0.6 + (o === 'win' ? 50 : 0));
     this.stats.treeHealed = Math.round(this.stats.treeHealed);
+    this.stats.lightNearTree = Math.round(this.stats.lightNearTree);
   }
 
   // ── Spawning ──
@@ -176,7 +191,8 @@ export class Battle {
       id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
-      state: 'walk', stateT: 0, callT: 8, calling: 0, phase: 0, sweepT: BOSS.sweepEvery, splitCd: 2, homeX: 0, homeY: 0,
+      rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
+      state: 'walk', stateT: 0, callT: 8, calling: 0, calls: 0, phase: 0, splitCd: 2, move: null, moveCd: 3, homeX: 0, homeY: 0,
     };
     this.enemies.push(e);
     if (!this.seenTypes.has(id)) { this.seenTypes.add(id); this.events.push({ t: 'firstOf', enemy: id }); }
@@ -218,17 +234,18 @@ export class Battle {
     if (this.cfg.burrow) {
       this.burrowT -= dt;
       if (this.burrowT <= 0) {
-        this.burrowT = 10;
+        this.burrowT = this.cfg.burrow;
         if (this.units.filter((u) => u.fromBurrow).length < 4) this.spawnUnit('hedgehog', BURROW_POS.x, BURROW_POS.y, true);
       }
     }
   }
 
-  private spawnUnit(kind: UnitKind, x: number, y: number, fromBurrow: boolean) {
+  private spawnUnit(kind: UnitKind, x: number, y: number, fromBurrow: boolean, queen = false) {
     const hp = kind === 'bee' ? 1 : kind === 'fox' ? 50 : this.cfg.hedgehog.hp;
     this.units.push({
       id: this.nextId++, kind, x: x + (this.rand() - 0.5) * 20, y: y + (this.rand() - 0.5) * 20, hp, maxHp: hp, target: null, attackT: 0,
       dir: 1, flash: 0, dead: false, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
+      stunT: 0, kx: 0, ky: 0, kT: 0, queen,
     });
     this.events.push({ t: 'unitSpawn', x, y, kind });
   }
@@ -238,13 +255,22 @@ export class Battle {
     const l = this.light, c = this.cfg.light;
     const dx = l.tx - l.x, dy = l.ty - l.y, d = Math.hypot(dx, dy), step = c.speed * dt;
     if (d <= step) { l.x = l.tx; l.y = l.ty; } else { l.x += (dx / d) * step; l.y += (dy / d) * step; }
-    l.twinA += dt * 2.4;
     if (c.trail > 0) {
       for (const p of this.trail) p.t -= dt;
       this.trail = this.trail.filter((p) => p.t > 0);
       l.trailT -= dt;
       const last = this.trail[this.trail.length - 1];
-      if (l.trailT <= 0 && (!last || dist(last.x, last.y, l.x, l.y) > c.radius * 0.6)) { l.trailT = 0.08; this.trail.push({ x: l.x, y: l.y, t: c.trail }); }
+      if (l.trailT <= 0 && (!last || dist(last.x, last.y, l.x, l.y) > c.radius * 0.5)) { l.trailT = 0.06; this.trail.push({ x: l.x, y: l.y, t: c.trail }); }
+      // An enemy stepping into the trail (or back into it) is hit as by the light.
+      const tr = c.radius * 0.8;
+      for (const e of this.enemies) {
+        if (e.dead || e.fleeing) continue;
+        e.trailCd -= dt;
+        let inside = false;
+        for (const p of this.trail) if (Math.abs(p.x - e.x) < tr && dist(p.x, p.y, e.x, e.y) < tr + e.def.radius * 0.5) { inside = true; break; }
+        if (inside && !e.inTrail && e.trailCd <= 0) { e.trailCd = 1.5; this.lightHit(e, c.damage * 0.6, 'trail'); }
+        e.inTrail = inside;
+      }
     }
     if (c.pull > 0) {
       for (const e of this.enemies) {
@@ -257,15 +283,23 @@ export class Battle {
 
   /** Light hits everything inside a circle (the light itself, the sister light, sunbeams). */
   private zap(x: number, y: number, r: number, dmg: number, source: string) {
-    const c = this.cfg.light;
+    let n = 0;
     for (const e of this.enemies) {
       if (e.dead || e.fleeing || dist(e.x, e.y, x, y) > r + e.def.radius * 0.5) continue;
-      if (c.sunburnChance > 0 && this.rand() < c.sunburnChance && this.lightMul(e) > 0) this.sunburn(e, c.sunburnDps, 3);
-      this.damage(e, dmg, 'light', source);
+      this.lightHit(e, dmg, source);
+      n++;
     }
     // Crows: the light reveals the decoys (they vanish) and hurts the real one.
     for (const cr of this.crows) if (this.time - cr.born > 0.9 && dist(cr.x, cr.y, x, y) < r + 14) { cr.a = -1; this.events.push({ t: 'poof', x: cr.x, y: cr.y }); }
     this.crows = this.crows.filter((cr) => cr.a >= 0);
+    return n;
+  }
+
+  /** One hit of light: it may set the enemy burning (light slides off helmets, so they cannot catch fire from it). */
+  private lightHit(e: Enemy, dmg: number, source: string) {
+    const c = this.cfg.light;
+    if (c.sunburnChance > 0 && this.rand() < c.sunburnChance && this.lightMul(e) > 0) this.sunburn(e, c.sunburnDps, 3);
+    this.damage(e, dmg, 'light', source);
   }
 
   private tickLight(dt: number) {
@@ -275,23 +309,14 @@ export class Battle {
     l.tickT += c.interval;
     this.events.push({ t: 'tick', x: l.x, y: l.y });
     this.zap(l.x, l.y, c.radius, c.damage, 'light');
-    if (c.twin > 0) { const t = this.twinPos(); this.zap(t.x, t.y, c.radius * c.twin, c.damage * 0.6, 'light'); }
-    if (c.trail > 0) {
-      const hit = new Set<number>();
-      for (const p of this.trail) for (const e of this.enemies) {
-        if (hit.has(e.id) || e.dead || e.fleeing || dist(e.x, e.y, p.x, p.y) > c.radius * 0.45) continue;
-        if (dist(e.x, e.y, l.x, l.y) < c.radius) continue;
-        hit.add(e.id);
-        this.damage(e, c.damage * 0.4, 'light', 'trail');
-      }
-    }
+    if (c.mirror > 0) { const m = this.mirrorPos(); this.zap(m.x, m.y, c.radius * c.mirror, c.damage * 0.8, 'mirror'); }
   }
 
   private updateBeams(dt: number) {
     for (const b of this.beams) {
       if (b.land > 0) { b.land -= dt; continue; }
       b.t -= dt; b.tickT -= dt;
-      if (b.tickT <= 0) { b.tickT = 0.35; this.zap(b.x, b.y, 62, this.cfg.light.damage * 1.2, 'amber'); }
+      if (b.tickT <= 0) { b.tickT = 0.35; this.zap(b.x, b.y, 62, this.cfg.light.damage * 1.2, 'sunbeams'); }
     }
     this.beams = this.beams.filter((b) => b.t > 0);
   }
@@ -301,28 +326,40 @@ export class Battle {
     if (!kind || this.outcome) return;
     this.amber.splice(index, 1);
     this.stats.amberUsed++;
-    const l = this.light, r = this.cfg.light.radius * 2.6;
-    this.events.push({ t: 'amber', kind, x: l.x, y: l.y, r: kind === 'white' ? 2000 : r });
+    this.stats.amberCast[kind] = (this.stats.amberCast[kind] ?? 0) + 1;
+    const l = this.light, r = this.cfg.light.radius * 2.6, cx = WORLD.cx, cy = WORLD.cy;
+    const at = kind === 'green' ? { x: cx, y: cy, r: ROOT.reach } : { x: l.x, y: l.y, r: kind === 'white' ? 2000 : kind === 'blue' ? r * 1.3 : r };
+    this.events.push({ t: 'amber', kind, ...at });
+    let hit = 0;
+    const left = this.enemies.filter((e) => !e.dead && !e.fleeing);
     if (kind === 'gold') {
       // Sunbeams fall on the six biggest groups of enemies anywhere on the map.
-      const left = this.enemies.filter((e) => !e.dead && !e.fleeing);
       for (let i = 0; i < 6 && left.length; i++) {
         let best = left[0], bc = -1;
         for (const e of left) { const n = left.filter((o) => dist(o.x, o.y, e.x, e.y) < 70).length; if (n > bc) { bc = n; best = e; } }
         this.beams.push({ x: best.x, y: best.y, t: 2.1, tickT: 0, land: 0.25 + i * 0.12 });
         this.events.push({ t: 'beam', x: best.x, y: best.y });
-        for (let k = left.length - 1; k >= 0; k--) if (dist(left[k].x, left[k].y, best.x, best.y) < 80) left.splice(k, 1);
+        for (let k = left.length - 1; k >= 0; k--) if (dist(left[k].x, left[k].y, best.x, best.y) < 80) { left.splice(k, 1); hit++; }
       }
-      return;
+    } else {
+      for (const e of left) {
+        if (kind === 'green' && dist(e.x, e.y, cx, cy) < ROOT.reach + e.def.radius) {
+          // Roots burst up around the tree: everyone near it is thrown back a little and trapped.
+          hit++;
+          if (e.def.boss) { e.holdT = 2; continue; }
+          const d = dist(e.x, e.y, cx, cy) || 1, push = Math.max(0, 130 - d) + 30;
+          e.x += ((e.x - cx) / d) * push; e.y += ((e.y - cy) / d) * push;
+          e.rootHp = ROOT.hp * (this.chapter.scale?.hp ?? 1); e.rootT = ROOT.lasts; e.attacking = null; e.dashT = 0;
+        }
+        if (kind === 'white') { e.scareT = e.def.boss ? 1 : 2.5; hit++; }
+        if (kind === 'blue' && dist(e.x, e.y, l.x, l.y) < r * 1.3) { e.slowT = 8; hit++; }
+      }
     }
-    for (const e of this.enemies) {
-      if (e.dead || e.fleeing) continue;
-      const near = dist(e.x, e.y, l.x, l.y) < r + e.def.radius;
-      if (kind === 'green' && near) e.holdT = e.def.boss ? 2 : 4;
-      if (kind === 'white') e.scareT = e.def.boss ? 1 : 2.5;
-      if (kind === 'blue' && dist(e.x, e.y, l.x, l.y) < r * 1.3) e.slowT = 8;
-    }
+    this.stats.amberHit[kind] = (this.stats.amberHit[kind] ?? 0) + hit;
   }
+
+  /** Trapped enemies (green amber) wait for a friend to chop them free. */
+  trapped() { return this.enemies.filter((e) => e.rootHp > 0 && !e.dead); }
 
   // ── Damage ──
   sunburn(e: Enemy, dps: number, dur: number) {
@@ -334,6 +371,8 @@ export class Battle {
 
   /** How much light gets through: none past a helmet (unless Piercing Rays). */
   lightMul(e: Enemy) { return e.def.cls === 'helmet' ? this.cfg.light.pierce : DAMAGE_MATRIX.light[e.def.cls]; }
+  /** Burning is heat, not light: a helmet does not stop it. */
+  heatMul(e: Enemy) { return e.def.cls === 'helmet' ? 1 : DAMAGE_MATRIX.light[e.def.cls]; }
 
   /** How much a boss takes right now. */
   bossTakes(e: Enemy) {
@@ -344,7 +383,7 @@ export class Battle {
 
   damage(e: Enemy, amount: number, type: DamageType, source: string, big = false) {
     if (e.dead) return;
-    let m = type === 'light' ? this.lightMul(e) : DAMAGE_MATRIX[type][e.def.cls];
+    let m = type === 'light' ? (source === 'sunburn' ? this.heatMul(e) : this.lightMul(e)) : DAMAGE_MATRIX[type][e.def.cls];
     if (e.slowT > 0) m *= 1.5; // frostbitten
     if (e.def.boss) m *= this.bossTakes(e);
     let dealt = amount * m;
@@ -393,6 +432,12 @@ export class Battle {
       u.flash = Math.max(0, u.flash - dt);
       u.attackT -= dt;
       u.warm = dist(u.x, u.y, l.x, l.y) < this.cfg.light.radius;
+      if (u.kT > 0) {
+        // thrown by a boss's big move
+        u.kT -= dt; u.x = clamp(u.x + u.kx * dt, 20, WORLD.w - 20); u.y = clamp(u.y + u.ky * dt, 260, WORLD.h - 40);
+        continue;
+      }
+      if (u.stunT > 0) { u.stunT -= dt; continue; }
       if (u.freezeT > 0) { u.freezeT -= dt; continue; }
       if (u.kind === 'bee') this.bee(u, dt); else if (u.kind === 'fox') this.fox(u, dt); else this.hedgehog(u, dt);
     }
@@ -434,8 +479,7 @@ export class Battle {
     }
     if (tgt) this.melee(u, tgt, s.speed, s.interval, s.damage, 'crush', 'hedgehog', dt);
     else {
-      const pull = s.followLight ? 1 : 0.3, r = s.followLight ? 34 : 70;
-      this.step(u, WORLD.cx + (l.x - WORLD.cx) * pull + Math.cos(u.spot) * r, WORLD.cy + (l.y - WORLD.cy) * pull + Math.sin(u.spot) * r, s.speed * 0.6, dt);
+      this.step(u, WORLD.cx + (l.x - WORLD.cx) * 0.3 + Math.cos(u.spot) * 70, WORLD.cy + (l.y - WORLD.cy) * 0.3 + Math.sin(u.spot) * 70, s.speed * 0.6, dt);
     }
   }
 
@@ -455,22 +499,27 @@ export class Battle {
   }
 
   private bee(u: Unit, dt: number) {
-    const b = this.cfg.bees, l = this.light;
+    const b = this.cfg.bees;
     let tgt = this.liveTarget(u);
     if (!tgt) {
       let best = Infinity;
       for (const e of this.enemies) {
         if (e.dead || e.fleeing || dist(e.x, e.y, WORLD.cx, WORLD.cy) > 560) continue;
-        const score = dist(e.x, e.y, u.x, u.y) * 0.5 + dist(e.x, e.y, WORLD.cx, WORLD.cy) - (e.def.skittish ? 400 : 0) + (e.def.cls === 'armored' || e.def.cls === 'spirit' ? 300 : 0);
+        const hard = e.def.cls === 'armored' || e.def.cls === 'spirit';
+        const score = dist(e.x, e.y, u.x, u.y) * 0.5 + dist(e.x, e.y, WORLD.cx, WORLD.cy) - (e.def.skittish ? 400 : 0) + (hard ? (u.queen ? -200 : 300) : 0);
         if (score < best) { best = score; tgt = e; }
       }
       u.target = tgt ? tgt.id : null;
     }
     if (tgt) {
       if (dist(tgt.x, tgt.y, u.x, u.y) > tgt.def.radius + 6) this.step(u, tgt.x, tgt.y, 250, dt);
-      else if (u.attackT <= 0) { u.attackT = 0.45; this.damage(tgt, b.damage, 'sting', 'bee'); }
+      else if (u.attackT <= 0) {
+        u.attackT = 0.45;
+        // The queen's sting goes through armour.
+        if (u.queen) this.damage(tgt, b.damage * 3, 'crush', 'queen'); else this.damage(tgt, b.damage, 'sting', 'bee');
+      }
     } else {
-      const home = b.followLight ? l : HIVE_POS;
+      const home = HIVE_POS;
       const a = this.time * 2.2 + u.spot, r = 28 + (u.id % 4) * 9;
       this.step(u, home.x + Math.cos(a) * r, home.y + Math.sin(a) * r, 200, dt);
     }
@@ -506,12 +555,23 @@ export class Battle {
 
   private updateEnemies(dt: number) {
     const cx = WORLD.cx, cy = WORLD.cy, l = this.light, c = this.cfg.light;
+    const trapped = this.trapped();
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.flash = Math.max(0, e.flash - dt);
       e.jumpCd -= dt;
       if (e.slowT > 0) e.slowT -= dt;
-      if (e.sunT > 0) { e.sunT -= dt; this.damage(e, e.sunDps * dt, 'light', 'sunburn'); if (e.dead) continue; }
+      if (e.sunT > 0) {
+        e.sunT -= dt;
+        this.damage(e, e.sunDps * dt, 'light', 'sunburn');
+        if (e.dead) continue;
+        if (!e.def.boss && (e.spreadT -= dt) <= 0) this.spreadFire(e);
+      }
+      if (e.rootHp > 0) {
+        e.rootT -= dt; e.attacking = null;
+        if (e.rootT <= 0) e.rootHp = 0;
+        continue;
+      }
       if (e.fleeing || e.scareT > 0) {
         e.scareT -= dt;
         const a = Math.atan2(e.y - cy, e.x - cx);
@@ -539,6 +599,21 @@ export class Battle {
       if (e.def.freezes) for (const u of this.units) if (!u.dead && dist(u.x, u.y, e.x, e.y) < e.def.radius + 14) this.freezeUnit(u, 3);
       const blocker = e.def.floats ? undefined : this.blocker(e);
       const dTree = dist(e.x, e.y, cx, cy);
+      // A trapped friend nearby? Chop the roots and free them first.
+      if (!blocker && trapped.length && !e.def.floats && !e.def.thrower) {
+        let mate: Enemy | undefined, md = 200;
+        for (const t of trapped) { const d = dist(t.x, t.y, e.x, e.y); if (t.rootHp > 0 && d < md) { md = d; mate = t; } }
+        if (mate) {
+          if (md > e.def.radius + mate.def.radius + 4) { e.attacking = null; this.step(e, mate.x, mate.y, e.def.speed * (e.slowT > 0 ? 0.4 : 1), dt); }
+          else if ((e.attackT -= dt) <= 0) {
+            e.attackT = e.def.attackInterval; e.dir = mate.x >= e.x ? 1 : -1;
+            mate.rootHp -= e.def.damage;
+            this.events.push({ t: 'chop', x: mate.x, y: mate.y, freed: mate.rootHp <= 0 });
+            if (mate.rootHp <= 0) mate.rootHp = 0;
+          }
+          continue;
+        }
+      }
       if (blocker) { e.attacking = blocker.id; e.dir = blocker.x >= e.x ? 1 : -1; }
       else if (e.def.thrower && dTree <= e.def.thrower) { e.attacking = 'throw'; e.dir = cx >= e.x ? 1 : -1; }
       else if (dTree <= WORLD.treeR + e.def.radius) { e.attacking = 'tree'; e.dir = cx >= e.x ? 1 : -1; }
@@ -564,6 +639,22 @@ export class Battle {
     this.separate();
   }
 
+  /** Fire jumps from a burning enemy to a neighbour. Hounds run in packs and always pass it on. */
+  private spreadFire(e: Enemy) {
+    e.spreadT = 0.6;
+    const chance = e.def.skittish ? 1 : this.cfg.light.sunburnSpread;
+    if (this.rand() > chance) return;
+    let to: Enemy | undefined, md = 60;
+    for (const o of this.enemies) {
+      if (o === e || o.dead || o.fleeing || o.sunT > 0 || o.def.boss) continue;
+      const d = dist(o.x, o.y, e.x, e.y);
+      if (d < md + o.def.radius * 0.5) { md = d; to = o; }
+    }
+    if (!to) return;
+    this.sunburn(to, e.sunDps, 3);
+    this.events.push({ t: 'spread', x: e.x, y: e.y, x2: to.x, y2: to.y });
+  }
+
   private blocker(e: Enemy) {
     for (const u of this.units) if (!u.dead && u.kind !== 'bee' && dist(u.x, u.y, e.x, e.y) < e.def.radius + 15) return u;
     return undefined;
@@ -573,7 +664,7 @@ export class Battle {
     this.tree.hp -= dmg;
     this.stats.treeDamage[from] = (this.stats.treeDamage[from] ?? 0) + dmg;
     this.events.push({ t: 'treeHit', boss: !!e?.def.boss });
-    if (e && this.cfg.tree.thorns > 0) this.damage(e, this.cfg.tree.thorns, 'cut', 'thorns');
+    if (e && this.cfg.tree.thorns > 0) this.damage(e, this.cfg.tree.thorns, this.cfg.tree.ironThorns ? 'crush' : 'cut', 'thorns');
   }
 
   private updateAxes(dt: number) {
@@ -607,7 +698,16 @@ export class Battle {
     b.stateT -= dt;
     if (b.calling > 0) {
       b.calling -= dt;
-      if (b.calling <= 0) { const w = this.chapter.plan.waves[Math.min(b.phase, 2)]; this.queueGroup(w, w.length, true); }
+      if (b.calling <= 0) {
+        b.calls++;
+        const plan = this.chapter.plan, w = [...plan.waves[Math.min(b.phase, 2)]];
+        for (let i = 0; i < b.calls && plan.elite; i++) w.splice(i * 3, 0, plan.elite); // one more elite every call
+        this.queueGroup(w, w.length, true);
+      }
+    }
+    if (b.state === 'windup') {
+      if (b.stateT <= 0 && b.move) { this.resolveMove(b, b.move); b.move = null; b.state = 'walk'; b.moveCd = BOSS.moveCd; }
+      return true;
     }
     if (b.state === 'stagger') {
       // staggers back from the tree, then calls a wave
@@ -618,26 +718,47 @@ export class Battle {
     }
     b.callT -= dt;
     if (b.callT <= 0 && b.calling <= 0 && b.state !== 'stuck') { b.callT = this.chapter.plan.every; b.calling = BOSS.call; this.events.push({ t: 'bossCall' }); }
+    // Big moves against friends crowding the boss. Never while he is stuck: that is your moment.
+    b.moveCd -= dt;
+    if (b.moveCd <= 0 && b.state !== 'stuck' && b.state !== 'crows' && b.state !== 'dash') {
+      const near = (r: number, bees: boolean | null) => this.units.filter((u) => !u.dead && u.kT <= 0 && (bees === null || (u.kind === 'bee') === bees) && dist(u.x, u.y, b.x, b.y) < r).length;
+      let move: BossMove | null = null;
+      if (b.def.id === 'ironJarl') move = near(170, true) >= 3 ? 'whirl' : near(150, false) >= 4 ? 'slam' : null;
+      else move = near(170, null) >= 4 ? 'gust' : null;
+      if (move) {
+        b.move = move; b.state = 'windup'; b.stateT = MOVES[move].windup; b.attacking = null;
+        this.events.push({ t: 'windup', move, x: b.x, y: b.y });
+        return true;
+      }
+    }
     return false;
+  }
+
+  /** The boss throws crowding friends far away and stuns them. */
+  private resolveMove(b: Enemy, move: BossMove) {
+    const m = MOVES[move];
+    this.events.push({ t: 'move', move, x: b.x, y: b.y });
+    for (const u of this.units) {
+      if (u.dead) continue;
+      if (move === 'whirl' && u.kind !== 'bee') continue;
+      if (move === 'slam' && u.kind === 'bee') continue;
+      const d = dist(u.x, u.y, b.x, b.y);
+      if (d > m.reach) continue;
+      // Thrown outwards, bees a little sideways, over half a second.
+      let a = Math.atan2(u.y - b.y, u.x - b.x);
+      if (move === 'whirl') a += (this.rand() < 0.5 ? 1 : -1) * 0.9;
+      const go = Math.max(0, m.throwTo - d);
+      u.kx = (Math.cos(a) * go) / 0.5; u.ky = (Math.sin(a) * go) / 0.5; u.kT = 0.5;
+      u.target = null;
+      u.stunT = u.kind === 'bee' && move === 'gust' ? 3 : m.stun;
+      if (move === 'slam') this.hurtUnit(u, MOVES.slam.hurt);
+      if (move === 'gust' && u.kind !== 'bee') { u.freezeT = Math.max(u.freezeT, m.stun); u.stunT = 0; this.events.push({ t: 'freeze', x: u.x, y: u.y }); }
+    }
   }
 
   private jarl(b: Enemy, dt: number) {
     if (this.bossCommon(b, dt)) return;
     const l = this.light, cx = WORLD.cx, cy = WORLD.cy;
-    // His sweep throws hedgehogs and foxes aside.
-    b.sweepT -= dt;
-    if (b.sweepT <= 0 && (b.state === 'walk' || b.state === 'swing')) {
-      const near = this.units.filter((u) => !u.dead && u.kind !== 'bee' && dist(u.x, u.y, b.x, b.y) < 100);
-      if (near.length) {
-        b.sweepT = BOSS.sweepEvery;
-        this.events.push({ t: 'sweep', x: b.x, y: b.y });
-        for (const u of near) {
-          const a = Math.atan2(u.y - b.y, u.x - b.x);
-          u.x += Math.cos(a) * 90; u.y += Math.sin(a) * 90;
-          this.hurtUnit(u, 28);
-        }
-      }
-    }
     const touching = dist(b.x, b.y, l.x, l.y) < this.cfg.light.radius + b.def.radius * 0.6;
     switch (b.state) {
       case 'walk': {
@@ -716,6 +837,19 @@ export class Battle {
   // ── Dig spots ──
   private updateDigs(dt: number) {
     const l = this.light;
+    // Glowing spots turn up by chance, now and then.
+    if (this.cfg.digChance > 0 && (this.digT -= dt) <= 0) {
+      this.digT = DIG.every;
+      const open = this.digs.filter((d) => d.state === 'open').length;
+      if (open < DIG.maxOpen && this.rand() < (this.time < DIG.first + 1 ? Math.max(0.6, this.cfg.digChance) : this.cfg.digChance)) {
+        const a = this.rand() * Math.PI * 2, r = 240 + this.rand() * 160;
+        this.digs.push({
+          id: this.nextId++, x: clamp(WORLD.cx + Math.cos(a) * r, 80, WORLD.w - 80), y: clamp(WORLD.cy + Math.sin(a) * r, 330, WORLD.h - 160),
+          progress: 0, appearAt: this.time, expireAt: this.time + DIG.lasts, state: 'waiting',
+        });
+        this.stats.digsSeen++;
+      }
+    }
     for (const s of this.digs) {
       if (s.state === 'waiting' && this.time >= s.appearAt) s.state = 'open';
       if (s.state !== 'open') continue;

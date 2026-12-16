@@ -23,6 +23,8 @@ export interface SkillDef {
   gate?: { enemy: string; count: number };
   chapter?: string; // hidden until this chapter has been reached
   grows?: boolean; // gains 2 more levels in every new chapter you reach
+  currency?: 'amber'; // paid from the amber store instead of rings: the big, game-changing skills
+  needs?: 'dig'; // hidden until Uggla has shown you how to dig
   spot: [number, number];
   desc: string;
   show: (c: RunConfig) => [string, string][];
@@ -54,36 +56,35 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.light.radius *= 1 + 0.1 * l; },
   },
   {
-    id: 'swift', name: 'Swift Light', icon: '➶', branch: 'light', maxLevel: 3, grows: true, cost: grow(22, 1.8), spot: [302, 450], parent: { skill: 'wider', level: 1 },
+    id: 'swift', name: 'Swift Light', icon: '➶', branch: 'light', maxLevel: 3, cost: grow(22, 1.8), spot: [302, 450], parent: { skill: 'wider', level: 1 },
     desc: 'The light keeps up with your finger.',
     show: (c) => [['Speed', n(c.light.speed)]],
     apply: (c, l) => { c.light.speed *= 1 + 0.2 * l; },
   },
   {
-    id: 'sunburn', name: 'Sunburn', icon: '☀', branch: 'light', maxLevel: 3, grows: true, cost: grow(45, 1.8), spot: [222, 462], parent: { skill: 'quick', level: 1 },
-    desc: 'Pulses can sunburn. Sunburnt enemies keep hurting for 3 s, even out of the light.',
-    show: (c) => [['Chance', `${Math.round(c.light.sunburnChance * 100)}%`], ['Burn a second', n(c.light.sunburnDps)]],
-    apply: (c, l) => { c.light.sunburnChance = 0.2 + 0.12 * l; c.light.sunburnDps = 3 + 2.5 * l; },
+    id: 'sunburn', name: 'Sunburn', icon: '☀', branch: 'light', maxLevel: 3, cost: grow(40, 1.8), spot: [222, 462], parent: { skill: 'quick', level: 1 },
+    desc: 'Pulses can set enemies burning. Fire jumps to their neighbours. Helmets do not stop it.',
+    show: (c) => [['Catch fire', `${Math.round(c.light.sunburnChance * 100)}%`], ['Burn a second', n(c.light.sunburnDps)], ['Jumps on', `${Math.round(c.light.sunburnSpread * 100)}%`]],
+    apply: (c, l) => { c.light.sunburnChance = 0.15 + 0.1 * l; c.light.sunburnDps = c.light.damage * (0.5 + 0.2 * l); c.light.sunburnSpread = 0.2 + 0.12 * l; },
   },
   {
     id: 'pull', name: 'Moth Pull', icon: '⊙', branch: 'light', maxLevel: 1, cost: () => 110, spot: [262, 398], parent: { skill: 'wider', level: 2 },
-    desc: 'Enemies near the light are drawn into it. Not the Jarl.',
+    desc: 'Enemies near the light are drawn into it. Not bosses.',
     show: (c) => [['Pull', c.light.pull ? 'yes' : 'no']],
     apply: (c) => { c.light.pull = 55; },
   },
   {
-    id: 'twin', name: 'Little Sister', icon: '✧', branch: 'light', maxLevel: 2, cost: grow(130, 1.6), spot: [205, 388], parent: { skill: 'sunburn', level: 1 },
-    desc: 'A small second light circles yours.',
-    show: (c) => [['Sister size', c.light.twin ? n(c.light.radius * c.light.twin) : 'none']],
-    apply: (c, l) => { c.light.twin = l === 1 ? 0.5 : 0.66; },
+    id: 'mirror', name: 'Mirror Light', icon: '◐', branch: 'light', maxLevel: 2, currency: 'amber', cost: (l) => (l === 1 ? 4 : 6), spot: [205, 388], parent: { skill: 'sunburn', level: 1 },
+    desc: 'A second light shines on the far side of the tree, mirroring yours.',
+    show: (c) => [['Mirror size', c.light.mirror ? n(c.light.radius * c.light.mirror) : 'none']],
+    apply: (c, l) => { c.light.mirror = l === 1 ? 0.7 : 0.9; },
   },
   {
-    id: 'trail', name: 'Sun Trail', icon: '〰', branch: 'light', maxLevel: 2, cost: grow(90, 1.8), spot: [330, 378], parent: { skill: 'swift', level: 1 },
-    desc: 'Where the light moves, the ground keeps shining and hurts.',
+    id: 'trail', name: 'Sun Trail', icon: '〰', branch: 'light', maxLevel: 3, cost: grow(50, 1.7), spot: [330, 378], parent: { skill: 'swift', level: 1 },
+    desc: 'The light leaves a shining trail. An enemy stepping into it is hit as by the light.',
     show: (c) => [['Trail lasts', c.light.trail ? s(c.light.trail) : 'none']],
-    apply: (c, l) => { c.light.trail = l === 1 ? 1.2 : 2; },
+    apply: (c, l) => { c.light.trail = 1 + l; },
   },
-
   // ── Friends: the right of the crown ──
   {
     id: 'hedgehogs', name: 'Hedgehog Friends', icon: '🦔', branch: 'friends', maxLevel: 1, cost: () => 18, spot: [422, 592],
@@ -102,48 +103,46 @@ export const SKILLS: SkillDef[] = [
     parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'foreman', count: 5 },
     desc: 'Harder hedgehog bites.',
     show: (c) => [['Bite', n(c.hedgehog.damage)]],
-    apply: (c, l) => { c.hedgehog.damage *= 1 + 0.35 * l; },
+    apply: (c, l) => { c.hedgehog.damage *= 1 + 0.3 * l; },
   },
   {
-    id: 'burrow', name: 'The Old Burrow', icon: '◖', branch: 'friends', maxLevel: 1, cost: () => 90, spot: [396, 452], parent: { skill: 'family', level: 1 },
-    desc: 'A hedgehog comes out of the burrow every 10 s, up to 4 at a time.',
-    show: (c) => [['Burrow', c.burrow ? 'open' : 'closed']],
-    apply: (c) => { c.burrow = true; },
+    id: 'burrow', name: 'The Old Burrow', icon: '◖', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 3, spot: [396, 452], parent: { skill: 'family', level: 1 },
+    desc: 'New hedgehogs come out of the burrow during the fight, up to 4 at a time.',
+    show: (c) => [['A hedgehog every', c.burrow ? s(c.burrow) : 'never']],
+    apply: (c) => { c.burrow = 20; },
   },
   {
-    id: 'hive', name: 'Beehive', icon: '🐝', branch: 'friends', maxLevel: 1, cost: () => 70, spot: [478, 468],
+    id: 'busy', name: 'Busy Burrow', icon: '◗', branch: 'friends', maxLevel: 2, cost: grow(70, 1.7), spot: [420, 384], parent: { skill: 'burrow', level: 1 },
+    desc: 'Hedgehogs come out of the burrow sooner.',
+    show: (c) => [['A hedgehog every', c.burrow ? s(c.burrow) : 'never']],
+    apply: (c, l) => { c.burrow = 20 - 4 * l; },
+  },
+  {
+    id: 'hive', name: 'Beehive', icon: '🐝', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 4, spot: [478, 468],
     parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'hound', count: 20 },
     desc: 'Bees fly anywhere and chase fast enemies. Armour is too hard for them.',
     show: (c) => [['Bees', String(c.bees.count)]],
     apply: (c) => { c.bees.count = 3; },
   },
   {
-    id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, grows: true, cost: grow(55, 1.7), spot: [502, 398], parent: { skill: 'hive', level: 1 },
-    desc: 'More bees with sharper stings.',
+    id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, grows: true, cost: grow(60, 1.7), spot: [502, 398], parent: { skill: 'hive', level: 1 },
+    desc: 'One more bee, and sharper stings.',
     show: (c) => [['Bees', String(c.bees.count)], ['Sting', n(c.bees.damage)]],
-    apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.2 * l; },
+    apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.15 * l; },
   },
   {
-    id: 'march', name: 'Follow the Light', icon: '⇢', branch: 'friends', maxLevel: 1, cost: () => 100, spot: [420, 384], parent: { skill: 'burrow', level: 1 },
-    desc: 'Hedgehogs with nothing to bite walk to your light.',
-    show: (c) => [['Idle hedgehogs', c.hedgehog.followLight ? 'follow the light' : 'guard the tree']],
-    apply: (c) => { c.hedgehog.followLight = true; },
+    id: 'queen', name: 'The Queen', icon: '♛', branch: 'friends', maxLevel: 1, cost: () => 220, spot: [478, 330], parent: { skill: 'swarm', level: 3 },
+    desc: 'The queen bee joins the fight. Her sting goes through armour.',
+    show: (c) => [['Queen', c.bees.queen ? 'flies' : 'stays home']],
+    apply: (c) => { c.bees.queen = true; },
   },
   {
-    id: 'beeLight', name: 'Bees Love Light', icon: '❂', branch: 'friends', maxLevel: 1, cost: () => 120, spot: [478, 330], parent: { skill: 'swarm', level: 1 },
-    desc: 'Bees wait inside your light, ready to strike.',
-    show: (c) => [['Bees wait', c.bees.followLight ? 'in the light' : 'at the hive']],
-    apply: (c) => { c.bees.followLight = true; },
-  },
-
-  {
-    id: 'fox', name: 'Fox Den', icon: '🦊', branch: 'friends', maxLevel: 2, cost: grow(80, 1.7), spot: [538, 612],
+    id: 'fox', name: 'Fox Den', icon: '🦊', branch: 'friends', maxLevel: 2, currency: 'amber', cost: (l) => (l === 1 ? 4 : 6), spot: [538, 612],
     parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'thrower', count: 10 }, chapter: 'frostmarsh',
     desc: 'Foxes run far out and hunt axe-throwers first.',
     show: (c) => [['Foxes', String(c.fox.count)]],
     apply: (c, l) => { c.fox.count = l; },
   },
-
   // ── Winter: a new branch on top of the crown, from the Frostmarsh on ──
   {
     id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'frostmarsh',
@@ -169,7 +168,6 @@ export const SKILLS: SkillDef[] = [
     show: (c) => [['Thrown axe damage', n(6 * (1 - c.tree.axeGuard))]],
     apply: (c, l) => { c.tree.axeGuard = 0.25 * l; },
   },
-
   // ── Roots: underground ──
   {
     id: 'roots', name: 'Deep Roots', icon: '❦', branch: 'roots', maxLevel: 5, grows: true, cost: grow(10, 1.6), spot: [360, 800],
@@ -178,24 +176,35 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.tree.maxHp *= 1 + 0.35 * l; },
   },
   {
-    id: 'thorns', name: 'Thorn Bark', icon: '⟁', branch: 'roots', maxLevel: 3, grows: true, cost: grow(30, 1.7), spot: [262, 878],
+    id: 'thorns', name: 'Thorn Bark', icon: '⟁', branch: 'roots', maxLevel: 3, cost: grow(30, 1.7), spot: [262, 878],
     parent: { skill: 'roots', level: 1 }, gate: { enemy: 'woodcutter', count: 40 },
-    desc: 'Axes that strike the tree get hurt back.',
+    desc: 'Whoever strikes the tree gets hurt back.',
     show: (c) => [['Thorns', n(c.tree.thorns)]],
-    apply: (c, l) => { c.tree.thorns = 3 * l; },
+    apply: (c, l) => { c.tree.thorns = 8 * l; },
   },
   {
-    id: 'regrow', name: 'Living Wood', icon: '❀', branch: 'roots', maxLevel: 3, grows: true, cost: grow(40, 1.7), spot: [458, 878], parent: { skill: 'roots', level: 2 },
+    id: 'ironThorns', name: 'Iron Thorns', icon: '⚔', branch: 'roots', maxLevel: 1, cost: () => 120, spot: [318, 962], parent: { skill: 'thorns', level: 2 },
+    desc: 'The thorns crack armour.',
+    show: (c) => [['Thorns vs foremen', n(c.tree.thorns * (c.tree.ironThorns ? 1.8 : 0.45))]],
+    apply: (c) => { c.tree.ironThorns = true; },
+  },
+  {
+    id: 'regrow', name: 'Living Wood', icon: '❀', branch: 'roots', maxLevel: 3, cost: grow(40, 1.7), spot: [458, 878], parent: { skill: 'roots', level: 2 },
     desc: 'The tree heals during the fight.',
     show: (c) => [['Heals a second', n(c.tree.regen)]],
     apply: (c, l) => { c.tree.regen = l; },
   },
   {
-    id: 'bramble', name: 'Bramble Ring', icon: '✿', branch: 'roots', maxLevel: 2, cost: grow(60, 1.7), spot: [228, 968], parent: { skill: 'thorns', level: 1 },
+    id: 'bramble', name: 'Bramble Ring', icon: '✿', branch: 'roots', maxLevel: 2, cost: grow(60, 1.7), spot: [214, 968], parent: { skill: 'thorns', level: 1 },
     desc: 'Brambles slow enemies close to the tree.',
     show: (c) => [['Their speed near the tree', `${Math.round((1 - c.tree.bramble) * 100)}%`]],
     apply: (c, l) => { c.tree.bramble = 0.2 * l; },
   },
+  {
+    id: 'keen', name: 'Keen Eyes', icon: '◈', branch: 'roots', maxLevel: 3, cost: grow(35, 1.7), spot: [512, 952], parent: { skill: 'roots', level: 1 }, needs: 'dig',
+    desc: 'Glowing spots turn up more often.',
+    show: (c) => [['Chance of a spot', `${Math.round(c.digChance * 100)}%`]],
+    apply: (c, l) => { c.digChance += 0.07 * l; },
+  },
 ];
-
 export const skillById = (id: string) => SKILLS.find((s) => s.id === id)!;

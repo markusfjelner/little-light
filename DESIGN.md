@@ -113,3 +113,14 @@ Shop or second currency (revisit when the core is fun) · music · left-handed m
 - **Skills carry over:** each chapter visited adds +2 max levels to skills marked `grows`, and opens a new branch (Winter for the Frostmarsh: warmth, pierce, lantern, axe guard).
 - **Chapter II — the Frostmarsh:** fog (only what's near the tree or the light is visible), frozen channels that speed enemies up, axe-throwers (ranged), helmets (immune to light), frost wisps (only light hurts them; they freeze allies). Fox ally hunts throwers. Blue amber *Frostbite* slows and weakens everything. Boss: the Rime Hag freezes the tree's friends and scatters into crows when lit — only the real one casts a shadow.
 - **Bot balance:** grove 13 rounds (median), frostmarsh 10.
+
+## v6 — Amber as a currency, digging, skill rework, boss counters
+
+- **Amber store:** amber still in your slots when a fight ends goes into the store (Owl's Screech 2, others 1). Rounds start with empty slots. Amber buys the big skills: Old Burrow 3, Beehive 4, Mirror Light 4/6, Fox Den 4/6. Amber buds have a golden ring and a ◆.
+- **Spells:** Sunbeams unchanged. Root Trap (green): roots trap every enemy within 280 of the tree; free enemies stop to chop them loose (roots wither after 12 s). Owl's Screech is rare (dig weight 1 vs 3–4).
+- **Digging:** a chance roll every 15 s (first at 6 s, 30% base, Keen Eyes +7% a level), at most 2 open spots, each lasts 25 s.
+- **Skills:** Sun Trail (80% of the light's width, 2–4 s; stepping in = 0.6× a light hit incl. sunburn, once per 1.5 s). Sunburn spreads (fire jumps every 0.6 s; hounds always pass it on; heat ignores helmets; bosses burn but don't spread). Thorn Bark 8/16/24 + Iron Thorns (crush). Mirror Light replaces Little Sister. Burrow every 20 s, Busy Burrow 16/12 s. The Queen (after Swarm 3) stings through armour. Follow-the-light toggles removed (refunded 100 rings a level). Growing levels (+2 per chapter) only on Brighter, Quick, Wider, Roots, Family, Quills, Swarm.
+- **Bosses:** horn waves bigger, plus one more elite per call (foreman / helmet). Big moves when friends crowd him (cooldown 7 s, never while stuck): Jarl's Whirlwind (3+ bees → thrown aside, stunned 4 s) and Shockwave (4+ hedgehogs/foxes → thrown, stunned 2 s, 15 damage); the Hag's Blizzard (4+ friends → thrown and frozen). Red ring shows the reach during the wind-up.
+- **Results:** the card scrolls; Continue stays at the bottom. Amber table (used / caught) and "amber kept".
+- **Play log:** one line per round in localStorage (`guardian-tree-playlog`), copied from the pause menu or the map.
+- **Bot balance:** grove median 13 rounds, Frostmarsh median 8 (wide spread 4–23; frostmarsh scale 2.1/1.6, Rime Hag 1400 hp).

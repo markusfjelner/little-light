@@ -17,10 +17,11 @@ export const CHAPTERS: ChapterDef[] = [
     plan: {
       every: 16,
       waves: [
-        [...W(8), 'foreman', 'hound', 'hound'],
-        [...W(8), 'foreman', 'foreman', 'hound', 'hound', 'hound'],
-        [...W(9), 'foreman', 'foreman', 'hound', 'hound', 'hound', 'hound'],
+        [...W(10), 'foreman', 'hound', 'hound', 'hound'],
+        [...W(11), 'foreman', 'foreman', 'hound', 'hound', 'hound', 'hound'],
+        [...W(12), 'foreman', 'foreman', 'hound', 'hound', 'hound', 'hound', 'hound'],
       ],
+      elite: 'foreman',
     },
   },
   {
@@ -42,6 +43,7 @@ export const CHAPTERS: ChapterDef[] = [
         ['wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'helmet', 'helmet', 'helmet', 'thrower', 'thrower'],
         ['wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'wisp', 'helmet', 'helmet', 'helmet', 'thrower', 'thrower', 'thrower'],
       ],
+      elite: 'helmet',
     },
     fog: true,
     scale: { hp: 2.1, damage: 1.6, rings: 1.6 },
@@ -56,19 +58,19 @@ export const CHAPTERS: ChapterDef[] = [
     id: 'trollheim', index: 3, playable: false,
     name: 'Trollheim Pass', subtitle: 'Chapter III', season: 'Deep winter',
     teaser: 'A narrow pass, boulders and blizzards. The Mountain King can freeze the light itself.',
-    boss: 'mountainKing', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [] },
+    boss: 'mountainKing', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [], elite: '' },
   },
   {
     id: 'glacier', index: 4, playable: false,
     name: 'The Glacier Halls', subtitle: 'Chapter IV', season: 'Polar night',
     teaser: 'Darkness and aurora. Only what the light touches can be seen.',
-    boss: 'auroraSerpent', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [] },
+    boss: 'auroraSerpent', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [], elite: '' },
   },
   {
     id: 'winter', index: 5, playable: false,
     name: 'Heart of Winter', subtitle: 'Chapter V', season: 'The Winter King\'s court',
     teaser: 'Everything you have learned, at once. Then, spring.',
-    boss: 'winterKing', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [] },
+    boss: 'winterKing', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [], elite: '' },
   },
 ];
 

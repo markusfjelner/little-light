@@ -34,6 +34,6 @@ export const ENEMIES: Record<string, EnemyDef> = {
   },
   rimeHag: {
     id: 'rimeHag', name: 'The Rime Hag', cls: 'common', boss: true,
-    hp: 1600, speed: 38, radius: 28, damage: 14, attackInterval: 2.6, rings: 0, vsHedgehog: 1.5,
+    hp: 1400, speed: 38, radius: 28, damage: 14, attackInterval: 2.6, rings: 0, vsHedgehog: 1.5,
   },
 };

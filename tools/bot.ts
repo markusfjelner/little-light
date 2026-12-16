@@ -4,14 +4,15 @@
 import { Battle, WORLD, dist } from '../src/sim/battle';
 import { chapterById } from '../src/data/chapters';
 import { SKILLS } from '../src/data/skills';
-import { applyRound, buySkill, compileConfig, currentQuest, level, newProfile, skillState, travel, type Profile } from '../src/meta/profile';
+import { applyRound, purse, buySkill, compileConfig, currentQuest, level, newProfile, skillState, travel, type Profile } from '../src/meta/profile';
 
 const players = Number(process.argv[2] ?? 6);
 const skill = Number(process.argv[3] ?? 0.7);
 
 function spend(p: Profile) {
   for (;;) {
-    const opts = SKILLS.filter((s) => skillState(p, s) === 'available').sort((a, b) => a.cost(level(p, a.id) + 1) - b.cost(level(p, b.id) + 1));
+    const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= purse(p, s))
+      .sort((a, b) => (a.currency ? -1000 : a.cost(level(p, a.id) + 1)) - (b.currency ? -1000 : b.cost(level(p, b.id) + 1)));
     if (!opts.length || !buySkill(p, opts[0].id)) break;
   }
 }
@@ -20,6 +21,7 @@ function play(p: Profile, seed: number) {
   spend(p);
   const b = new Battle(chapterById(p.chapter), compileConfig(p), { seed, digsSoFar: p.digsTotal, amberKnown: p.amberKnown });
   let think = 0;
+  const moves: Record<string, number> = {};
   while (!b.outcome && b.time < 400) {
     think -= 1 / 30;
     if (think <= 0) {
@@ -28,15 +30,17 @@ function play(p: Profile, seed: number) {
         .sort((a, c) => (dist(a.x, a.y, WORLD.cx, WORLD.cy) - (a.def.thrower ? 200 : 0)) - (dist(c.x, c.y, WORLD.cx, WORLD.cy) - (c.def.thrower ? 200 : 0)))[0];
       const dig = b.digs.find((s) => s.state === 'open');
       const near = b.enemies.filter((e) => !e.fleeing && dist(e.x, e.y, b.light.x, b.light.y) < 140).length;
-      if (b.amber.length && (near >= 6 || (b.boss && (b.boss.state === 'stuck' || b.boss.state === 'crows')))) b.castAmber(0);
+      if (b.amber.length && ((near >= 6 && b.tree.hp < b.tree.max * 0.35) || (b.boss && b.boss.state !== 'stagger' && (near >= 6 || b.boss.state === 'stuck' || b.boss.state === 'crows')))) b.castAmber(0);
       const crowd = b.enemies.filter((e) => !e.fleeing && !e.def.boss && dist(e.x, e.y, WORLD.cx, WORLD.cy) < 140).length;
       if (b.boss && b.boss.state !== 'stagger' && crowd < 4 && (b.boss.state === 'stuck' || b.boss.state === 'crows' || b.boss.def.id === 'rimeHag')) b.setTarget(b.boss.x, b.boss.y);
-      else if (dig && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 200 || currentQuest(p)?.id === 'dig1')) b.setTarget(dig.x, dig.y);
+      else if (dig && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 150 || currentQuest(p)?.id === 'dig1')) b.setTarget(dig.x, dig.y);
       else if (threat) b.setTarget(threat.x + (Math.random() - 0.5) * 80 * (1 - skill), threat.y + (Math.random() - 0.5) * 80 * (1 - skill));
     }
     b.update(1 / 30);
+    for (const ev of b.events) if (ev.t === 'move') moves[ev.move] = (moves[ev.move] ?? 0) + 1;
     b.events.length = 0;
   }
+  if (process.env.DIAG && b.boss && b.outcome === 'loss') console.log(`  ${p.chapter} lost at ${Math.round(b.time)}s boss phase ${b.boss.phase + 1} hp ${Math.round(b.boss.hp)} moves ${JSON.stringify(moves)} tree ${JSON.stringify(Object.fromEntries(Object.entries(b.stats.treeDamage).map(([k, v]) => [k, Math.round(v)])))} units ${b.units.length}`);
   return applyRound(p, b.stats, b.outcome === 'win', b.amber);
 }
 
@@ -50,11 +54,14 @@ for (let i = 0; i < players; i++) {
     for (; r < 40; r++) {
       const s = play(p, 77 * i + r + (ch === 'grove' ? 0 : 1000));
       times.push(s.won ? 'WIN' : `${Math.round(s.stats.time)}s`);
-      if (i === 0) console.log(`${ch} r${r + 1} ${s.won ? 'WIN' : Math.round(s.stats.time) + 's'} rings+${s.rings} kills ${JSON.stringify(s.stats.kills)} dmg ${JSON.stringify(Object.fromEntries(Object.entries(s.stats.damageBy).map(([k, v]) => [k, Math.round(v)])))}`);
+      if (i === 0) {
+        const tot = Object.values(s.stats.damageBy).reduce((a, b) => a + b, 0) || 1;
+        console.log(`${ch} r${r + 1} ${s.won ? 'WIN' : Math.round(s.stats.time) + 's'} rings+${s.rings} bank ${p.amberBank} digs ${s.stats.digs}/${s.stats.digsSeen} cast ${JSON.stringify(s.stats.amberCast)} dmg ${Object.entries(s.stats.damageBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round((100 * v) / tot)}%`).join(' ')} tree ${JSON.stringify(Object.fromEntries(Object.entries(s.stats.treeDamage).map(([k, v]) => [k, Math.round(v)])))}`);
+      }
       if (s.won) break;
     }
     totals[ch].push(r + 1);
-    console.log(`player ${i} ${ch}: ${times.join(' ')}`);
+    console.log(`player ${i} ${ch}: ${times.join(' ')}  bank ${p.amberBank} amberSkills ${SKILLS.filter((k) => k.currency && level(p, k.id)).map((k) => k.id + level(p, k.id)).join(',')}`);
   }
 }
 for (const [ch, t] of Object.entries(totals)) { t.sort((a, b) => a - b); console.log(`${ch}: rounds to win — min ${t[0]} median ${t[t.length >> 1]} max ${t[t.length - 1]}`); }

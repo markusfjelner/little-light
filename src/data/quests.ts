@@ -11,6 +11,10 @@ export interface RoundStats {
   digs: number;
   amberUsed: number;
   amberFound: AmberKind[];
+  amberCast: Partial<Record<AmberKind, number>>; // how many of each kind you released
+  amberHit: Partial<Record<AmberKind, number>>; // enemies each kind caught (beamed, trapped, scared, chilled)
+  digsSeen: number; // glowing spots that appeared
+  lightNearTree: number; // seconds the light spent close to the tree
   rings: number;
   reachedBoss: boolean;
   bossKilled: boolean;
@@ -121,8 +125,12 @@ export const QUESTS: QuestDef[] = [
 
 export const AMBER: Record<AmberKind, { name: string; color: string; text: string; discoverAt: number; chapter?: string }> = {
   gold: { name: 'Sunbeams', color: '#f2b632', text: 'Golden amber: sunbeams fall on the biggest groups of enemies.', discoverAt: 1 },
-  green: { name: 'Root Grip', color: '#6dbb5a', text: 'Green amber: roots burst up and hold everything around your light.', discoverAt: 3 },
+  green: { name: 'Root Trap', color: '#6dbb5a', text: 'Green amber: roots burst up around the tree and trap every enemy near it. Their friends must chop them free.', discoverAt: 3 },
   white: { name: 'Owl\'s Screech', color: '#e8eef2', text: 'White amber: Uggla\'s screech. Every enemy on the map runs away for a moment.', discoverAt: 6 },
   blue: { name: 'Frostbite', color: '#7fc8ff', text: 'Blue amber, from under the ice: everything near your light is slowed and hurts more.', discoverAt: 1, chapter: 'frostmarsh' },
 };
+/** How often each known kind turns up when digging. The Owl's Screech is rare. */
+export const AMBER_WEIGHT: Record<AmberKind, number> = { gold: 4, green: 3, white: 1, blue: 3 };
+/** What unused amber is worth when a fight ends: it goes into the tree's amber store. */
+export const AMBER_VALUE: Record<AmberKind, number> = { gold: 1, green: 1, white: 2, blue: 1 };
 export const AMBER_MAX = 3;

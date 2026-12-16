@@ -1,5 +1,5 @@
 import { SKILLS, skillById, type SkillDef } from '../data/skills';
-import { QUESTS, AMBER, AMBER_MAX, type QuestDef, type RoundStats } from '../data/quests';
+import { QUESTS, AMBER, AMBER_MAX, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, type RoundStats } from '../data/quests';
 import { CHAPTERS } from '../data/chapters';
 import { LOGS } from '../data/logs';
 import type { AmberKind, RunConfig } from '../data/types';
@@ -8,7 +8,9 @@ export interface Profile {
   v: 4;
   rings: number; // growth rings: the only currency
   digUnlocked: boolean;
-  amber: AmberKind[]; // pieces carried between rounds
+  amber: AmberKind[]; // pieces you start the next round with (only from an old save; new rounds start empty)
+  amberBank: number; // unused amber turns into this when a fight ends; it buys the big skills
+  bought: string[]; // skills learned since the last round, for the play log
   amberKnown: AmberKind[];
   digsTotal: number;
   skills: Record<string, number>;
@@ -25,14 +27,22 @@ export interface Profile {
 
 export function newProfile(): Profile {
   return {
-    v: 4, rings: 0, digUnlocked: false, amber: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
+    v: 4, rings: 0, digUnlocked: false, amber: [], amberBank: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
     chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, seen: [], sound: true,
   };
 }
 
 const KEY = 'guardian-tree-save-v4';
 export function loadProfile(): Profile {
-  try { const raw = localStorage.getItem(KEY); if (raw) return { ...newProfile(), ...JSON.parse(raw) }; } catch { /* unavailable */ }
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const p: Profile = { ...newProfile(), ...JSON.parse(raw) };
+      // Skills that no longer exist are refunded.
+      for (const id of Object.keys(p.skills)) if (!SKILLS.some((s) => s.id === id)) { p.rings += 100 * p.skills[id]; delete p.skills[id]; }
+      return p;
+    }
+  } catch { /* unavailable */ }
   return newProfile();
 }
 export function saveProfile(p: Profile) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* ignore */ } }
@@ -51,19 +61,22 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
   if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
   if (s.chapter && !p.visited.includes(s.chapter)) return 'hidden';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
+  if (s.needs === 'dig' && !p.digUnlocked) return 'hidden';
   if (s.gate && (p.log[s.gate.enemy] ?? 0) < s.gate.count) return 'gated';
   return 'available';
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
-export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= p.rings);
+export const purse = (p: Profile, s: SkillDef) => (s.currency === 'amber' ? p.amberBank : p.rings);
+export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= purse(p, s));
 
 export function buySkill(p: Profile, id: string) {
   const s = skillById(id);
   if (skillState(p, s) !== 'available') return false;
   const c = s.cost(level(p, id) + 1);
-  if (c > p.rings) return false;
-  p.rings -= c;
+  if (c > purse(p, s)) return false;
+  if (s.currency === 'amber') p.amberBank -= c; else p.rings -= c;
   p.skills[id] = level(p, id) + 1;
+  p.bought.push(`${id}${p.skills[id]}`);
   return true;
 }
 
@@ -81,17 +94,18 @@ export function configAt(p: Profile, id: string, lvl: number): RunConfig {
 // ── What a battle needs ──
 export function compileConfig(p: Profile): RunConfig {
   const cfg: RunConfig = {
-    light: { radius: 52, damage: 6, interval: 0.55, speed: 470, sunburnChance: 0, sunburnDps: 0, trail: 0, pull: 0, twin: 0, pierce: 0, reveal: 2.2 },
-    tree: { maxHp: 80, thorns: 0, regen: 0, bramble: 0, axeGuard: 0 },
-    hedgehog: { start: 0, hp: 40, damage: 6, interval: 0.7, speed: 85, followLight: false },
-    burrow: false,
-    bees: { count: 0, damage: 3, followLight: false },
+    light: { radius: 52, damage: 6, interval: 0.55, speed: 470, sunburnChance: 0, sunburnDps: 0, sunburnSpread: 0, trail: 0, pull: 0, mirror: 0, pierce: 0, reveal: 2.2 },
+    tree: { maxHp: 80, thorns: 0, ironThorns: false, regen: 0, bramble: 0, axeGuard: 0 },
+    hedgehog: { start: 0, hp: 40, damage: 6, interval: 0.7, speed: 85 },
+    burrow: 0,
+    bees: { count: 0, damage: 3, queen: false },
     fox: { count: 0, damage: 9 },
     warmAllies: false,
     digTime: 2.2,
-    digSpots: p.digUnlocked ? 1 : 0,
+    digChance: p.digUnlocked ? 0.3 : 0,
     amber: [...p.amber],
   };
+  // Order matters for a few: Sunburn reads the light's damage, so Brighter comes first (it does, in SKILLS).
   for (const s of SKILLS) { const l = level(p, s.id); if (l > 0) s.apply(cfg, l); }
   return cfg;
 }
@@ -103,7 +117,10 @@ export function amberFor(digNumber: number, known: AmberKind[], rand: () => numb
     if (known.includes(k)) continue;
     if (a.chapter ? a.chapter === chapter : digNumber >= a.discoverAt) return k;
   }
-  return known[Math.floor(rand() * known.length)] ?? 'gold';
+  const total = known.reduce((t, k) => t + AMBER_WEIGHT[k], 0);
+  let r = rand() * total;
+  for (const k of known) { r -= AMBER_WEIGHT[k]; if (r <= 0) return k; }
+  return known[0] ?? 'gold';
 }
 
 /** Travel to another chapter (one you have won, or the next one). */
@@ -132,17 +149,21 @@ export interface RoundSummary {
   logs: { name: string; count: number; rings: number; opens: string[] }[];
   newAmber: AmberKind[];
   chapterWon: boolean;
+  banked: number; // amber that went into the store
 }
 
 export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
-  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false };
+  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0 };
   const q = currentQuest(p);
   p.rounds++;
   if (s.time > p.bestTime + 0.5 && p.rounds > 1) sum.newBest = true;
   p.bestTime = Math.max(p.bestTime, s.time);
   p.digsTotal += s.digs;
   for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
-  p.amber = amberLeft.slice(0, AMBER_MAX);
+  // Unused amber goes into the tree's store.
+  sum.banked = amberLeft.reduce((t, k) => t + AMBER_VALUE[k], 0);
+  p.amberBank += sum.banked;
+  p.amber = [];
 
   // Hunting logs: milestones give rings and can open buds.
   for (const lg of LOGS) {

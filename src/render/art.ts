@@ -376,13 +376,35 @@ function heat(): Art {
   `);
 }
 
+/** Roots wrapped around a trapped enemy's legs (green amber). */
+function snare(): Art {
+  return art('snare', 64, 40, `
+    <path d="M4 36 Q14 22 10 8 Q20 18 24 34" fill="#7a5a34" stroke="${O}" stroke-width="2"/>
+    <path d="M60 36 Q50 20 56 6 Q44 18 40 34" fill="#7a5a34" stroke="${O}" stroke-width="2"/>
+    <path d="M10 26 Q32 14 54 26 Q32 34 10 26 Z" fill="#8f6a3c" stroke="${O}" stroke-width="2"/>
+    <path d="M16 18 Q32 8 48 18" fill="none" stroke="#8f6a3c" stroke-width="5" stroke-linecap="round"/>
+    <path d="M16 18 Q32 8 48 18" fill="none" stroke="${O}" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+    <circle cx="14" cy="12" r="3.5" fill="#6dbb5a" stroke="${O}" stroke-width="1.2"/>
+    <circle cx="52" cy="10" r="3.5" fill="#6dbb5a" stroke="${O}" stroke-width="1.2"/>
+  `);
+}
+
+/** Dizzy stars over a stunned friend. */
+function dizzy(): Art {
+  return art('dizzy', 44, 20, `
+    <ellipse cx="22" cy="10" rx="19" ry="7" fill="none" stroke="#fff3c4" stroke-width="1.5" opacity="0.7"/>
+    <path d="M6 10 l2-5 2 5 5 0-4 3 2 5-5-3-5 3 2-5-4-3z" fill="#ffd34a" stroke="${O}" stroke-width="1"/>
+    <path d="M30 4 l1.6-4 1.6 4 4 0-3 2.4 1.6 4-4.2-2.4-4.2 2.4 1.6-4-3-2.4z" fill="#ffd34a" stroke="${O}" stroke-width="1"/>
+  `);
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
     thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
-    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
+    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }

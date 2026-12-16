@@ -6,6 +6,7 @@ import { Battle } from './sim/battle';
 import { setSound, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
 import { AMBER } from './data/quests';
+import { logRound, clearLog } from './meta/playlog';
 import {
   applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
   type Profile,
@@ -26,7 +27,7 @@ const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(pro
 
 const ui = new UI(() => profile, {
   begin,
-  newGame: () => { resetProfile(); profile = newProfile(); setSound(true); begin(); },
+  newGame: () => { resetProfile(); clearLog(); profile = newProfile(); setSound(true); begin(); },
   start: startRound,
   resume: () => (scene.paused = false),
   retreat: () => scene.battle?.retreat(),
@@ -88,11 +89,17 @@ scene.onDig = (kind, isNew) => {
 
 scene.onEnd = (b) => {
   const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber);
+  logRound(profile, sum, b.boss ? b.boss.phase : null, profile.bought);
+  profile.bought = [];
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
   if (sum.chapterWon) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
+  if (sum.banked && !seen(profile, 'banked')) {
+    markSeen(profile, 'banked');
+    important.push('You did not use all your amber. I put it by the roots for the tree. Gather enough, and the tree can grow something new: look for the buds marked ◆.');
+  }
   const next = currentQuest(profile);
   if (next && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); important.push(next.owlGive); }
   saveProfile(profile);
