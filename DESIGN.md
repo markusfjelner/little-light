@@ -6,6 +6,8 @@ the tree. Chapter 1 is built; chapters 2–5 are planned so that what is built n
 
 ## Story
 
+> **Superseded.** The story now lives in [docs/STORY.md](docs/STORY.md) and [docs/CHARACTERS.md](docs/CHARACTERS.md): one Grove through one Year, Factions instead of a journey north. The text below is the v1–v6 story, kept for history.
+
 Above a small village stands a **guardian tree** (a *vårdträd*: people once planted one by every
 farm and believed it protected them). **Uggla**, an old owl who lives in it, tells the story: she
 wakes you, comments after every round and hands out one task at a time.

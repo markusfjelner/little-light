@@ -1,0 +1,84 @@
+# Glossary: the ubiquitous language
+
+The one set of words we use for the game, in docs, code comments, UI text and conversation.
+If a word is not here, add it before using it in a second place. Each term lists words to
+**avoid**, so one thing never has two names. Code identifiers are listed where they differ
+from the term; renaming them is allowed, introducing new synonyms is not.
+
+Status: **settled** terms are in use. **Proposed** terms are agreed in direction but not yet
+built or renamed in code.
+
+## World and story
+
+| Term | Meaning | Avoid | Code |
+|---|---|---|---|
+| **The Little Light** | The player character: sunlight caught in the Guardian Tree's leaves, dragged with a finger. Uggla calls it "little light". | cursor, circle, ring (ring means a Growth Ring), player, spirit, ember | `light` |
+| **The Guardian Tree** | The magic tree the game is about. As long as it stands, the year turns. | spire, base, hearth, tower, vårdträd (in English text) | `tree` |
+| **Uggla** | The old owl in the Guardian Tree. Narrator, guide, friend of the Light before you. | the owl (fine in prose, but not as a name), narrator | `owl` |
+| **The Year** | The turning of the seasons that the Guardian Tree keeps going. What the Winter King wants to stop. | time, cycle (in story text) | — |
+| **Season** *(proposed)* | One part of the story, set at the same grove: Late Summer, Autumn, Early Winter, Midwinter, Spring. Replaces the old journey "chapters". | chapter, map, level, world | `chapter` (rename later) |
+| **The Grove** | The one place the whole game happens: the Guardian Tree and the land around it. Its look changes with the Season and with Faction marks. | map, arena, level, battlefield | `WORLD`, ground textures |
+| **The Long Winter** | The time, long ago, when the year stood still. Ended when the Guardian Tree was planted. | the Great Winter, the old winter | — |
+| **The Light before** *(proposed)* | The Guardian Tree's previous Light, who turned pale and became the Winter King. A secret until Midwinter. | the first light, old light | — |
+
+## Factions *(proposed)*
+
+| Term | Meaning | Avoid | Code |
+|---|---|---|---|
+| **Faction** | A group with its own want, its own home at the edge of the Grove and a Standing with you. | team, side, clan, guild | — |
+| **The Ironworks** | Faction of the Iron Jarl: woodcutters, foremen, later the works. Want Logs. | industry, the woodcutters (as a group name), the Jarl's men | — |
+| **The Barrow Folk** | Faction of the undead from the barrows: neither living nor dead, stuck in a late summer that never ends. Want Amber for their dark magic. | undead (as a name), the dead, draugr, ghosts | — |
+| **The Sun Wardens** | Faction of the summer cult that wants winter burned away. Seem to be friends. | sun cult, fire cult | — |
+| **The Winter Court** | Faction of the Winter King, who wants an eternal winter. | winter faction, frost army | — |
+| **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the barrows, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
+| **Standing** | Where a Faction stands with you: enemy, neutral, friend, bound. | reputation, rep, favour, alignment, karma | — |
+| **Deal** | A trade offered by a Faction: you give something (Logs, Amber, Fire), you get power, and Standings move. | offer, bargain, trade (as a noun) | — |
+| **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open barrows, scorched leaves, frost. | corruption, scar, effect | — |
+| **Ending** | One of the ways the game can end, decided by Standings and the Guardian Tree's state. | outcome, conclusion | — |
+
+## Rounds and combat
+
+| Term | Meaning | Avoid | Code |
+|---|---|---|---|
+| **Round** | One defence, from Defend until the Guardian Tree falls or the Boss is beaten. | battle, match, run, level, game | `Battle` |
+| **Falls** | The Guardian Tree is cut down. It always grows back. | dies, game over, lose (in UI text) | `outcome: 'loss'` |
+| **Drive off** | What happens to an enemy that is beaten: it runs away. Nobody dies. | kill, defeat (for normal enemies), destroy | `kills` (code only) |
+| **Enemy** | Anyone attacking the Guardian Tree. | mob, creep, monster | `Enemy` |
+| **Friend** | A creature fighting for the Guardian Tree: hedgehogs, bees, the queen, foxes. | ally, unit, minion, pet | `Unit` |
+| **Boss** | The leader who arrives at sunset: the Iron Jarl, the Rime Hag (to be reworked). | miniboss, champion | `boss` |
+| **Phase** | A third of a Boss's health. The Boss Staggers between Phases. | stage | `phase` |
+| **Stagger** | The Boss reeling when a Phase ends. | stun (stun is for Friends) | `'stagger'` |
+| **Call** | A Boss summoning a wave: the Jarl's horn, the Hag's wail. | summon, horn wave | `bossCall` |
+| **Big move** | A Boss move that throws crowding Friends away: Whirlwind, Shockwave, Blizzard. | special, ability, ult | `MOVES`, `'windup'` |
+| **Stuck** | The Jarl's axe stuck in the ground: the moment to hit him. | stunned, vulnerable | `'stuck'` |
+| **Stunned** | A Friend dazed by a Big move, shown with dizzy stars. | stuck (that is the Boss) | `stunT` |
+| **Frozen** | A Friend iced by a wisp or the Hag. | stunned | `freezeT` |
+| **Trapped** | An enemy held by Root Trap until its friends chop it free. | rooted, held, snared | `rootHp` |
+| **Burning** | An enemy hurt over time by Sunburn. Fire can jump to neighbours. | sunburnt (fine in prose), on fire | `sunT` |
+
+## Things you collect
+
+| Term | Meaning | Avoid | Code |
+|---|---|---|---|
+| **Growth Ring** (ring) | The Guardian Tree's main currency, earned every Round. One ring is one year of the tree. Buys most skills. | XP, coins, gold, points | `rings` |
+| **Amber** | Old summers hardened into stone. Dug up during a Round. A piece in a slot is a Spell. | sun-amber (old), crystal, gem | `AmberKind` |
+| **Amber slot** | One of three places for Amber during a Round. | pocket, inventory | `amber` (battle) |
+| **Amber store** | Amber left unused at the end of a Round, kept by the tree (◆). Buys Amber skills. | amber bank, banked amber, amber currency | `amberBank` |
+| **Spell** | Releasing a piece of Amber: Sunbeams, Root Trap, Owl's Screech, Frostbite. | power-up, ability, cast (as a noun) | `castAmber` |
+| **Dig spot** | A glowing patch on the ground where Amber can be dug up. | digging spot, treasure, dig site | `digs` |
+| **Log** *(proposed)* | A piece of the Guardian Tree's own wood, carried off by a Carrier and dropped when scared. Stored between Rounds. The Ironworks want it. | wood (as currency), timber, lumber | — |
+| **Carrier** *(proposed)* | A woodcutter walking out of the Grove with a Log. Slower, does not fight. | thief, hauler | — |
+| **Uggla's Book** *(proposed)* | The 📖 record of enemies driven off and their milestones. Renamed so it does not clash with Log. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
+
+## The tree screen
+
+| Term | Meaning | Avoid | Code |
+|---|---|---|---|
+| **Tree screen** | The screen between Rounds: the Guardian Tree with its skills, Uggla's task and Defend. | grove screen, shop, menu, hub | `grove` (UI state) |
+| **Bud** | A skill drawn on the Guardian Tree. | node, upgrade (as the object) | `BudView` |
+| **Skill** | What a Bud gives when learned. Has levels. | upgrade, perk, talent | `SkillDef` |
+| **Branch** | A group of skills: Light, Friends, Roots, Winter, later one per Faction. | tree (the tree is the Guardian Tree), path, line | `branch` |
+| **Amber skill** | A big skill paid from the Amber store (◆), with a golden ring. | premium skill | `currency: 'amber'` |
+| **Task** | What Uggla asks of you next. One at a time. | quest (code only), mission, objective | `QuestDef` |
+| **Results** | The card after a Round: your side, the tree, Amber, gains. | stats screen, summary, score | `results` |
+| **Play log** | The copyable text log of Rounds, for balancing. | telemetry, metrics, analytics | `playlog.ts` |
