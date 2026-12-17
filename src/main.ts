@@ -27,6 +27,7 @@ const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(profile, 'hive') > 0 });
 
 const ui = new UI(() => profile, {
+  inBattle: () => !!scene.battle && !scene.battle.outcome,
   begin,
   newGame: () => { resetProfile(); clearLog(); profile = newProfile(); setSound(true); begin(); },
   start: startRound,
@@ -116,7 +117,20 @@ scene.onEnd = (b) => {
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && scene.battle && !scene.battle.outcome) ui.pauseMenu();
+  if (!document.hidden) checkForUpdate();
 });
+
+/** Home-screen apps keep the old page. On start and whenever the game comes back into view,
+ *  ask the site for its build id; if it is newer, offer to reload (with a cache-busting address). */
+async function checkForUpdate() {
+  if (__BUILD__.startsWith('dev') || location.protocol === 'file:') return;
+  try {
+    const r = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
+    const { build } = await r.json();
+    if (build && build !== __BUILD__) ui.updateReady(() => location.replace(`${location.pathname}?v=${encodeURIComponent(build)}`));
+  } catch { /* offline: play on */ }
+}
+checkForUpdate();
 window.addEventListener('pointerdown', unlockAudio, { once: true });
 
 scene.whenReady().then(() => {

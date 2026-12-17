@@ -138,5 +138,5 @@ Shop or second currency (revisit when the core is fun) · music · left-handed m
 
 ## v7.1 — Sunbeams and the first hedgehog
 
-- **Sunbeams (gold amber):** one sunbeam a second, six in all, each on the biggest group of enemies at that moment. A beam burns for 3 pulses (0.35 s apart) at 2× the light's damage (`SUNBEAMS` in battle.ts).
+- **Sunbeams (gold amber):** one sunbeam a second, six in all, each on the biggest group of enemies at that moment. Each beam lasts 2.5 s: 5 pulses, 0.5 s apart, at 1.2× the light's damage (`SUNBEAMS` in battle.ts).
 - **Hedgehog Friends** gives 1 hedgehog, not 2. To keep the grove at about the same length, the Iron Jarl has 2300 health (was 2700). Bot: grove median 13 rounds (11–19), Frostmarsh 13.

@@ -32,6 +32,7 @@ const SOURCE: Record<string, string> = {
 
 
 export interface Handlers {
+  inBattle?: () => boolean;
   begin: () => void;
   newGame: () => void;
   start: () => void;
@@ -143,12 +144,22 @@ export class UI {
       <div style="display:flex;justify-content:center;gap:14px;margin-top:10px">
         <button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button>
         <button class="link" data-a="copylog">Copy play log</button>
-        <button class="link" data-a="retreat">Give up</button></div></div></div>`);
+        <button class="link" data-a="retreat">Give up</button></div><div class="build">Version ${__BUILD__}</div></div></div>`);
     const close = () => { root().querySelector('[data-pause]')?.remove(); this.pausedHook?.(false); };
     on('resume', () => { close(); this.h.resume(); });
     on('retreat', () => { close(); this.h.retreat(); });
     on('sound', () => { this.h.toggleSound(); close(); this.pauseMenu(); });
     on('copylog', () => this.copyLog());
+  }
+
+  /** A small banner: a newer version of the game is out. */
+  updateReady(reload: () => void) {
+    if (document.querySelector('.update')) return;
+    const b = document.createElement('button');
+    b.className = 'update';
+    b.textContent = 'A new version is ready: tap to update';
+    b.onclick = () => { if (!this.h.inBattle?.()) reload(); else b.textContent = 'Update after this round'; };
+    document.body.appendChild(b);
   }
 
   private copyLog() {

@@ -66,7 +66,7 @@ export interface DigSpot { id: number; x: number; y: number; progress: number; a
 export interface TrailPatch { x: number; y: number; t: number }
 export interface Beam { x: number; y: number; pulses: number; tickT: number; land: number }
 /** Sunbeams (gold amber): one beam a second falls on the biggest group, and burns there for a few pulses. */
-export const SUNBEAMS = { beams: 6, every: 1, pulses: 3, pulseEvery: 0.35, damage: 2, radius: 62, land: 0.25 };
+export const SUNBEAMS = { beams: 6, every: 1, pulses: 5, pulseEvery: 0.5, damage: 1.2, radius: 62, land: 0.25 }; // each beam: 2.5 s
 export interface Axe { x0: number; y0: number; x: number; y: number; t: number; dur: number; dmg: number; from: string }
 export interface Crow { id: number; x: number; y: number; a: number; cx: number; cy: number; born: number }
 

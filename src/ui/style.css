@@ -224,3 +224,8 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .logchip { font-weight: 700; color: #7a4a24; }
 .campchip { font: inherit; font-weight: 700; color: #5a4a3a; border: 2px solid var(--ink, #3a2a1e); cursor: pointer; }
 .gain.logg b { color: #7a4a24; }
+
+/* Update banner and version */
+.update { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50;
+  font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 999px; border: 2px solid #3a2a1e; background: #ffe9a8; color: #3a2a1e; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.build { text-align: center; font-size: 11px; opacity: 0.5; margin-top: 8px; }
