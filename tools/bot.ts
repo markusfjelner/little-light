@@ -17,6 +17,9 @@ function spend(p: Profile) {
   }
 }
 
+/** LAZY=1: a player who never chases Carriers or picks up Logs, so the camp grows. */
+const LAZY = !!process.env.LAZY;
+
 function play(p: Profile, seed: number) {
   spend(p);
   const b = new Battle(chapterById(p.chapter), compileConfig(p), { seed, digsSoFar: p.digsTotal, amberKnown: p.amberKnown });
@@ -26,13 +29,16 @@ function play(p: Profile, seed: number) {
     think -= 1 / 30;
     if (think <= 0) {
       think = 0.2 + (1 - skill) * 0.5;
-      const threat = b.enemies.filter((e) => !e.fleeing && !(e.def.cls === 'helmet' && !b.cfg.light.pierce))
+      const threat = b.enemies.filter((e) => !e.fleeing && !e.carrying && !(e.def.cls === 'helmet' && !b.cfg.light.pierce))
         .sort((a, c) => (dist(a.x, a.y, WORLD.cx, WORLD.cy) - (a.def.thrower ? 200 : 0)) - (dist(c.x, c.y, WORLD.cx, WORLD.cy) - (c.def.thrower ? 200 : 0)))[0];
       const dig = b.digs.find((s) => s.state === 'open');
+      const carrier = b.enemies.find((e) => e.carrying && !e.dead);
       const near = b.enemies.filter((e) => !e.fleeing && dist(e.x, e.y, b.light.x, b.light.y) < 140).length;
       if (b.amber.length && ((near >= 6 && b.tree.hp < b.tree.max * 0.35) || (b.boss && b.boss.state !== 'stagger' && (near >= 6 || b.boss.state === 'stuck' || b.boss.state === 'crows')))) b.castAmber(0);
       const crowd = b.enemies.filter((e) => !e.fleeing && !e.def.boss && dist(e.x, e.y, WORLD.cx, WORLD.cy) < 140).length;
       if (b.boss && b.boss.state !== 'stagger' && crowd < 4 && (b.boss.state === 'stuck' || b.boss.state === 'crows' || b.boss.def.id === 'rimeHag')) b.setTarget(b.boss.x, b.boss.y);
+      else if (!LAZY && b.drops.length && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 170)) b.setTarget(b.drops[0].x, b.drops[0].y);
+      else if (!LAZY && carrier && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 170)) b.setTarget(carrier.x, carrier.y);
       else if (dig && (!threat || dist(threat.x, threat.y, WORLD.cx, WORLD.cy) > 150 || currentQuest(p)?.id === 'dig1')) b.setTarget(dig.x, dig.y);
       else if (threat) b.setTarget(threat.x + (Math.random() - 0.5) * 80 * (1 - skill), threat.y + (Math.random() - 0.5) * 80 * (1 - skill));
     }
@@ -56,7 +62,7 @@ for (let i = 0; i < players; i++) {
       times.push(s.won ? 'WIN' : `${Math.round(s.stats.time)}s`);
       if (i === 0) {
         const tot = Object.values(s.stats.damageBy).reduce((a, b) => a + b, 0) || 1;
-        console.log(`${ch} r${r + 1} ${s.won ? 'WIN' : Math.round(s.stats.time) + 's'} rings+${s.rings} bank ${p.amberBank} digs ${s.stats.digs}/${s.stats.digsSeen} cast ${JSON.stringify(s.stats.amberCast)} dmg ${Object.entries(s.stats.damageBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round((100 * v) / tot)}%`).join(' ')} tree ${JSON.stringify(Object.fromEntries(Object.entries(s.stats.treeDamage).map(([k, v]) => [k, Math.round(v)])))}`);
+        console.log(`${ch} r${r + 1} ${s.won ? 'WIN' : Math.round(s.stats.time) + 's'} rings+${s.rings} logs ${s.stats.logsPicked}/${s.stats.logsAway} camp ${p.logsAway} bank ${p.amberBank} digs ${s.stats.digs}/${s.stats.digsSeen} cast ${JSON.stringify(s.stats.amberCast)} dmg ${Object.entries(s.stats.damageBy).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${Math.round((100 * v) / tot)}%`).join(' ')} tree ${JSON.stringify(Object.fromEntries(Object.entries(s.stats.treeDamage).map(([k, v]) => [k, Math.round(v)])))}`);
       }
       if (s.won) break;
     }

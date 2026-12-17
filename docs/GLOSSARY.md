@@ -27,10 +27,11 @@ built or renamed in code.
 | Term | Meaning | Avoid | Code |
 |---|---|---|---|
 | **Faction** | A group with its own want, its own home at the edge of the Grove and a Standing with you. | team, side, clan, guild | — |
-| **The Ironworks** | Faction of the Iron Jarl: woodcutters, foremen, later the works. Want Logs. | industry, the woodcutters (as a group name), the Jarl's men | — |
+| **The Ironworks** | (Built: the camp, Logs, Carriers. Deals and Standing: proposed.) Faction of the Iron Jarl: woodcutters, foremen, later the works. Want Logs. | industry, the woodcutters (as a group name), the Jarl's men | — |
 | **The Barrow Folk** | Faction of the undead from the barrows: neither living nor dead, stuck in a late summer that never ends. Want Amber for their dark magic. | undead (as a name), the dead, draugr, ghosts | — |
 | **The Sun Wardens** | Faction of the summer cult that wants winter burned away. Seem to be friends. | sun cult, fire cult | — |
 | **The Winter Court** | Faction of the Winter King, who wants an eternal winter. | winter faction, frost army | — |
+| **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the barrows, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
 | **Standing** | Where a Faction stands with you: enemy, neutral, friend, bound. | reputation, rep, favour, alignment, karma | — |
 | **Deal** | A trade offered by a Faction: you give something (Logs, Amber, Fire), you get power, and Standings move. | offer, bargain, trade (as a noun) | — |
@@ -67,8 +68,9 @@ built or renamed in code.
 | **Amber store** | Amber left unused at the end of a Round, kept by the tree (◆). Buys Amber skills. | amber bank, banked amber, amber currency | `amberBank` |
 | **Spell** | Releasing a piece of Amber: Sunbeams, Root Trap, Owl's Screech, Frostbite. | power-up, ability, cast (as a noun) | `castAmber` |
 | **Dig spot** | A glowing patch on the ground where Amber can be dug up. | digging spot, treasure, dig site | `digs` |
-| **Log** *(proposed)* | A piece of the Guardian Tree's own wood, carried off by a Carrier and dropped when scared. Stored between Rounds. The Ironworks want it. | wood (as currency), timber, lumber | — |
-| **Carrier** *(proposed)* | A woodcutter walking out of the Grove with a Log. Slower, does not fight. | thief, hauler | — |
+| **Log** | A piece of the Guardian Tree's own wood. Cut out by a woodcutter or foreman, dropped when its Carrier is driven off, picked up by holding the Light over it. Kept between Rounds (🪵). The Ironworks will want it. | wood (as currency), timber, lumber | `logsHeld`, `drops`, `LOG` |
+| **Carrier** | A woodcutter or foreman walking home to the camp with a Log. Slower, does not fight. | thief, hauler | `carrying` |
+| **Logs got home** | Logs a Carrier brought to the camp. They make the camp grow. | stolen logs, lost logs | `logsAway` |
 | **Uggla's Book** | The 📖 record of enemies driven off and their milestones. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
 
 ## The tree screen

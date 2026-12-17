@@ -1,7 +1,12 @@
-# The Guardian Tree
+# The Little Light and the Guardian Tree
 
-Mobile defence game in a storybook 3/4 view: drag the light, protect the guardian tree.
-Phaser 4 + TypeScript + Vite. The full design is in DESIGN.md.
+<img src="assets/icon-180.png" width="90" align="right" alt="">
+
+A mobile defence game in a storybook 3/4 view. You are the Little Light: drag it with your finger
+to protect the Guardian Tree, which keeps the year turning. Phaser 4 + TypeScript + Vite.
+
+- Story: [docs/STORY.md](docs/STORY.md) · Characters: [docs/CHARACTERS.md](docs/CHARACTERS.md) · Glossary: [docs/GLOSSARY.md](docs/GLOSSARY.md)
+- Design notes per version: [DESIGN.md](DESIGN.md)
 
 ```bash
 npm install

@@ -7,6 +7,7 @@ import { setSound, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
+import { campLevel } from './data/ironworks';
 import {
   applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
   type Profile,
@@ -89,6 +90,7 @@ scene.onDig = (kind, isNew) => {
 
 scene.onEnd = (b) => {
   const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber);
+  scene.setCamp(campLevel(profile.logsAway));
   logRound(profile, sum, b.boss ? b.boss.phase : null, profile.bought);
   profile.bought = [];
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
@@ -96,6 +98,7 @@ scene.onEnd = (b) => {
   if (sum.chapterWon) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
+  if (sum.campGrew) important.push(STORY.campGrew[campLevel(profile.logsAway)] ?? '');
   if (sum.banked && !seen(profile, 'banked')) {
     markSeen(profile, 'banked');
     important.push('You did not use all your amber. I put it by the roots for the tree. Gather enough, and the tree can grow something new: look for the buds marked ◆.');
@@ -118,6 +121,7 @@ window.addEventListener('pointerdown', unlockAudio, { once: true });
 
 scene.whenReady().then(() => {
   scene.setChapter(currentChapter(profile));
+  scene.setCamp(campLevel(profile.logsAway));
   scene.showGrove(groveLook());
   ui.title(profile.rounds > 0);
 });

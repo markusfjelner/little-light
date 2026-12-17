@@ -126,3 +126,12 @@ Shop or second currency (revisit when the core is fun) · music · left-handed m
 - **Results:** the card scrolls; Continue stays at the bottom. Amber table (used / caught) and "amber kept".
 - **Play log:** one line per round in localStorage (`guardian-tree-playlog`), copied from the pause menu or the map.
 - **Bot balance:** grove median 13 rounds, Frostmarsh median 8 (wide spread 4–23; frostmarsh scale 2.1/1.6, Rime Hag 1400 hp).
+
+## v7 — The Ironworks camp, Logs and Carriers, a new name
+
+- **Name:** *The Little Light and the Guardian Tree*; repository `little-light`. Icon (`assets/icon.svg`, PNGs inlined in index.html): the Guardian Tree with the Little Light glowing in its crown.
+- **Story:** the journey north and the seed are gone (see docs/STORY.md). Uggla's lines follow the new story. The Frostmarsh stays playable as Chapter II until it is reworked. Hunting log → **Uggla's Book**; the chapter list is "Chapters" (📜), with Begin / Return.
+- **Logs and Carriers:** a woodcutter or foreman who has chopped the tree twice cuts out a Log (the tree loses 5 more health) and walks home to the camp at 75% speed, without fighting. Drive him off and he drops the Log; hold the Light over it for 0.5 s to pick it up (it lies for 20 s). Logs are kept (🪵 on the Tree screen) and have no use yet.
+- **The Ironworks camp** (`src/data/ironworks.ts`): the Faction's Home at the top-left edge of the Grove; half the woodcutters come out of it. Every Log that gets home counts: 5 → Log yard, 15 → Sawmill, 35 → Works (chimney smoke). Each size gives +15% woodcutters and +10% woodcutter health. ⛺ chip on the Tree screen; Uggla remarks when it grows.
+- **Balance:** woodcutter streams up (grove 2.3/s → 3.6, Frostmarsh 2.6 → 4.2) because Carriers do not hit the tree. Bot (always chases Carriers): grove median 12 rounds, Frostmarsh 9. Lazy bot (`LAZY=1`, never chases): grove median 15, spread 11–23. Round 1 still falls at about 18 s.
+- **Results and play log:** "logs saved" gain, "carried off to the camp" line; the play log records both.

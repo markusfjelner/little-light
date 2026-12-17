@@ -13,7 +13,7 @@ await page.waitForTimeout(2500);
 await shot('a1-title');
 await page.tap('[data-a="go"]'); await page.waitForTimeout(500);
 await shot('a2-owl');
-for (let i = 0; i < 4; i++) { await page.tap('.owl'); await page.waitForTimeout(250); }
+while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(250); }
 await page.waitForFunction(() => !window.__game.scene.cameras.main.zoomEffect.isRunning, null, { timeout: 30000 });
 const cdp = await ctx.newCDPSession(page);
 const box = await page.locator('canvas').boundingBox();

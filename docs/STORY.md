@@ -55,7 +55,8 @@ you can see the Standings between Rounds.
 
 1. **Late Summer.** The Ironworks arrive. Woodcutters chop and carry Logs away; scare a Carrier and
    he drops his Log. Logs pile up with no use yet. The Iron Jarl comes at sunset. When he is beaten:
-   the first Deal, or driving him out. *(Built, apart from Logs, Carriers and Deals.)*
+   the first Deal, or driving him out. *(Built, including Logs, Carriers and the growing camp, in v7.
+   Deals and Standing: next.)*
 2. **Autumn.** The barrows open. The Barrow Folk race you to Dig spots and use Amber for dark magic.
    How strong they are depends on how deep the Ironworks dug. *(Open. Parts of the old Frostmarsh,
    such as fog and wisps, may move here.)*
@@ -98,7 +99,7 @@ as wrong as making it eternal.
 The game is built from the start, so it can be playtested; the story is worked on at every level
 at once and only detailed when we are about to build it.
 
-1. Logs and Carriers in Late Summer. Balance: Carriers do not hit the tree, so more woodcutters
-   come, and every Log that gets away makes the camp grow.
+1. ~~Logs and Carriers in Late Summer~~ (v7: more woodcutters come, and every Log that gets home
+   makes the camp grow).
 2. The Faction framework (Homes, Standing, Deals, Marks), with the Ironworks fully playable.
 3. The Barrow Folk, to test how Factions pull on each other.

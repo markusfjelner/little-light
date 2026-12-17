@@ -3,9 +3,10 @@
 export const STORY = {
   intro: [
     'Hoo! Wake up, little light. Wake up!',
-    'I am Uggla. I have lived in this guardian tree longer than the village below has had a name.',
-    'You are the tree\'s spirit: sunlight caught in its leaves. And the tree is in trouble. The Iron Jarl wants its wood for the Winter King\'s ships.',
-    'Here come his woodcutters. Put your finger on the light, drag it onto them, and they will run. Quickly now!',
+    'I am Uggla. I have lived in this guardian tree longer than the village below has had a name. I have waited a long time for you.',
+    'You are the tree\'s little light: sunlight caught in its leaves. As long as this tree stands, the year keeps turning.',
+    'And it is in trouble. The Iron Jarl has made camp at the edge of the grove, and he wants its wood. Here come his woodcutters!',
+    'Put your finger on the light, drag it onto them, and they will run. Quickly now!',
   ],
   afterFirst: [
     'Oh... the tree fell.',
@@ -20,6 +21,9 @@ export const STORY = {
   ],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   first: {
+    logCut: 'He has cut a log out of the tree! Stop him before he gets it back to the camp!',
+    logPick: 'That is the tree\'s own wood. Keep it safe, little light.',
+    logAway: 'He got away with it. Every log they carry home makes that camp bigger.',
     hound: 'Hounds! Skittish things. They jump out of your light.',
     foreman: 'An armoured foreman. Your light barely warms that iron.',
     thrower: 'That one stops far out and throws. Go and get him!',
@@ -31,11 +35,18 @@ export const STORY = {
   bossStagger: { ironJarl: 'He staggers! Not beaten yet.', rimeHag: 'She shrieks! Not beaten yet.' } as Record<string, string>,
   amberFirst: 'Sun-amber! Tap it below to release the sunlight.',
   amberNew: 'A new kind of amber!',
+  /** When the Ironworks camp reaches a new size (index = the new size). */
+  campGrew: [
+    '',
+    'Look at the edge of the grove: the camp has a log yard now, piled with our wood. More of them will come.',
+    'They have built a sawmill out of the tree\'s own wood. Hear it? More woodcutters, and tougher ones.',
+    'A chimney. That camp is a works now. It will not stop growing on its own, little light.',
+  ],
   win: {
     grove: [
-      'The Jarl runs! He dropped his map in the moss, and look where it points: north, into the Frostmarsh.',
-      'That is where the Winter King\'s frost begins. The tree gives you a seed of itself. Plant it there, and everything the tree has learned goes with it.',
-      'Whenever you are ready, little light. The road north is on the map.',
+      'The Jarl runs! But look: his camp still stands at the edge of the grove. He will be back.',
+      'And feel the wind. Summer is ending. The marsh below us is already freezing, earlier than it should.',
+      'Something is pushing the year towards winter, little light. When you are ready, the next chapter is in my book of chapters.',
     ],
     frostmarsh: [
       'The Rime Hag is gone, and the ice is cracking. Listen: frogs!',
@@ -45,7 +56,7 @@ export const STORY = {
   } as Record<string, string[]>,
   arrive: {
     frostmarsh: [
-      'Brr. The Frostmarsh. You planted the seed in the only dry spot, and look: the same tree, with every ring it ever grew.',
+      'Brr. The marsh below the grove has frozen, and the frost has crept all the way up to the tree. The same tree, with every ring it ever grew.',
       'Out here the fog hides them until they are close, and the ice carries them fast. Watch the frozen channels.',
       'Here they come. Hoo, it is cold!',
     ],

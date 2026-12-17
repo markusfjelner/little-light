@@ -6,6 +6,7 @@ import { LOGS } from '../data/logs';
 import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
 import { copyLog } from '../meta/playlog';
+import { CAMP, campLevel } from '../data/ironworks';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
 import { sfx } from '../render/sfx';
@@ -56,7 +57,7 @@ export class UI {
 
   title(hasSave: boolean) {
     root().innerHTML = `<div class="title">
-      <h1>The Guardian Tree</h1><p>A story about a tree, an owl, and a little light.</p>
+      <h1>The Little Light<small>and the Guardian Tree</small></h1><p>A story about a tree, an owl, and the turning year.</p>
       <button class="btn" data-a="go">${hasSave ? 'Continue' : 'Begin'}</button>
       ${hasSave ? '<button class="link" data-a="new">Start over</button>' : ''}</div>`;
     on('go', () => { sfx.click(); this.h.begin(); });
@@ -179,8 +180,9 @@ export class UI {
       ${theirs || s.treeHealed ? `<table class="tbl"><thead><tr><th>The tree</th><th>Driven off</th><th>Hurt it</th></tr></thead><tbody>${theirs}
         ${s.treeHealed ? `<tr class="heal"><td>Healed</td><td></td><td>+${Math.round(s.treeHealed)}</td></tr>` : ''}</tbody></table>` : ''}
       ${amberRows ? `<table class="tbl"><thead><tr><th>Amber</th><th>Used</th><th>Caught</th></tr></thead><tbody>${amberRows}</tbody></table>` : ''}
+      ${s.logsAway ? `<div class="qline">${s.logsAway} log${s.logsAway === 1 ? '' : 's'} carried off to the camp</div>` : ''}
       ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
-      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
+      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
       ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — +${l.rings} rings${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
       ${q ? `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
@@ -197,9 +199,11 @@ export class UI {
     root().innerHTML = `
       <div class="top">
         ${p.amberBank > 0 || SKILLS.some((k) => k.currency === 'amber' && level(p, k.id) > 0) ? `<div class="chip amberchip">◆ <span data-bank>${p.amberBank}</span></div>` : ''}
+        ${p.logsHeld > 0 ? `<div class="chip logchip">🪵 ${p.logsHeld}</div>` : ''}
+        ${p.logsAway > 0 ? `<button class="chip campchip" data-a="camp">⛺ ${esc(CAMP.names[campLevel(p.logsAway)])}</button>` : ''}
         <span class="spacer"></span>
-        ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Hunting log">📖</button>' : ''}
-        ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Journey">🗺${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
+        ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Uggla’s Book">📖</button>' : ''}
+        ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Chapters">📜${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
       <div class="sheet">
         ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
         <div class="detail">${this.detail()}</div>
@@ -208,6 +212,11 @@ export class UI {
     on('start', () => { sfx.click(); this.h.start(); });
     on('log', () => { sfx.click(); this.logModal(); });
     on('journey', () => { sfx.click(); this.journeyModal(); });
+    on('camp', () => {
+      sfx.click();
+      const lvl = campLevel(p.logsAway), next = CAMP.levels[lvl + 1];
+      this.say(`The Ironworks camp: ${CAMP.names[lvl].toLowerCase()}. They have carried home ${p.logsAway} log${p.logsAway === 1 ? '' : 's'} of our tree.${next ? ` At ${next}, it grows again.` : ''}`);
+    });
     this.bindDetail();
     this.h.showBuds(this.budViews());
     visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
@@ -296,7 +305,7 @@ export class UI {
 
   private logModal() {
     const p = this.p();
-    this.modal('Hunting log', LOGS.map((lg) => {
+    this.modal('Uggla\'s Book', LOGS.map((lg) => {
       const n = p.log[lg.enemy] ?? 0;
       const next = lg.milestones.find((m) => m.count > n);
       const opens = next ? SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === next.count).map((k) => k.name) : [];
@@ -307,11 +316,11 @@ export class UI {
 
   private journeyModal() {
     const p = this.p();
-    this.modal('The road north', CHAPTERS.map((c) => {
+    this.modal('Chapters', CHAPTERS.map((c) => {
       const here = c.id === p.chapter, won = p.chaptersWon.includes(c.id);
       const go = !here && canTravel(p, c.id);
       return `<div class="stop ${here || go ? '' : 'fog'} ${here ? 'here' : ''}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}${here ? ' · you are here' : ''}</div><b>${esc(c.name)}</b>
-        <p>${esc(c.teaser)}</p>${go ? `<button class="btn travel" data-travel="${c.id}">${p.visited.includes(c.id) ? 'Go back' : 'Travel'}</button>` : ''}</div>`;
+        <p>${esc(c.teaser)}</p>${go ? `<button class="btn travel" data-travel="${c.id}">${p.visited.includes(c.id) ? 'Return' : 'Begin'}</button>` : ''}</div>`;
     }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="copylog">Copy play log</button><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`);
     root().querySelectorAll<HTMLElement>('[data-travel]').forEach((el) => el.addEventListener('click', () => { root().querySelector('[data-modal]')?.remove(); this.h.travel(el.dataset.travel!); }));
     on('sound', () => { this.h.toggleSound(); root().querySelector('[data-modal]')?.remove(); this.journeyModal(); });

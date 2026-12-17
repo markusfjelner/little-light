@@ -81,6 +81,7 @@ export interface RunConfig {
   fox: { count: number; damage: number };
   warmAllies: boolean; // allies near the light cannot be frozen
   digTime: number;
+  camp: number; // how big the Ironworks camp is: 0 tents, 1 log yard, 2 sawmill, 3 works
   digChance: number; // chance that a glowing spot appears, rolled every DIG_EVERY seconds (0 = digging not found yet)
   amber: AmberKind[];
 }

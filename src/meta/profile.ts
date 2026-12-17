@@ -2,6 +2,7 @@ import { SKILLS, skillById, type SkillDef } from '../data/skills';
 import { QUESTS, AMBER, AMBER_MAX, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, type RoundStats } from '../data/quests';
 import { CHAPTERS } from '../data/chapters';
 import { LOGS } from '../data/logs';
+import { campLevel } from '../data/ironworks';
 import type { AmberKind, RunConfig } from '../data/types';
 
 export interface Profile {
@@ -9,7 +10,9 @@ export interface Profile {
   rings: number; // growth rings: the only currency
   digUnlocked: boolean;
   amber: AmberKind[]; // pieces you start the next round with (only from an old save; new rounds start empty)
-  amberBank: number; // unused amber turns into this when a fight ends; it buys the big skills
+  amberBank: number;
+  logsHeld: number; // Logs picked up: the tree's own wood, kept with no use yet
+  logsAway: number; // Logs the Ironworks got home: the camp grows from them // unused amber turns into this when a fight ends; it buys the big skills
   bought: string[]; // skills learned since the last round, for the play log
   amberKnown: AmberKind[];
   digsTotal: number;
@@ -27,7 +30,7 @@ export interface Profile {
 
 export function newProfile(): Profile {
   return {
-    v: 4, rings: 0, digUnlocked: false, amber: [], amberBank: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
+    v: 4, rings: 0, digUnlocked: false, amber: [], amberBank: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
     chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, seen: [], sound: true,
   };
 }
@@ -102,6 +105,7 @@ export function compileConfig(p: Profile): RunConfig {
     fox: { count: 0, damage: 9 },
     warmAllies: false,
     digTime: 2.2,
+    camp: campLevel(p.logsAway),
     digChance: p.digUnlocked ? 0.3 : 0,
     amber: [...p.amber],
   };
@@ -150,16 +154,23 @@ export interface RoundSummary {
   newAmber: AmberKind[];
   chapterWon: boolean;
   banked: number; // amber that went into the store
+  campBefore: number;
+  campGrew: boolean; // the Ironworks camp reached a new size this round
 }
 
 export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
-  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0 };
+  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0, campBefore: 0, campGrew: false };
   const q = currentQuest(p);
   p.rounds++;
   if (s.time > p.bestTime + 0.5 && p.rounds > 1) sum.newBest = true;
   p.bestTime = Math.max(p.bestTime, s.time);
   p.digsTotal += s.digs;
   for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
+  // Logs: the ones picked up are kept; the ones that got away make the camp grow.
+  sum.campBefore = campLevel(p.logsAway);
+  p.logsHeld += s.logsPicked;
+  p.logsAway += s.logsAway;
+  sum.campGrew = campLevel(p.logsAway) > sum.campBefore;
   // Unused amber goes into the tree's store.
   sum.banked = amberLeft.reduce((t, k) => t + AMBER_VALUE[k], 0);
   p.amberBank += sum.banked;

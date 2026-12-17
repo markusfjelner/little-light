@@ -25,7 +25,7 @@ export function logRound(p: Profile, sum: RoundSummary, bossPhase: number | null
     `bought: ${bought.join(' ') || '-'}`,
     `dmg: ${pct(s.damageBy) || '-'}`,
     `tree hurt by: ${ints(s.treeDamage) || '-'} | healed ${Math.round(s.treeHealed)}`,
-    `digs ${s.digs}/${s.digsSeen}${s.amberFound.length ? ` found ${s.amberFound.join(' ')}` : ''} | cast: ${cast || '-'} | banked ${sum.banked}`,
+    `logs saved ${s.logsPicked}, away ${s.logsAway} (camp ${p.logsAway}) | digs ${s.digs}/${s.digsSeen}${s.amberFound.length ? ` found ${s.amberFound.join(' ')}` : ''} | cast: ${cast || '-'} | banked ${sum.banked}`,
     `light near tree ${s.time ? Math.round((100 * s.lightNearTree) / s.time) : 0}% | rings +${sum.rings} → ${Math.floor(p.rings)}, amber ${p.amberBank}`,
   ];
   const all = lines();
@@ -36,7 +36,7 @@ export function logRound(p: Profile, sum: RoundSummary, bossPhase: number | null
 /** The whole log as text, headed by where the player stands now. */
 export function logText(p: Profile) {
   const skills = Object.entries(p.skills).map(([k, v]) => `${k}${v}`).join(' ');
-  return [`Guardian Tree play log v6 — ${new Date().toISOString().slice(0, 16)}`, `now: ${p.chapter}, rounds ${p.rounds}, rings ${Math.floor(p.rings)}, amber ${p.amberBank}, skills: ${skills || '-'}`, ...lines()].join('\n');
+  return [`The Little Light and the Guardian Tree, play log v7 — ${new Date().toISOString().slice(0, 16)}`, `now: ${p.chapter}, rounds ${p.rounds}, rings ${Math.floor(p.rings)}, amber ${p.amberBank}, skills: ${skills || '-'}`, ...lines()].join('\n');
 }
 
 export async function copyLog(p: Profile): Promise<boolean> {

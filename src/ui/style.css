@@ -25,6 +25,7 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 
 /* Title */
 .title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 24px calc(54px + env(safe-area-inset-bottom)); background: linear-gradient(transparent 45%, rgba(251,243,223,0.92) 72%); }
+.title h1 small { display: block; font-size: 0.6em; margin-top: 4px; }
 .title h1 { font-size: 46px; color: var(--leaf-dark); text-align: center; line-height: 1.05; }
 .title p { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 18px; margin: 10px 0 24px; text-align: center; }
 
@@ -218,3 +219,8 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .amberchip { font-weight: 700; color: #b0761a; }
 .buy.amberbuy { background: #f4d98a; border-color: #b0761a; }
 .tbl .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+
+/* v7: Logs and the Ironworks camp */
+.logchip { font-weight: 700; color: #7a4a24; }
+.campchip { font: inherit; font-weight: 700; color: #5a4a3a; border: 2px solid var(--ink, #3a2a1e); cursor: pointer; }
+.gain.logg b { color: #7a4a24; }

@@ -1,7 +1,7 @@
 // Draws the battle and the calm grove between rounds, in a storybook 3/4 view.
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
-import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, MOVES, dist } from '../sim/battle';
+import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, LOG, MOVES, dist } from '../sim/battle';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind } from '../data/types';
 import { loadArt, makeTextures, makeMarsh, ART_SCALE } from './textures';
@@ -12,7 +12,7 @@ const sy = (gy: number) => gy * PERSP;
 const BEE_HEIGHT = 42;
 const AMBER_TINT: Record<AmberKind, number> = { gold: 0xffc23a, green: 0x7ad15a, white: 0xf4f8ff, blue: 0x7fc8ff };
 
-interface Ent { body: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image; over?: Phaser.GameObjects.Image }
+interface Ent { body: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image; over?: Phaser.GameObjects.Image; carry?: Phaser.GameObjects.Image }
 
 /** A skill bud as the grove shows it on the tree. */
 export interface BudView {
@@ -41,6 +41,9 @@ export class GameScene extends Phaser.Scene {
   private owl!: Phaser.GameObjects.Image;
   private hive!: Phaser.GameObjects.Image;
   private burrow!: Phaser.GameObjects.Image;
+  private camp!: Phaser.GameObjects.Image;
+  private campSmoke = 0;
+  private dropImgs = new Map<number, Phaser.GameObjects.Image>();
   private light!: { disc: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; tdisc: Phaser.GameObjects.Image; tring: Phaser.GameObjects.Image };
   private hand!: Phaser.GameObjects.Image;
   private soil!: Phaser.GameObjects.Image;
@@ -103,6 +106,8 @@ export class GameScene extends Phaser.Scene {
     this.fog = this.add.image(360, 640, 'fog').setScale(2.05).setDepth(6400).setVisible(false);
     this.hive = this.add.image(WORLD.cx + 92, 592, 'hive').setOrigin(0.5, 0).setScale(ART_SCALE * 1.2).setDepth(BASE_Y + 3).setVisible(false);
     this.owl = this.add.image(WORLD.cx + 70, BASE_Y - 318, 'owl').setOrigin(0.5, 1).setScale(ART_SCALE * 0.7).setDepth(BASE_Y + 3);
+    // The Ironworks camp: the Faction's Home at the edge of the Grove.
+    this.camp = this.add.image(CAMP_POS.x + 10, sy(CAMP_POS.y) + 20, 'camp0').setOrigin(0.5, 0.9).setScale(ART_SCALE * 1.3).setDepth(sy(CAMP_POS.y));
     this.burrow = this.add.image(BURROW_POS.x, sy(BURROW_POS.y), 'burrow').setOrigin(0.5, 0.85).setScale(ART_SCALE).setDepth(sy(BURROW_POS.y) - 10).setVisible(false);
     this.light = {
       glow: this.add.image(0, 0, 'glow').setDepth(5000).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe9a8),
@@ -163,6 +168,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Switch the map, trees and weather to a chapter. */
+  private campLevel = 0;
+  /** Show the Ironworks camp at its current size. */
+  setCamp(level: number) {
+    this.campLevel = level;
+    this.camp?.setTexture('camp' + level);
+  }
+
   setChapter(ch: ChapterDef) {
     if (this.chapter?.id === ch.id) return;
     this.chapter = ch;
@@ -305,7 +317,7 @@ export class GameScene extends Phaser.Scene {
 
   private clearBattle() {
     this.battle = null;
-    for (const e of this.ents.values()) { e.body.destroy(); e.shadow.destroy(); e.over?.destroy(); }
+    for (const e of this.ents.values()) { e.body.destroy(); e.shadow.destroy(); e.over?.destroy(); e.carry?.destroy(); }
     this.ents.clear();
     for (const a of this.axeImgs) a.destroy();
     this.axeImgs = [];
@@ -313,6 +325,8 @@ export class GameScene extends Phaser.Scene {
     this.crowImgs.clear();
     for (const s of this.digSprites.values()) s.destroy();
     this.digSprites.clear();
+    for (const d of this.dropImgs.values()) d.destroy();
+    this.dropImgs.clear();
     this.bars?.clear(); this.ground?.clear();
     this.bossShield?.setVisible(false); this.bossHorn?.setVisible(false); this.bossLabel?.setText('');
     if (this.light) this.showLight(false);
@@ -365,6 +379,13 @@ export class GameScene extends Phaser.Scene {
     if (!this.felled && !this.tweens.isTweening(this.owl)) this.owl.y = BASE_Y - 318 + Math.sin(t * 1.4) * 1.5;
     this.crown.rotation = Math.sin(t * 0.7) * 0.006;
     this.hive.rotation = Math.sin(t * 1.3) * 0.04;
+    // Smoke from the camp: the campfire, and the chimney once it is the works.
+    if ((this.campSmoke -= dt) <= 0) {
+      this.campSmoke = 0.35;
+      const lvl = this.campLevel, cx = this.camp.x, cy = this.camp.y;
+      this.fx.steam.emitParticleAt(cx + 1, cy - 30, 1);
+      if (lvl >= 3) this.fx.steam.emitParticleAt(cx - 49, cy - 120, 2);
+    }
     const b = this.battle;
     if (!b) { this.crownFade = 1; this.crown.clearTint(); this.trunk.x = this.crown.x = this.snowcap.x = WORLD.cx; this.blink(dt, 'face_happy'); return; }
     if (!this.paused) {
@@ -526,9 +547,14 @@ export class GameScene extends Phaser.Scene {
       else if (ov) ov.setPosition(en.x, s - 78 * (boss ? 1.4 : 1) + Math.sin(t * 6) * 3).setScale(ART_SCALE * 1.8).setDepth(5460).setAlpha(0.7 + Math.sin(t * 8) * 0.3);
       if (en.sunT > 0 && Math.random() < 0.3) this.fx.sparks.emitParticleAt(en.x + (Math.random() - 0.5) * 20, s - 30 - Math.random() * 30, 1);
       if (en.holdT > 0 && Math.random() < 0.05) this.fx.leaves.emitParticleAt(en.x, s - 10, 1);
+      // A Carrier has a Log on his shoulder.
+      if (en.carrying) {
+        if (!e.carry) e.carry = this.add.image(0, 0, 'logitem').setScale(ART_SCALE * 1.15);
+        e.carry.setVisible(true).setPosition(en.x - en.dir * 2, s - 40 + Math.sin(en.walk / 6) * 1.5).setDepth(s + 1).setFlipX(en.dir < 0).setRotation(-0.25 * en.dir).setAlpha(alpha);
+      } else e.carry?.setVisible(false);
     }
     for (const u of b.units) live.add(u.id);
-    for (const [id, e] of this.ents) if (!live.has(id)) { e.body.destroy(); e.shadow.destroy(); e.over?.destroy(); this.ents.delete(id); }
+    for (const [id, e] of this.ents) if (!live.has(id)) { e.body.destroy(); e.shadow.destroy(); e.over?.destroy(); e.carry?.destroy(); this.ents.delete(id); }
   }
 
   private syncUnits(b: Battle) {
@@ -597,6 +623,20 @@ export class GameScene extends Phaser.Scene {
       g.lineStyle(5, 0xd8402a, 0.5 + 0.4 * k).strokeEllipse(j.x, sy(j.y), 2 * m.reach * k, 2 * m.reach * k * PERSP);
       g.fillStyle(0xd8402a, 0.12 * k).fillEllipse(j.x, sy(j.y), 2 * m.reach, 2 * m.reach * PERSP);
     }
+    // Dropped Logs: hold the Light over one to pick it up.
+    const liveDrops = new Set<number>();
+    for (const d of b.drops) {
+      liveDrops.add(d.id);
+      let img = this.dropImgs.get(d.id);
+      if (!img) { img = this.add.image(d.x, sy(d.y), 'logitem').setScale(ART_SCALE * 1.3).setDepth(sy(d.y) - 2); this.dropImgs.set(d.id, img); }
+      img.setAlpha(d.t < 3 ? 0.4 + 0.6 * Math.abs(Math.sin(t * 6)) : 1);
+      g.lineStyle(3, 0xffe9a8, 0.5 + 0.3 * Math.sin(t * 5)).strokeEllipse(d.x, sy(d.y), 58, 58 * PERSP);
+      if (d.progress > 0) {
+        g.lineStyle(6, 0xf2c04a, 0.95).beginPath();
+        g.arc(d.x, sy(d.y), 30, -Math.PI / 2, -Math.PI / 2 + (d.progress / LOG.pickup) * Math.PI * 2).strokePath();
+      }
+    }
+    for (const [id, img] of this.dropImgs) if (!liveDrops.has(id)) { img.destroy(); this.dropImgs.delete(id); }
     for (const d of b.digs) {
       let s = this.digSprites.get(d.id);
       if (!s) { s = this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * 1.4).setDepth(-490).setVisible(false); this.digSprites.set(d.id, s); }
@@ -666,6 +706,11 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'tick': sfx.tick(false); break;
         case 'firstOf': this.onFirst?.(ev.enemy); break;
+        case 'note': this.onFirst?.(ev.key); break;
+        case 'logCut': this.fx.dust.emitParticleAt(ev.x, sy(ev.y) - 20, 10); this.fx.leaves.emitParticleAt(WORLD.cx, sy(WORLD.cy) - 120, 6); sfx.treeHit(true); break;
+        case 'logDrop': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 12); break;
+        case 'logPick': this.fx.sparkle.emitParticleAt(ev.x, sy(ev.y), 24); this.burst(ev.x, sy(ev.y), 50, 0xffe9a8); sfx.dig(); break;
+        case 'logAway': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 8); break;
         case 'unitSpawn': this.fx.stars.emitParticleAt(ev.x, sy(ev.y), 4); if (ev.kind === 'hedgehog') sfx.spawn(); break;
         case 'unitDie': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 10); sfx.unitDie(); break;
         case 'treeHit':

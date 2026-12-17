@@ -9,6 +9,8 @@ export interface RoundStats {
   damageBy: Record<string, number>; // damage dealt, by who
   treeHealed: number;
   digs: number;
+  logsPicked: number; // Logs the Light picked up after scaring off a Carrier
+  logsAway: number; // Logs the Carriers got home to the Ironworks camp
   amberUsed: number;
   amberFound: AmberKind[];
   amberCast: Partial<Record<AmberKind, number>>; // how many of each kind you released

@@ -5,6 +5,7 @@
 // storybook 3/4 view, so the round light is drawn as an ellipse.
 import { ENEMIES } from '../data/enemies';
 import { AMBER_MAX } from '../data/quests';
+import { CAMP } from '../data/ironworks';
 import { DAMAGE_MATRIX, type AmberKind, type ChapterDef, type DamageType, type EnemyDef, type RunConfig, type UnitKind } from '../data/types';
 import type { RoundStats } from '../data/quests';
 import { amberFor } from '../meta/profile';
@@ -13,6 +14,11 @@ export const PERSP = 0.72;
 export const WORLD = { w: 720, h: 1778, cx: 360, cy: 972, treeR: 50 };
 export const BURROW_POS = { x: WORLD.cx - 118, y: WORLD.cy + 70 };
 export const HIVE_POS = { x: WORLD.cx + 92, y: WORLD.cy - 40 };
+/** The Ironworks camp: the Faction's Home, at the top-left edge of the Grove. */
+export const CAMP_POS = { x: 150, y: 340 };
+/** Logs: a woodcutter who has chopped enough takes a Log (costing the tree a chunk) and carries it home. */
+export const LOG = { chops: 2, cost: 5, carrySpeed: 0.75, pickup: 0.5, lasts: 20, fromCamp: 0.5 };
+
 export const BOSS = { guard: 0.45, swing: 0.8, stuck: 2.0, stuckMul: 1.6, pull: 0.5, dodgeCd: 4, call: 2, stagger: 2.4, moveCd: 7 };
 /** The bosses' big moves against crowding friends: how long the wind-up shows, and how far it reaches. */
 export const MOVES = {
@@ -42,6 +48,7 @@ export interface Enemy {
   attackT: number; attacking: 'tree' | 'throw' | number | null;
   dir: number; flash: number; dead: boolean; fleeing: boolean; curve: number; walk: number;
   litT: number; jumpCd: number; dashT: number; dashX: number; dashY: number;
+  chops: number; carrying: boolean; // a Carrier walks home with a Log
   rootHp: number; rootT: number; // trapped by green amber until the roots are chopped or wither
   inTrail: boolean; trailCd: number; spreadT: number;
   // bosses
@@ -54,6 +61,7 @@ export interface Unit {
   attackT: number; dir: number; flash: number; dead: boolean; fromBurrow: boolean; spot: number; walk: number; warm: boolean; freezeT: number;
   stunT: number; kx: number; ky: number; kT: number; queen: boolean;
 }
+export interface DroppedLog { id: number; x: number; y: number; progress: number; t: number }
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone' }
 export interface TrailPatch { x: number; y: number; t: number }
 export interface Beam { x: number; y: number; t: number; tickT: number; land: number }
@@ -65,6 +73,11 @@ export type BattleEvent =
   | { t: 'die'; x: number; y: number; enemy: string; boss: boolean }
   | { t: 'tick'; x: number; y: number }
   | { t: 'firstOf'; enemy: string }
+  | { t: 'note'; key: string } // a first-time moment for Uggla to remark on
+  | { t: 'logCut'; x: number; y: number }
+  | { t: 'logDrop'; x: number; y: number }
+  | { t: 'logPick'; x: number; y: number }
+  | { t: 'logAway'; x: number; y: number }
   | { t: 'unitSpawn'; x: number; y: number; kind: UnitKind }
   | { t: 'unitDie'; x: number; y: number }
   | { t: 'treeHit'; boss: boolean }
@@ -93,6 +106,7 @@ export class Battle {
   enemies: Enemy[] = [];
   units: Unit[] = [];
   digs: DigSpot[] = [];
+  drops: DroppedLog[] = [];
   trail: TrailPatch[] = [];
   beams: Beam[] = [];
   axes: Axe[] = [];
@@ -102,7 +116,7 @@ export class Battle {
   outcome: null | 'win' | 'loss' = null;
   boss: Enemy | null = null;
   stats: RoundStats = {
-    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, amberUsed: 0, amberFound: [],
+    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, amberUsed: 0, amberFound: [],
     amberCast: {}, amberHit: {}, digsSeen: 0, lightNearTree: 0,
     rings: 0, reachedBoss: false, bossKilled: false,
   };
@@ -113,6 +127,7 @@ export class Battle {
   private seenTypes = new Set<string>();
   private burrowT = 2;
   private digT = DIG.first;
+  private notes = new Set<string>();
   private winT = 0;
   private digsSoFar: number;
   private amberKnown: AmberKind[];
@@ -151,6 +166,7 @@ export class Battle {
     this.updateAxes(dt);
     this.updateCrows(dt);
     this.updateDigs(dt);
+    this.updateDrops(dt);
     if (dist(this.light.x, this.light.y, WORLD.cx, WORLD.cy) < 220) this.stats.lightNearTree += dt;
     if (this.cfg.tree.regen && this.tree.hp < this.tree.max) {
       const h = Math.min(this.tree.max - this.tree.hp, this.cfg.tree.regen * dt);
@@ -185,13 +201,17 @@ export class Battle {
 
   spawnEnemy(id: string, x?: number, y?: number) {
     const base = ENEMIES[id], sc = this.chapter.scale;
-    const def = sc ? { ...base, hp: base.hp * sc.hp, damage: base.damage * sc.damage, rings: base.rings * sc.rings } : base;
-    const p = x === undefined ? this.edgePoint() : { x, y: y! };
+    let def = sc ? { ...base, hp: base.hp * sc.hp, damage: base.damage * sc.damage, rings: base.rings * sc.rings } : base;
+    if (id === 'woodcutter' && this.cfg.camp > 0) def = { ...def, hp: def.hp * (1 + CAMP.tougher * this.cfg.camp) };
+    // Woodcutters come from their Home: half of them out of the Ironworks camp.
+    const p = x !== undefined ? { x, y: y! }
+      : id === 'woodcutter' && this.rand() < LOG.fromCamp ? { x: CAMP_POS.x + (this.rand() - 0.5) * 60, y: CAMP_POS.y + (this.rand() - 0.5) * 40 }
+      : this.edgePoint();
     const e: Enemy = {
       id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
-      rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
+      chops: 0, carrying: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
       state: 'walk', stateT: 0, callT: 8, calling: 0, calls: 0, phase: 0, splitCd: 2, move: null, moveCd: 3, homeX: 0, homeY: 0,
     };
     this.enemies.push(e);
@@ -214,7 +234,8 @@ export class Battle {
     if (!this.boss) {
       ch.streams.forEach((s, i) => {
         if (this.time < s.from) return;
-        this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * dt;
+        const more = s.enemy === 'woodcutter' ? 1 + CAMP.more * this.cfg.camp : 1;
+        this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * more * dt;
         const pack = s.pack ?? 1;
         while (this.streamAcc[i] >= pack) {
           this.streamAcc[i] -= pack;
@@ -409,8 +430,19 @@ export class Battle {
     if (e.hp <= 0) this.kill(e, source);
   }
 
+  private note(key: string) {
+    if (this.notes.has(key)) return;
+    this.notes.add(key);
+    this.events.push({ t: 'note', key });
+  }
+
   private kill(e: Enemy, source: string) {
     e.dead = true;
+    if (e.carrying) {
+      // Scared off, he drops the Log. The Light can pick it up.
+      this.drops.push({ id: this.nextId++, x: e.x, y: e.y, progress: 0, t: LOG.lasts });
+      this.events.push({ t: 'logDrop', x: e.x, y: e.y });
+    }
     const s = this.stats;
     s.kills[e.def.id] = (s.kills[e.def.id] ?? 0) + 1;
     s.killsBy[source] = (s.killsBy[source] ?? 0) + 1;
@@ -581,6 +613,20 @@ export class Battle {
         continue;
       }
       if (e.holdT > 0) { e.holdT -= dt; e.attacking = null; continue; }
+      if (e.carrying) {
+        // A Carrier walks home to the camp with his Log. He does not fight.
+        e.attacking = null;
+        let sp = e.def.speed * LOG.carrySpeed;
+        if (e.slowT > 0) sp *= 0.4;
+        this.step(e, CAMP_POS.x, CAMP_POS.y, sp, dt);
+        if (dist(e.x, e.y, CAMP_POS.x, CAMP_POS.y) < 30) {
+          e.dead = true;
+          this.stats.logsAway++;
+          this.events.push({ t: 'logAway', x: e.x, y: e.y });
+          this.note('logAway');
+        }
+        continue;
+      }
       if (e.def.boss) { if (e.def.id === 'ironJarl') this.jarl(e, dt); else this.hag(e, dt); continue; }
       if (e.dashT > 0) { e.dashT -= dt; e.x += e.dashX * 420 * dt; e.y += e.dashY * 420 * dt; e.attacking = null; continue; }
       if (e.def.skittish) {
@@ -630,7 +676,16 @@ export class Battle {
         e.attackT -= dt;
         if (e.attackT <= 0) {
           e.attackT = e.def.attackInterval * (e.slowT > 0 ? 1.6 : 1);
-          if (e.attacking === 'tree') this.hitTree(e, e.def.damage);
+          if (e.attacking === 'tree') {
+            this.hitTree(e, e.def.damage);
+            if ((e.def.id === 'woodcutter' || e.def.id === 'foreman') && ++e.chops >= LOG.chops && !this.outcome) {
+              // He cuts a Log out of the tree and turns for home.
+              this.hitTree(e, LOG.cost);
+              e.carrying = true; e.attacking = null;
+              this.events.push({ t: 'logCut', x: e.x, y: e.y });
+              this.note('logCut');
+            }
+          }
           else if (e.attacking === 'throw') this.axes.push({ x0: e.x, y0: e.y, x: e.x, y: e.y, t: 0, dur: 0.9, dmg: e.def.damage, from: e.def.id });
           else if (blocker) this.hurtUnit(blocker, e.def.damage * e.def.vsHedgehog);
         }
@@ -835,6 +890,21 @@ export class Battle {
   }
 
   // ── Dig spots ──
+  private updateDrops(dt: number) {
+    const l = this.light;
+    for (const d of this.drops) {
+      d.t -= dt;
+      if (dist(d.x, d.y, l.x, l.y) < this.cfg.light.radius * 0.7) d.progress += dt; else d.progress = Math.max(0, d.progress - dt);
+      if (d.progress >= LOG.pickup) {
+        d.t = 0;
+        this.stats.logsPicked++;
+        this.events.push({ t: 'logPick', x: d.x, y: d.y });
+        this.note('logPick');
+      }
+    }
+    this.drops = this.drops.filter((d) => d.t > 0);
+  }
+
   private updateDigs(dt: number) {
     const l = this.light;
     // Glowing spots turn up by chance, now and then.

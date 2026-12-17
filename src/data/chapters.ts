@@ -10,7 +10,7 @@ export const CHAPTERS: ChapterDef[] = [
     boss: 'ironJarl', bossAt: 120,
     openers: ['woodcutter', 'woodcutter', 'woodcutter'],
     streams: [
-      { enemy: 'woodcutter', from: 3, perSecond: 2, growth: 0.012, max: 3.2 },
+      { enemy: 'woodcutter', from: 3, perSecond: 2.3, growth: 0.013, max: 3.6 },
       { enemy: 'hound', from: 25, perSecond: 0.45, growth: 0.004, max: 0.9, pack: 4 },
       { enemy: 'foreman', from: 50, perSecond: 0.1, growth: 0.002, max: 0.25 },
     ],
@@ -31,7 +31,7 @@ export const CHAPTERS: ChapterDef[] = [
     boss: 'rimeHag', bossAt: 130,
     openers: ['woodcutter', 'thrower', 'woodcutter'],
     streams: [
-      { enemy: 'woodcutter', from: 3, perSecond: 2.2, growth: 0.015, max: 3.6 },
+      { enemy: 'woodcutter', from: 3, perSecond: 2.6, growth: 0.017, max: 4.2 },
       { enemy: 'thrower', from: 6, perSecond: 0.45, growth: 0.005, max: 1 },
       { enemy: 'helmet', from: 15, perSecond: 0.4, growth: 0.005, max: 1 },
       { enemy: 'wisp', from: 30, perSecond: 0.6, growth: 0.006, max: 1.2, pack: 3 },

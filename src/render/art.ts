@@ -398,13 +398,59 @@ function dizzy(): Art {
   `);
 }
 
+/** A Log: a piece of the Guardian Tree's own wood. */
+function logItem(): Art {
+  return art('logitem', 64, 28, `
+    <rect x="8" y="5" width="46" height="18" rx="4" fill="#8a5a32" stroke="${O}" stroke-width="2.2"/>
+    <path d="M14 10 H44 M18 17 H48" stroke="#6a4224" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="54" cy="14" rx="6" ry="9" fill="#e6c48a" stroke="${O}" stroke-width="2"/>
+    <ellipse cx="54" cy="14" rx="2.6" ry="4.4" fill="none" stroke="#b88a4a" stroke-width="1.4"/>
+    <path d="M26 5 Q30 0 34 4" fill="#6dbb5a" stroke="${O}" stroke-width="1.4"/>
+  `);
+}
+
+/** The Ironworks camp, the Faction's Home. It grows: tents, a log yard, a sawmill, the works. */
+function camp(level: number): Art {
+  const tent = (x: number, y: number, c: string) => `
+    <path d="M${x} ${y} L${x + 30} ${y - 44} L${x + 60} ${y} Z" fill="${c}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M${x + 30} ${y - 44} L${x + 24} ${y} L${x + 36} ${y} Z" fill="#3a2a1e" opacity="0.8"/>
+    <path d="M${x + 30} ${y - 44} L${x + 30} ${y - 54}" stroke="${O}" stroke-width="2"/>`;
+  const fire = `<path d="M118 132 l10 -4 10 4" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/>
+    <path d="M128 128 Q120 116 128 104 Q136 116 128 128 Z" fill="#ffb040" stroke="${O}" stroke-width="1.6"/>
+    <path d="M128 126 Q124 118 128 112 Q132 118 128 126 Z" fill="#fff0a0"/>`;
+  const pile = `<g stroke="${O}" stroke-width="2">
+    ${[0, 1, 2].map((i) => `<rect x="${156 + i * 4}" y="${120 - i * 12}" width="${54 - i * 8}" height="12" rx="4" fill="#8a5a32"/><ellipse cx="${210 - i * 4}" cy="${126 - i * 12}" rx="4" ry="6" fill="#e6c48a"/>`).join('')}</g>`;
+  const mill = `<g stroke="${O}" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M150 96 L180 70 L232 70 L232 96 Z" fill="#7a5a3a"/>
+    <rect x="156" y="96" width="70" height="40" fill="#a07a52"/>
+    <rect x="182" y="110" width="18" height="26" fill="#3a2a1e"/>
+    <circle cx="160" cy="118" r="18" fill="#b8bcc0"/>
+    <circle cx="160" cy="118" r="5" fill="#6a6e72"/>
+    <path d="M160 100 l4 -6 M174 106 l6 -3 M178 118 l7 0 M146 106 l-6 -3" stroke-width="2"/></g>`;
+  const works = `<g stroke="${O}" stroke-width="2.4" stroke-linejoin="round">
+    <rect x="40" y="38" width="22" height="60" fill="#9a4a36"/>
+    <path d="M40 50 H62 M40 64 H62 M40 78 H62" stroke-width="1.4" opacity="0.6"/>
+    <rect x="36" y="32" width="30" height="8" fill="#7a3a2a"/>
+    <path d="M20 98 H92 V136 H20 Z" fill="#6a6e72"/>
+    <rect x="34" y="108" width="14" height="14" fill="#ffb040"/><rect x="62" y="108" width="14" height="14" fill="#ffb040"/></g>`;
+  return art(`camp${level}`, 240, 150, `
+    <ellipse cx="124" cy="134" rx="116" ry="14" fill="#6a5a3a" opacity="0.35"/>
+    ${level >= 3 ? works : ''}
+    ${tent(level >= 3 ? 96 : 30, 132, '#d8c8a0')}
+    ${level >= 2 ? mill : tent(150, 128, '#c8b48a')}
+    ${level >= 1 ? pile : ''}
+    ${fire}
+    <path d="M96 140 L104 120 M100 142 L110 124" stroke="#4a3a2c" stroke-width="3" stroke-linecap="round"/>
+  `);
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
     thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
-    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
+    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }
