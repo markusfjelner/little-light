@@ -8,6 +8,7 @@ import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
+import { activeSlot, autostartNext, setActiveSlot, snapshots, takeAutostart, takeSnapshot, writeSlot } from './meta/slots';
 import {
   applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
   type Profile,
@@ -28,6 +29,28 @@ const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(pro
 
 const ui = new UI(() => profile, {
   inBattle: () => !!scene.battle && !scene.battle.outcome,
+  pickSlot: (id) => {
+    if (id === activeSlot()) { begin(); return; }
+    setActiveSlot(id); autostartNext(); location.reload();
+  },
+  devSpeed: () => scene.speed,
+  dev: (action, arg) => {
+    const b = scene.battle;
+    if (action === 'boss' && b && !b.boss) b.time = Math.max(b.time, currentChapter(profile).bossAt - 1);
+    if (action === 'speed') scene.speed = scene.speed === 1 ? 2 : 1;
+    if (action === 'rings') { profile.rings += 500; saveProfile(profile); if (!b) ui.grove(); }
+    if (action === 'amber') { profile.amberBank += 5; saveProfile(profile); if (!b) ui.grove(); }
+    if (action === 'export') navigator.clipboard?.writeText(JSON.stringify(profile)).catch(() => prompt('Copy this save:', JSON.stringify(profile)));
+    if (action === 'import' && arg) {
+      try { JSON.parse(arg); } catch { alert('That does not look like a save.'); return; }
+      writeSlot('test', arg); setActiveSlot('test'); autostartNext(); location.reload();
+    }
+    if (action === 'snapshot' && arg !== undefined) {
+      const sn = snapshots()[Number(arg)];
+      if (!sn) return;
+      writeSlot('test', sn.data); setActiveSlot('test'); autostartNext(); location.reload();
+    }
+  },
   begin,
   newGame: () => { resetProfile(); clearLog(); profile = newProfile(); setSound(true); begin(); },
   start: startRound,
@@ -94,6 +117,8 @@ scene.onEnd = (b) => {
   scene.setCamp(campLevel(profile.logsAway));
   logRound(profile, sum, b.boss ? b.boss.phase : null, profile.bought);
   profile.bought = [];
+  saveProfile(profile);
+  takeSnapshot({ slot: activeSlot(), round: profile.rounds, chapter: profile.chapter, time: Math.round(b.stats.time), won: sum.won, data: JSON.stringify(profile) });
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
   if (sum.chapterWon) important.push(...(STORY.win[profile.chapter] ?? []));
@@ -137,7 +162,8 @@ scene.whenReady().then(() => {
   scene.setChapter(currentChapter(profile));
   scene.setCamp(campLevel(profile.logsAway));
   scene.showGrove(groveLook());
-  ui.title(profile.rounds > 0);
+  if (takeAutostart()) begin();
+  else ui.title();
 });
 
 // Handle for automated browser tests (tools/*.mjs).

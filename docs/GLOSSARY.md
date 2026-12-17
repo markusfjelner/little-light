@@ -84,4 +84,9 @@ built or renamed in code.
 | **Amber skill** | A big skill paid from the Amber store (◆), with a golden ring. | premium skill | `currency: 'amber'` |
 | **Task** | What Uggla asks of you next. One at a time. | quest (code only), mission, objective | `QuestDef` |
 | **Results** | The card after a Round: your side, the tree, Amber, gains. | stats screen, summary, score | `results` |
-| **Play log** | The copyable text log of Rounds, for balancing. | telemetry, metrics, analytics | `playlog.ts` |
+| **Play log** | The copyable text log of Rounds, for balancing. One per Save slot. | telemetry, metrics, analytics | `playlog.ts` |
+| **Save slot** | One of three stories kept side by side, chosen on the title screen. | save file, profile (code only), game | `SlotId`, `slots.ts` |
+| **Start over** | Clear the active Save slot and begin a new story in it. | reset, new game, restart | `newGame` |
+| **Test slot** | A fourth slot, only in dev mode. Snapshots and pasted saves load into it, so a playtest never touches a real story. | sandbox, debug slot | `'test'` |
+| **Snapshot** | The progress saved automatically after every Round (last 40). Stores choices, not computed values, so it plays with today's balance. | checkpoint, save state | `takeSnapshot` |
+| **Dev menu** | Hidden playtest tools: Snapshots, copy and paste a save, speed, jump to the Boss, rings and amber. Opened by tapping the version five times. | debug menu, cheats, admin | `devMenu` |

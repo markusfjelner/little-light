@@ -1,7 +1,7 @@
 // Draws the battle and the calm grove between rounds, in a storybook 3/4 view.
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
-import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, LOG, MOVES, dist } from '../sim/battle';
+import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, LOG, MOVES, SUNBEAMS, dist } from '../sim/battle';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind } from '../data/types';
 import { loadArt, makeTextures, makeMarsh, ART_SCALE } from './textures';
@@ -169,6 +169,8 @@ export class GameScene extends Phaser.Scene {
 
   /** Switch the map, trees and weather to a chapter. */
   private campLevel = 0;
+  /** Dev: how fast rounds run (1 or 2). */
+  speed = 1;
   /** Show the Ironworks camp at its current size. */
   setCamp(level: number) {
     this.campLevel = level;
@@ -389,10 +391,11 @@ export class GameScene extends Phaser.Scene {
     const b = this.battle;
     if (!b) { this.crownFade = 1; this.crown.clearTint(); this.trunk.x = this.crown.x = this.snowcap.x = WORLD.cx; this.blink(dt, 'face_happy'); return; }
     if (!this.paused) {
-      this.acc += dt * (b.outcome ? 0.35 : 1);
+      this.acc += dt * (b.outcome ? 0.35 : this.speed);
       let n = 0;
-      while (this.acc >= 1 / 60 && n < 5) { b.update(1 / 60); this.acc -= 1 / 60; n++; }
-      if (n === 5) this.acc = 0;
+      const most = 5 * this.speed;
+      while (this.acc >= 1 / 60 && n < most) { b.update(1 / 60); this.acc -= 1 / 60; n++; }
+      if (n === most) this.acc = 0;
     }
     this.handleEvents(b);
     this.syncLight(b);
@@ -739,12 +742,13 @@ export class GameScene extends Phaser.Scene {
           const x = ev.x, y = sy(ev.y);
           const col = this.add.image(x, y, 'beam').setOrigin(0.5, 1).setDepth(5470).setScale(0.9, 0).setAlpha(0.55).setTint(0xffe9a0);
           const disc = this.add.image(x, y, 'lightDisc').setDepth(-495).setScale(0.05, 0.05 * PERSP);
-          const ring = this.add.image(x, y, 'lightRing').setDepth(-494).setScale(124 / 512, (124 * PERSP) / 512).setAlpha(0);
+          const d = ev.r * 2;
+          const ring = this.add.image(x, y, 'lightRing').setDepth(-494).setScale(d / 512, (d * PERSP) / 512).setAlpha(0);
           this.tweens.add({ targets: col, scaleY: 1.1, duration: 220, ease: 'Quad.easeOut' });
           this.tweens.add({ targets: col, alpha: 0, delay: 450, duration: 350 });
-          this.tweens.add({ targets: disc, scaleX: 124 / 256, scaleY: (124 * PERSP) / 256, duration: 250 });
+          this.tweens.add({ targets: disc, scaleX: d / 256, scaleY: (d * PERSP) / 256, duration: 250 });
           this.tweens.add({ targets: ring, alpha: 1, duration: 250, delay: 200 });
-          this.tweens.add({ targets: [disc, ring], alpha: 0, delay: 2400, duration: 300, onComplete: () => { col.destroy(); disc.destroy(); ring.destroy(); } });
+          this.tweens.add({ targets: [disc, ring], alpha: 0, delay: (SUNBEAMS.land + SUNBEAMS.lasts) * 1000 - 300, duration: 300, onComplete: () => { col.destroy(); disc.destroy(); ring.destroy(); } });
           this.time.delayedCall(250, () => this.fx.stars.emitParticleAt(x, y, 14));
           break;
         }

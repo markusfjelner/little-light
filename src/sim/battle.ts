@@ -64,9 +64,10 @@ export interface Unit {
 export interface DroppedLog { id: number; x: number; y: number; progress: number; t: number }
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone' }
 export interface TrailPatch { x: number; y: number; t: number }
-export interface Beam { x: number; y: number; pulses: number; tickT: number; land: number }
+export interface Beam { x: number; y: number; t: number; tickT: number; land: number }
 /** Sunbeams (gold amber): one beam a second falls on the biggest group, and burns there for a few pulses. */
-export const SUNBEAMS = { beams: 6, every: 1, pulses: 5, pulseEvery: 0.5, damage: 1.2, radius: 62, land: 0.25 }; // each beam: 2.5 s
+/** Each beam is a copy of the Little Light: same size, same damage, same pulse, same Sunburn. */
+export const SUNBEAMS = { beams: 6, every: 1, lasts: 2.5, land: 0.25 };
 export interface Axe { x0: number; y0: number; x: number; y: number; t: number; dur: number; dmg: number; from: string }
 export interface Crow { id: number; x: number; y: number; a: number; cx: number; cy: number; born: number }
 
@@ -91,7 +92,7 @@ export type BattleEvent =
   | { t: 'move'; move: BossMove; x: number; y: number }
   | { t: 'windup'; move: BossMove; x: number; y: number }
   | { t: 'amber'; kind: AmberKind; x: number; y: number; r: number }
-  | { t: 'beam'; x: number; y: number }
+  | { t: 'beam'; x: number; y: number; r: number }
   | { t: 'freeze'; x: number; y: number }
   | { t: 'sweep'; x: number; y: number }
   | { t: 'poof'; x: number; y: number }
@@ -345,19 +346,20 @@ export class Battle {
         this.beamsLeft--; this.beamT = SUNBEAMS.every;
         let best = left[0], bc = -1;
         for (const e of left) { const n = left.filter((o) => dist(o.x, o.y, e.x, e.y) < 70).length; if (n > bc) { bc = n; best = e; } }
-        this.beams.push({ x: best.x, y: best.y, pulses: SUNBEAMS.pulses, tickT: 0, land: SUNBEAMS.land });
-        this.events.push({ t: 'beam', x: best.x, y: best.y });
+        this.beams.push({ x: best.x, y: best.y, t: SUNBEAMS.lasts, tickT: 0, land: SUNBEAMS.land });
+        this.events.push({ t: 'beam', x: best.x, y: best.y, r: this.cfg.light.radius });
         this.stats.amberHit.gold = (this.stats.amberHit.gold ?? 0) + bc;
       }
     }
     for (const b of this.beams) {
       if (b.land > 0) { b.land -= dt; continue; }
+      b.t -= dt;
       if ((b.tickT -= dt) <= 0) {
-        b.tickT = SUNBEAMS.pulseEvery; b.pulses--;
-        this.zap(b.x, b.y, SUNBEAMS.radius, this.cfg.light.damage * SUNBEAMS.damage, 'sunbeams');
+        b.tickT = this.cfg.light.interval;
+        this.zap(b.x, b.y, this.cfg.light.radius, this.cfg.light.damage, 'sunbeams');
       }
     }
-    this.beams = this.beams.filter((b) => b.pulses > 0);
+    this.beams = this.beams.filter((b) => b.t > 0);
   }
 
   castAmber(index: number) {

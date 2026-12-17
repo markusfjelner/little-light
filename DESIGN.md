@@ -140,3 +140,10 @@ Shop or second currency (revisit when the core is fun) · music · left-handed m
 
 - **Sunbeams (gold amber):** one sunbeam a second, six in all, each on the biggest group of enemies at that moment. Each beam lasts 2.5 s: 5 pulses, 0.5 s apart, at 1.2× the light's damage (`SUNBEAMS` in battle.ts).
 - **Hedgehog Friends** gives 1 hedgehog, not 2. To keep the grove at about the same length, the Iron Jarl has 2300 health (was 2700). Bot: grove median 13 rounds (11–19), Frostmarsh 13.
+
+## v7.2 — Sunbeams copy the light, save slots, dev menu, updates
+
+- **Sunbeams:** each beam is a copy of the Little Light for 2.5 s: same size, damage, pulse rate and Sunburn chance (`SUNBEAMS`). One a second, six in all, each on the biggest group at that moment.
+- **Save slots** (`src/meta/slots.ts`): three on the title screen, plus "Start … over" for the active one. The old single save moves into slot 1. The play log is per slot.
+- **Dev menu:** tap the version (pause menu or Chapters) five times. Snapshots after every round (last 40, newest first, marked when from an older version) load into the **test slot**; copy and paste a save; 2× speed; jump to the boss; +500 rings; +5 amber.
+- **Updates on the home screen:** the build writes `version.json`; the game checks it at start and when it comes back into view, and offers "A new version is ready: tap to update" (after the round if one is running).

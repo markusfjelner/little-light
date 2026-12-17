@@ -13,7 +13,7 @@ const save = {
   chapter: 'grove', chaptersWon: [], rounds: 7, bestTime: 70, seen: ['give:drive12', 'give:dig1', 'give:stand45', 'give:amber3'], sound: false,
 };
 await page.goto('file://' + process.cwd() + '/dist/index.html');
-await page.evaluate((s) => localStorage.setItem('guardian-tree-save-v4', JSON.stringify(s)), save);
+await page.evaluate((s) => (localStorage.setItem('little-light-slot-1', JSON.stringify(s)), localStorage.setItem('little-light-active-slot', '1')), save);
 await page.reload();
 await page.waitForTimeout(2500);
 await page.tap('[data-a="go"]'); await page.waitForTimeout(1300);

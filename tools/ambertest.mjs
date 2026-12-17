@@ -5,7 +5,7 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ha
 const page = await ctx.newPage();
 const save = { v: 4, rings: 0, digUnlocked: true, amber: ['gold', 'gold'], amberKnown: ['gold'], digsTotal: 1, skills: {}, log: {}, quests: {}, chapter: 'grove', chaptersWon: [], rounds: 3, bestTime: 20, seen: [], sound: false };
 await page.goto('file://' + process.cwd() + '/dist/index.html');
-await page.evaluate((s) => localStorage.setItem('guardian-tree-save-v4', JSON.stringify(s)), save);
+await page.evaluate((s) => (localStorage.setItem('little-light-slot-1', JSON.stringify(s)), localStorage.setItem('little-light-active-slot', '1')), save);
 await page.reload(); await page.waitForTimeout(2000);
 await page.tap('[data-a="go"]'); await page.waitForTimeout(800);
 while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(150); }

@@ -13,7 +13,7 @@ export async function open() {
 }
 
 export async function load(page, save) {
-  await page.evaluate((s) => localStorage.setItem('guardian-tree-save-v4', JSON.stringify(s)), save);
+  await page.evaluate((s) => (localStorage.setItem('little-light-slot-1', JSON.stringify(s)), localStorage.setItem('little-light-active-slot', '1')), save);
   await page.reload(); await page.waitForTimeout(2200);
 }
 

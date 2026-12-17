@@ -1,13 +1,15 @@
 // A compact play log: one line per round, kept on the device. The player copies it from
 // the menu and pastes it into a chat for balancing. Short keys keep it readable.
 import { AMBER } from '../data/quests';
+import { activeSlot } from './slots';
 import type { RoundSummary, Profile } from './profile';
 
-const KEY = 'guardian-tree-playlog';
+// One play log per save slot.
+const key = () => `little-light-playlog-${activeSlot()}`;
 const MAX = 400;
 
 function lines(): string[] {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; }
+  try { return JSON.parse(localStorage.getItem(key()) ?? '[]'); } catch { return []; }
 }
 
 const pct = (rec: Record<string, number>) => {
@@ -30,13 +32,13 @@ export function logRound(p: Profile, sum: RoundSummary, bossPhase: number | null
   ];
   const all = lines();
   all.push(parts.join(' | '));
-  try { localStorage.setItem(KEY, JSON.stringify(all.slice(-MAX))); } catch { /* full */ }
+  try { localStorage.setItem(key(), JSON.stringify(all.slice(-MAX))); } catch { /* full */ }
 }
 
 /** The whole log as text, headed by where the player stands now. */
 export function logText(p: Profile) {
   const skills = Object.entries(p.skills).map(([k, v]) => `${k}${v}`).join(' ');
-  return [`The Little Light and the Guardian Tree, play log v7 — ${new Date().toISOString().slice(0, 16)}`, `now: ${p.chapter}, rounds ${p.rounds}, rings ${Math.floor(p.rings)}, amber ${p.amberBank}, skills: ${skills || '-'}`, ...lines()].join('\n');
+  return [`The Little Light and the Guardian Tree, play log v7 — ${new Date().toISOString().slice(0, 16)}`, `slot ${activeSlot()}, version ${__BUILD__}, now: ${p.chapter}, rounds ${p.rounds}, rings ${Math.floor(p.rings)}, amber ${p.amberBank}, skills: ${skills || '-'}`, ...lines()].join('\n');
 }
 
 export async function copyLog(p: Profile): Promise<boolean> {
@@ -52,4 +54,4 @@ export async function copyLog(p: Profile): Promise<boolean> {
   } catch { return false; }
 }
 
-export function clearLog() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
+export function clearLog() { try { localStorage.removeItem(key()); } catch { /* ignore */ } }

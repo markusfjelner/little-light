@@ -6,6 +6,7 @@ import { LOGS } from '../data/logs';
 import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
 import { copyLog } from '../meta/playlog';
+import { activeSlot, devOn, setDev, slotSummary, snapshots, SLOTS, type SlotId } from '../meta/slots';
 import { CAMP, campLevel } from '../data/ironworks';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
@@ -33,6 +34,9 @@ const SOURCE: Record<string, string> = {
 
 export interface Handlers {
   inBattle?: () => boolean;
+  pickSlot: (id: SlotId) => void;
+  dev?: (action: 'boss' | 'speed' | 'rings' | 'amber' | 'export' | 'import' | 'snapshot', arg?: string) => void;
+  devSpeed?: () => number;
   begin: () => void;
   newGame: () => void;
   start: () => void;
@@ -56,14 +60,82 @@ export class UI {
 
   clear() { root().innerHTML = ''; this.hudEls = {}; }
 
-  title(hasSave: boolean) {
+  /** The title screen: three save slots (and the test slot, in dev mode). The active one is marked. */
+  title() {
+    const active = activeSlot();
+    const ids: SlotId[] = devOn() ? [...SLOTS, 'test'] : SLOTS;
+    const rows = ids.map((id) => {
+      const s = slotSummary(id), ch = CHAPTERS.find((c) => c.id === s.chapter);
+      const name = id === 'test' ? 'Test slot' : `Slot ${id}`;
+      return `<button class="slot ${id === active ? 'active' : ''} ${id === 'test' ? 'test' : ''}" data-slot="${id}" ${id === active ? 'data-a="go"' : ''}>
+        <b>${s.empty ? 'New story' : `${esc(ch?.subtitle ?? '')} · ${esc(ch?.name ?? '')}`}</b>
+        <span>${name}${s.empty ? '' : ` · round ${s.rounds}`}</span></button>`;
+    }).join('');
     root().innerHTML = `<div class="title">
       <h1>The Little Light<small>and the Guardian Tree</small></h1><p>A story about a tree, an owl, and the turning year.</p>
-      <button class="btn" data-a="go">${hasSave ? 'Continue' : 'Begin'}</button>
-      ${hasSave ? '<button class="link" data-a="new">Start over</button>' : ''}</div>`;
-    on('go', () => { sfx.click(); this.h.begin(); });
-    on('new', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
+      <div class="slots">${rows}</div>
+      ${slotSummary(active).empty ? '' : `<button class="link" data-a="new">Start ${active === 'test' ? 'the test slot' : `slot ${active}`} over</button>`}</div>`;
+    on('new', () => { if (confirm('Start over? The progress in this slot will be lost.')) this.h.newGame(); });
+    root().querySelectorAll<HTMLElement>('[data-slot]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.h.pickSlot(el.dataset.slot as SlotId); }));
   }
+
+  /** Tap the version five times to turn on the dev menu. */
+  private versionTaps(el: HTMLElement | null) {
+    if (!el) return;
+    let n = 0;
+    el.addEventListener('click', () => {
+      if (devOn() || ++n < 5) return;
+      setDev(true);
+      el.textContent = 'Dev menu on';
+      root().querySelector('[data-pause]')?.remove(); // the round stays paused under the dev menu
+      this.devMenu();
+    });
+  }
+
+  /** The dev menu: round snapshots, export and import, speed, jump to the boss, rings and amber. */
+  devMenu() {
+    root().querySelector('[data-modal]')?.remove();
+    const inBattle = !!this.h.inBattle?.();
+    const snaps = snapshots();
+    const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
+    const list = snaps.length ? snaps.map((sn, i) => {
+      const ch = CHAPTERS.find((c) => c.id === sn.chapter);
+      const old = sn.build.split('-')[0] !== __BUILD__.split('-')[0];
+      return `<button class="snap" data-snap="${i}"><b>After round ${sn.round} · ${esc(ch?.subtitle ?? sn.chapter)}</b>
+        <span>${sn.won ? 'won' : `stood ${clock(sn.time)}`} · slot ${sn.slot} · ${ago(sn.at)} ago${old ? ' · <i>older version</i>' : ''}</span></button>`;
+    }).join('') : '<div class="sub">Snapshots appear here after each round.</div>';
+    this.modal('Dev menu', `
+      <div class="devgrid">
+        ${inBattle ? `<button class="btn small" data-a="dev-boss">Jump to the boss</button>` : ''}
+        <button class="btn small" data-a="dev-speed">Speed ${this.h.devSpeed?.() ?? 1}×</button>
+        <button class="btn small" data-a="dev-rings">+500 rings</button>
+        <button class="btn small" data-a="dev-amber">+5 amber</button>
+        <button class="btn small" data-a="dev-export">Copy save</button>
+        <button class="btn small" data-a="dev-import">Paste save</button>
+      </div>
+      <div class="k" style="margin-top:12px">Play from a round (loads into the test slot)</div>
+      <div class="snaps">${list}</div>
+      <div style="text-align:center;margin:8px 0"><button class="link" data-a="dev-off">Turn dev menu off</button></div>`,
+      inBattle ? () => this.pauseMenu() : undefined);
+    const done = () => root().querySelector('[data-modal]')?.remove();
+    on('dev-boss', () => { this.h.dev?.('boss'); done(); this.pausedHook?.(false); this.h.resume(); });
+    on('dev-speed', () => { this.h.dev?.('speed'); this.devMenu(); });
+    on('dev-rings', () => { this.h.dev?.('rings'); this.flash('+500 rings'); });
+    on('dev-amber', () => { this.h.dev?.('amber'); this.flash('+5 amber'); });
+    on('dev-export', () => { this.h.dev?.('export'); this.flash('Save copied'); });
+    on('dev-import', () => {
+      const text = prompt('Paste a save (it loads into the test slot):');
+      if (text) this.h.dev?.('import', text);
+    });
+    on('dev-off', () => { setDev(false); done(); if (inBattle) this.pauseMenu(); });
+    root().querySelectorAll<HTMLElement>('[data-snap]').forEach((el) => el.addEventListener('click', () => this.h.dev?.('snapshot', el.dataset.snap)));
+  }
+
+  private flash(text: string) {
+    const b = root().querySelector<HTMLElement>('[data-modal] .k');
+    if (b) { b.textContent = text; setTimeout(() => { if (b.isConnected) b.textContent = 'Play from a round (loads into the test slot)'; }, 1200); }
+  }
+
 
   /** Uggla speaks. A tap anywhere shows the next line. */
   owl(lines: string[], done: () => void) {
@@ -144,12 +216,15 @@ export class UI {
       <div style="display:flex;justify-content:center;gap:14px;margin-top:10px">
         <button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button>
         <button class="link" data-a="copylog">Copy play log</button>
-        <button class="link" data-a="retreat">Give up</button></div><div class="build">Version ${__BUILD__}</div></div></div>`);
+        <button class="link" data-a="retreat">Give up</button>
+        ${devOn() ? '<button class="link" data-a="dev">Dev</button>' : ''}</div><div class="build" data-version>Version ${__BUILD__}</div></div></div>`);
+    this.versionTaps(root().querySelector('[data-pause] [data-version]'));
     const close = () => { root().querySelector('[data-pause]')?.remove(); this.pausedHook?.(false); };
     on('resume', () => { close(); this.h.resume(); });
     on('retreat', () => { close(); this.h.retreat(); });
     on('sound', () => { this.h.toggleSound(); close(); this.pauseMenu(); });
     on('copylog', () => this.copyLog());
+    on('dev', () => { close(); this.pausedHook?.(true); this.devMenu(); });
   }
 
   /** A small banner: a newer version of the game is out. */
@@ -308,10 +383,10 @@ export class UI {
       ${st === 'owned' ? '' : `<button class="buy ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}>${s.currency === 'amber' ? '◆' : '◉'} ${cost}</button>`}</div>`;
   }
 
-  private modal(title: string, body: string) {
+  private modal(title: string, body: string, onClose?: () => void) {
     root().insertAdjacentHTML('beforeend', `<div class="veil" data-modal><div class="card modal"><h2>${esc(title)}</h2>${body}
       <button class="btn" data-a="close">Close</button></div></div>`);
-    on('close', () => root().querySelector('[data-modal]')?.remove());
+    on('close', () => { root().querySelector('[data-modal]')?.remove(); onClose?.(); });
   }
 
   private logModal() {
@@ -332,7 +407,9 @@ export class UI {
       const go = !here && canTravel(p, c.id);
       return `<div class="stop ${here || go ? '' : 'fog'} ${here ? 'here' : ''}"><div class="k">${c.subtitle} · ${c.season}${won ? ' · won ✓' : ''}${here ? ' · you are here' : ''}</div><b>${esc(c.name)}</b>
         <p>${esc(c.teaser)}</p>${go ? `<button class="btn travel" data-travel="${c.id}">${p.visited.includes(c.id) ? 'Return' : 'Begin'}</button>` : ''}</div>`;
-    }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="copylog">Copy play log</button><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button></div>`);
+    }).join('') + `<div style="text-align:center;margin:4px 0 10px"><button class="link" data-a="copylog">Copy play log</button><button class="link" data-a="sound">${p.sound ? 'Sound on' : 'Sound off'}</button><button class="link" data-a="reset">Start over</button>${devOn() ? '<button class="link" data-a="dev">Dev</button>' : ''}</div><div class="build" data-version>Version ${__BUILD__} · slot ${activeSlot()}</div>`);
+    this.versionTaps(root().querySelector('[data-modal] [data-version]'));
+    on('dev', () => this.devMenu());
     root().querySelectorAll<HTMLElement>('[data-travel]').forEach((el) => el.addEventListener('click', () => { root().querySelector('[data-modal]')?.remove(); this.h.travel(el.dataset.travel!); }));
     on('sound', () => { this.h.toggleSound(); root().querySelector('[data-modal]')?.remove(); this.journeyModal(); });
     on('copylog', () => this.copyLog());

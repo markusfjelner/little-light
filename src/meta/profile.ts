@@ -3,6 +3,7 @@ import { QUESTS, AMBER, AMBER_MAX, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, typ
 import { CHAPTERS } from '../data/chapters';
 import { LOGS } from '../data/logs';
 import { campLevel } from '../data/ironworks';
+import { activeSlot, clearSlot, readSlot, writeSlot } from './slots';
 import type { AmberKind, RunConfig } from '../data/types';
 
 export interface Profile {
@@ -14,6 +15,7 @@ export interface Profile {
   logsHeld: number; // Logs picked up: the tree's own wood, kept with no use yet
   logsAway: number; // Logs the Ironworks got home: the camp grows from them // unused amber turns into this when a fight ends; it buys the big skills
   bought: string[]; // skills learned since the last round, for the play log
+  savedAt?: number;
   amberKnown: AmberKind[];
   digsTotal: number;
   skills: Record<string, number>;
@@ -35,10 +37,9 @@ export function newProfile(): Profile {
   };
 }
 
-const KEY = 'guardian-tree-save-v4';
 export function loadProfile(): Profile {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = readSlot(activeSlot());
     if (raw) {
       const p: Profile = { ...newProfile(), ...JSON.parse(raw) };
       // Skills that no longer exist are refunded.
@@ -48,8 +49,8 @@ export function loadProfile(): Profile {
   } catch { /* unavailable */ }
   return newProfile();
 }
-export function saveProfile(p: Profile) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* ignore */ } }
-export function resetProfile() { try { localStorage.removeItem(KEY); } catch { /* ignore */ } }
+export function saveProfile(p: Profile) { p.savedAt = Date.now(); writeSlot(activeSlot(), JSON.stringify(p)); }
+export function resetProfile() { clearSlot(activeSlot()); }
 
 export const level = (p: Profile, id: string) => p.skills[id] ?? 0;
 export const seen = (p: Profile, k: string) => p.seen.includes(k);

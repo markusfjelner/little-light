@@ -24,10 +24,12 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .link { color: var(--muted); text-decoration: underline; font-size: 14px; padding: 8px; }
 
 /* Title */
-.title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 24px calc(54px + env(safe-area-inset-bottom)); background: linear-gradient(transparent 45%, rgba(251,243,223,0.92) 72%); }
+.title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: calc(24px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(251,243,223,0.94) 0%, rgba(251,243,223,0.8) 16%, transparent 27%, transparent 58%, rgba(251,243,223,0.92) 72%); }
+.title .slots { margin-top: auto; }
 .title h1 small { display: block; font-size: 0.6em; margin-top: 4px; }
-.title h1 { font-size: 46px; color: var(--leaf-dark); text-align: center; line-height: 1.05; }
-.title p { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 18px; margin: 10px 0 24px; text-align: center; }
+.title h1 { font-size: 40px; color: var(--leaf-dark); text-align: center; line-height: 1.05; }
+.title p { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 16px; margin: 6px 0 0; text-align: center; }
 
 /* Owl speech: the whole screen is the "next" button */
 .owl { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 12px calc(18px + env(safe-area-inset-bottom)); background: rgba(40,30,20,0.35); animation: fade .25s ease; cursor: pointer; }
@@ -229,3 +231,19 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .update { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50;
   font: inherit; font-weight: 700; padding: 10px 16px; border-radius: 999px; border: 2px solid #3a2a1e; background: #ffe9a8; color: #3a2a1e; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
 .build { text-align: center; font-size: 11px; opacity: 0.5; margin-top: 8px; }
+
+/* Save slots on the title screen */
+.slots { display: flex; flex-direction: column; gap: 8px; width: min(340px, 86vw); }
+.slot { font: inherit; text-align: left; padding: 9px 16px; border-radius: 16px; border: 2px solid #3a2a1e; background: rgba(251,243,223,0.92); color: #3a2a1e; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.slot b { font-size: 17px; }
+.slot span { font-size: 13px; opacity: 0.7; }
+.slot.active { background: #ffe9a8; box-shadow: 0 0 0 3px rgba(255,233,168,0.5); }
+.slot.test { border-style: dashed; }
+
+/* Dev menu */
+.devgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn.small { font-size: 14px; padding: 8px 10px; min-height: 0; }
+.snaps { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; margin-top: 6px; }
+.snap { font: inherit; text-align: left; padding: 8px 12px; border-radius: 12px; border: 2px solid #3a2a1e; background: #fbf3df; display: flex; flex-direction: column; cursor: pointer; }
+.snap b { font-size: 14px; }
+.snap span { font-size: 12px; opacity: 0.7; }

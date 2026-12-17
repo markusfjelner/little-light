@@ -14,7 +14,7 @@ await page.tap('[data-a="go"]'); await settle(page);
 await tapBud(page, 'mirror'); await page.waitForTimeout(700);
 await shot('f1-mirror-bud');
 await page.tap('[data-a="buy"]'); await page.waitForTimeout(300);
-console.log('after buy', await ev(() => { const p = JSON.parse(localStorage.getItem('guardian-tree-save-v4')); return { bank: p.amberBank, mirror: p.skills.mirror, chip: document.querySelector('[data-bank]')?.textContent }; }));
+console.log('after buy', await ev(() => { const p = JSON.parse(localStorage.getItem('little-light-slot-1')); return { bank: p.amberBank, mirror: p.skills.mirror, chip: document.querySelector('[data-bank]')?.textContent }; }));
 await page.tap('[data-a="start"]'); await settle(page);
 await ev(() => { const b = window.__game.scene.battle; b.amber = ['green', 'gold', 'white']; b.time = 80; b.tree.hp = b.tree.max = 9000; });
 // sweep the light around so the trail shows
