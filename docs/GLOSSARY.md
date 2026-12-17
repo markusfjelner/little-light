@@ -16,7 +16,8 @@ built or renamed in code.
 | **The Guardian Tree** | The magic tree the game is about. As long as it stands, the year turns. | spire, base, hearth, tower, vårdträd (in English text) | `tree` |
 | **Uggla** | The old owl in the Guardian Tree. Narrator, guide, friend of the Light before you. | the owl (fine in prose, but not as a name), narrator | `owl` |
 | **The Year** | The turning of the seasons that the Guardian Tree keeps going. What the Winter King wants to stop. | time, cycle (in story text) | — |
-| **Season** *(proposed)* | One part of the story, set at the same grove: Late Summer, Autumn, Early Winter, Midwinter, Spring. Replaces the old journey "chapters". | chapter, map, level, world | `chapter` (rename later) |
+| **Chapter** | One part of the story, like a chapter of a book. Each Chapter happens at the Grove during a Season. | level, map, world, act, stage | `chapter` |
+| **Season** | A time of the Year: Late Summer, Autumn, Early Winter, Midwinter, Spring. Central to the story; its full meaning in play is still open. Not a synonym for Chapter. | chapter (they are different things) | — |
 | **The Grove** | The one place the whole game happens: the Guardian Tree and the land around it. Its look changes with the Season and with Faction marks. | map, arena, level, battlefield | `WORLD`, ground textures |
 | **The Long Winter** | The time, long ago, when the year stood still. Ended when the Guardian Tree was planted. | the Great Winter, the old winter | — |
 | **The Light before** *(proposed)* | The Guardian Tree's previous Light, who turned pale and became the Winter King. A secret until Midwinter. | the first light, old light | — |
@@ -68,7 +69,7 @@ built or renamed in code.
 | **Dig spot** | A glowing patch on the ground where Amber can be dug up. | digging spot, treasure, dig site | `digs` |
 | **Log** *(proposed)* | A piece of the Guardian Tree's own wood, carried off by a Carrier and dropped when scared. Stored between Rounds. The Ironworks want it. | wood (as currency), timber, lumber | — |
 | **Carrier** *(proposed)* | A woodcutter walking out of the Grove with a Log. Slower, does not fight. | thief, hauler | — |
-| **Uggla's Book** *(proposed)* | The 📖 record of enemies driven off and their milestones. Renamed so it does not clash with Log. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
+| **Uggla's Book** | The 📖 record of enemies driven off and their milestones. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
 
 ## The tree screen
 

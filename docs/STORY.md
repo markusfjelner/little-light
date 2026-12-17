@@ -16,8 +16,8 @@ The tree Falls again and again, and always grows back stronger. Losing is how it
 
 ## The shape: one Grove, one Year (decided)
 
-The game never leaves the Grove. The Seasons come to the tree instead: Late Summer, Autumn, Early
-Winter, Midwinter, Spring. The Grove changes with the Season (leaves, fog, snow, darkness) and with
+The game never leaves the Grove. The Year comes to the tree instead: each Chapter happens in a
+Season (Late Summer, Autumn, Early Winter, Midwinter, Spring). The Grove changes with the Season (leaves, fog, snow, darkness) and with
 the Marks the Factions leave on it. Every choice you make shows on the place you play in.
 
 ## Factions (direction)
@@ -32,8 +32,8 @@ wants something you already collect, so every currency can become a temptation.
 | The Sun Wardens | Fire: they reward Burning | Wild fire | A bonfire that grows |
 | The Winter Court | Your warmth: frost skills cool the Light | Frost and stillness | The frost gate in the north |
 
-**Factions do not leave when their Season ends.** Every Round, the enemies come from the Homes, mixed
-by Season and Standing. A strong Ironworks camp keeps sending woodcutters in Autumn and Winter. If
+**Factions do not leave when their Chapter ends.** Every Round, the enemies come from the Homes, mixed
+by Chapter and Standing. A strong Ironworks camp keeps sending woodcutters in Autumn and Winter. If
 the Barrow Folk haunt the camp, you see it: wisps drifting among the tents, woodcutters running
 out of their own camp, fewer of them coming for the tree. The Tree screen shows each Home too, so
 you can see the Standings between Rounds.
@@ -51,7 +51,7 @@ you can see the Standings between Rounds.
 - **The Barrow Folk envy everyone:** the living for their summer, and winter for its rest. Above
   all they envy the Guardian Tree, which has every Season.
 
-## Seasons (direction: skeleton only)
+## Chapters (direction: skeleton only)
 
 1. **Late Summer.** The Ironworks arrive. Woodcutters chop and carry Logs away; scare a Carrier and
    he drops his Log. Logs pile up with no use yet. The Iron Jarl comes at sunset. When he is beaten:
@@ -87,6 +87,7 @@ as wrong as making it eternal.
 
 - How Standing moves exactly, and how a Deal is offered on the Tree screen.
 - Whether a Faction can be betrayed late on.
+- What Seasons mean in play, beyond the setting of each Chapter.
 - Which Boss belongs to Autumn (the Rime Hag reworked into a Barrow queen?).
 - What finally becomes of the Logs if you never deal with the Ironworks ("possibly later you can
   discover other uses for them").
