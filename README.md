@@ -7,6 +7,7 @@ to protect the Guardian Tree, which keeps the year turning. Phaser 4 + TypeScrip
 
 - Story: [docs/STORY.md](docs/STORY.md) · Characters: [docs/CHARACTERS.md](docs/CHARACTERS.md) · Glossary: [docs/GLOSSARY.md](docs/GLOSSARY.md)
 - Design notes per version: [DESIGN.md](DESIGN.md)
+- Play it: https://markusfjelner.github.io/little-light/ (published by `.github/workflows/pages.yml` on every push to `main`)
 
 ```bash
 npm install

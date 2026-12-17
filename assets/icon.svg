@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
     <radialGradient id="sky" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#2f5a3a"/><stop offset="1" stop-color="#0f1f14"/></radialGradient>
+    <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8" stop-opacity="0.85"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0.18"/></linearGradient>
+    <radialGradient id="pool" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff8d0" stop-opacity="0.95"/><stop offset="0.7" stop-color="#ffe48a" stop-opacity="0.55"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient>
     <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c8"/><stop offset="0.35" stop-color="#ffd86a" stop-opacity="0.85"/><stop offset="1" stop-color="#ffb030" stop-opacity="0"/></radialGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#sky)"/>
@@ -14,6 +16,9 @@
     <circle cx="214" cy="262" r="70" fill="#48955a"/>
     <circle cx="300" cy="262" r="70" fill="#48955a"/>
   </g>
+  <ellipse cx="256" cy="436" rx="150" ry="42" fill="url(#pool)"/>
+  <ellipse cx="256" cy="436" rx="118" ry="32" fill="none" stroke="#fff3b0" stroke-width="7" opacity="0.95"/>
+  <path d="M232 222 L138 436 Q256 472 374 436 L280 222 Z" fill="url(#cone)" opacity="0.6"/>
   <circle cx="256" cy="214" r="120" fill="url(#glow)"/>
   <circle cx="256" cy="214" r="34" fill="#fff4b8" stroke="#ffd25a" stroke-width="8"/>
   <path d="M220 236 Q256 256 292 236" stroke="#2a1c12" stroke-width="0" fill="none"/>
