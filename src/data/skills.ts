@@ -90,7 +90,7 @@ export const SKILLS: SkillDef[] = [
     id: 'hedgehogs', name: 'Hedgehog Friends', icon: '🦔', branch: 'friends', maxLevel: 1, cost: () => 18, spot: [422, 592],
     desc: 'Hedgehogs guard the tree. Their bite cracks armour; axes hurt them.',
     show: (c) => [['Hedgehogs', String(c.hedgehog.start)]],
-    apply: (c) => { c.hedgehog.start += 2; },
+    apply: (c) => { c.hedgehog.start += 1; },
   },
   {
     id: 'family', name: 'Big Family', icon: '♥', branch: 'friends', maxLevel: 3, grows: true, cost: grow(30, 1.7), spot: [400, 522], parent: { skill: 'hedgehogs', level: 1 },

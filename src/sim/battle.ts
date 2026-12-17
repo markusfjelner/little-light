@@ -64,7 +64,9 @@ export interface Unit {
 export interface DroppedLog { id: number; x: number; y: number; progress: number; t: number }
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone' }
 export interface TrailPatch { x: number; y: number; t: number }
-export interface Beam { x: number; y: number; t: number; tickT: number; land: number }
+export interface Beam { x: number; y: number; pulses: number; tickT: number; land: number }
+/** Sunbeams (gold amber): one beam a second falls on the biggest group, and burns there for a few pulses. */
+export const SUNBEAMS = { beams: 6, every: 1, pulses: 3, pulseEvery: 0.35, damage: 2, radius: 62, land: 0.25 };
 export interface Axe { x0: number; y0: number; x: number; y: number; t: number; dur: number; dmg: number; from: string }
 export interface Crow { id: number; x: number; y: number; a: number; cx: number; cy: number; born: number }
 
@@ -109,6 +111,8 @@ export class Battle {
   drops: DroppedLog[] = [];
   trail: TrailPatch[] = [];
   beams: Beam[] = [];
+  private beamsLeft = 0;
+  private beamT = 0;
   axes: Axe[] = [];
   crows: Crow[] = [];
   amber: AmberKind[];
@@ -334,12 +338,26 @@ export class Battle {
   }
 
   private updateBeams(dt: number) {
+    // The next sunbeam: once a second, on whatever group is biggest right now.
+    if (this.beamsLeft > 0 && (this.beamT -= dt) <= 0) {
+      const left = this.enemies.filter((e) => !e.dead && !e.fleeing);
+      if (left.length) {
+        this.beamsLeft--; this.beamT = SUNBEAMS.every;
+        let best = left[0], bc = -1;
+        for (const e of left) { const n = left.filter((o) => dist(o.x, o.y, e.x, e.y) < 70).length; if (n > bc) { bc = n; best = e; } }
+        this.beams.push({ x: best.x, y: best.y, pulses: SUNBEAMS.pulses, tickT: 0, land: SUNBEAMS.land });
+        this.events.push({ t: 'beam', x: best.x, y: best.y });
+        this.stats.amberHit.gold = (this.stats.amberHit.gold ?? 0) + bc;
+      }
+    }
     for (const b of this.beams) {
       if (b.land > 0) { b.land -= dt; continue; }
-      b.t -= dt; b.tickT -= dt;
-      if (b.tickT <= 0) { b.tickT = 0.35; this.zap(b.x, b.y, 62, this.cfg.light.damage * 1.2, 'sunbeams'); }
+      if ((b.tickT -= dt) <= 0) {
+        b.tickT = SUNBEAMS.pulseEvery; b.pulses--;
+        this.zap(b.x, b.y, SUNBEAMS.radius, this.cfg.light.damage * SUNBEAMS.damage, 'sunbeams');
+      }
     }
-    this.beams = this.beams.filter((b) => b.t > 0);
+    this.beams = this.beams.filter((b) => b.pulses > 0);
   }
 
   castAmber(index: number) {
@@ -354,14 +372,8 @@ export class Battle {
     let hit = 0;
     const left = this.enemies.filter((e) => !e.dead && !e.fleeing);
     if (kind === 'gold') {
-      // Sunbeams fall on the six biggest groups of enemies anywhere on the map.
-      for (let i = 0; i < 6 && left.length; i++) {
-        let best = left[0], bc = -1;
-        for (const e of left) { const n = left.filter((o) => dist(o.x, o.y, e.x, e.y) < 70).length; if (n > bc) { bc = n; best = e; } }
-        this.beams.push({ x: best.x, y: best.y, t: 2.1, tickT: 0, land: 0.25 + i * 0.12 });
-        this.events.push({ t: 'beam', x: best.x, y: best.y });
-        for (let k = left.length - 1; k >= 0; k--) if (dist(left[k].x, left[k].y, best.x, best.y) < 80) { left.splice(k, 1); hit++; }
-      }
+      // Sunbeams: one a second, each on the biggest group at that moment (see updateBeams).
+      this.beamsLeft += SUNBEAMS.beams; this.beamT = 0;
     } else {
       for (const e of left) {
         if (kind === 'green' && dist(e.x, e.y, cx, cy) < ROOT.reach + e.def.radius) {

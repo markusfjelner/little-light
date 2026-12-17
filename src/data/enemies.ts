@@ -16,7 +16,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
   },
   ironJarl: {
     id: 'ironJarl', name: 'The Iron Jarl', cls: 'armored', boss: true,
-    hp: 2700, speed: 34, radius: 34, damage: 25, attackInterval: 1.0, rings: 0, vsHedgehog: 2,
+    hp: 2300, speed: 34, radius: 34, damage: 25, attackInterval: 1.0, rings: 0, vsHedgehog: 2,
   },
 
   // ── Chapter II: the Frostmarsh ──

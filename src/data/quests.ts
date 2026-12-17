@@ -126,7 +126,7 @@ export const QUESTS: QuestDef[] = [
 ];
 
 export const AMBER: Record<AmberKind, { name: string; color: string; text: string; discoverAt: number; chapter?: string }> = {
-  gold: { name: 'Sunbeams', color: '#f2b632', text: 'Golden amber: sunbeams fall on the biggest groups of enemies.', discoverAt: 1 },
+  gold: { name: 'Sunbeams', color: '#f2b632', text: 'Golden amber: a sunbeam falls every second on the biggest group of enemies, six in all.', discoverAt: 1 },
   green: { name: 'Root Trap', color: '#6dbb5a', text: 'Green amber: roots burst up around the tree and trap every enemy near it. Their friends must chop them free.', discoverAt: 3 },
   white: { name: 'Owl\'s Screech', color: '#e8eef2', text: 'White amber: Uggla\'s screech. Every enemy on the map runs away for a moment.', discoverAt: 6 },
   blue: { name: 'Frostbite', color: '#7fc8ff', text: 'Blue amber, from under the ice: everything near your light is slowed and hurts more.', discoverAt: 1, chapter: 'frostmarsh' },

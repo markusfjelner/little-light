@@ -744,7 +744,7 @@ export class GameScene extends Phaser.Scene {
           this.tweens.add({ targets: col, alpha: 0, delay: 450, duration: 350 });
           this.tweens.add({ targets: disc, scaleX: 124 / 256, scaleY: (124 * PERSP) / 256, duration: 250 });
           this.tweens.add({ targets: ring, alpha: 1, duration: 250, delay: 200 });
-          this.tweens.add({ targets: [disc, ring], alpha: 0, delay: 2000, duration: 400, onComplete: () => { col.destroy(); disc.destroy(); ring.destroy(); } });
+          this.tweens.add({ targets: [disc, ring], alpha: 0, delay: 1100, duration: 300, onComplete: () => { col.destroy(); disc.destroy(); ring.destroy(); } });
           this.time.delayedCall(250, () => this.fx.stars.emitParticleAt(x, y, 14));
           break;
         }

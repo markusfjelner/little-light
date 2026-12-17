@@ -135,3 +135,8 @@ Shop or second currency (revisit when the core is fun) · music · left-handed m
 - **The Ironworks camp** (`src/data/ironworks.ts`): the Faction's Home at the top-left edge of the Grove; half the woodcutters come out of it. Every Log that gets home counts: 5 → Log yard, 15 → Sawmill, 35 → Works (chimney smoke). Each size gives +15% woodcutters and +10% woodcutter health. ⛺ chip on the Tree screen; Uggla remarks when it grows.
 - **Balance:** woodcutter streams up (grove 2.3/s → 3.6, Frostmarsh 2.6 → 4.2) because Carriers do not hit the tree. Bot (always chases Carriers): grove median 12 rounds, Frostmarsh 9. Lazy bot (`LAZY=1`, never chases): grove median 15, spread 11–23. Round 1 still falls at about 18 s.
 - **Results and play log:** "logs saved" gain, "carried off to the camp" line; the play log records both.
+
+## v7.1 — Sunbeams and the first hedgehog
+
+- **Sunbeams (gold amber):** one sunbeam a second, six in all, each on the biggest group of enemies at that moment. A beam burns for 3 pulses (0.35 s apart) at 2× the light's damage (`SUNBEAMS` in battle.ts).
+- **Hedgehog Friends** gives 1 hedgehog, not 2. To keep the grove at about the same length, the Iron Jarl has 2300 health (was 2700). Bot: grove median 13 rounds (11–19), Frostmarsh 13.
