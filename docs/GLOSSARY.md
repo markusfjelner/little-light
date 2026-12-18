@@ -31,6 +31,12 @@ built or renamed in code.
 | **The Barrow Folk** | Faction of the undead from the barrows: neither living nor dead, stuck in a late summer that never ends. Want Amber for their dark magic. | undead (as a name), the dead, draugr, ghosts | — |
 | **The Sun Wardens** | Faction of the summer cult that wants winter burned away. Seem to be friends. | sun cult, fire cult | — |
 | **The Winter Court** | Faction of the Winter King, who wants an eternal winter. | winter faction, frost army | — |
+| **Voice** | One of the two sides inside a Faction: Winter's Voice (pulled by the Winter King) and the hungry Voice (driven by the Faction's own want). | wing, sub-faction, side | — |
+| **The Forge-master** | The Ironworks' hungry Voice: trades iron for Logs behind the Iron Jarl's back. | smith, blacksmith | — |
+| **The Barrow Queen** | The Barrow Folk's Winter's Voice: tired, promised eternal rest by the Winter King. | lich, undead queen | — |
+| **The Wakeful** | The Barrow Folk's hungry Voice: cling to summer and hunger for Amber. | ghosts, draugr | — |
+| **The Tap** | The Forge-master's iron device on the trunk: Logs every Round, at a cost to the tree. | machine, log generator | — |
+| **Iron Band, Iron Spikes** | Iron the Forge-master puts on the tree: axes do less; Thorns crack armour. | upgrade (as the object) | — |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the barrows, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
 | **Standing** | Where a Faction stands with you: enemy, neutral, friend, bound. | reputation, rep, favour, alignment, karma | — |

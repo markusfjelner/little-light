@@ -38,6 +38,37 @@ the Barrow Folk haunt the camp, you see it: wisps drifting among the tents, wood
 out of their own camp, fewer of them coming for the tree. The Tree screen shows each Home too, so
 you can see the Standings between Rounds.
 
+### Two Voices in every Faction (direction)
+
+No Faction is one mind. Each has a **Voice** pulled by the Winter King and a Voice driven by its own
+hunger. Neither is good: either can take the Year to an extreme. Deals decide which Voice grows,
+and the Endings follow. Balance (the Peace of the Year) means turning Winter's Voice and keeping the
+hungry Voice fed but not fat.
+
+| Faction | Winter's Voice | The hungry Voice | Balance looks like |
+|---|---|---|---|
+| The Ironworks | **The Iron Jarl**: paid by the Winter King to fell the tree | **The Forge-master**: wants wood every year, so she wants the tree alive and tapped | The works take only dead wood |
+| The Barrow Folk | **The Barrow Queen**: the Winter King promised her eternal rest | **The Wakeful**: cling to their endless late summer and hunger for Amber | A rest every winter, a waking every summer |
+| The Sun Wardens | *(open)* | Want winter burned away | They light their fire once a year |
+| The Winter Court | *(open: maybe someone who remembers the Light before)* | Want the Year stopped | Winter comes, and goes |
+
+This also explains why the Ironworks both fell the tree and offer to protect it: the Jarl's men
+come to fell it; the Forge-master trades with you behind his back. Her iron makes things harder for
+the Jarl, not for her.
+
+### The Barrow Folk and the Ironworks (direction)
+
+- **Every Barrow Folk hates the Forge-master.** The iron in the barrows is their grave goods: old
+  swords and brooches. She digs them up and melts them down.
+- **The Barrow Queen tolerates the Iron Jarl.** They serve the same master; her dead leave his men
+  alone. She is not Winter's out of malice: she is tired, and eternal winter is eternal rest.
+- **The Wakeful hate the Jarl and Winter alike.** They haunt the camp: wisps among the tents,
+  woodcutters fleeing their own Home.
+- **Every Deal with the Forge-master pulls on both.** More digging wakes the Wakeful angrier, and
+  shows the Queen that the living cannot be trusted, pushing her closer to Winter.
+- **Turning the Queen:** show her that she gets her rest every winter, but only if the Year keeps
+  turning. Eternal winter would be one rest, and then nothing. *(How, in play: open.)*
+
 ### How they pull on each other (direction)
 
 - **The Ironworks dig into the barrows for iron.** Feeding the Ironworks wakes the Barrow Folk
@@ -54,8 +85,9 @@ you can see the Standings between Rounds.
 ## Chapters (direction: skeleton only)
 
 1. **Late Summer.** The Ironworks arrive. Woodcutters chop and carry Logs away; scare a Carrier and
-   he drops his Log. Logs pile up with no use yet. The Iron Jarl comes at sunset. When he is beaten:
-   the first Deal, or driving him out. *(Built, including Logs, Carriers and the growing camp, in v7.
+   he drops his Log. Logs pile up with no use yet. After you first lose to the Iron Jarl, the
+   Forge-master offers her first, small Deal. When the Jarl is beaten, the Chapter ends on a choice:
+   drive the whole camp out, or let the Forge-master take it over on her terms. *(Built, including Logs, Carriers and the growing camp, in v7.
    Deals and Standing: next.)*
 2. **Autumn.** The barrows open. The Barrow Folk race you to Dig spots and use Amber for dark magic.
    How strong they are depends on how deep the Ironworks dug. *(Open. Parts of the old Frostmarsh,
@@ -85,6 +117,18 @@ year needs its turn. The Winter King's crime is wanting it to last forever. Dest
 as wrong as making it eternal.
 
 ## Deals and the skill tree (direction)
+
+**The Ironworks' Deals (direction):** you give Logs; the Forge-master pays in iron that goes straight
+onto the Guardian Tree, useful from the next Round and visible as a Mark.
+- **Iron Band** round the trunk: axes do less.
+- **Iron Spikes** in the bark: Thorns that crack armour (the new home for Iron Thorns). Fewer
+  Carriers get away, so fewer Logs come from play...
+- **The Tap:** ...so the Tap gives Logs every Round instead (and her a share). It can be upgraded.
+  It draws on the tree: a little less health at the start of a Round, or Living Wood closed.
+  *(Numbers open.)*
+- **The cost:** Logs you give count as Logs got home (the camp grows), and her share too. A little
+  iron is fine; a tree full of bands and taps is the road to the Iron Year.
+
 
 A Deal changes the Guardian Tree itself: it can transform a Branch, take one away and add another.
 Example: Roots become Iron Roots, stronger in one way but closed to Living Wood. Before you accept,

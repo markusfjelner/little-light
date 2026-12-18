@@ -31,10 +31,18 @@ the other Factions against the tree, each for its own reasons. He is not winter 
 belongs in the Year, and the dead need its rest. His crime is wanting it to never end.
 
 ## The Iron Jarl (decided, details direction)
-Leader of the Ironworks. Not a villain: the village needs ships, mills and work, and the tree is the
-best wood there is. Practical, proud, loud (his horn). Sells iron to the Winter Court because the
-Court pays. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, Whirlwind and
-Shockwave. When beaten he can be driven out, or he offers the first Deal.
+Leader of the Ironworks and their Winter's Voice. Not a villain at heart: practical, proud, loud
+(his horn). But he is bought: the Winter King pays him to fell the Guardian Tree, and the Ironworks
+sell iron to the Winter Court. He does not care, or does not see, what an eternal winter would
+mean. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, catching his breath
+while he blows, Whirlwind and Shockwave. Beaten, he is driven out, alone or with his whole camp.
+
+## The Forge-master (direction; name and look open)
+The Ironworks' hungry Voice. She does not care who wins; she wants wood. She has worked out what
+the Jarl has not: a felled tree gives wood once, a living one every year. She trades with you
+behind his back: Logs for iron on the tree (Iron Band, Iron Spikes, the Tap). If the Jarl is driven
+out she can take the camp over. Every Deal with her digs deeper into the barrows, for iron.
+How far you go with her decides between the Peace of the Year (dead wood only) and the Iron Year.
 
 ## The Ironworks' people (decided)
 - **Woodcutters:** hired men. Chop the tree; later carry Logs away (Carriers). Run when the Light
@@ -48,11 +56,16 @@ Shockwave. When beaten he can be driven out, or he offers the first Deal.
 The undead from the barrows: neither living nor dead, stuck in a late summer that never ends,
 where everything is dying but never dead. They long for both life and rest and can have neither,
 so they envy everyone, and above all the Guardian Tree that has every Season. They want Amber
-(old summers) and use it for dark magic. Their good ending is not to be beaten but to be allowed
-to rest, in winter.
-- **Their queen:** maybe the Rime Hag, reworked. *(Open.)*
-- **Their magic:** racing you to Dig spots; raising enemies who were driven off as undead;
-  withering the tree's healing. *(Ideas.)*
+(old summers): it keeps their endless summer going, and they use it for dark magic. Their good
+ending is not to be beaten but to be allowed to rest, in winter. They hate the Forge-master, who
+digs up their grave goods for iron.
+- **The Barrow Queen** (Winter's Voice): old and tired. The Winter King promised her eternal rest,
+  so she tolerates the Iron Jarl and her dead leave his men alone. She can be turned: rest every
+  winter is better than one rest and then nothing. *(Whether she is the reworked Rime Hag: open.)*
+- **The Wakeful** (the hungry Voice): cling to summer, hunger for Amber, and hate the Jarl and
+  Winter alike. They haunt the camp, race you to Dig spots, and raise driven-off enemies as undead.
+- **What they offer in Deals:** undead magic, paid in Amber: enemies you drive off rise and fight
+  for you for a while. *(Details open.)*
 
 ## The Sun Wardens (open)
 A summer cult that hates winter and wants to burn it away for good. They arrive in Early Winter as
