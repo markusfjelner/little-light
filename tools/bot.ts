@@ -4,14 +4,14 @@
 import { Battle, WORLD, dist } from '../src/sim/battle';
 import { chapterById } from '../src/data/chapters';
 import { SKILLS } from '../src/data/skills';
-import { applyRound, purse, buySkill, compileConfig, currentQuest, level, newProfile, skillState, travel, type Profile } from '../src/meta/profile';
+import { applyRound, canAfford, buySkill, compileConfig, currentQuest, level, newProfile, skillState, travel, type Profile } from '../src/meta/profile';
 
 const players = Number(process.argv[2] ?? 6);
 const skill = Number(process.argv[3] ?? 0.7);
 
 function spend(p: Profile) {
   for (;;) {
-    const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= purse(p, s))
+    const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s))
       .sort((a, b) => (a.currency ? -1000 : a.cost(level(p, a.id) + 1)) - (b.currency ? -1000 : b.cost(level(p, b.id) + 1)));
     if (!opts.length || !buySkill(p, opts[0].id)) break;
   }

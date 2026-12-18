@@ -106,9 +106,9 @@ scene.onBoss = (k) => {
   ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : 'Beaten! Hoo-hoo!');
 };
 scene.onDig = (kind, isNew) => {
-  if (!kind) ui.say('Your pockets are full of amber. The moss gives you rings instead.');
+  if (!kind) ui.say('Your amber slots are full: rings instead.');
   else if (isNew && !profile.amberKnown.length) ui.say(STORY.amberFirst);
-  else if (isNew) ui.say(`${STORY.amberNew} ${AMBER[kind].text}`);
+  else if (isNew) ui.say(`${STORY.amberNew} ${AMBER[kind].name}!`);
   else ui.say(`${AMBER[kind].name} amber!`);
 };
 
@@ -124,6 +124,8 @@ scene.onEnd = (b) => {
   if (sum.chapterWon) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
+  // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
+  for (const k of sum.newAmber) if (k !== 'gold') important.push(STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber[^:]*: /, '')));
   if (sum.campGrew) important.push(STORY.campGrew[campLevel(profile.logsAway)] ?? '');
   if (sum.banked && !seen(profile, 'banked')) {
     markSeen(profile, 'banked');

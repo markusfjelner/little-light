@@ -33,7 +33,7 @@ await page.screenshot({ path: 'shots/b2-battle.png' });
 await page.evaluate(() => { const b = window.__game.scene.battle; b.tree.hp = b.tree.max = 5000; b.time = 118; });
 await page.waitForFunction(() => { const b = window.__game.scene.battle; return b.boss && b.boss.state === 'stuck'; }, null, { timeout: 150000 });
 await page.screenshot({ path: 'shots/b3-boss-stuck.png' });
-await page.waitForFunction(() => { const b = window.__game.scene.battle; return b.boss && b.boss.horning > 0; }, null, { timeout: 150000 });
+await page.waitForFunction(() => { const b = window.__game.scene.battle; return b.boss && b.boss.calling > 0; }, null, { timeout: 150000 });
 await page.screenshot({ path: 'shots/b4-boss-horn.png' });
 await page.evaluate(() => { const b = window.__game.scene.battle; b.boss.hp = 1; b.damage(b.boss, 50, 'crush', 'hedgehog'); });
 await page.waitForSelector('.card [data-a="tree"]', { timeout: 120000 });

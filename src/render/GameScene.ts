@@ -55,6 +55,8 @@ export class GameScene extends Phaser.Scene {
   private sky!: Phaser.GameObjects.Rectangle;
   private bars!: Phaser.GameObjects.Graphics;
   private ground!: Phaser.GameObjects.Graphics;
+  /** Above the fog: columns of light over Dig spots, so they can be found in the Frostmarsh. */
+  private beacons!: Phaser.GameObjects.Graphics;
   private bossShield!: Phaser.GameObjects.Image;
   private bossHorn!: Phaser.GameObjects.Image;
   private bossLabel!: Phaser.GameObjects.Text;
@@ -122,6 +124,7 @@ export class GameScene extends Phaser.Scene {
     this.sky = this.add.rectangle(360, 640, 900, 1500, 0xffffff, 1).setDepth(7000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.bars = this.add.graphics().setDepth(5500);
     this.ground = this.add.graphics().setDepth(-480);
+    this.beacons = this.add.graphics().setDepth(6450);
     this.bossShield = this.add.image(0, 0, 'shield').setScale(ART_SCALE * 1.6).setDepth(5600).setVisible(false);
     this.bossHorn = this.add.image(0, 0, 'horn').setScale(ART_SCALE * 1.6).setDepth(5600).setVisible(false);
     this.bossLabel = this.add.text(0, 0, '', { fontFamily: 'Georgia, serif', fontSize: '30px', fontStyle: 'bold', color: '#fff3c4', stroke: '#5a2a10', strokeThickness: 7 }).setOrigin(0.5).setDepth(5700);
@@ -329,7 +332,7 @@ export class GameScene extends Phaser.Scene {
     this.digSprites.clear();
     for (const d of this.dropImgs.values()) d.destroy();
     this.dropImgs.clear();
-    this.bars?.clear(); this.ground?.clear();
+    this.bars?.clear(); this.ground?.clear(); this.beacons?.clear();
     this.bossShield?.setVisible(false); this.bossHorn?.setVisible(false); this.bossLabel?.setText('');
     if (this.light) this.showLight(false);
   }
@@ -541,14 +544,13 @@ export class GameScene extends Phaser.Scene {
       if (en.flash > 0) e.body.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
       else if (en.holdT > 0 || en.rootHp > 0) e.body.setTint(0xa8e08a).setTintMode(Phaser.TintModes.MULTIPLY);
       else if (en.slowT > 0) e.body.setTint(0x9fd8ff).setTintMode(Phaser.TintModes.MULTIPLY);
-      else if (en.sunT > 0) e.body.setTint(0xff6a48).setTintMode(Phaser.TintModes.MULTIPLY);
+      else if (en.sunT > 0) e.body.setTint(0xffb98a).setTintMode(Phaser.TintModes.MULTIPLY); // a warm flush, not red
       else if (id === 'ironJarl' && en.state === 'stuck') e.body.setTint(0xfff0a0).setTintMode(Phaser.TintModes.MULTIPLY);
       else e.body.clearTint();
-      // Trapped by roots, or sunburnt: heat waves above the head, and sparks.
-      const ov = this.overlay(e, en.rootHp > 0 ? 'snare' : en.sunT > 0 && alpha > 0.5 ? 'heat' : null);
-      if (ov && en.rootHp > 0) ov.setPosition(en.x, s - 8).setScale(ART_SCALE * 1.5).setDepth(s + 1).setAlpha(1);
-      else if (ov) ov.setPosition(en.x, s - 78 * (boss ? 1.4 : 1) + Math.sin(t * 6) * 3).setScale(ART_SCALE * 1.8).setDepth(5460).setAlpha(0.7 + Math.sin(t * 8) * 0.3);
-      if (en.sunT > 0 && Math.random() < 0.3) this.fx.sparks.emitParticleAt(en.x + (Math.random() - 0.5) * 20, s - 30 - Math.random() * 30, 1);
+      // Trapped by roots: the snare at their feet. Burning: only a warm flush and now and then a faint spark.
+      const ov = this.overlay(e, en.rootHp > 0 ? 'snare' : null);
+      if (ov) ov.setPosition(en.x, s - 8).setScale(ART_SCALE * 1.5).setDepth(s + 1).setAlpha(1);
+      if (en.sunT > 0 && alpha > 0.5 && Math.random() < 0.06) this.fx.sparks.emitParticleAt(en.x + (Math.random() - 0.5) * 18, s - 20 - Math.random() * 30, 1);
       if (en.holdT > 0 && Math.random() < 0.05) this.fx.leaves.emitParticleAt(en.x, s - 10, 1);
       // A Carrier has a Log on his shoulder.
       if (en.carrying) {
@@ -640,7 +642,14 @@ export class GameScene extends Phaser.Scene {
       }
     }
     for (const [id, img] of this.dropImgs) if (!liveDrops.has(id)) { img.destroy(); this.dropImgs.delete(id); }
+    const bc = this.beacons; bc.clear();
     for (const d of b.digs) {
+      // In fog, a soft column of light rises over every open Dig spot.
+      if (b.chapter.fog && d.state === 'open') {
+        const x = d.x, gy = sy(d.y), pulse = 0.75 + Math.sin(t * 3 + d.id) * 0.25;
+        for (let i = 0; i < 6; i++) bc.fillStyle(0xfff0b8, 0.17 * pulse * (1 - i / 6)).fillRect(x - 14 + i * 2, gy - 220 + i * 6, 28 - i * 4, 220 - i * 6);
+        bc.lineStyle(5, 0xffd86a, 0.85 * pulse).strokeEllipse(x, gy, 70, 70 * PERSP);
+      }
       let s = this.digSprites.get(d.id);
       if (!s) { s = this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * 1.4).setDepth(-490).setVisible(false); this.digSprites.set(d.id, s); }
       const open = d.state === 'open';
@@ -724,7 +733,7 @@ export class GameScene extends Phaser.Scene {
           break;
         case 'dig': this.fx.stars.emitParticleAt(ev.x, sy(ev.y), 40); if (ev.kind) this.burst(ev.x, sy(ev.y), 80, AMBER_TINT[ev.kind]); sfx.dig(); this.onDig?.(ev.kind, ev.isNew); break;
         case 'jump': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 5); break;
-        case 'sunburn': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 40, 3); break;
+        case 'sunburn': this.fx.sparks.emitParticleAt(ev.x, sy(ev.y) - 30, 2); break;
         case 'amber':
           this.burst(ev.x, sy(ev.y), Math.min(ev.r, 700), AMBER_TINT[ev.kind]);
           if (ev.kind === 'gold') { this.fx.stars.emitParticleAt(ev.x, sy(ev.y), 50); this.cameras.main.shake(250, 0.006); }

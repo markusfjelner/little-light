@@ -18,6 +18,15 @@ export const HIVE_POS = { x: WORLD.cx + 92, y: WORLD.cy - 40 };
 export const CAMP_POS = { x: 150, y: 340 };
 /** Logs: a woodcutter who has chopped enough takes a Log (costing the tree a chunk) and carries it home. */
 export const LOG = { chops: 2, cost: 5, carrySpeed: 0.75, pickup: 0.5, lasts: 20, fromCamp: 0.5 };
+/** Woodcutters out of the camp first spread along the edge of the Grove, then turn for the tree. */
+export const SPREAD = { reach: 520, arc: 1.75 };
+/** Growth Rings for time: full rate until the Boss comes, then less (a long Boss fight should not pay a fortune). */
+export const TIME_RINGS = { before: 0.6, after: 0.2 };
+/** Bees tire: after a few stings they fly home and rest. */
+export const BEES = { stings: 6, rest: 4 };
+/** Foxes hit and run: hurt, they run back to their Den by the tree and lick their wounds. */
+export const FOX = { hp: 50, flee: 0.4, heal: 12 };
+
 
 export const BOSS = { guard: 0.45, swing: 0.8, stuck: 2.0, stuckMul: 1.6, pull: 0.5, dodgeCd: 4, call: 2, stagger: 2.4, moveCd: 7 };
 /** The bosses' big moves against crowding friends: how long the wind-up shows, and how far it reaches. */
@@ -28,6 +37,9 @@ export const MOVES = {
 } as const;
 export type BossMove = keyof typeof MOVES;
 export const DIG = { first: 6, every: 15, lasts: 25, maxOpen: 2 };
+export const FOX_DEN = { x: WORLD.cx + 40, y: WORLD.cy + 130 };
+/** The Jarl catches his breath while he blows his horn: health back, but never past the top of his Phase. */
+export const BREATH = { perSecond: 0.03 };
 export const ROOT = { reach: 280, hp: 30, lasts: 12 };
 
 export function rng(seed: number) {
@@ -51,6 +63,7 @@ export interface Enemy {
   chops: number; carrying: boolean; // a Carrier walks home with a Log
   rootHp: number; rootT: number; // trapped by green amber until the roots are chopped or wither
   inTrail: boolean; trailCd: number; spreadT: number;
+  wpX: number; wpY: number; // a camp woodcutter walks here first (wpX < 0: straight for the tree)
   // bosses
   state: BossState; stateT: number; callT: number; calling: number; calls: number; phase: number; splitCd: number;
   move: BossMove | null; moveCd: number;
@@ -60,6 +73,8 @@ export interface Unit {
   id: number; kind: UnitKind; x: number; y: number; hp: number; maxHp: number; target: number | null;
   attackT: number; dir: number; flash: number; dead: boolean; fromBurrow: boolean; spot: number; walk: number; warm: boolean; freezeT: number;
   stunT: number; kx: number; ky: number; kT: number; queen: boolean;
+  stings: number; restT: number; // bees: stings since the last rest, and how long they rest
+  healing: boolean; // a fox back at its Den
 }
 export interface DroppedLog { id: number; x: number; y: number; progress: number; t: number }
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone' }
@@ -113,6 +128,9 @@ export class Battle {
   trail: TrailPatch[] = [];
   beams: Beam[] = [];
   private beamsLeft = 0;
+  /** The Dig spot Mirror Light is digging, if any. */
+  mirrorDig: number | null = null;
+  private mirrorTrailAt: { x: number; y: number } | null = null;
   private beamT = 0;
   axes: Axe[] = [];
   crows: Crow[] = [];
@@ -146,7 +164,7 @@ export class Battle {
     this.light = { x: WORLD.cx, y: WORLD.cy - 260, tx: WORLD.cx, ty: WORLD.cy - 260, tickT: 0, trailT: 0 };
     this.streamAcc = chapter.streams.map(() => 0);
     for (let i = 0; i < cfg.hedgehog.start; i++) this.spawnUnit('hedgehog', WORLD.cx + Math.cos(i * 2.1) * 80, WORLD.cy + Math.sin(i * 2.1) * 80, false);
-    for (let i = 0; i < cfg.fox.count; i++) this.spawnUnit('fox', WORLD.cx + (i ? 60 : -60), WORLD.cy + 110, false);
+    for (let i = 0; i < cfg.fox.count; i++) this.spawnUnit('fox', FOX_DEN.x + (i ? 30 : -30), FOX_DEN.y, false);
     for (let i = 0; i < cfg.bees.count; i++) this.spawnUnit('bee', HIVE_POS.x, HIVE_POS.y, false);
     if (cfg.bees.queen) this.spawnUnit('bee', HIVE_POS.x, HIVE_POS.y, false, true);
   }
@@ -155,6 +173,10 @@ export class Battle {
 
   /** The mirror light shines on the far side of the tree. */
   mirrorPos() {
+    // Mirror Light stays on a Dig spot it has started until the Amber is out (or the spot fades).
+    const lock = this.mirrorDig !== null ? this.digs.find((d) => d.id === this.mirrorDig && d.state === 'open') : undefined;
+    if (lock) return { x: lock.x, y: lock.y };
+    this.mirrorDig = null;
     return { x: clamp(2 * WORLD.cx - this.light.x, 0, WORLD.w), y: clamp(2 * WORLD.cy - this.light.y, 0, WORLD.h) };
   }
 
@@ -188,7 +210,8 @@ export class Battle {
   private finish(o: 'win' | 'loss') {
     this.outcome = o;
     this.stats.time = Math.round(this.time * 10) / 10;
-    this.stats.rings = Math.round(this.stats.rings + this.time * 0.6 + (o === 'win' ? 50 : 0));
+    const bossAt = Math.min(this.time, this.chapter.bossAt);
+    this.stats.rings = Math.round(this.stats.rings + bossAt * TIME_RINGS.before + (this.time - bossAt) * TIME_RINGS.after + (o === 'win' ? 50 : 0));
     this.stats.treeHealed = Math.round(this.stats.treeHealed);
     this.stats.lightNearTree = Math.round(this.stats.lightNearTree);
   }
@@ -209,14 +232,21 @@ export class Battle {
     let def = sc ? { ...base, hp: base.hp * sc.hp, damage: base.damage * sc.damage, rings: base.rings * sc.rings } : base;
     if (id === 'woodcutter' && this.cfg.camp > 0) def = { ...def, hp: def.hp * (1 + CAMP.tougher * this.cfg.camp) };
     // Woodcutters come from their Home: half of them out of the Ironworks camp.
+    const fromCamp = x === undefined && id === 'woodcutter' && this.rand() < LOG.fromCamp;
     const p = x !== undefined ? { x, y: y! }
-      : id === 'woodcutter' && this.rand() < LOG.fromCamp ? { x: CAMP_POS.x + (this.rand() - 0.5) * 60, y: CAMP_POS.y + (this.rand() - 0.5) * 40 }
+      : fromCamp ? { x: CAMP_POS.x + (this.rand() - 0.5) * 60, y: CAMP_POS.y + (this.rand() - 0.5) * 40 }
       : this.edgePoint();
+    let wpX = -1, wpY = -1;
+    if (fromCamp) {
+      // Out of the camp, along the edge of the Grove, then for the tree: they come from every side.
+      const home = Math.atan2(CAMP_POS.y - WORLD.cy, CAMP_POS.x - WORLD.cx), a = home + (this.rand() - 0.5) * 2 * SPREAD.arc;
+      wpX = clamp(WORLD.cx + Math.cos(a) * SPREAD.reach, 40, WORLD.w - 40); wpY = clamp(WORLD.cy + Math.sin(a) * SPREAD.reach, 300, WORLD.h - 80);
+    }
     const e: Enemy = {
       id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
-      chops: 0, carrying: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
+      chops: 0, carrying: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6, wpX, wpY,
       state: 'walk', stateT: 0, callT: 8, calling: 0, calls: 0, phase: 0, splitCd: 2, move: null, moveCd: 3, homeX: 0, homeY: 0,
     };
     this.enemies.push(e);
@@ -267,11 +297,11 @@ export class Battle {
   }
 
   private spawnUnit(kind: UnitKind, x: number, y: number, fromBurrow: boolean, queen = false) {
-    const hp = kind === 'bee' ? 1 : kind === 'fox' ? 50 : this.cfg.hedgehog.hp;
+    const hp = kind === 'bee' ? 1 : kind === 'fox' ? FOX.hp : this.cfg.hedgehog.hp;
     this.units.push({
       id: this.nextId++, kind, x: x + (this.rand() - 0.5) * 20, y: y + (this.rand() - 0.5) * 20, hp, maxHp: hp, target: null, attackT: 0,
       dir: 1, flash: 0, dead: false, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
-      stunT: 0, kx: 0, ky: 0, kT: 0, queen,
+      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false,
     });
     this.events.push({ t: 'unitSpawn', x, y, kind });
   }
@@ -287,6 +317,11 @@ export class Battle {
       l.trailT -= dt;
       const last = this.trail[this.trail.length - 1];
       if (l.trailT <= 0 && (!last || dist(last.x, last.y, l.x, l.y) > c.radius * 0.5)) { l.trailT = 0.06; this.trail.push({ x: l.x, y: l.y, t: c.trail }); }
+      // Mirror Light leaves a trail of its own.
+      if (c.mirror > 0) {
+        const m = this.mirrorPos(), lm = this.mirrorTrailAt;
+        if (!lm || dist(lm.x, lm.y, m.x, m.y) > c.radius * c.mirror * 0.5) { this.mirrorTrailAt = m; this.trail.push({ x: m.x, y: m.y, t: c.trail }); }
+      }
       // An enemy stepping into the trail (or back into it) is hit as by the light.
       const tr = c.radius * 0.8;
       for (const e of this.enemies) {
@@ -300,7 +335,7 @@ export class Battle {
     }
     if (c.pull > 0) {
       for (const e of this.enemies) {
-        if (e.def.boss || e.fleeing || e.dead) continue;
+        if (e.fleeing || e.dead || (e.def.cls !== 'common' && e.def.cls !== 'swarm') || e.def.boss) continue; // only the light-footed
         const dd = dist(e.x, e.y, l.x, l.y);
         if (dd < c.radius * 1.8 && dd > 6) { e.x += ((l.x - e.x) / dd) * c.pull * dt; e.y += ((l.y - e.y) / dd) * c.pull * dt; }
       }
@@ -530,6 +565,14 @@ export class Battle {
   }
 
   private fox(u: Unit, dt: number) {
+    // Hit and run: badly hurt, the fox runs back to its Den and heals before it goes out again.
+    if (u.hp < u.maxHp * FOX.flee) u.healing = true;
+    if (u.healing) {
+      u.target = null;
+      if (dist(u.x, u.y, FOX_DEN.x, FOX_DEN.y) > 16) this.step(u, FOX_DEN.x, FOX_DEN.y, 210, dt);
+      else { u.hp = Math.min(u.maxHp, u.hp + FOX.heal * dt); if (u.hp >= u.maxHp) u.healing = false; }
+      return;
+    }
     let tgt = this.liveTarget(u);
     if (!tgt) {
       let best = Infinity;
@@ -546,6 +589,13 @@ export class Battle {
 
   private bee(u: Unit, dt: number) {
     const b = this.cfg.bees;
+    // Tired bees fly home and rest in the hive. The queen never tires.
+    if (u.restT > 0) {
+      u.target = null;
+      if (dist(u.x, u.y, HIVE_POS.x, HIVE_POS.y) > 12) this.step(u, HIVE_POS.x, HIVE_POS.y, 200, dt);
+      else u.restT -= dt;
+      return;
+    }
     let tgt = this.liveTarget(u);
     if (!tgt) {
       let best = Infinity;
@@ -562,7 +612,8 @@ export class Battle {
       else if (u.attackT <= 0) {
         u.attackT = 0.45;
         // The queen's sting goes through armour.
-        if (u.queen) this.damage(tgt, b.damage * 3, 'crush', 'queen'); else this.damage(tgt, b.damage, 'sting', 'bee');
+        if (u.queen) this.damage(tgt, b.damage * 3, 'crush', 'queen');
+        else { this.damage(tgt, b.damage, 'sting', 'bee'); if (++u.stings >= BEES.stings) { u.stings = 0; u.restT = BEES.rest; } }
       }
     } else {
       const home = HIVE_POS;
@@ -677,6 +728,11 @@ export class Battle {
       if (blocker) { e.attacking = blocker.id; e.dir = blocker.x >= e.x ? 1 : -1; }
       else if (e.def.thrower && dTree <= e.def.thrower) { e.attacking = 'throw'; e.dir = cx >= e.x ? 1 : -1; }
       else if (dTree <= WORLD.treeR + e.def.radius) { e.attacking = 'tree'; e.dir = cx >= e.x ? 1 : -1; }
+      else if (e.wpX >= 0) {
+        e.attacking = null;
+        this.step(e, e.wpX, e.wpY, e.def.speed * (e.slowT > 0 ? 0.4 : 1), dt);
+        if (dist(e.x, e.y, e.wpX, e.wpY) < 40) e.wpX = -1;
+      }
       else {
         e.attacking = null;
         const a = Math.atan2(cy - e.y, cx - e.x) + e.curve * Math.min(1, (dTree - WORLD.treeR) / 500);
@@ -767,6 +823,8 @@ export class Battle {
     b.stateT -= dt;
     if (b.calling > 0) {
       b.calling -= dt;
+      // The Jarl catches his breath while he blows his horn.
+      if (b.def.id === 'ironJarl') b.hp = Math.min((b.maxHp * (3 - b.phase)) / 3, b.hp + b.maxHp * BREATH.perSecond * dt);
       if (b.calling <= 0) {
         b.calls++;
         const plan = this.chapter.plan, w = [...plan.waves[Math.min(b.phase, 2)]];
@@ -904,11 +962,18 @@ export class Battle {
   }
 
   // ── Dig spots ──
+  /** Is this spot under the Little Light, or under Mirror Light? (share = how close, as a share of the radius) */
+  private lit(x: number, y: number, share: number) {
+    const c = this.cfg.light;
+    if (dist(x, y, this.light.x, this.light.y) < c.radius * share) return true;
+    if (c.mirror > 0) { const m = this.mirrorPos(); if (dist(x, y, m.x, m.y) < c.radius * c.mirror * share) return true; }
+    return false;
+  }
+
   private updateDrops(dt: number) {
-    const l = this.light;
     for (const d of this.drops) {
       d.t -= dt;
-      if (dist(d.x, d.y, l.x, l.y) < this.cfg.light.radius * 0.7) d.progress += dt; else d.progress = Math.max(0, d.progress - dt);
+      if (this.lit(d.x, d.y, 0.7)) d.progress += dt; else d.progress = Math.max(0, d.progress - dt);
       if (d.progress >= LOG.pickup) {
         d.t = 0;
         this.stats.logsPicked++;
@@ -938,7 +1003,9 @@ export class Battle {
       if (s.state === 'waiting' && this.time >= s.appearAt) s.state = 'open';
       if (s.state !== 'open') continue;
       if (this.time > s.expireAt) { s.state = 'gone'; continue; }
-      if (dist(s.x, s.y, l.x, l.y) < this.cfg.light.radius * 0.8) s.progress += dt;
+      const byMirror = this.cfg.light.mirror > 0 && (this.mirrorDig === s.id || dist(s.x, s.y, this.mirrorPos().x, this.mirrorPos().y) < this.cfg.light.radius * this.cfg.light.mirror * 0.8);
+      if (byMirror && this.mirrorDig === null) this.mirrorDig = s.id;
+      if (byMirror || dist(s.x, s.y, l.x, l.y) < this.cfg.light.radius * 0.8) s.progress += dt;
       else s.progress = Math.max(0, s.progress - dt * 0.3);
       if (s.progress >= this.cfg.digTime) {
         s.state = 'done';

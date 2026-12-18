@@ -20,21 +20,24 @@ export const STORY = {
     'Rest, little light. The tree is already growing back.',
   ],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
+  /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
-    logCut: 'He has cut a log out of the tree! Stop him before he gets it back to the camp!',
-    logPick: 'That is the tree\'s own wood. Keep it safe, little light.',
-    logAway: 'He got away with it. Every log they carry home makes that camp bigger.',
-    hound: 'Hounds! Skittish things. They jump out of your light.',
-    foreman: 'An armoured foreman. Your light barely warms that iron.',
-    thrower: 'That one stops far out and throws. Go and get him!',
-    helmet: 'An iron hat! Your light slides right off it. Let your friends handle him.',
-    wisp: 'Frost wisps. Claws pass through them, and they freeze whatever they touch. Only light hurts them.',
+    logCut: 'He cut a Log out of the tree! Stop him before he reaches the camp!',
+    logPick: 'The tree\'s own wood. Keep it safe.',
+    logAway: 'He got it home. The camp grows from our wood.',
+    hound: 'Hounds! They jump out of your light.',
+    foreman: 'A foreman. Your light barely warms that iron.',
+    thrower: 'He throws from far out. Go and get him!',
+    helmet: 'An iron hat! Your light slides off it.',
+    wisp: 'Frost wisps! Only light hurts them.',
   } as Record<string, string>,
   bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', rimeHag: 'Sunset. The Rime Hag rises out of the ice!' } as Record<string, string>,
   bossCalls: { ironJarl: 'He blows his horn! More are coming.', rimeHag: 'She wails! The marsh answers.' } as Record<string, string>,
   bossStagger: { ironJarl: 'He staggers! Not beaten yet.', rimeHag: 'She shrieks! Not beaten yet.' } as Record<string, string>,
-  amberFirst: 'Sun-amber! Tap it below to release the sunlight.',
+  amberFirst: 'Amber! Tap it below to release the sunlight.',
   amberNew: 'A new kind of amber!',
+  /** After the Round, on the Tree screen: what a new kind of Amber does. */
+  amberLearn: (name: string, text: string) => `That ${name} amber you found: ${text.charAt(0).toLowerCase()}${text.slice(1)}`,
   /** When the Ironworks camp reaches a new size (index = the new size). */
   campGrew: [
     '',

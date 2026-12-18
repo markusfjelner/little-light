@@ -84,9 +84,25 @@ The core idea behind the good Endings: **winter is not the enemy.** The dead nee
 year needs its turn. The Winter King's crime is wanting it to last forever. Destroying winter is
 as wrong as making it eternal.
 
+## Deals and the skill tree (direction)
+
+A Deal changes the Guardian Tree itself: it can transform a Branch, take one away and add another.
+Example: Roots become Iron Roots, stronger in one way but closed to Living Wood. Before you accept,
+the Tree screen shows the tree before and after. A Deal is offered when it tempts most, after a
+hard Round, and at most one per Chapter. Strong skills that should not last through every Chapter
+are candidates to lose: Moth Pull first. *(Exactly how: open, to explore next.)*
+
+## Logs (decided)
+
+Logs cannot be used at first. Uggla only says to keep them safe. Logs that get home make the camp
+grow, which is why picking them up matters. The pile becomes the Ironworks' temptation: a Deal with
+the Ironworks, or with the Iron Jarl himself. Other uses may come later.
+
 ## Open questions
 
 - How Standing moves exactly, and how a Deal is offered on the Tree screen.
+- When Spell branches open (one idea: after you have released a Spell about 5 times).
+- Thorn Bark and Logs work against each other: Thorns drive woodcutters off before they cut a Log.
 - Whether a Faction can be betrayed late on.
 - What Seasons mean in play, beyond the setting of each Chapter.
 - Which Boss belongs to Autumn (the Rime Hag reworked into a Barrow queen?).

@@ -18,6 +18,6 @@ npm run bot      # headless balance check: how long the tree stands, round by ro
 
 Browser checks (after `npm run build`, needs Chrome), screenshots go to `shots/`:
 `node tools/flow.mjs` plays the opening with real touch input, `node tools/advanced.mjs` loads a
-mid-chapter save and fights the Jarl, `node tools/grove.mjs` shows the tree-as-skill-tree at three stages, `node tools/ambertest.mjs` checks touches with amber.
+mid-chapter save and fights the Jarl, `node tools/grove.mjs` shows the tree-as-skill-tree at three stages, `node tools/ambertest.mjs` checks touches with amber, `node tools/v73.mjs` checks Begin Chapter II, light columns in fog and Mirror Light digging.
 
 Phaser 4 skills for coding agents ship in `node_modules/phaser/skills/`.

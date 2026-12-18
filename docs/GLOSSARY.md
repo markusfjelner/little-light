@@ -53,8 +53,11 @@ built or renamed in code.
 | **Call** | A Boss summoning a wave: the Jarl's horn, the Hag's wail. | summon, horn wave | `bossCall` |
 | **Big move** | A Boss move that throws crowding Friends away: Whirlwind, Shockwave, Blizzard. | special, ability, ult | `MOVES`, `'windup'` |
 | **Stuck** | The Jarl's axe stuck in the ground: the moment to hit him. | stunned, vulnerable | `'stuck'` |
+| **Catch his breath** | The Iron Jarl getting health back while he blows his horn, never past the top of his Phase. | heal, regenerate | `BREATH` |
 | **Stunned** | A Friend dazed by a Big move, shown with dizzy stars. | stuck (that is the Boss) | `stunT` |
 | **Frozen** | A Friend iced by a wisp or the Hag. | stunned | `freezeT` |
+| **Den** | The foxes' home by the tree. A hurt fox runs back to it and heals. | lair, base | `FOX_DEN` |
+| **Rest** | A tired bee back in the hive after a few stings. The queen never rests. | cooldown, sleep | `restT` |
 | **Trapped** | An enemy held by Root Trap until its friends chop it free. | rooted, held, snared | `rootHp` |
 | **Burning** | An enemy hurt over time by Sunburn. Fire can jump to neighbours. | sunburnt (fine in prose), on fire | `sunT` |
 
@@ -67,11 +70,11 @@ built or renamed in code.
 | **Amber slot** | One of three places for Amber during a Round. | pocket, inventory | `amber` (battle) |
 | **Amber store** | Amber left unused at the end of a Round, kept by the tree (◆). Buys Amber skills. | amber bank, banked amber, amber currency | `amberBank` |
 | **Spell** | Releasing a piece of Amber: Sunbeams, Root Trap, Owl's Screech, Frostbite. | power-up, ability, cast (as a noun) | `castAmber` |
-| **Dig spot** | A glowing patch on the ground where Amber can be dug up. | digging spot, treasure, dig site | `digs` |
+| **Dig spot** | A glowing patch on the ground where Amber can be dug up. In fog, a column of light rises over it. | digging spot, treasure, dig site | `digs` |
 | **Log** | A piece of the Guardian Tree's own wood. Cut out by a woodcutter or foreman, dropped when its Carrier is driven off, picked up by holding the Light over it. Kept between Rounds (🪵). The Ironworks will want it. | wood (as currency), timber, lumber | `logsHeld`, `drops`, `LOG` |
 | **Carrier** | A woodcutter or foreman walking home to the camp with a Log. Slower, does not fight. | thief, hauler | `carrying` |
 | **Logs got home** | Logs a Carrier brought to the camp. They make the camp grow. | stolen logs, lost logs | `logsAway` |
-| **Uggla's Book** | The 📖 record of enemies driven off and their milestones. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
+| **Uggla's Book** | The 📖 record of enemies driven off and their milestones. Milestones give Amber and open buds. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
 
 ## The tree screen
 
@@ -81,12 +84,13 @@ built or renamed in code.
 | **Bud** | A skill drawn on the Guardian Tree. | node, upgrade (as the object) | `BudView` |
 | **Skill** | What a Bud gives when learned. Has levels. | upgrade, perk, talent | `SkillDef` |
 | **Branch** | A group of skills: Light, Friends, Roots, Winter, later one per Faction. | tree (the tree is the Guardian Tree), path, line | `branch` |
-| **Amber skill** | A big skill paid from the Amber store (◆), with a golden ring. | premium skill | `currency: 'amber'` |
+| **Amber skill** | A big skill paid from the Amber store (◆) and with Growth Rings, with a golden ring. | premium skill | `currency: 'amber'` |
 | **Task** | What Uggla asks of you next. One at a time. | quest (code only), mission, objective | `QuestDef` |
 | **Results** | The card after a Round: your side, the tree, Amber, gains. | stats screen, summary, score | `results` |
 | **Play log** | The copyable text log of Rounds, for balancing. One per Save slot. | telemetry, metrics, analytics | `playlog.ts` |
 | **Save slot** | One of three stories kept side by side, chosen on the title screen. | save file, profile (code only), game | `SlotId`, `slots.ts` |
 | **Start over** | Clear the active Save slot and begin a new story in it. | reset, new game, restart | `newGame` |
 | **Test slot** | A fourth slot, only in dev mode. Snapshots and pasted saves load into it, so a playtest never touches a real story. | sandbox, debug slot | `'test'` |
+| **Best time** | How long the Guardian Tree has stood at best, in this Chapter. | high score, record | `bestTimes` |
 | **Snapshot** | The progress saved automatically after every Round (last 40). Stores choices, not computed values, so it plays with today's balance. | checkpoint, save state | `takeSnapshot` |
 | **Dev menu** | Hidden playtest tools: Snapshots, copy and paste a save, speed, jump to the Boss, rings and amber. Opened by tapping the version five times. | debug menu, cheats, admin | `devMenu` |

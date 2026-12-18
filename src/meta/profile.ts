@@ -25,7 +25,8 @@ export interface Profile {
   chaptersWon: string[];
   visited: string[]; // chapters you have played in
   rounds: number;
-  bestTime: number;
+  bestTime: number; // old saves: best of any Chapter (moved into bestTimes)
+  bestTimes: Record<string, number>; // how long the tree stood at best, per Chapter
   seen: string[];
   sound: boolean;
 }
@@ -33,7 +34,7 @@ export interface Profile {
 export function newProfile(): Profile {
   return {
     v: 4, rings: 0, digUnlocked: false, amber: [], amberBank: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
-    chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, seen: [], sound: true,
+    chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, bestTimes: {}, seen: [], sound: true,
   };
 }
 
@@ -42,6 +43,8 @@ export function loadProfile(): Profile {
     const raw = readSlot(activeSlot());
     if (raw) {
       const p: Profile = { ...newProfile(), ...JSON.parse(raw) };
+      // Best times are per Chapter now. An old best time belongs to the Chapter the save is in.
+      if (p.bestTime > 0 && !Object.keys(p.bestTimes).length) p.bestTimes = { [p.chapter]: p.bestTime };
       // Skills that no longer exist are refunded.
       for (const id of Object.keys(p.skills)) if (!SKILLS.some((s) => s.id === id)) { p.rings += 100 * p.skills[id]; delete p.skills[id]; }
       return p;
@@ -71,14 +74,21 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
 export const purse = (p: Profile, s: SkillDef) => (s.currency === 'amber' ? p.amberBank : p.rings);
-export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && s.cost(level(p, s.id) + 1) <= purse(p, s));
+/** What the next level costs: Amber skills cost Amber and Growth Rings. */
+export function price(p: Profile, s: SkillDef) {
+  const l = level(p, s.id) + 1;
+  return s.currency === 'amber' ? { amber: s.cost(l), rings: s.ringCost?.(l) ?? 0 } : { amber: 0, rings: s.cost(l) };
+}
+export function canAfford(p: Profile, s: SkillDef) { const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings; }
+export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s));
+export const bestTime = (p: Profile, chapter = p.chapter) => p.bestTimes[chapter] ?? 0;
 
 export function buySkill(p: Profile, id: string) {
   const s = skillById(id);
   if (skillState(p, s) !== 'available') return false;
-  const c = s.cost(level(p, id) + 1);
-  if (c > purse(p, s)) return false;
-  if (s.currency === 'amber') p.amberBank -= c; else p.rings -= c;
+  if (!canAfford(p, s)) return false;
+  const c = price(p, s);
+  p.amberBank -= c.amber; p.rings -= c.rings;
   p.skills[id] = level(p, id) + 1;
   p.bought.push(`${id}${p.skills[id]}`);
   return true;
@@ -151,7 +161,7 @@ export interface RoundSummary {
   rings: number;
   newBest: boolean;
   questDone?: QuestDef;
-  logs: { name: string; count: number; rings: number; opens: string[] }[];
+  logs: { name: string; count: number; amber: number; opens: string[] }[];
   newAmber: AmberKind[];
   chapterWon: boolean;
   banked: number; // amber that went into the store
@@ -163,8 +173,9 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0, campBefore: 0, campGrew: false };
   const q = currentQuest(p);
   p.rounds++;
-  if (s.time > p.bestTime + 0.5 && p.rounds > 1) sum.newBest = true;
-  p.bestTime = Math.max(p.bestTime, s.time);
+  const best = bestTime(p);
+  if (s.time > best + 0.5 && best > 0) sum.newBest = true;
+  if (!won) p.bestTimes[p.chapter] = Math.max(best, s.time);
   p.digsTotal += s.digs;
   for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
   // Logs: the ones picked up are kept; the ones that got away make the camp grow.
@@ -177,15 +188,15 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   p.amberBank += sum.banked;
   p.amber = [];
 
-  // Hunting logs: milestones give rings and can open buds.
+  // Uggla's Book: milestones give Amber for the store and can open buds.
   for (const lg of LOGS) {
     const before = p.log[lg.enemy] ?? 0, after = before + (s.kills[lg.enemy] ?? 0);
     p.log[lg.enemy] = after;
     for (const m of lg.milestones) {
       if (before < m.count && after >= m.count) {
         const opens = SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === m.count).map((k) => k.name);
-        sum.logs.push({ name: lg.name, count: m.count, rings: m.rings, opens });
-        sum.rings += m.rings;
+        sum.logs.push({ name: lg.name, count: m.count, amber: m.amber, opens });
+        p.amberBank += m.amber;
       }
     }
   }
@@ -200,6 +211,12 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
       if (q.reward.unlock === 'dig') p.digUnlocked = true;
       sum.rings += q.reward.rings ?? 0;
     }
+  }
+  // Won: every task left in this Chapter is done, so Uggla does not ask you to meet the Boss you just beat.
+  if (won) for (const t of QUESTS.filter((t) => t.chapter === p.chapter && !p.quests[t.id]?.done)) {
+    p.quests[t.id] = { progress: t.goal, done: true };
+    if (t !== q) sum.rings += t.reward.rings ?? 0;
+    sum.questDone = t;
   }
   if (won && !p.chaptersWon.includes(p.chapter)) { p.chaptersWon.push(p.chapter); sum.chapterWon = true; sum.rings += 150; }
   p.rings += sum.rings;

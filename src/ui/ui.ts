@@ -12,7 +12,7 @@ import { ENEMIES } from '../data/enemies';
 import { owlSvg } from '../render/art';
 import { sfx } from '../render/sfx';
 import {
-  affordableSkills, buySkill, canTravel, purse, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
+  affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
 import type { Battle } from '../sim/battle';
@@ -160,7 +160,8 @@ export class UI {
     root().querySelector('.say')?.remove();
     root().insertAdjacentHTML('beforeend', `<div class="say"><img src="${OWL}" alt=""><span>${esc(text)}</span></div>`);
     const el = root().lastElementChild!;
-    setTimeout(() => el.remove(), 3700);
+    // Long enough to read while playing: a base, plus time for every word.
+    setTimeout(() => el.remove(), 2600 + text.split(' ').length * 280);
   }
 
   // ── Battle HUD ──
@@ -169,7 +170,7 @@ export class UI {
     root().innerHTML = `<div class="hud">
       <div class="hrow">
         <div class="health" data-h="hp"><i></i></div>
-        <div class="clock"><span data-h="time">0:00</span>${p.bestTime > 0 ? `<small>best ${clock(p.bestTime)}</small>` : ''}</div>
+        <div class="clock"><span data-h="time">0:00</span>${bestTime(p) > 0 ? `<small>best ${clock(bestTime(p))}</small>` : ''}</div>
         <button class="pause" data-a="pause" aria-label="Pause">II</button>
       </div>
       <div class="bossbar" data-h="boss"><b data-h="bossname"></b><div class="health thirds"><i data-h="bosshp"></i></div></div>
@@ -261,7 +262,7 @@ export class UI {
     root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
       <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
       <h2>${sum.won ? `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is beaten!` : `It stood ${clock(s.time)}`}</h2>
-      <div class="sub">${sum.won ? `In ${clock(s.time)}` : sum.newBest ? 'Longer than ever before!' : `Best: ${clock(p.bestTime)}`}</div>
+      <div class="sub">${sum.won ? `In ${clock(s.time)}` : sum.newBest ? 'Longer than ever before!' : `Best here: ${clock(bestTime(p))}`}</div>
       ${ours ? `<table class="tbl"><thead><tr><th>Your side</th><th>Drove off</th><th>Damage</th></tr></thead><tbody>${ours}</tbody></table>` : ''}
       ${theirs || s.treeHealed ? `<table class="tbl"><thead><tr><th>The tree</th><th>Driven off</th><th>Hurt it</th></tr></thead><tbody>${theirs}
         ${s.treeHealed ? `<tr class="heal"><td>Healed</td><td></td><td>+${Math.round(s.treeHealed)}</td></tr>` : ''}</tbody></table>` : ''}
@@ -269,7 +270,7 @@ export class UI {
       ${s.logsAway ? `<div class="qline">${s.logsAway} log${s.logsAway === 1 ? '' : 's'} carried off to the camp</div>` : ''}
       ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
-      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — +${l.rings} rings${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
+      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — +◆${l.amber} amber${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
       ${q ? `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
       <div class="btns">${canAgain ? '<button class="btn ghost" data-a="again">Again</button>' : ''}<button class="btn" data-a="tree">${sum.won ? 'Continue' : 'To the tree'}</button></div>
@@ -296,6 +297,7 @@ export class UI {
         <div class="foot">${this.footHtml()}</div>
       </div>`;
     on('start', () => { sfx.click(); this.h.start(); });
+    this.bindNext();
     on('log', () => { sfx.click(); this.logModal(); });
     on('journey', () => { sfx.click(); this.journeyModal(); });
     on('camp', () => {
@@ -312,8 +314,13 @@ export class UI {
   private footHtml() {
     const p = this.p(), ready = affordableSkills(p).length;
     const chapterName = CHAPTERS.find((c) => c.id === p.chapter)?.name ?? '';
+    const next = nextChapter(p);
     return `<div class="footrow"><div class="purse"><b>◉ <span data-rings>${Math.floor(p.rings)}</span></b>${ready ? `<small>${ready} bud${ready > 1 ? 's' : ''} ready</small>` : `<small>${esc(chapterName)}</small>`}</div>
-      <button class="btn ${ready ? 'calm' : ''}" data-a="start">Defend</button></div>`;
+      ${next ? `<button class="btn" data-a="next">Begin ${esc(next.subtitle)} →</button>` : `<button class="btn ${ready ? 'calm' : ''}" data-a="start">Defend</button>`}</div>`;
+  }
+
+  private bindNext() {
+    on('next', () => { sfx.click(); const n = nextChapter(this.p()); if (n) this.h.travel(n.id); });
   }
 
   select(id: string) {
@@ -327,7 +334,7 @@ export class UI {
     const det = root().querySelector('.detail');
     if (det) det.innerHTML = this.detail();
     const foot = root().querySelector('.foot');
-    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); }
+    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); this.bindNext(); }
     const bank = root().querySelector('[data-bank]');
     if (bank) bank.textContent = String(this.p().amberBank);
     this.bindDetail();
@@ -354,7 +361,7 @@ export class UI {
       const l = level(p, s.id);
       views.push({
         id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: maxLevel(p, s), from,
-        state: closed ? 'closed' : st === 'owned' ? 'owned' : s.cost(l + 1) <= purse(p, s) ? 'can' : 'available',
+        state: closed ? 'closed' : st === 'owned' ? 'owned' : canAfford(p, s) ? 'can' : 'available',
         selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id), amber: s.currency === 'amber',
       });
     }
@@ -373,14 +380,14 @@ export class UI {
         : `Opens after driving off ${s.gate!.count} ${esc(ENEMY_PLURAL[s.gate!.enemy]?.[1] ?? s.gate!.enemy)} (${Math.min(s.gate!.count, p.log[s.gate!.enemy] ?? 0)} so far).`;
       return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
-    const l = level(p, s.id), cost = s.cost(l + 1), can = st === 'available' && cost <= purse(p, s);
+    const l = level(p, s.id), cost = price(p, s), can = st === 'available' && canAfford(p, s);
     const now = s.show(l > 0 ? compileConfig(p) : configAt(p, s.id, 0));
     const next = st === 'owned' ? null : s.show(configAt(p, s.id, l + 1));
     const rows = now.map(([label, v], i) => `<div class="d-stat"><span>${esc(label)}</span><b>${esc(v)}${next ? ` <i>→</i> <em>${esc(next[i][1])}</em>` : ''}</b></div>`).join('');
     return `<div class="d-row"><div class="d-ic">${s.icon}</div><div class="d-tx">
         <b>${esc(s.name)}</b>${maxLevel(p, s) > 1 ? ` <small>${l}/${maxLevel(p, s)}</small>` : ''}
         <div class="d-desc">${esc(s.desc)}</div>${rows}</div>
-      ${st === 'owned' ? '' : `<button class="buy ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}>${s.currency === 'amber' ? '◆' : '◉'} ${cost}</button>`}</div>`;
+      ${st === 'owned' ? '' : `<button class="buy ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}>${[cost.amber ? `◆ ${cost.amber}` : '', cost.rings ? `◉ ${cost.rings}` : ''].filter(Boolean).join('<br>')}</button>`}</div>`;
   }
 
   private modal(title: string, body: string, onClose?: () => void) {
@@ -396,7 +403,7 @@ export class UI {
       const next = lg.milestones.find((m) => m.count > n);
       const opens = next ? SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === next.count).map((k) => k.name) : [];
       return `<div class="logrow"><div class="logtop"><b>${esc(lg.name)}</b><span>${n}${next ? ` / ${next.count}` : ' ✓'}</span></div>
-        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>+${next.rings} rings${opens.length ? ` · opens ${esc(opens.join(', '))}` : ''}</small>` : ''}</div>`;
+        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>+◆${next.amber} amber${opens.length ? ` · opens ${esc(opens.join(', '))}` : ''}</small>` : ''}</div>`;
     }).join(''));
   }
 
@@ -421,6 +428,14 @@ function on(action: string, f: () => void) {
   root().querySelectorAll<HTMLElement>(`[data-a="${action}"]`).forEach((el) => {
     if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', f); }
   });
+}
+
+/** The Chapter to go on to, once this one is won and the next is not begun yet. Replay stays in Chapters. */
+function nextChapter(p: Profile) {
+  if (!p.chaptersWon.includes(p.chapter)) return undefined;
+  const here = CHAPTERS.find((c) => c.id === p.chapter)!;
+  const n = CHAPTERS.find((c) => c.index === here.index + 1);
+  return n && canTravel(p, n.id) && !p.visited.includes(n.id) ? n : undefined;
 }
 
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
