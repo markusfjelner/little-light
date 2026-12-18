@@ -128,7 +128,7 @@ export class Battle {
   trail: TrailPatch[] = [];
   beams: Beam[] = [];
   private beamsLeft = 0;
-  /** The Dig spot Mirror Light is digging, if any. */
+  /** The Dig spot or Log Mirror Light is staying on, if any. */
   mirrorDig: number | null = null;
   private mirrorTrailAt: { x: number; y: number } | null = null;
   private beamT = 0;
@@ -173,8 +173,8 @@ export class Battle {
 
   /** The mirror light shines on the far side of the tree. */
   mirrorPos() {
-    // Mirror Light stays on a Dig spot it has started until the Amber is out (or the spot fades).
-    const lock = this.mirrorDig !== null ? this.digs.find((d) => d.id === this.mirrorDig && d.state === 'open') : undefined;
+    // Mirror Light stays on a Dig spot or a Log it has started, until the Amber is out or the Log picked up.
+    const lock = this.mirrorDig !== null ? this.digs.find((d) => d.id === this.mirrorDig && d.state === 'open') ?? this.drops.find((d) => d.id === this.mirrorDig && d.t > 0) : undefined;
     if (lock) return { x: lock.x, y: lock.y };
     this.mirrorDig = null;
     return { x: clamp(2 * WORLD.cx - this.light.x, 0, WORLD.w), y: clamp(2 * WORLD.cy - this.light.y, 0, WORLD.h) };
@@ -973,7 +973,9 @@ export class Battle {
   private updateDrops(dt: number) {
     for (const d of this.drops) {
       d.t -= dt;
-      if (this.lit(d.x, d.y, 0.7)) d.progress += dt; else d.progress = Math.max(0, d.progress - dt);
+      const c = this.cfg.light;
+      if (c.mirror > 0 && this.mirrorDig === null) { const m = this.mirrorPos(); if (dist(d.x, d.y, m.x, m.y) < c.radius * c.mirror * 0.7) this.mirrorDig = d.id; }
+      if (this.mirrorDig === d.id || this.lit(d.x, d.y, 0.7)) d.progress += dt; else d.progress = Math.max(0, d.progress - dt);
       if (d.progress >= LOG.pickup) {
         d.t = 0;
         this.stats.logsPicked++;

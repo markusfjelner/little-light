@@ -1,13 +1,42 @@
-// Uggla's Book: every enemy type you drive off counts toward milestones. Milestones give Amber
-// for the Amber store, not Growth Rings, and some open buds (see `gate` in skills.ts).
+// Uggla's Book: every enemy type you drive off counts toward milestones. The rewards vary:
+// a few Growth Rings (and some open buds, see `gate` in skills.ts), a Book page where Uggla
+// tells you something about them, and, late and rare, a piece of Amber for the store.
 
-export interface LogDef { enemy: string; name: string; milestones: { count: number; amber: number }[] }
+export interface Milestone { count: number; rings?: number; amber?: number; page?: string }
+export interface LogDef { enemy: string; name: string; milestones: Milestone[] }
 
 export const LOGS: LogDef[] = [
-  { enemy: 'woodcutter', name: 'Woodcutters', milestones: [{ count: 40, amber: 1 }, { count: 150, amber: 2 }, { count: 400, amber: 3 }] },
-  { enemy: 'hound', name: 'Hounds', milestones: [{ count: 20, amber: 1 }, { count: 80, amber: 2 }, { count: 200, amber: 3 }] },
-  { enemy: 'foreman', name: 'Foremen', milestones: [{ count: 5, amber: 1 }, { count: 25, amber: 2 }, { count: 60, amber: 3 }] },
-  { enemy: 'thrower', name: 'Axe-throwers', milestones: [{ count: 10, amber: 1 }, { count: 60, amber: 2 }, { count: 160, amber: 3 }] },
-  { enemy: 'helmet', name: 'Helmet-wearers', milestones: [{ count: 10, amber: 1 }, { count: 50, amber: 2 }, { count: 140, amber: 3 }] },
-  { enemy: 'wisp', name: 'Frost wisps', milestones: [{ count: 20, amber: 1 }, { count: 90, amber: 2 }, { count: 220, amber: 3 }] },
+  { enemy: 'woodcutter', name: 'Woodcutters', milestones: [
+    { count: 40, rings: 15 },
+    { count: 150, page: 'Most of them are village men. The Ironworks pay in iron coins, and iron coins buy bread. I do not hate them, little light. I hate who pays them.' },
+    { count: 400, amber: 1 },
+  ] },
+  { enemy: 'hound', name: 'Hounds', milestones: [
+    { count: 20, rings: 15 },
+    { count: 80, page: 'The hounds were bred in the Jarl\'s kennels to hunt wolves. They are afraid of the dark. That is why they keep so close to the men.' },
+    { count: 200, amber: 1 },
+  ] },
+  { enemy: 'foreman', name: 'Foremen', milestones: [
+    { count: 5, rings: 20 },
+    { count: 25, page: 'Their armour is forged at the camp, from what our wood buys. The more the camp grows, the more iron they wear. Remember that.' },
+    { count: 60, amber: 1 },
+  ] },
+  { enemy: 'thrower', name: 'Axe-throwers', milestones: [
+    { count: 10, rings: 20 },
+    { count: 60, page: 'They learned to throw because they are afraid to come close. Fear makes clever enemies.' },
+    { count: 160, amber: 1 },
+  ] },
+  { enemy: 'helmet', name: 'Helmet-wearers', milestones: [
+    { count: 10, rings: 20 },
+    { count: 50, page: 'These hats come from the same forge as the foremen\'s armour. Someone is selling iron to the cold.' },
+    { count: 140, amber: 1 },
+  ] },
+  { enemy: 'wisp', name: 'Frost wisps', milestones: [
+    { count: 20, rings: 20 },
+    { count: 90, page: 'A wisp is breath, frozen. Old breath. Something in the north breathes very slowly, and for a very long time.' },
+    { count: 220, amber: 1 },
+  ] },
 ];
+
+/** What a milestone gives, in a few words. */
+export const milestoneText = (m: Milestone) => [m.rings ? `+${m.rings} rings` : '', m.amber ? `+◆${m.amber} amber` : '', m.page ? 'a page in Uggla\'s Book' : ''].filter(Boolean).join(', ');

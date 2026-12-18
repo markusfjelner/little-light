@@ -156,13 +156,13 @@ From a full playtest of Chapter I and part of the Frostmarsh.
 - **Best time per Chapter** (`bestTimes`). Old saves keep their best time in the Chapter they are in.
 - **Begin Chapter II:** once a Chapter is won, the main button on the Tree screen begins the next one. Replaying stays in Chapters (📜).
 - **Burning looks calmer:** a warm flush and a few faint sparks, no red lines above the head. Every Light source can set enemies Burning (the Little Light, Mirror Light, Sun Trail, Sunbeams).
-- **Mirror Light** digs and picks up Logs. It stays on a Dig spot it has started until the Amber is out, and leaves a Sun Trail of its own.
+- **Mirror Light** digs and picks up Logs. It stays on a Dig spot or a Log it has started until the Amber is out or the Log is picked up, and leaves a Sun Trail of its own.
 - **Dig spots in fog** have a column of light that shows above the fog.
-- **Economy:** level prices grow faster (×1.9–2.1 a level, was ×1.6–1.8). Growth Rings for time: 0.6 a second until the Boss comes, then 0.2. Uggla's Book milestones give Amber (◆1/2/3), not rings. Amber skills also cost rings (Burrow ◉50, Beehive ◉70, Mirror Light and Fox Den ◉80/160).
+- **Economy:** level prices grow faster (×1.9–2.1 a level, was ×1.6–1.8). Growth Rings for time: 0.6 a second until the Boss comes, then 0.2. Uggla's Book milestones vary (v7.3.1): a few rings first (and the buds they open), then a Book page where Uggla tells something about that enemy, and last, rarely, ◆1 Amber. Amber skills also cost rings (Burrow ◉50, Beehive ◉70, Mirror Light and Fox Den ◉80/160).
 - **Camp woodcutters spread out:** they walk to a point along the edge of the Grove (within about 100° of the camp) before turning for the tree, so the Light cannot just sit by the camp.
 - **Moth Pull:** needs Wider Glow 3, costs ◉320, and pulls only woodcutters and hounds.
 - **Bees rest:** after 6 stings a bee flies home and rests 4 s. The queen never tires.
 - **Foxes hit and run:** below 40% health a fox runs to its Den by the tree and heals 12 a second until it is full.
 - **The Iron Jarl catches his breath:** while he blows his horn he gets back 3% of his health a second, never past the top of his Phase.
 - **Not changed yet:** Iron Thorns. Thorn Bark drives woodcutters off before they cut a Log, so Thorns and Logs work against each other; we decide both together.
-- **Bot balance:** grove median 13 Rounds (12–14, was 10–16); Frostmarsh median 8 (6–11, was 2–23). Round 1 still falls at about 20 s. Browser check: `node tools/v73.mjs`.
+- **Bot balance:** grove median 15 Rounds (14–17, was 10–16); Frostmarsh median 9 (7–12, was 2–23). Round 1 still falls at about 20 s. Browser check: `node tools/v73.mjs`.

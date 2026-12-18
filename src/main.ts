@@ -126,6 +126,7 @@ scene.onEnd = (b) => {
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
   // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
   for (const k of sum.newAmber) if (k !== 'gold') important.push(STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber[^:]*: /, '')));
+  for (const l of sum.logs) if (l.page) important.push(l.page);
   if (sum.campGrew) important.push(STORY.campGrew[campLevel(profile.logsAway)] ?? '');
   if (sum.banked && !seen(profile, 'banked')) {
     markSeen(profile, 'banked');

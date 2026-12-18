@@ -1,7 +1,7 @@
 import { SKILLS, skillById, type SkillDef } from '../data/skills';
 import { QUESTS, AMBER, AMBER_MAX, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, type RoundStats } from '../data/quests';
 import { CHAPTERS } from '../data/chapters';
-import { LOGS } from '../data/logs';
+import { LOGS, milestoneText } from '../data/logs';
 import { campLevel } from '../data/ironworks';
 import { activeSlot, clearSlot, readSlot, writeSlot } from './slots';
 import type { AmberKind, RunConfig } from '../data/types';
@@ -161,7 +161,7 @@ export interface RoundSummary {
   rings: number;
   newBest: boolean;
   questDone?: QuestDef;
-  logs: { name: string; count: number; amber: number; opens: string[] }[];
+  logs: { name: string; count: number; reward: string; page?: string; opens: string[] }[];
   newAmber: AmberKind[];
   chapterWon: boolean;
   banked: number; // amber that went into the store
@@ -188,15 +188,16 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   p.amberBank += sum.banked;
   p.amber = [];
 
-  // Uggla's Book: milestones give Amber for the store and can open buds.
+  // Uggla's Book: milestones give a few rings, a Book page, or (rarely) Amber, and can open buds.
   for (const lg of LOGS) {
     const before = p.log[lg.enemy] ?? 0, after = before + (s.kills[lg.enemy] ?? 0);
     p.log[lg.enemy] = after;
     for (const m of lg.milestones) {
       if (before < m.count && after >= m.count) {
         const opens = SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === m.count).map((k) => k.name);
-        sum.logs.push({ name: lg.name, count: m.count, amber: m.amber, opens });
-        p.amberBank += m.amber;
+        sum.logs.push({ name: lg.name, count: m.count, reward: milestoneText(m), page: m.page, opens });
+        sum.rings += m.rings ?? 0;
+        p.amberBank += m.amber ?? 0;
       }
     }
   }

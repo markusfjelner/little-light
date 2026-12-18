@@ -74,7 +74,7 @@ built or renamed in code.
 | **Log** | A piece of the Guardian Tree's own wood. Cut out by a woodcutter or foreman, dropped when its Carrier is driven off, picked up by holding the Light over it. Kept between Rounds (🪵). The Ironworks will want it. | wood (as currency), timber, lumber | `logsHeld`, `drops`, `LOG` |
 | **Carrier** | A woodcutter or foreman walking home to the camp with a Log. Slower, does not fight. | thief, hauler | `carrying` |
 | **Logs got home** | Logs a Carrier brought to the camp. They make the camp grow. | stolen logs, lost logs | `logsAway` |
-| **Uggla's Book** | The 📖 record of enemies driven off and their milestones. Milestones give Amber and open buds. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
+| **Uggla's Book** | The 📖 record of enemies driven off and their milestones. Milestones give a few rings, Book pages or, rarely, Amber, and can open buds. | hunting log, log, journal, bestiary | `LOGS`, `logs.ts` (rename) |
 
 ## The tree screen
 
@@ -92,5 +92,6 @@ built or renamed in code.
 | **Start over** | Clear the active Save slot and begin a new story in it. | reset, new game, restart | `newGame` |
 | **Test slot** | A fourth slot, only in dev mode. Snapshots and pasted saves load into it, so a playtest never touches a real story. | sandbox, debug slot | `'test'` |
 | **Best time** | How long the Guardian Tree has stood at best, in this Chapter. | high score, record | `bestTimes` |
+| **Book page** | Something Uggla tells about an enemy, earned at a milestone in Uggla's Book and kept there to read again. | lore, codex entry, note | `page` |
 | **Snapshot** | The progress saved automatically after every Round (last 40). Stores choices, not computed values, so it plays with today's balance. | checkpoint, save state | `takeSnapshot` |
 | **Dev menu** | Hidden playtest tools: Snapshots, copy and paste a save, speed, jump to the Boss, rings and amber. Opened by tapping the version five times. | debug menu, cheats, admin | `devMenu` |

@@ -247,3 +247,5 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .snap { font: inherit; text-align: left; padding: 8px 12px; border-radius: 12px; border: 2px solid #3a2a1e; background: #fbf3df; display: flex; flex-direction: column; cursor: pointer; }
 .snap b { font-size: 14px; }
 .snap span { font-size: 12px; opacity: 0.7; }
+
+.logrow .page { margin: 6px 0 2px; font-style: italic; font-size: 13px; line-height: 1.35; opacity: 0.85; }

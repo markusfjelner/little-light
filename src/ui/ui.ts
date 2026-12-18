@@ -2,7 +2,7 @@
 // skill tree. Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
 import { SKILLS, skillById, type SkillDef } from '../data/skills';
-import { LOGS } from '../data/logs';
+import { LOGS, milestoneText } from '../data/logs';
 import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
 import { copyLog } from '../meta/playlog';
@@ -270,7 +270,7 @@ export class UI {
       ${s.logsAway ? `<div class="qline">${s.logsAway} log${s.logsAway === 1 ? '' : 's'} carried off to the camp</div>` : ''}
       ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
-      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — +◆${l.amber} amber${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
+      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — ${esc(l.reward)}${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
       ${q ? `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
         : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
       <div class="btns">${canAgain ? '<button class="btn ghost" data-a="again">Again</button>' : ''}<button class="btn" data-a="tree">${sum.won ? 'Continue' : 'To the tree'}</button></div>
@@ -403,7 +403,8 @@ export class UI {
       const next = lg.milestones.find((m) => m.count > n);
       const opens = next ? SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === next.count).map((k) => k.name) : [];
       return `<div class="logrow"><div class="logtop"><b>${esc(lg.name)}</b><span>${n}${next ? ` / ${next.count}` : ' ✓'}</span></div>
-        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>+◆${next.amber} amber${opens.length ? ` · opens ${esc(opens.join(', '))}` : ''}</small>` : ''}</div>`;
+        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>${esc(milestoneText(next))}${opens.length ? ` · opens ${esc(opens.join(', '))}` : ''}</small>` : ''}
+        ${lg.milestones.filter((m) => m.page && n >= m.count).map((m) => `<p class="page">“${esc(m.page!)}”</p>`).join('')}</div>`;
     }).join(''));
   }
 
