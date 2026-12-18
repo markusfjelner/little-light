@@ -74,7 +74,12 @@ export interface RunConfig {
     pierce: number; // how much of the light gets past helmets (0 = none)
     reveal: number; // how far the light reveals through fog, as a share of its size
   };
-  tree: { maxHp: number; thorns: number; ironThorns: boolean; regen: number; bramble: number; axeGuard: number };
+  tree: {
+    maxHp: number; thorns: number; ironThorns: boolean; regen: number; // ironThorns: unused since v8 (now Iron Spikes)
+    bramble: number; axeGuard: number;
+    band: number; // Iron Band: share of every blow the iron takes
+    spikes: number; // Iron Spikes: crushing damage back at whoever strikes the tree
+  };
   hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number };
   burrow: number; // seconds between hedgehogs from the burrow (0 = closed)
   bees: { count: number; damage: number; queen: boolean };
@@ -82,6 +87,8 @@ export interface RunConfig {
   warmAllies: boolean; // allies near the light cannot be frozen
   digTime: number;
   camp: number; // how big the Ironworks camp is: 0 tents, 1 log yard, 2 sawmill, 3 works
+  campGone: boolean;
+  tap: number; // the Tap's level: 3 Logs a Round each // driven out at the end of Chapter I: no woodcutters from the camp
   digChance: number; // chance that a glowing spot appears, rolled every DIG_EVERY seconds (0 = digging not found yet)
   amber: AmberKind[];
 }

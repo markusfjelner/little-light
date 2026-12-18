@@ -49,7 +49,7 @@ export const STORY = {
     grove: [
       'The Jarl runs! But look: his camp still stands at the edge of the grove. He will be back.',
       'And feel the wind. Summer is ending. The marsh below us is already freezing, earlier than it should.',
-      'Something is pushing the year towards winter, little light. When you are ready, the next chapter is in my book of chapters.',
+      'Something is pushing the year towards winter, little light. When you are ready, the next Chapter begins.',
     ],
     frostmarsh: [
       'The Rime Hag is gone, and the ice is cracking. Listen: frogs!',

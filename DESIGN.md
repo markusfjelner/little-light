@@ -166,3 +166,19 @@ From a full playtest of Chapter I and part of the Frostmarsh.
 - **The Iron Jarl catches his breath:** while he blows his horn he gets back 3% of his health a second, never past the top of his Phase.
 - **Not changed yet:** Iron Thorns. Thorn Bark drives woodcutters off before they cut a Log, so Thorns and Logs work against each other; we decide both together.
 - **Bot balance:** grove median 15 Rounds (14–17, was 10–16); Frostmarsh median 9 (7–12, was 2–23). Round 1 still falls at about 20 s. Browser check: `node tools/v73.mjs`.
+
+## v8 — The Forge-master's Deals and the end of Late Summer
+
+The first Faction framework: Standing, Deals on the Tree screen, Marks on the tree, and a Chapter that ends on a choice (see docs/STORY.md).
+
+- **Deals** (`src/data/deals.ts`): offered on the Tree screen (when you come to it, or after Uggla has spoken), only when your Logs can pay. Yes or No; Uggla answers either way. Logs given to the Forge-master count as Logs got home: the camp grows.
+  - **Iron Band** (🪵8): once you have met the Iron Jarl. Every blow at the tree does 10% less a level.
+  - **The Tap** (🪵12): after a later Round in which you picked up 2+ Logs (or once she has the camp). 3 Logs a Round a level, and 1 for her; each level takes 6% of the tree's health. *(Timing: provisional.)*
+- **The Iron branch:** buds beside the trunk, paid with Logs. A Deal gives level 1; more bands (🪵15/25/40), a bigger Tap (🪵20/35), more spikes (🪵20/35). Iron Thorns is gone from Roots (refunded); its job is now Iron Spikes.
+- **Marks:** the bands, the Tap and the spikes are drawn on the trunk while the tree stands. Driven out, the camp disappears.
+- **The end of Late Summer:** the first time the Iron Jarl is beaten, the Jarl and the Forge-master both speak, and you choose:
+  - *Drive them all out:* the camp is gone (no woodcutters from it, no Logs cut, no more Deals); Ironworks Standing: enemy.
+  - *Give the camp to the Forge-master:* Iron Spikes (5 crushing damage back per blow, a level); Standing +1.
+  - *Spare the Jarl:* the Winter King's gift: blue Amber (Frostbite) can be dug in every Chapter, ◆2; Winter Court Standing +1. Uggla is shaken. No more Deals from her.
+- **Standing** is a number per Faction, shown as a word: enemy, neutral, friend, bound. On the camp chip.
+- **Balance:** Iron Jarl 2100 health (was 2300). Bot taking every Deal and the Forge-master ending: grove median 16 Rounds (14–17); never dealing: 16. Browser check: `node tools/v8.mjs`.

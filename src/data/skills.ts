@@ -10,7 +10,7 @@ import type { RunConfig } from './types';
  * milestone (`gate`). `show` lists the numbers the bud changes; the card shows them
  * as "before → after", computed from the real game config.
  */
-export type Branch = 'light' | 'friends' | 'roots' | 'winter';
+export type Branch = 'light' | 'friends' | 'roots' | 'winter' | 'iron';
 
 export interface SkillDef {
   id: string;
@@ -23,7 +23,8 @@ export interface SkillDef {
   gate?: { enemy: string; count: number };
   chapter?: string; // hidden until this chapter has been reached
   grows?: boolean; // gains 2 more levels in every new chapter you reach
-  currency?: 'amber'; // paid from the amber store: the big, game-changing skills
+  currency?: 'amber' | 'logs'; // amber: paid from the Amber store (the big skills); logs: paid to the Forge-master (the Iron branch)
+  deal?: string; // hidden until this Deal is accepted; the Deal gives level 1
   ringCost?: (nextLevel: number) => number; // an Amber skill also costs Growth Rings
   needs?: 'dig'; // hidden until Uggla has shown you how to dig
   spot: [number, number];
@@ -184,12 +185,6 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.tree.thorns = 8 * l; },
   },
   {
-    id: 'ironThorns', name: 'Iron Thorns', icon: '⚔', branch: 'roots', maxLevel: 1, cost: () => 120, spot: [318, 962], parent: { skill: 'thorns', level: 2 },
-    desc: 'The thorns crack armour.',
-    show: (c) => [['Thorns vs foremen', n(c.tree.thorns * (c.tree.ironThorns ? 1.8 : 0.45))]],
-    apply: (c) => { c.tree.ironThorns = true; },
-  },
-  {
     id: 'regrow', name: 'Living Wood', icon: '❀', branch: 'roots', maxLevel: 3, cost: grow(40, 2.0), spot: [458, 878], parent: { skill: 'roots', level: 2 },
     desc: 'The tree heals during the fight.',
     show: (c) => [['Heals a second', n(c.tree.regen)]],
@@ -206,6 +201,25 @@ export const SKILLS: SkillDef[] = [
     desc: 'Glowing spots turn up more often.',
     show: (c) => [['Chance of a spot', `${Math.round(c.digChance * 100)}%`]],
     apply: (c, l) => { c.digChance += 0.07 * l; },
+  },
+  // ── Iron: beside the trunk, on the left, from Deals with the Forge-master. Level 1 comes with the Deal; more costs Logs. ──
+  {
+    id: 'ironBand', name: 'Iron Band', icon: '⛓', branch: 'iron', maxLevel: 4, currency: 'logs', deal: 'band', cost: (l) => [0, 8, 15, 25, 40][l], spot: [222, 652],
+    desc: 'Iron round the trunk. Every blow at the tree bites less. More Logs, more bands.',
+    show: (c) => [['A blow at the tree does', `${Math.round((1 - c.tree.band) * 100)}%`]],
+    apply: (c, l) => { c.tree.band = 0.1 * l; },
+  },
+  {
+    id: 'tap', name: 'The Tap', icon: '⚱', branch: 'iron', maxLevel: 3, currency: 'logs', deal: 'tap', cost: (l) => [0, 12, 20, 35][l], spot: [176, 696],
+    desc: 'An iron tap in the trunk. Logs every Round, and her share goes to the camp. It draws on the tree.',
+    show: (c) => [['Logs a Round', String(3 * c.tap)], ['Tree health', n(c.tree.maxHp)]],
+    apply: (c, l) => { c.tap = l; c.tree.maxHp *= 1 - 0.06 * l; },
+  },
+  {
+    id: 'spikes', name: 'Iron Spikes', icon: '⚔', branch: 'iron', maxLevel: 3, currency: 'logs', deal: 'spikes', cost: (l) => [0, 0, 20, 35][l], spot: [262, 700],
+    desc: 'Iron spikes in the bark. Whoever strikes the tree is hurt back, and the spikes crack armour.',
+    show: (c) => [['Spikes', n(c.tree.spikes)]],
+    apply: (c, l) => { c.tree.spikes = 5 * l; },
   },
 ];
 export const skillById = (id: string) => SKILLS.find((s) => s.id === id)!;

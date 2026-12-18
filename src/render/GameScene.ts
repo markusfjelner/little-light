@@ -42,6 +42,9 @@ export class GameScene extends Phaser.Scene {
   private hive!: Phaser.GameObjects.Image;
   private burrow!: Phaser.GameObjects.Image;
   private camp!: Phaser.GameObjects.Image;
+  /** Marks of the Ironworks on the tree: bands, the Tap, spikes. */
+  private marks: { band: Phaser.GameObjects.Image[]; tap: Phaser.GameObjects.Image; spikes: Phaser.GameObjects.Image } | null = null;
+  private markLook = { band: 0, tap: 0, spikes: 0 };
   private campSmoke = 0;
   private dropImgs = new Map<number, Phaser.GameObjects.Image>();
   private light!: { disc: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; tdisc: Phaser.GameObjects.Image; tring: Phaser.GameObjects.Image };
@@ -110,6 +113,11 @@ export class GameScene extends Phaser.Scene {
     this.owl = this.add.image(WORLD.cx + 70, BASE_Y - 318, 'owl').setOrigin(0.5, 1).setScale(ART_SCALE * 0.7).setDepth(BASE_Y + 3);
     // The Ironworks camp: the Faction's Home at the edge of the Grove.
     this.camp = this.add.image(CAMP_POS.x + 10, sy(CAMP_POS.y) + 20, 'camp0').setOrigin(0.5, 0.9).setScale(ART_SCALE * 1.3).setDepth(sy(CAMP_POS.y));
+    this.marks = {
+      band: [-18, -86].map((dy) => this.add.image(WORLD.cx, BASE_Y + dy, 'ironband').setScale(ART_SCALE * (dy < -60 ? 1.0 : 1.35)).setDepth(BASE_Y + 1.5).setVisible(false)),
+      tap: this.add.image(WORLD.cx + 34, BASE_Y - 70, 'irontap').setOrigin(0, 0.3).setScale(ART_SCALE * 1.2).setDepth(BASE_Y + 0.6).setVisible(false),
+      spikes: this.add.image(WORLD.cx, BASE_Y - 88, 'ironspikes').setScale(ART_SCALE * 1.15).setDepth(BASE_Y - 0.5).setVisible(false),
+    };
     this.burrow = this.add.image(BURROW_POS.x, sy(BURROW_POS.y), 'burrow').setOrigin(0.5, 0.85).setScale(ART_SCALE).setDepth(sy(BURROW_POS.y) - 10).setVisible(false);
     this.light = {
       glow: this.add.image(0, 0, 'glow').setDepth(5000).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffe9a8),
@@ -175,9 +183,20 @@ export class GameScene extends Phaser.Scene {
   /** Dev: how fast rounds run (1 or 2). */
   speed = 1;
   /** Show the Ironworks camp at its current size. */
-  setCamp(level: number) {
+  setCamp(level: number, gone = false) {
     this.campLevel = level;
-    this.camp?.setTexture('camp' + level);
+    this.camp?.setTexture('camp' + level).setVisible(!gone);
+  }
+
+  /** Iron the Forge-master has put on the tree. Shown only while the tree stands. */
+  setMarks(o: { band: number; tap: number; spikes: number }) { this.markLook = o; }
+  private syncMarks() {
+    if (!this.marks) return;
+    const standing = this.trunk.scaleY > ART_SCALE * 1.1 * 0.95 && this.trunk.visible;
+    const m = this.marks, o = this.markLook, x = this.trunk.x;
+    m.band.forEach((b, i) => b.setVisible(standing && o.band > i).setX(x));
+    m.tap.setVisible(standing && o.tap > 0).setX(x + 34);
+    m.spikes.setVisible(standing && o.spikes > 0).setX(x);
   }
 
   setChapter(ch: ChapterDef) {
@@ -381,6 +400,7 @@ export class GameScene extends Phaser.Scene {
     if (!this.crown) return;
     const t = this.time.now / 1000;
     const dt = Math.min(0.05, deltaMs / 1000);
+    this.syncMarks();
     if (!this.felled && !this.tweens.isTweening(this.owl)) this.owl.y = BASE_Y - 318 + Math.sin(t * 1.4) * 1.5;
     this.crown.rotation = Math.sin(t * 0.7) * 0.006;
     this.hive.rotation = Math.sin(t * 1.3) * 0.04;

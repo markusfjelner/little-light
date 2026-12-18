@@ -39,8 +39,9 @@ built or renamed in code.
 | **Iron Band, Iron Spikes** | Iron the Forge-master puts on the tree: axes do less; Thorns crack armour. | upgrade (as the object) | — |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the barrows, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
-| **Standing** | Where a Faction stands with you: enemy, neutral, friend, bound. | reputation, rep, favour, alignment, karma | — |
-| **Deal** | A trade offered by a Faction: you give something (Logs, Amber, Fire), you get power, and Standings move. | offer, bargain, trade (as a noun) | — |
+| **Standing** | (Built in v8.) Where a Faction stands with you: enemy, neutral, friend, bound. A number per Faction, shown as the word. | reputation, rep, favour, alignment, karma | `standing` |
+| **Deal** | (Built in v8.) A trade offered by a Faction's Voice on the Tree screen: you give something (Logs, Amber, Fire), you get power, and Standings move. You can always say no. | offer, bargain, trade (as a noun) | `DealDef`, `deals` |
+| **Winter's gift** | What the Winter King sends when you spare the Iron Jarl: blue Amber, in every Chapter. | reward, bonus | `endings.grove = 'jarl'` |
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open barrows, scorched leaves, frost. | corruption, scar, effect | — |
 | **Ending** | One of the ways the game can end, decided by Standings and the Guardian Tree's state. | outcome, conclusion | — |
 
@@ -89,7 +90,7 @@ built or renamed in code.
 | **Tree screen** | The screen between Rounds: the Guardian Tree with its skills, Uggla's task and Defend. | grove screen, shop, menu, hub | `grove` (UI state) |
 | **Bud** | A skill drawn on the Guardian Tree. | node, upgrade (as the object) | `BudView` |
 | **Skill** | What a Bud gives when learned. Has levels. | upgrade, perk, talent | `SkillDef` |
-| **Branch** | A group of skills: Light, Friends, Roots, Winter, later one per Faction. | tree (the tree is the Guardian Tree), path, line | `branch` |
+| **Branch** | A group of skills: Light, Friends, Roots, Winter, Iron (beside the trunk, paid with Logs, opened by Deals), later one per Faction. | tree (the tree is the Guardian Tree), path, line | `branch` |
 | **Amber skill** | A big skill paid from the Amber store (◆) and with Growth Rings, with a golden ring. | premium skill | `currency: 'amber'` |
 | **Task** | What Uggla asks of you next. One at a time. | quest (code only), mission, objective | `QuestDef` |
 | **Results** | The card after a Round: your side, the tree, Amber, gains. | stats screen, summary, score | `results` |

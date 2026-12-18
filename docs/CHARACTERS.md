@@ -35,7 +35,9 @@ Leader of the Ironworks and their Winter's Voice. Not a villain at heart: practi
 (his horn). But he is bought: the Winter King pays him to fell the Guardian Tree, and the Ironworks
 sell iron to the Winter Court. He does not care, or does not see, what an eternal winter would
 mean. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, catching his breath
-while he blows, Whirlwind and Shockwave. Beaten, he is driven out, alone or with his whole camp.
+while he blows, Whirlwind and Shockwave. Beaten, he makes his one Deal: "Let me keep my camp, and the cold will never touch
+this tree." Spare him, and the Winter King sends his first gift. Otherwise he is driven out, alone
+(the Forge-master takes the camp) or with his whole camp.
 
 ## The Forge-master (direction; name and look open)
 The Ironworks' hungry Voice. She does not care who wins; she wants wood. She has worked out what

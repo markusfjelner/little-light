@@ -3,6 +3,7 @@ import { QUESTS, AMBER, AMBER_MAX, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, typ
 import { CHAPTERS } from '../data/chapters';
 import { LOGS, milestoneText } from '../data/logs';
 import { campLevel } from '../data/ironworks';
+import { DEALS, dealById, type DealDef, type FactionId, type GroveEnding } from '../data/deals';
 import { activeSlot, clearSlot, readSlot, writeSlot } from './slots';
 import type { AmberKind, RunConfig } from '../data/types';
 
@@ -29,12 +30,19 @@ export interface Profile {
   bestTimes: Record<string, number>; // how long the tree stood at best, per Chapter
   seen: string[];
   sound: boolean;
+  deals: Record<string, 'yes' | 'no'>; // Deals answered (spikes: given by the Chapter I ending)
+  dealRound: number; // the Round when the last Deal was answered
+  standing: Record<FactionId, number>; // see standingWord()
+  endings: Record<string, string>; // how each Chapter ended (grove: drive | forge | jarl)
+  campGone: boolean; // the Ironworks were driven out
+  lastLogsPicked: number; // Logs picked up in the last Round
 }
 
 export function newProfile(): Profile {
   return {
     v: 4, rings: 0, digUnlocked: false, amber: [], amberBank: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
     chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, bestTimes: {}, seen: [], sound: true,
+    deals: {}, dealRound: 0, standing: { ironworks: 0, winter: 0 }, endings: {}, campGone: false, lastLogsPicked: 0,
   };
 }
 
@@ -67,19 +75,20 @@ export type SkillState = 'hidden' | 'gated' | 'available' | 'owned';
 export function skillState(p: Profile, s: SkillDef): SkillState {
   if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
   if (s.chapter && !p.visited.includes(s.chapter)) return 'hidden';
+  if (s.deal && p.deals[s.deal] !== 'yes') return 'hidden';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
   if (s.needs === 'dig' && !p.digUnlocked) return 'hidden';
   if (s.gate && (p.log[s.gate.enemy] ?? 0) < s.gate.count) return 'gated';
   return 'available';
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
-export const purse = (p: Profile, s: SkillDef) => (s.currency === 'amber' ? p.amberBank : p.rings);
-/** What the next level costs: Amber skills cost Amber and Growth Rings. */
+/** What the next level costs: Amber skills cost Amber and Growth Rings; Iron skills cost Logs. */
 export function price(p: Profile, s: SkillDef) {
   const l = level(p, s.id) + 1;
-  return s.currency === 'amber' ? { amber: s.cost(l), rings: s.ringCost?.(l) ?? 0 } : { amber: 0, rings: s.cost(l) };
+  if (s.currency === 'logs') return { amber: 0, rings: 0, logs: s.cost(l) };
+  return s.currency === 'amber' ? { amber: s.cost(l), rings: s.ringCost?.(l) ?? 0, logs: 0 } : { amber: 0, rings: s.cost(l), logs: 0 };
 }
-export function canAfford(p: Profile, s: SkillDef) { const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings; }
+export function canAfford(p: Profile, s: SkillDef) { const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings && c.logs <= p.logsHeld; }
 export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s));
 export const bestTime = (p: Profile, chapter = p.chapter) => p.bestTimes[chapter] ?? 0;
 
@@ -89,6 +98,8 @@ export function buySkill(p: Profile, id: string) {
   if (!canAfford(p, s)) return false;
   const c = price(p, s);
   p.amberBank -= c.amber; p.rings -= c.rings;
+  // Logs go to the Forge-master: they count as Logs got home, so the camp grows.
+  p.logsHeld -= c.logs; p.logsAway += c.logs;
   p.skills[id] = level(p, id) + 1;
   p.bought.push(`${id}${p.skills[id]}`);
   return true;
@@ -109,14 +120,16 @@ export function configAt(p: Profile, id: string, lvl: number): RunConfig {
 export function compileConfig(p: Profile): RunConfig {
   const cfg: RunConfig = {
     light: { radius: 52, damage: 6, interval: 0.55, speed: 470, sunburnChance: 0, sunburnDps: 0, sunburnSpread: 0, trail: 0, pull: 0, mirror: 0, pierce: 0, reveal: 2.2 },
-    tree: { maxHp: 80, thorns: 0, ironThorns: false, regen: 0, bramble: 0, axeGuard: 0 },
+    tree: { maxHp: 80, thorns: 0, ironThorns: false, regen: 0, bramble: 0, axeGuard: 0, band: 0, spikes: 0 },
     hedgehog: { start: 0, hp: 40, damage: 6, interval: 0.7, speed: 85 },
     burrow: 0,
     bees: { count: 0, damage: 3, queen: false },
     fox: { count: 0, damage: 9 },
     warmAllies: false,
     digTime: 2.2,
-    camp: campLevel(p.logsAway),
+    camp: p.campGone ? 0 : campLevel(p.logsAway),
+    campGone: p.campGone,
+    tap: 0,
     digChance: p.digUnlocked ? 0.3 : 0,
     amber: [...p.amber],
   };
@@ -167,10 +180,11 @@ export interface RoundSummary {
   banked: number; // amber that went into the store
   campBefore: number;
   campGrew: boolean; // the Ironworks camp reached a new size this round
+  tapLogs: number; // Logs from the Tap
 }
 
 export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
-  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0, campBefore: 0, campGrew: false };
+  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0, campBefore: 0, campGrew: false, tapLogs: 0 };
   const q = currentQuest(p);
   p.rounds++;
   const best = bestTime(p);
@@ -181,8 +195,13 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   // Logs: the ones picked up are kept; the ones that got away make the camp grow.
   sum.campBefore = campLevel(p.logsAway);
   p.logsHeld += s.logsPicked;
+  p.lastLogsPicked = s.logsPicked;
   p.logsAway += s.logsAway;
-  sum.campGrew = campLevel(p.logsAway) > sum.campBefore;
+  // The Tap: Logs every Round for you, and her share for the camp.
+  const tap = level(p, 'tap');
+  if (tap) { sum.tapLogs = 3 * tap; p.logsHeld += sum.tapLogs; p.logsAway += tap; }
+
+  sum.campGrew = !p.campGone && campLevel(p.logsAway) > sum.campBefore;
   // Unused amber goes into the tree's store.
   sum.banked = amberLeft.reduce((t, k) => t + AMBER_VALUE[k], 0);
   p.amberBank += sum.banked;
@@ -225,3 +244,38 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
 }
 
 export const currentChapter = (p: Profile) => CHAPTERS.find((c) => c.id === p.chapter)!;
+
+// ── Factions: Deals and the Chapter I ending ──
+/** The Deal to offer now, if any: only when your Logs can pay for it. */
+export function dueDeal(p: Profile): DealDef | undefined {
+  if (p.campGone || p.endings.grove === 'jarl') return undefined;
+  const open = (id: string) => !p.deals[id] && p.logsHeld >= dealById(id).price;
+  // The Iron Band: once you have met the Iron Jarl (and lost to him).
+  if (open('band') && p.quests.meetJarl?.done && !p.endings.grove) return dealById('band');
+  // The Tap: she comes back after a Round in which you picked up Logs again, or once she has the camp.
+  if (open('tap') && p.deals.band && p.rounds > p.dealRound && (p.lastLogsPicked >= 2 || p.endings.grove === 'forge')) return dealById('tap');
+  return undefined;
+}
+export function answerDeal(p: Profile, id: string, yes: boolean) {
+  const d = dealById(id);
+  p.deals[id] = yes ? 'yes' : 'no';
+  p.dealRound = p.rounds;
+  if (!yes) return;
+  p.logsHeld -= d.price; p.logsAway += d.price;
+  p.standing[d.faction] = (p.standing[d.faction] ?? 0) + 1;
+  const sk = SKILLS.find((k) => k.deal === id);
+  if (sk) p.skills[sk.id] = Math.max(1, level(p, sk.id));
+}
+/** How Chapter I ends, when the Iron Jarl is beaten for the first time. */
+export function chooseGroveEnding(p: Profile, e: GroveEnding) {
+  p.endings.grove = e;
+  if (e === 'drive') { p.campGone = true; p.standing.ironworks = -1; }
+  if (e === 'forge') { p.standing.ironworks += 1; p.deals.spikes = 'yes'; p.skills.spikes = Math.max(1, level(p, 'spikes')); }
+  if (e === 'jarl') {
+    p.standing.winter += 1;
+    // The Winter King's gift: blue amber, from now on in every Chapter, and two pieces in the store.
+    if (!p.amberKnown.includes('blue')) p.amberKnown.push('blue');
+    p.amberBank += 2;
+  }
+}
+export const offeredDeals = () => DEALS;

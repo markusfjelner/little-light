@@ -86,8 +86,9 @@ the Jarl, not for her.
 
 1. **Late Summer.** The Ironworks arrive. Woodcutters chop and carry Logs away; scare a Carrier and
    he drops his Log. Logs pile up with no use yet. After you first lose to the Iron Jarl, the
-   Forge-master offers her first, small Deal. When the Jarl is beaten, the Chapter ends on a choice:
-   drive the whole camp out, or let the Forge-master take it over on her terms. *(Built, including Logs, Carriers and the growing camp, in v7.
+   Forge-master offers her first, small Deal. When the Jarl is beaten, the Chapter ends on a
+   three-way choice (decided, built in v8): drive the whole camp out; let the Forge-master take it
+   over (Iron Spikes); or spare the Jarl, who offers the Winter King's first gift (blue Amber). *(Built, including Logs, Carriers and the growing camp, in v7.
    Deals and Standing: next.)*
 2. **Autumn.** The barrows open. The Barrow Folk race you to Dig spots and use Amber for dark magic.
    How strong they are depends on how deep the Ironworks dug. *(Open. Parts of the old Frostmarsh,
@@ -118,7 +119,7 @@ as wrong as making it eternal.
 
 ## Deals and the skill tree (direction)
 
-**The Ironworks' Deals (direction):** you give Logs; the Forge-master pays in iron that goes straight
+**The Ironworks' Deals (decided, built in v8; numbers direction):** you give Logs; the Forge-master pays in iron that goes straight
 onto the Guardian Tree, useful from the next Round and visible as a Mark.
 - **Iron Band** round the trunk: axes do less.
 - **Iron Spikes** in the bark: Thorns that crack armour (the new home for Iron Thorns). Fewer
@@ -128,6 +129,10 @@ onto the Guardian Tree, useful from the next Round and visible as a Mark.
   *(Numbers open.)*
 - **The cost:** Logs you give count as Logs got home (the camp grows), and her share too. A little
   iron is fine; a tree full of bands and taps is the road to the Iron Year.
+- **Order:** the Iron Band first (after you have met the Jarl), the Tap soon after, Iron Spikes at the
+  end of the Chapter. More bands, a bigger Tap and more spikes are paid in Logs: paying her more for
+  better iron. *(When exactly she comes back with the Tap: open.)*
+- **Price:** a Deal appears only when your Logs can pay for it, so you can always say yes or no.
 
 
 A Deal changes the Guardian Tree itself: it can transform a Branch, take one away and add another.
@@ -162,4 +167,6 @@ at once and only detailed when we are about to build it.
 1. ~~Logs and Carriers in Late Summer~~ (v7: more woodcutters come, and every Log that gets home
    makes the camp grow).
 2. The Faction framework (Homes, Standing, Deals, Marks), with the Ironworks fully playable.
+   *(v8: Standing, the Forge-master's Deals, iron Marks, the three-way ending. Next: what the
+   ending changes in later Chapters.)*
 3. The Barrow Folk, to test how Factions pull on each other.

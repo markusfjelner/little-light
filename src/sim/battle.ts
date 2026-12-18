@@ -232,7 +232,7 @@ export class Battle {
     let def = sc ? { ...base, hp: base.hp * sc.hp, damage: base.damage * sc.damage, rings: base.rings * sc.rings } : base;
     if (id === 'woodcutter' && this.cfg.camp > 0) def = { ...def, hp: def.hp * (1 + CAMP.tougher * this.cfg.camp) };
     // Woodcutters come from their Home: half of them out of the Ironworks camp.
-    const fromCamp = x === undefined && id === 'woodcutter' && this.rand() < LOG.fromCamp;
+    const fromCamp = x === undefined && id === 'woodcutter' && !this.cfg.campGone && this.rand() < LOG.fromCamp;
     const p = x !== undefined ? { x, y: y! }
       : fromCamp ? { x: CAMP_POS.x + (this.rand() - 0.5) * 60, y: CAMP_POS.y + (this.rand() - 0.5) * 40 }
       : this.edgePoint();
@@ -748,7 +748,8 @@ export class Battle {
           e.attackT = e.def.attackInterval * (e.slowT > 0 ? 1.6 : 1);
           if (e.attacking === 'tree') {
             this.hitTree(e, e.def.damage);
-            if ((e.def.id === 'woodcutter' || e.def.id === 'foreman') && ++e.chops >= LOG.chops && !this.outcome) {
+            // With the camp driven out there is nobody to sell Logs to: they only chop.
+            if ((e.def.id === 'woodcutter' || e.def.id === 'foreman') && !this.cfg.campGone && ++e.chops >= LOG.chops && !this.outcome) {
               // He cuts a Log out of the tree and turns for home.
               this.hitTree(e, LOG.cost);
               e.carrying = true; e.attacking = null;
@@ -786,10 +787,12 @@ export class Battle {
   }
 
   private hitTree(e: Enemy | null, dmg: number, from = e?.def.id ?? '?') {
+    dmg *= 1 - this.cfg.tree.band; // the Iron Band takes part of every blow
     this.tree.hp -= dmg;
     this.stats.treeDamage[from] = (this.stats.treeDamage[from] ?? 0) + dmg;
     this.events.push({ t: 'treeHit', boss: !!e?.def.boss });
-    if (e && this.cfg.tree.thorns > 0) this.damage(e, this.cfg.tree.thorns, this.cfg.tree.ironThorns ? 'crush' : 'cut', 'thorns');
+    if (e && this.cfg.tree.thorns > 0) this.damage(e, this.cfg.tree.thorns, 'cut', 'thorns');
+    if (e && this.cfg.tree.spikes > 0) this.damage(e, this.cfg.tree.spikes, 'crush', 'spikes');
   }
 
   private updateAxes(dt: number) {

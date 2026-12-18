@@ -8,9 +8,10 @@ import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
+import { GROVE_ENDING, dealById } from './data/deals';
 import { activeSlot, autostartNext, setActiveSlot, snapshots, takeAutostart, takeSnapshot, writeSlot } from './meta/slots';
 import {
-  applyRound, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
+  answerDeal, applyRound, chooseGroveEnding, dueDeal, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
   type Profile,
 } from './meta/profile';
 
@@ -26,6 +27,24 @@ new Phaser.Game({
 
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(profile, 'hive') > 0 });
+/** The Grove as your choices have left it: the camp, and iron on the tree. */
+function showMarks() {
+  scene.setCamp(campLevel(profile.logsAway), profile.campGone);
+  scene.setMarks({ band: level(profile, 'ironBand'), tap: level(profile, 'tap'), spikes: level(profile, 'spikes') });
+}
+
+/** On the Tree screen: if a Faction's Voice has a Deal for you, it comes now. */
+function offerDeal() {
+  const d = dueDeal(profile);
+  if (!d) return;
+  ui.deal(d, (yes) => {
+    answerDeal(profile, d.id, yes);
+    saveProfile(profile);
+    showMarks();
+    ui.grove();
+    ui.owl([yes ? dealById(d.id).yes : dealById(d.id).no], () => ui.grove());
+  });
+}
 
 const ui = new UI(() => profile, {
   inBattle: () => !!scene.battle && !scene.battle.outcome,
@@ -57,7 +76,7 @@ const ui = new UI(() => profile, {
   resume: () => (scene.paused = false),
   retreat: () => scene.battle?.retreat(),
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
-  onSkill: () => scene.setLook(groveLook()),
+  onSkill: () => { scene.setLook(groveLook()); showMarks(); },
   cast: (i) => scene.battle?.castAmber(i),
   showBuds: (v) => scene.setBuds(v),
   focus: (y) => scene.focusGrove(y),
@@ -78,11 +97,12 @@ ui.pausedHook = (on) => (scene.paused = on);
 function begin() {
   unlockAudio();
   if (profile.rounds === 0) { ui.clear(); ui.owl(STORY.intro, startRound); } // round 1 starts straight away
-  else toGrove();
+  else { toGrove(); offerDeal(); }
 }
 
 function toGrove() {
   scene.showGrove(groveLook());
+  showMarks();
   ui.grove();
 }
 
@@ -114,14 +134,16 @@ scene.onDig = (kind, isNew) => {
 
 scene.onEnd = (b) => {
   const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber);
-  scene.setCamp(campLevel(profile.logsAway));
+  showMarks();
   logRound(profile, sum, b.boss ? b.boss.phase : null, profile.bought);
   profile.bought = [];
   saveProfile(profile);
   takeSnapshot({ slot: activeSlot(), round: profile.rounds, chapter: profile.chapter, time: Math.round(b.stats.time), won: sum.won, data: JSON.stringify(profile) });
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
-  if (sum.chapterWon) important.push(...(STORY.win[profile.chapter] ?? []));
+  // Chapter I ends on a choice the first time the Iron Jarl is beaten; Uggla's win lines follow it.
+  const ending = sum.chapterWon && profile.chapter === 'grove' && !profile.endings.grove;
+  if (sum.chapterWon && !ending) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
   // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
@@ -136,10 +158,20 @@ scene.onEnd = (b) => {
   if (next && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); important.push(next.owlGive); }
   saveProfile(profile);
   const talk = important.length ? important : [sum.newBest ? pick(STORY.better) : pick(STORY.loss)];
-  ui.results(sum, important.length === 0, () => {
+  ui.results(sum, important.length === 0 && !ending, () => {
     scene.showGrove(groveLook(), false); // the stump stays while Uggla talks
     ui.grove();
-    ui.owl(talk, () => { scene.regrowTree(); ui.grove(); });
+    if (ending) {
+      ui.owl(GROVE_ENDING.intro, () => ui.groveEnding((e) => {
+        chooseGroveEnding(profile, e);
+        saveProfile(profile);
+        showMarks();
+        const lines = [GROVE_ENDING.after[e], ...(STORY.win.grove ?? []).slice(1), ...important];
+        ui.owl(lines, () => { scene.regrowTree(); ui.grove(); offerDeal(); });
+      }));
+      return;
+    }
+    ui.owl(talk, () => { scene.regrowTree(); ui.grove(); offerDeal(); });
   }, startRound);
 };
 
@@ -163,8 +195,8 @@ window.addEventListener('pointerdown', unlockAudio, { once: true });
 
 scene.whenReady().then(() => {
   scene.setChapter(currentChapter(profile));
-  scene.setCamp(campLevel(profile.logsAway));
   scene.showGrove(groveLook());
+  showMarks();
   if (takeAutostart()) begin();
   else ui.title();
 });

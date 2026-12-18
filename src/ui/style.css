@@ -249,3 +249,20 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .snap span { font-size: 12px; opacity: 0.7; }
 
 .logrow .page { margin: 6px 0 2px; font-style: italic; font-size: 13px; line-height: 1.35; opacity: 0.85; }
+
+/* Deals and the Chapter ending */
+.card.deal { text-align: left; }
+.deal .dealtop { display: flex; align-items: center; gap: 12px; margin: 6px 0 8px; }
+.deal .dealtop h2 { margin: 0; }
+.deal .portrait { flex: 0 0 auto; width: 88px; height: 100px; display: flex; align-items: flex-end; justify-content: center; background: #f3e6cc; border-radius: 14px; overflow: hidden; }
+.deal .portrait svg { max-width: 96px; max-height: 112px; }
+.deal .says { font-style: italic; margin: 6px 0; line-height: 1.4; }
+.deal .terms { background: #f6edd9; border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.deal .terms > div { display: flex; gap: 10px; margin: 3px 0; }
+.deal .terms b { flex: 0 0 64px; }
+.deal .terms small { opacity: 0.75; }
+.deal .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.deal .choice { text-align: left; border: 2px solid #c9a86a; background: #fff8e8; border-radius: 14px; padding: 10px 12px; font: inherit; color: inherit; }
+.deal .choice b { display: block; font-size: 16px; }
+.deal .choice span { font-size: 13px; opacity: 0.8; }
+.card.deal { max-height: 92vh; overflow-y: auto; }

@@ -444,17 +444,60 @@ function camp(level: number): Art {
   `);
 }
 
+/** The Forge-master: the Ironworks' hungry Voice. Leather apron, sooty cheeks, a red scarf, a hammer. */
+function forgeMaster(): Art {
+  return art('forgemaster', 60, 76, `
+    <path d="M24 58 L22 72 M36 58 L38 72" stroke="#3d3a38" stroke-width="6" stroke-linecap="round"/>
+    <path d="M16 34 Q14 58 18 62 L42 62 Q46 58 44 34 Q38 28 30 28 Q22 28 16 34 Z" fill="#6e4a30" ${sw}/>
+    <path d="M22 38 Q30 42 38 38 L38 60 L22 60 Z" fill="#8c5e3a" ${sw}/>
+    <circle cx="24" cy="38" r="1.2" fill="#c8ced4"/><circle cx="36" cy="38" r="1.2" fill="#c8ced4"/>
+    <path d="M44 40 L54 26" stroke="#5a3d22" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="48" y="18" width="12" height="8" rx="1.5" transform="rotate(-35 54 22)" fill="#4a4f56" ${sw}/>
+    <circle cx="44" cy="41" r="3.6" fill="#e2b48e" ${sw}/>
+    <circle cx="30" cy="20" r="10" fill="#e2b48e" ${sw}/>
+    <path d="M19 19 Q20 8 30 8 Q40 8 41 19 Q36 14 30 14 Q24 14 19 19 Z" fill="#b83224" ${sw}/>
+    <path d="M40 17 Q46 20 44 26" stroke="#b83224" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M22 22 Q24 25 26 22" fill="#8a8a8a" opacity="0.5"/><path d="M34 24 q3 1 5 -1" stroke="#555" stroke-width="1" opacity="0.5" fill="none"/>
+    <circle cx="26" cy="19.5" r="1.2" fill="${O}"/><circle cx="34" cy="19.5" r="1.2" fill="${O}"/>
+    <path d="M26 25 Q30 27 34 24" stroke="${O}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  `);
+}
+
+/** Iron on the Guardian Tree: Marks of the Ironworks' Deals. */
+function ironBand(): Art {
+  const rivets = [10, 26, 42, 58, 74].map((x) => `<circle cx="${x}" cy="11" r="1.8" fill="#c8ced4"/>`).join('');
+  return art('ironband', 84, 22, `<path d="M2 6 Q42 0 82 6 L82 16 Q42 22 2 16 Z" fill="#4a4f56" ${sw}/><path d="M4 8 Q42 3 80 8" stroke="#6b737a" stroke-width="1.6" fill="none"/>${rivets}`);
+}
+function ironTap(): Art {
+  return art('irontap', 40, 44, `
+    <rect x="2" y="6" width="14" height="10" rx="2" fill="#4a4f56" ${sw}/>
+    <path d="M14 10 L28 10 Q32 10 32 14 L32 18" stroke="#3a3f46" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M32 22 q-1.5 3 0 4 q1.5 -1 0 -4" fill="#c8a25a"/>
+    <path d="M22 28 L38 28 L36 42 L24 42 Z" fill="#8a6238" ${sw}/><path d="M23 32 h14 M23.5 37 h13" stroke="#5a3d22" stroke-width="1.4"/>
+  `);
+}
+function ironSpikes(): Art {
+  const spike = (x: number, y: number, d: number) => `<path d="M${x} ${y - 3} L${x + d * 14} ${y} L${x} ${y + 3} Z" fill="#6b737a" ${sw}/>`;
+  return art('ironspikes', 130, 60, `${spike(26, 12, -1)}${spike(22, 34, -1)}${spike(28, 52, -1)}${spike(104, 14, 1)}${spike(108, 34, 1)}${spike(102, 52, 1)}`);
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
     thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
-    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(),
+    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(), ironTap(), ironSpikes(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }
 
 export function toSvg(a: Art, scale: number) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${a.w} ${a.h}" width="${a.w * scale}" height="${a.h * scale}">${a.svg}</svg>`;
+}
+
+/** A character as a small picture for HTML cards (the Forge-master, the Iron Jarl). */
+export function portraitSvg(key: string, scale = 1.6) {
+  const a = allArt().find((x) => x.key === key);
+  return a ? toSvg(a, scale) : '';
 }
