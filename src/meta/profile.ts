@@ -3,7 +3,7 @@ import { QUESTS, AMBER, AMBER_MAX, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, typ
 import { CHAPTERS } from '../data/chapters';
 import { LOGS, milestoneText } from '../data/logs';
 import { campLevel } from '../data/ironworks';
-import { DEALS, dealById, type DealDef, type FactionId, type GroveEnding } from '../data/deals';
+import { DEALS, dealById, type AutumnEnding, type DealDef, type FactionId, type GroveEnding } from '../data/deals';
 import { activeSlot, clearSlot, readSlot, writeSlot } from './slots';
 import type { AmberKind, RunConfig } from '../data/types';
 
@@ -36,13 +36,14 @@ export interface Profile {
   endings: Record<string, string>; // how each Chapter ended (grove: drive | forge | jarl)
   campGone: boolean; // the Ironworks were driven out
   lastLogsPicked: number; // Logs picked up in the last Round
+  amberAway: number; // Amber the Barrow-walkers got home: the barrows wake from it
 }
 
 export function newProfile(): Profile {
   return {
     v: 4, rings: 0, digUnlocked: false, amber: [], amberBank: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
     chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, bestTime: 0, bestTimes: {}, seen: [], sound: true,
-    deals: {}, dealRound: 0, standing: { ironworks: 0, winter: 0 }, endings: {}, campGone: false, lastLogsPicked: 0,
+    deals: {}, dealRound: 0, standing: { ironworks: 0, winter: 0, barrow: 0 }, endings: {}, campGone: false, lastLogsPicked: 0, amberAway: 0,
   };
 }
 
@@ -51,6 +52,11 @@ export function loadProfile(): Profile {
     const raw = readSlot(activeSlot());
     if (raw) {
       const p: Profile = { ...newProfile(), ...JSON.parse(raw) };
+      // v9: the Frostmarsh is retired; Chapter II is Autumn.
+      const fm = (id: string) => (id === 'frostmarsh' ? 'autumn' : id);
+      p.chapter = fm(p.chapter); p.visited = [...new Set(p.visited.map(fm))]; p.chaptersWon = [...new Set(p.chaptersWon.map(fm))];
+      if (p.bestTimes.frostmarsh !== undefined) { p.bestTimes.autumn = p.bestTimes.frostmarsh; delete p.bestTimes.frostmarsh; }
+      p.standing = Object.assign({ ironworks: 0, winter: 0, barrow: 0 }, p.standing);
       // Best times are per Chapter now. An old best time belongs to the Chapter the save is in.
       if (p.bestTime > 0 && !Object.keys(p.bestTimes).length) p.bestTimes = { [p.chapter]: p.bestTime };
       // Skills that no longer exist are refunded.
@@ -76,6 +82,8 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
   if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
   if (s.chapter && !p.visited.includes(s.chapter)) return 'hidden';
   if (s.deal && p.deals[s.deal] !== 'yes') return 'hidden';
+  // With the Ironworks driven out there is nobody left to pay in Logs: the iron stays as it is.
+  if (s.currency === 'logs' && p.campGone) return level(p, s.id) > 0 ? 'owned' : 'hidden';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
   if (s.needs === 'dig' && !p.digUnlocked) return 'hidden';
   if (s.gate && (p.log[s.gate.enemy] ?? 0) < s.gate.count) return 'gated';
@@ -91,6 +99,9 @@ export function price(p: Profile, s: SkillDef) {
 export function canAfford(p: Profile, s: SkillDef) { const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings && c.logs <= p.logsHeld; }
 export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s));
 export const bestTime = (p: Profile, chapter = p.chapter) => p.bestTimes[chapter] ?? 0;
+/** How far the barrows have woken, from the Amber the Barrow-walkers got home. */
+export const BARROWS = { levels: [0, 3, 8, 15] };
+export const barrowLevel = (away: number) => BARROWS.levels.filter((n) => away >= n).length - 1;
 
 export function buySkill(p: Profile, id: string) {
   const s = skillById(id);
@@ -130,6 +141,11 @@ export function compileConfig(p: Profile): RunConfig {
     camp: p.campGone ? 0 : campLevel(p.logsAway),
     campGone: p.campGone,
     tap: 0,
+    groveEnding: p.endings.grove ?? 'none',
+    // Whoever digs in the barrows wakes the dead: the Forge-master dug deepest.
+    riseChance: ({ forge: 0.3, jarl: 0.05 } as Record<string, number>)[p.endings.grove ?? ''] ?? 0.15,
+    friendRise: 0,
+    barrows: p.endings.autumn === 'turn' ? 0 : barrowLevel(p.amberAway),
     digChance: p.digUnlocked ? 0.3 : 0,
     amber: [...p.amber],
   };
@@ -181,10 +197,11 @@ export interface RoundSummary {
   campBefore: number;
   campGrew: boolean; // the Ironworks camp reached a new size this round
   tapLogs: number; // Logs from the Tap
+  barrowsWoke: boolean; // the barrows woke further this round
 }
 
 export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
-  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0, campBefore: 0, campGrew: false, tapLogs: 0 };
+  const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, logs: [], newAmber: [], chapterWon: false, banked: 0, campBefore: 0, campGrew: false, tapLogs: 0, barrowsWoke: false };
   const q = currentQuest(p);
   p.rounds++;
   const best = bestTime(p);
@@ -197,9 +214,12 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   p.logsHeld += s.logsPicked;
   p.lastLogsPicked = s.logsPicked;
   p.logsAway += s.logsAway;
+  const bBefore = barrowLevel(p.amberAway);
+  p.amberAway += s.amberAway;
+  sum.barrowsWoke = barrowLevel(p.amberAway) > bBefore;
   // The Tap: Logs every Round for you, and her share for the camp.
   const tap = level(p, 'tap');
-  if (tap) { sum.tapLogs = 3 * tap; p.logsHeld += sum.tapLogs; p.logsAway += tap; }
+  if (tap && !p.campGone) { sum.tapLogs = 3 * tap; p.logsHeld += sum.tapLogs; p.logsAway += tap; }
 
   sum.campGrew = !p.campGone && campLevel(p.logsAway) > sum.campBefore;
   // Unused amber goes into the tree's store.
@@ -248,8 +268,10 @@ export const currentChapter = (p: Profile) => CHAPTERS.find((c) => c.id === p.ch
 // ── Factions: Deals and the Chapter I ending ──
 /** The Deal to offer now, if any: only when your Logs can pay for it. */
 export function dueDeal(p: Profile): DealDef | undefined {
+  const open = (id: string) => { const d = dealById(id); return !p.deals[id] && (d.currency === 'amber' ? p.amberBank : p.logsHeld) >= d.price; };
+  // The Wakeful: in Autumn, once you have seen what the Barrow-walkers are after, if you have ◆2 to give.
+  if (open('risen') && p.chapter === 'autumn' && p.quests.walkers?.done && !p.endings.autumn) return dealById('risen');
   if (p.campGone || p.endings.grove === 'jarl') return undefined;
-  const open = (id: string) => !p.deals[id] && p.logsHeld >= dealById(id).price;
   // The Iron Band: once you have met the Iron Jarl (and lost to him).
   // (If you beat the Jarl the first time you meet him, she still comes, once you have given her the camp.)
   if (open('band') && p.quests.meetJarl?.done && (!p.endings.grove || p.endings.grove === 'forge')) return dealById('band');
@@ -262,7 +284,8 @@ export function answerDeal(p: Profile, id: string, yes: boolean) {
   p.deals[id] = yes ? 'yes' : 'no';
   p.dealRound = p.rounds;
   if (!yes) return;
-  p.logsHeld -= d.price; p.logsAway += d.price;
+  if (d.currency === 'amber') p.amberBank -= d.price;
+  else { p.logsHeld -= d.price; p.logsAway += d.price; }
   p.standing[d.faction] = (p.standing[d.faction] ?? 0) + 1;
   const sk = SKILLS.find((k) => k.deal === id);
   if (sk) p.skills[sk.id] = Math.max(1, level(p, sk.id));
@@ -280,3 +303,11 @@ export function chooseGroveEnding(p: Profile, e: GroveEnding) {
   }
 }
 export const offeredDeals = () => DEALS;
+
+/** How Chapter II ends, when the Barrow Queen is beaten for the first time. */
+export function chooseAutumnEnding(p: Profile, e: AutumnEnding) {
+  p.endings.autumn = e;
+  if (e === 'turn') { p.standing.barrow += 1; p.amberAway = 0; } // she sleeps until spring; the barrows close
+  if (e === 'wakeful') { p.standing.barrow += 2; p.deals.risen = 'yes'; p.skills.risenFriends = Math.min(3, level(p, 'risenFriends') + 1); }
+  if (e === 'winter') { p.standing.winter += 1; if (!p.amberKnown.includes('blue')) p.amberKnown.push('blue'); p.amberBank += 2; }
+}

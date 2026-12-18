@@ -119,6 +119,36 @@ export function makeTextures(scene: Phaser.Scene) {
       c.fillStyle = '#d6d1c2'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.2, s * 0.45, s * 0.25, 0, 0, Math.PI * 2); c.fill();
     }
   });
+  // Autumn: the same meadow, gone gold and brown, with fallen leaves instead of flowers.
+  make(scene, 'ground_autumn', 720, 1280, (c) => {
+    const r = seeded(9), W = 720, H = 1280;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#a8a066'); g.addColorStop(0.5, '#bdae72'); g.addColorStop(1, '#a49660');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) {
+      const x = r() * W, y = r() * H, rx = 40 + r() * 110;
+      c.fillStyle = r() < 0.5 ? 'rgba(150,130,80,0.35)' : 'rgba(210,190,130,0.3)';
+      c.beginPath(); c.ellipse(x, y, rx, rx * 0.55, 0, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = 'rgba(214,196,150,0.55)';
+    c.beginPath(); c.ellipse(360, 700, 250, 170, 0, 0, Math.PI * 2); c.fill();
+    for (let i = 0; i < 700; i++) {
+      const x = r() * W, y = r() * H;
+      c.strokeStyle = `rgba(${120 + r() * 40},${110 + r() * 30},${50 + r() * 20},0.5)`;
+      c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y - 5 - r() * 4); c.moveTo(x, y); c.lineTo(x + 2, y - 5 - r() * 4); c.stroke();
+    }
+    for (let i = 0; i < 420; i++) {
+      const x = r() * W, y = r() * H;
+      c.fillStyle = ['#d9822b', '#c4561f', '#e8b040', '#9a5a2a'][Math.floor(r() * 4)];
+      c.beginPath(); c.ellipse(x, y, 3 + r() * 2, 1.6 + r(), r() * 3, 0, Math.PI * 2); c.fill();
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = r() * W, y = r() * H, s = 5 + r() * 8;
+      c.fillStyle = 'rgba(0,0,0,0.12)'; c.beginPath(); c.ellipse(x + 2, y + 3, s, s * 0.6, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#b0aa98'; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); c.fill();
+    }
+  });
   // A cross-section of the soil under the tree, shown between rounds for the root buds.
   make(scene, 'soil', 560, 400, (c) => {
     const r = seeded(17), W = 560, H = 400;

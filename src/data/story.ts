@@ -30,14 +30,26 @@ export const STORY = {
     thrower: 'He throws from far out. Go and get him!',
     helmet: 'An iron hat! Your light slides off it.',
     wisp: 'Frost wisps! Only light hurts them.',
+    walker: 'A Barrow-walker! He is after the amber, not the tree.',
+    barrowLight: 'Barrow lights! Do not let the friends follow them.',
+    risen: 'Woodcutters... risen from the barrows. Hoo.',
+    amberDrop: 'He dropped it! Hold your light over the amber.',
+    amberAway: 'The amber got home. The barrows drink it like summer.',
   } as Record<string, string>,
-  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', rimeHag: 'Sunset. The Rime Hag rises out of the ice!' } as Record<string, string>,
-  bossCalls: { ironJarl: 'He blows his horn! More are coming.', rimeHag: 'She wails! The marsh answers.' } as Record<string, string>,
-  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', rimeHag: 'She shrieks! Not beaten yet.' } as Record<string, string>,
+  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', rimeHag: 'Sunset. The Rime Hag rises out of the ice!', barrowQueen: 'Sunset. The Barrow Queen comes up out of the earth.' } as Record<string, string>,
+  bossCalls: { ironJarl: 'He blows his horn! More are coming.', rimeHag: 'She wails! The marsh answers.', barrowQueen: 'Her lullaby! Now, while she stands still!' } as Record<string, string>,
+  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', rimeHag: 'She shrieks! Not beaten yet.', barrowQueen: 'She sways! Not yet.' } as Record<string, string>,
   amberFirst: 'Amber! Tap it below to release the sunlight.',
   amberNew: 'A new kind of amber!',
   /** After the Round, on the Tree screen: what a new kind of Amber does. */
   amberLearn: (name: string, text: string) => `That ${name} amber you found: ${text.charAt(0).toLowerCase()}${text.slice(1)}`,
+  /** When the barrows wake further (index = how far). */
+  barrowsWoke: [
+    '',
+    'One of the barrows has opened. A cold light inside. Every piece of amber that goes in there wakes them more.',
+    'Three barrows open now. More of them will come, and stronger.',
+    'All the barrows stand open. Down there it is summer, and it never ends.',
+  ],
   /** When the Ironworks camp reaches a new size (index = the new size). */
   campGrew: [
     '',
@@ -51,17 +63,12 @@ export const STORY = {
       'And feel the wind. Summer is ending. The marsh below us is already freezing, earlier than it should.',
       'Something is pushing the year towards winter, little light. When you are ready, the next Chapter begins.',
     ],
-    frostmarsh: [
-      'The Rime Hag is gone, and the ice is cracking. Listen: frogs!',
-      'The tree has grown here too. But the wind from the mountains is colder still. Trollheim Pass, where the Mountain King lives.',
-      'That road is still snowed in. Rest now. The marsh is safe.',
-    ],
   } as Record<string, string[]>,
   arrive: {
-    frostmarsh: [
-      'Brr. The marsh below the grove has frozen, and the frost has crept all the way up to the tree. The same tree, with every ring it ever grew.',
-      'Out here the fog hides them until they are close, and the ice carries them fast. Watch the frozen channels.',
-      'Here they come. Hoo, it is cold!',
+    autumn: [
+      'Smell that? Wet leaves. Autumn has come to the grove, little light, and the tree is turning gold.',
+      'And listen, down by the old barrows. Something is digging. The Barrow Folk are waking, and they want amber.',
+      'Watch the slow ones: they go for the glowing spots. And mind the little lights in the fog. Here they come!',
     ],
   } as Record<string, string[]>,
 };

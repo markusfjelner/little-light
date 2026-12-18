@@ -10,7 +10,8 @@ import { activeSlot, devOn, setDev, slotSummary, snapshots, SLOTS, type SlotId }
 import { CAMP, campLevel } from '../data/ironworks';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg, portraitSvg } from '../render/art';
-import { GROVE_ENDING, standingWord, type DealDef, type GroveEnding } from '../data/deals';
+import { standingWord, type DealDef } from '../data/deals';
+import { BARROWS, barrowLevel } from '../meta/profile';
 import { sfx } from '../render/sfx';
 import {
   affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
@@ -25,11 +26,12 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
+  walker: ['Barrow-walker', 'Barrow-walkers'], barrowLight: ['Barrow light', 'Barrow lights'], risen: ['Risen', 'Risen'], barrowQueen: ['Barrow Queen', 'Barrow Queen'],
   thrower: ['axe-thrower', 'axe-throwers'], helmet: ['helmet-wearer', 'helmet-wearers'], wisp: ['frost wisp', 'frost wisps'], rimeHag: ['Rime Hag', 'Rime Hag'],
 };
 const SOURCE: Record<string, string> = {
   light: 'Light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
-  fox: 'Foxes', thorns: 'Thorn bark', spikes: 'Iron spikes', sunbeams: 'Sunbeams', amber: 'Amber',
+  fox: 'Foxes', thorns: 'Thorn bark', spikes: 'Iron spikes', risen: 'The Risen', sunbeams: 'Sunbeams', amber: 'Amber',
 };
 
 
@@ -268,6 +270,8 @@ export class UI {
       ${theirs || s.treeHealed ? `<table class="tbl"><thead><tr><th>The tree</th><th>Driven off</th><th>Hurt it</th></tr></thead><tbody>${theirs}
         ${s.treeHealed ? `<tr class="heal"><td>Healed</td><td></td><td>+${Math.round(s.treeHealed)}</td></tr>` : ''}</tbody></table>` : ''}
       ${amberRows ? `<table class="tbl"><thead><tr><th>Amber</th><th>Used</th><th>Caught</th></tr></thead><tbody>${amberRows}</tbody></table>` : ''}
+      ${s.amberDropped || s.amberAway ? `<div class="qline">${s.amberDropped ? `${s.amberDropped} amber dropped by Barrow-walkers` : ''}${s.amberDropped && s.amberAway ? ' · ' : ''}${s.amberAway ? `${s.amberAway} carried into the barrows` : ''}</div>` : ''}
+      ${s.risenUp ? `<div class="qline">${s.risenUp} rose again</div>` : ''}
       ${s.logsAway ? `<div class="qline">${s.logsAway} log${s.logsAway === 1 ? '' : 's'} carried off to the camp</div>` : ''}
       ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.tapLogs ? `<div class="gain logg"><b>🪵 ${sum.tapLogs}</b><span>from the Tap</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
@@ -288,7 +292,8 @@ export class UI {
       <div class="top">
         ${p.amberBank > 0 || SKILLS.some((k) => k.currency === 'amber' && level(p, k.id) > 0) ? `<div class="chip amberchip">◆ <span data-bank>${p.amberBank}</span></div>` : ''}
         ${p.logsHeld > 0 ? `<div class="chip logchip">🪵 ${p.logsHeld}</div>` : ''}
-        ${p.campGone ? '<button class="chip campchip" data-a="camp">⛺ gone</button>' : p.logsAway > 0 || p.deals.band ? `<button class="chip campchip" data-a="camp">⛺ ${esc(CAMP.names[campLevel(p.logsAway)])}${p.standing.ironworks ? ` · ${standingWord(p.standing.ironworks)}` : ''}</button>` : ''}
+        ${p.campGone ? '<button class="chip campchip" data-a="camp">⛺ gone</button>' : p.logsAway > 0 || p.deals.band ? `<button class="chip campchip" data-a="camp">⛺${p.chapter === 'grove' ? ` ${esc(CAMP.names[campLevel(p.logsAway)])}` : ''}</button>` : ''}
+        ${p.chapter === 'autumn' ? `<button class="chip campchip" data-a="barrows">⚱ ${['asleep', '1 open', '3 open', 'all open'][p.endings.autumn === 'turn' ? 0 : barrowLevel(p.amberAway)]}</button>` : ''}
         <span class="spacer"></span>
         ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Uggla’s Book">📖</button>' : ''}
         ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Chapters">📜${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
@@ -301,6 +306,12 @@ export class UI {
     this.bindNext();
     on('log', () => { sfx.click(); this.logModal(); });
     on('journey', () => { sfx.click(); this.journeyModal(); });
+    on('barrows', () => {
+      sfx.click();
+      if (p.endings.autumn === 'turn') { this.say('The barrows are closed. She sleeps, and will wake in spring.'); return; }
+      const lvl = barrowLevel(p.amberAway), next = BARROWS.levels[lvl + 1];
+      this.say(`${p.amberAway} piece${p.amberAway === 1 ? '' : 's'} of amber went into the barrows.${next ? ` At ${next}, they wake further: more of them, and stronger.` : ' They are wide awake.'}`);
+    });
     on('camp', () => {
       sfx.click();
       if (p.campGone) { this.say('The camp is gone. Only the fire pits are left, and the Ironworks remember who did it.'); return; }
@@ -396,28 +407,28 @@ export class UI {
   /** A Faction's Voice offers a Deal. You can always say no. */
   deal(d: DealDef, answer: (yes: boolean) => void) {
     const p = this.p();
-    const who = d.who === 'forge' ? { name: 'The Forge-master', art: 'forgemaster' } : { name: 'The Iron Jarl', art: 'ironJarl0' };
+    const who = d.who === 'forge' ? { name: 'The Forge-master', art: 'forgemaster' } : d.who === 'wakeful' ? { name: 'The Wakeful', art: 'wakeful' } : { name: 'The Iron Jarl', art: 'ironJarl0' };
+    const amber = d.currency === 'amber';
     root().insertAdjacentHTML('beforeend', `<div class="veil" data-deal><div class="card deal">
-      <div class="dealtop"><div class="portrait">${portraitSvg(who.art, d.who === 'forge' ? 1.6 : 0.9)}</div><div><div class="k">A Deal</div><h2>${esc(who.name)}</h2></div></div>
+      <div class="dealtop"><div class="portrait">${portraitSvg(who.art, d.who === 'jarl' ? 0.9 : 1.6)}</div><div><div class="k">A Deal</div><h2>${esc(who.name)}</h2></div></div>
       ${d.lines.map((l) => `<p class="says">${esc(l)}</p>`).join('')}
-      <div class="terms"><div><b>You give</b><span>🪵 ${d.price} Logs <small>(you have ${p.logsHeld})</small></span></div><div><b>You get</b><span>${esc(d.gives)}</span></div>
-      <small>Logs you give her go to the camp, and it grows.</small></div>
+      <div class="terms"><div><b>You give</b><span>${amber ? `◆ ${d.price} amber <small>(you have ${p.amberBank})</small>` : `🪵 ${d.price} Logs <small>(you have ${p.logsHeld})</small>`}</span></div><div><b>You get</b><span>${esc(d.gives)}</span></div>
+      <small>${amber ? 'The tree will show it.' : 'Logs you give her go to the camp, and it grows.'}</small></div>
       <div class="btns"><button class="btn ghost" data-a="dealno">No</button><button class="btn" data-a="dealyes">Deal</button></div></div></div>`);
     const close = (yes: boolean) => { sfx.click(); root().querySelector('[data-deal]')?.remove(); answer(yes); };
     on('dealyes', () => close(true));
     on('dealno', () => close(false));
   }
 
-  /** How Chapter I ends: three ways, with the Iron Jarl beaten at your feet. */
-  groveEnding(pick: (e: GroveEnding) => void) {
+  /** How a Chapter ends: both Voices speak, and you choose one of three ways. */
+  chapterEnding(o: { kicker: string; title: string; voices: { art: string; scale: number; line: string }[]; options: { id: string; label: string; sub: string }[] }, pick: (id: string) => void) {
     root().insertAdjacentHTML('beforeend', `<div class="veil" data-ending><div class="card deal ending">
-      <div class="k">The end of Late Summer</div><h2>What becomes of the camp?</h2>
-      <div class="dealtop"><div class="portrait">${portraitSvg('ironJarl0', 0.9)}</div><p class="says">${esc(GROVE_ENDING.jarl)}</p></div>
-      <div class="dealtop"><div class="portrait">${portraitSvg('forgemaster', 1.6)}</div><p class="says">${esc(GROVE_ENDING.forge)}</p></div>
-      <div class="choices">${GROVE_ENDING.options.map((o) => `<button class="choice" data-end="${o.id}"><b>${esc(o.label)}</b><span>${esc(o.sub)}</span></button>`).join('')}</div>
+      <div class="k">${esc(o.kicker)}</div><h2>${esc(o.title)}</h2>
+      ${o.voices.map((v) => `<div class="dealtop"><div class="portrait">${portraitSvg(v.art, v.scale)}</div><p class="says">${esc(v.line)}</p></div>`).join('')}
+      <div class="choices">${o.options.map((c) => `<button class="choice" data-end="${c.id}"><b>${esc(c.label)}</b><span>${esc(c.sub)}</span></button>`).join('')}</div>
     </div></div>`);
     root().querySelectorAll<HTMLElement>('[data-end]').forEach((el) => el.addEventListener('click', () => {
-      sfx.click(); root().querySelector('[data-ending]')?.remove(); pick(el.dataset.end as GroveEnding);
+      sfx.click(); root().querySelector('[data-ending]')?.remove(); pick(el.dataset.end!);
     }));
   }
 
@@ -429,7 +440,7 @@ export class UI {
 
   private logModal() {
     const p = this.p();
-    this.modal('Uggla\'s Book', LOGS.map((lg) => {
+    this.modal('Uggla\'s Book', LOGS.filter((lg) => (p.log[lg.enemy] ?? 0) > 0).map((lg) => {
       const n = p.log[lg.enemy] ?? 0;
       const next = lg.milestones.find((m) => m.count > n);
       const opens = next ? SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === next.count).map((k) => k.name) : [];

@@ -10,7 +10,7 @@ import type { RunConfig } from './types';
  * milestone (`gate`). `show` lists the numbers the bud changes; the card shows them
  * as "before → after", computed from the real game config.
  */
-export type Branch = 'light' | 'friends' | 'roots' | 'winter' | 'iron';
+export type Branch = 'light' | 'friends' | 'roots' | 'winter' | 'iron' | 'barrow';
 
 export interface SkillDef {
   id: string;
@@ -140,20 +140,20 @@ export const SKILLS: SkillDef[] = [
   },
   {
     id: 'fox', name: 'Fox Den', icon: '🦊', branch: 'friends', maxLevel: 2, currency: 'amber', cost: (l) => (l === 1 ? 4 : 6), ringCost: (l) => (l === 1 ? 80 : 160), spot: [538, 612],
-    parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'thrower', count: 10 }, chapter: 'frostmarsh',
-    desc: 'Foxes run far out and hunt axe-throwers first. Hurt, they run back to their den to heal.',
+    parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'walker', count: 10 }, chapter: 'autumn',
+    desc: 'Foxes run far out and hunt Barrow-walkers first. Hurt, they run back to their den to heal.',
     show: (c) => [['Foxes', String(c.fox.count)]],
     apply: (c, l) => { c.fox.count = l; },
   },
-  // ── Winter: a new branch on top of the crown, from the Frostmarsh on ──
+  // ── The crown's top: opened in Autumn (Warm Light, Lantern Light); the rest waits for the Winter Court ──
   {
-    id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'frostmarsh',
-    desc: 'Friends inside your light cannot be frozen.',
-    show: (c) => [['Friends in the light', c.warmAllies ? 'safe from frost' : 'can freeze']],
+    id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'autumn',
+    desc: 'Friends inside your light cannot be lured, lulled or frozen.',
+    show: (c) => [['Friends in the light', c.warmAllies ? 'stay awake and stay put' : 'can be lured and lulled']],
     apply: (c) => { c.warmAllies = true; },
   },
   {
-    id: 'pierce', name: 'Piercing Rays', icon: '⟡', branch: 'winter', maxLevel: 2, cost: grow(90, 2.0), spot: [286, 244], parent: { skill: 'warmth', level: 1 },
+    id: 'pierce', name: 'Piercing Rays', icon: '⟡', branch: 'winter', maxLevel: 2, cost: grow(90, 2.0), spot: [286, 244], parent: { skill: 'warmth', level: 1 }, chapter: 'earlyWinter',
     desc: 'Light gets past helmets.',
     show: (c) => [['Light through helmets', ['none', 'a third', 'two thirds'][Math.round(c.light.pierce * 3)] ?? 'none']],
     apply: (c, l) => { c.light.pierce = l / 3; },
@@ -165,7 +165,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.light.reveal += 0.8 * l; },
   },
   {
-    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(80, 2.0), spot: [360, 204], parent: { skill: 'warmth', level: 1 },
+    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(80, 2.0), spot: [360, 204], parent: { skill: 'warmth', level: 1 }, chapter: 'earlyWinter',
     desc: 'Thrown axes bounce off the bark.',
     show: (c) => [['Thrown axe damage', n(6 * (1 - c.tree.axeGuard))]],
     apply: (c, l) => { c.tree.axeGuard = 0.25 * l; },
@@ -214,6 +214,12 @@ export const SKILLS: SkillDef[] = [
     desc: 'An iron tap in the trunk. Logs every Round, and her share goes to the camp. It draws on the tree.',
     show: (c) => [['Logs a Round', String(3 * c.tap)], ['Tree health', n(c.tree.maxHp)]],
     apply: (c, l) => { c.tap = l; c.tree.maxHp *= 1 - 0.06 * l; },
+  },
+  {
+    id: 'risenFriends', name: 'The Risen', icon: '☽', branch: 'barrow', maxLevel: 3, currency: 'amber', deal: 'risen', cost: (l) => [0, 0, 3, 4][l], spot: [540, 690],
+    desc: 'The Wakeful\'s gift. Enemies you drive off may rise and fight for the tree a while. The leaves go pale, and Living Wood heals less.',
+    show: (c) => [['Rise to fight for you', `${Math.round(c.friendRise * 100)}%`], ['Living Wood heals', n(c.tree.regen)]],
+    apply: (c, l) => { c.friendRise = 0.08 * l; c.tree.regen *= 1 - 0.25 * l; },
   },
   {
     id: 'spikes', name: 'Iron Spikes', icon: '⚔', branch: 'iron', maxLevel: 3, currency: 'logs', deal: 'spikes', cost: (l) => [0, 0, 20, 35][l], spot: [262, 700],

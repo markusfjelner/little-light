@@ -37,6 +37,11 @@ built or renamed in code.
 | **The Wakeful** | The Barrow Folk's hungry Voice: cling to summer and hunger for Amber. | ghosts, draugr | — |
 | **The Tap** | The Forge-master's iron device on the trunk: Logs every Round, at a cost to the tree. | machine, log generator | — |
 | **Iron Band, Iron Spikes** | Iron the Forge-master puts on the tree: axes do less; Thorns crack armour. | upgrade (as the object) | — |
+| **Barrows** | The Barrow Folk's Home, along the bottom edge of the Grove. They wake further with every piece of Amber that gets home. | graves, crypt, tomb | `BARROWS_POS`, `barrowLevel` |
+| **Barrow-walker** | A Barrow Folk who digs up Amber and carries it home. Does not attack the tree. | draugr, zombie, digger | `walker` |
+| **Barrow light** | A floating light from the barrows: only light hurts it, and it lures Friends away. | wisp (that was the Frostmarsh's), will-o'-wisp | `barrowLight` |
+| **The Risen** | Enemies driven off who rise again. As enemies: driven-off woodcutters. As Friends (the Wakeful's Deal): your own driven-off enemies, fighting for you for a while. | zombies, undead (as a name) | `risen`, unit `risen` |
+| **Lullaby** | The Barrow Queen's song: Friends near her fall asleep; while she sings she stands still. | sleep spell | `'sing'` |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the barrows, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
 | **Standing** | (Built in v8.) Where a Faction stands with you: enemy, neutral, friend, bound. A number per Faction, shown as the word. | reputation, rep, favour, alignment, karma | `standing` |

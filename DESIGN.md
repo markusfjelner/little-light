@@ -188,3 +188,21 @@ The first Faction framework: Standing, Deals on the Tree screen, Marks on the tr
 - **Each skill level does more** (they already cost more): Brighter +33% a level (was 25), Quick Pulse +20% (15), Wider Glow +13% (10), Swift Light +25% (20), Sharp Quills +40% (30), Bigger Swarm stings +20% (15), Deep Roots +45% (35), Keen Eyes +9% (7). Fewer buds bought per Chapter, so more of the tree is left for later Chapters.
 - **No missed Deal:** if you beat the Iron Jarl the first time you meet him and give the camp to the Forge-master, she still comes with the Iron Band (and then the Tap).
 - **Bot balance:** grove median 14 Rounds (12–15).
+
+## v9 — Chapter II: Autumn, the Barrows Wake
+
+The Frostmarsh is retired; Chapter II is Autumn at the same Grove (see docs/STORY.md: one template for every Chapter).
+
+- **The Grove in Autumn:** a gold and rust crown, autumn trees and ground, falling leaves, fog at dusk. The barrows (the Barrow Folk's Home) along the bottom edge, drawn above the fog. Chapters III–V in the Chapters list now follow the new story (Early Winter, Midwinter, Spring; not built).
+- **Enemies** (`walker`, `barrowLight`, `risen`; `AUTUMN` in battle.ts):
+  - *Barrow-walkers* (grave iron: the Light does half): go for the nearest open Dig spot, dig for 3 s, carry the Amber home at 80% speed. Driven off, they drop it; hold the Light (or Mirror Light) over it to put it in a slot (rings if the slots are full). Amber that gets home wakes the barrows: 3 / 8 / 15 pieces → 1 / 3 / all open; each step: +20% Barrow Folk, +10% their health. With no open spot they walk to the tree.
+  - *Barrow lights* (only light hurts them): drift to the nearest Friend and lure it away for 2.5 s. Warm Light (now in Autumn) keeps Friends in your light from being lured or lulled.
+  - *The Risen*: from the barrows, and woodcutters driven off rise again (30% if the Forge-master has the camp, 15% otherwise, 5% with the Jarl spared). Barrow Folk spread along the edge before turning for the tree, like camp woodcutters.
+  - Dig spots turn up more often in Autumn (+15%).
+- **The Barrow Queen** (Boss, 1500 health × Autumn's scale): walks to the tree. Anything driven off within 230 of her rises (Risen only 30% of the time). With every Call she sings a **Lullaby**: Friends within 320 sleep 3 s; while she sings she stands still and takes double damage. No Big moves.
+- **Late Summer's ending decides who comes:** Forge-master: woodcutters and Risen, more rising, her Deals go on. Driven out: a heavy stream of Risen from the barrows, more walkers and lights; no camp, no Logs cut, no more iron (Iron buds stay as they are; the Tap stops). Jarl spared: woodcutters, foremen, hounds and the dead together.
+- **The Wakeful's Deal** (◆2 from the Amber store), once the first Autumn task is done: the Risen bud (Barrow branch, beside the roots on the right): 8% a level that an enemy you drive off rises and fights for the tree for 8 s. Mark: pale leaves; Living Wood heals 25% less a level. More levels ◆3, ◆4.
+- **The end of Autumn:** the Queen and a Wakeful speak. *Show her the turning Year*: Barrow Standing +1, the barrows close (Amber got home resets). *Give her to the Wakeful*: Standing +2, a free level of the Risen. *Let Winter keep her*: Winter Court +1, blue Amber and ◆2.
+- **Tasks:** Grave robbers (make walkers drop 5 Amber), Not that way (20 Barrow lights), Into the dusk (70 s), The Barrow Queen (meet her), The Queen's rest (beat her). **Uggla's Book:** walkers, Barrow lights, the Risen, with pages. Rows show once you have met that enemy.
+- **Also:** fire passes on once per Burning enemy (big crowds no longer burn end to end). Fox Den opens at 10 Barrow-walkers; foxes hunt walkers carrying Amber first. Old Frostmarsh saves move to Autumn.
+- **Bot balance** (Autumn scale 2.8 health, 2.2 damage, 1.7 rings): Autumn median 11 Rounds with the Forge-master (6–23), 12 with the Jarl spared (8–13), 4 with the camp driven out (1–9: too easy, to revisit). Late Summer still 14. Browser check: `node tools/v9.mjs`.

@@ -8,10 +8,10 @@ import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
-import { GROVE_ENDING, dealById } from './data/deals';
+import { AUTUMN_ENDING, GROVE_ENDING, dealById, type AutumnEnding, type GroveEnding } from './data/deals';
 import { activeSlot, autostartNext, setActiveSlot, snapshots, takeAutostart, takeSnapshot, writeSlot } from './meta/slots';
 import {
-  answerDeal, applyRound, chooseGroveEnding, dueDeal, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
+  answerDeal, applyRound, barrowLevel, chooseAutumnEnding, chooseGroveEnding, dueDeal, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
   type Profile,
 } from './meta/profile';
 
@@ -30,7 +30,10 @@ const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(pro
 /** The Grove as your choices have left it: the camp, and iron on the tree. */
 function showMarks() {
   scene.setCamp(campLevel(profile.logsAway), profile.campGone);
-  scene.setMarks({ band: level(profile, 'ironBand'), tap: level(profile, 'tap'), spikes: level(profile, 'spikes') });
+  scene.setMarks({
+    band: level(profile, 'ironBand'), tap: level(profile, 'tap'), spikes: level(profile, 'spikes'),
+    pale: level(profile, 'risenFriends') > 0, barrows: profile.endings.autumn === 'turn' ? 0 : barrowLevel(profile.amberAway),
+  });
 }
 
 /** On the Tree screen: if a Faction's Voice has a Deal for you, it comes now. */
@@ -141,15 +144,16 @@ scene.onEnd = (b) => {
   takeSnapshot({ slot: activeSlot(), round: profile.rounds, chapter: profile.chapter, time: Math.round(b.stats.time), won: sum.won, data: JSON.stringify(profile) });
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
-  // Chapter I ends on a choice the first time the Iron Jarl is beaten; Uggla's win lines follow it.
+  // A Chapter ends on a choice the first time its Boss is beaten; Uggla's win lines follow it.
   // (Also on a save from before v8 that had already won Chapter I: the choice comes the next time the Jarl falls.)
-  const ending = sum.won && profile.chapter === 'grove' && !profile.endings.grove;
+  const ending = sum.won && (profile.chapter === 'grove' || profile.chapter === 'autumn') && !profile.endings[profile.chapter];
   if (sum.chapterWon && !ending) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
   // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
   for (const k of sum.newAmber) if (k !== 'gold') important.push(STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber[^:]*: /, '')));
   for (const l of sum.logs) if (l.page) important.push(l.page);
+  if (sum.barrowsWoke) important.push(STORY.barrowsWoke[barrowLevel(profile.amberAway)] ?? '');
   if (sum.campGrew) important.push(STORY.campGrew[campLevel(profile.logsAway)] ?? '');
   if (sum.banked && !seen(profile, 'banked')) {
     markSeen(profile, 'banked');
@@ -163,13 +167,18 @@ scene.onEnd = (b) => {
     scene.showGrove(groveLook(), false); // the stump stays while Uggla talks
     ui.grove();
     if (ending) {
-      ui.owl(GROVE_ENDING.intro, () => ui.groveEnding((e) => {
-        chooseGroveEnding(profile, e);
-        saveProfile(profile);
-        showMarks();
-        const lines = [GROVE_ENDING.after[e], ...(STORY.win.grove ?? []).slice(1), ...important];
-        ui.owl(lines, () => { scene.regrowTree(); ui.grove(); offerDeal(); });
-      }));
+      const done = (lines: string[]) => { saveProfile(profile); showMarks(); ui.owl([...lines, ...important], () => { scene.regrowTree(); ui.grove(); offerDeal(); }); };
+      if (profile.chapter === 'grove') {
+        ui.owl(GROVE_ENDING.intro, () => ui.chapterEnding({
+          kicker: 'The end of Late Summer', title: 'What becomes of the camp?', options: GROVE_ENDING.options,
+          voices: [{ art: 'ironJarl0', scale: 0.9, line: GROVE_ENDING.jarl }, { art: 'forgemaster', scale: 1.6, line: GROVE_ENDING.forge }],
+        }, (id) => { chooseGroveEnding(profile, id as GroveEnding); done([GROVE_ENDING.after[id as GroveEnding], ...(STORY.win.grove ?? []).slice(1)]); }));
+      } else {
+        ui.owl(AUTUMN_ENDING.intro, () => ui.chapterEnding({
+          kicker: 'The end of Autumn', title: 'What becomes of the Queen?', options: AUTUMN_ENDING.options,
+          voices: [{ art: 'barrowQueen0', scale: 0.9, line: AUTUMN_ENDING.queen }, { art: 'wakeful', scale: 1.6, line: AUTUMN_ENDING.wakeful }],
+        }, (id) => { chooseAutumnEnding(profile, id as AutumnEnding); done([AUTUMN_ENDING.after[id as AutumnEnding], ...AUTUMN_ENDING.next]); }));
+      }
       return;
     }
     ui.owl(talk, () => { scene.regrowTree(); ui.grove(); offerDeal(); });

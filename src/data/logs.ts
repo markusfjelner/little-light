@@ -21,6 +21,21 @@ export const LOGS: LogDef[] = [
     { count: 25, page: 'Their armour is forged at the camp, from what our wood buys. The more the camp grows, the more iron they wear. Remember that.' },
     { count: 60, amber: 1 },
   ] },
+  { enemy: 'walker', name: 'Barrow-walkers', milestones: [
+    { count: 10, rings: 25 },
+    { count: 50, page: 'Under the grave iron they are farmers, mostly. They dig for amber the way they once dug for turnips: slowly, and without stopping.' },
+    { count: 140, amber: 1 },
+  ] },
+  { enemy: 'barrowLight', name: 'Barrow lights', milestones: [
+    { count: 20, rings: 25 },
+    { count: 90, page: 'A barrow light is a summer evening that would not end. Pretty, and it never lets you go home.' },
+    { count: 220, amber: 1 },
+  ] },
+  { enemy: 'risen', name: 'The Risen', milestones: [
+    { count: 40, rings: 20 },
+    { count: 160, page: 'I know some of these faces. Woodcutters from last summer. Whoever digs in the barrows wakes more than amber.' },
+    { count: 400, amber: 1 },
+  ] },
   { enemy: 'thrower', name: 'Axe-throwers', milestones: [
     { count: 10, rings: 20 },
     { count: 60, page: 'They learned to throw because they are afraid to come close. Fear makes clever enemies.' },

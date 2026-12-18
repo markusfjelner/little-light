@@ -61,13 +61,18 @@ so they envy everyone, and above all the Guardian Tree that has every Season. Th
 (old summers): it keeps their endless summer going, and they use it for dark magic. Their good
 ending is not to be beaten but to be allowed to rest, in winter. They hate the Forge-master, who
 digs up their grave goods for iron.
-- **The Barrow Queen** (Winter's Voice): old and tired. The Winter King promised her eternal rest,
-  so she tolerates the Iron Jarl and her dead leave his men alone. She can be turned: rest every
-  winter is better than one rest and then nothing. *(Whether she is the reworked Rime Hag: open.)*
+- **The Barrow Queen** (Winter's Voice, Boss of Autumn): old and tired. The Winter King promised her
+  eternal rest, so she tolerates the Iron Jarl and her dead leave his men alone. In battle she
+  raises the dead from anything driven off near her, and sings a lullaby that puts Friends to sleep;
+  while she sings she stands still. She can be turned: rest every winter is better than one rest
+  and then nothing.
 - **The Wakeful** (the hungry Voice): cling to summer, hunger for Amber, and hate the Jarl and
   Winter alike. They haunt the camp, race you to Dig spots, and raise driven-off enemies as undead.
+- **Their people:** Barrow-walkers (slow, in grave iron, dig up Amber and carry it home), Barrow
+  lights (only light hurts them; they lure Friends away), and the Risen (driven-off woodcutters,
+  risen again).
 - **What they offer in Deals:** undead magic, paid in Amber: enemies you drive off rise and fight
-  for you for a while. *(Details open.)*
+  for you for a while. The Mark: pale leaves, weaker Living Wood.
 
 ## The Sun Wardens (open)
 A summer cult that hates winter and wants to burn it away for good. They arrive in Early Winter as

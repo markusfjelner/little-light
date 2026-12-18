@@ -444,6 +444,91 @@ function camp(level: number): Art {
   `);
 }
 
+// ── Autumn: the Barrow Folk ──
+/** A Barrow-walker: a pale old farmer in rusty grave iron, with a spade. */
+function walker(f: number): Art {
+  const a = f ? 2.5 : -2.5;
+  return art(`walker${f}`, 56, 72, `
+    <path d="M22 52 L${20 + a} 68 M34 52 L${36 - a} 68" stroke="#4a4a42" stroke-width="6" stroke-linecap="round"/>
+    <path d="M14 30 Q12 50 16 56 L40 56 Q44 50 42 30 Q36 24 28 24 Q20 24 14 30 Z" fill="#8a6a4a" ${sw}/>
+    <path d="M16 34 h24 M15 42 h26 M16 50 h24" stroke="#a5582e" stroke-width="1.6" opacity="0.8"/>
+    <circle cx="19" cy="37" r="1.3" fill="#c9764a"/><circle cx="37" cy="45" r="1.3" fill="#c9764a"/>
+    <path d="M42 36 L52 10" stroke="#6e5a40" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 6 Q56 4 55 12 L51 15 Q46 12 48 6 Z" fill="#8c8478" ${sw}/>
+    <circle cx="42" cy="37" r="3.4" fill="#c9d6c4" ${sw}/>
+    <circle cx="28" cy="16" r="9.5" fill="#c9d6c4" ${sw}/>
+    <path d="M18 14 Q18 4 28 4 Q38 4 38 14 L38 16 L18 16 Z" fill="#7a5a3a" ${sw}/>
+    <path d="M18 15 h20" stroke="#a5582e" stroke-width="2"/>
+    <circle cx="24.5" cy="19" r="1.6" fill="#e8f080"/><circle cx="31.5" cy="19" r="1.6" fill="#e8f080"/>
+    <path d="M24 24 Q28 22 32 24" stroke="${O}" stroke-width="1.2" fill="none"/>
+  `);
+}
+/** A Barrow light: a warm, sickly glow on a little tail, smiling too much. */
+function barrowLight(f: number): Art {
+  const w = f ? 'M12 30 Q8 40 14 46 Q16 38 20 44 Q22 36 26 44 Q30 38 32 46 Q38 40 34 30' : 'M12 30 Q6 38 12 46 Q16 40 20 46 Q24 38 26 46 Q30 40 34 46 Q40 38 34 30';
+  return art(`barrowLight${f}`, 46, 50, `
+    <path d="${w} Z" fill="#e6f0a0" stroke="#8a9a3a" stroke-width="1.4" stroke-linejoin="round" opacity="0.85"/>
+    <circle cx="23" cy="22" r="13" fill="#f4f8c0" stroke="#8a9a3a" stroke-width="1.6" opacity="0.95"/>
+    <circle cx="23" cy="22" r="7" fill="#fffbe0"/>
+    <ellipse cx="19" cy="20" rx="1.8" ry="2.6" fill="#4a5a1a"/><ellipse cx="27.5" cy="20" rx="1.8" ry="2.6" fill="#4a5a1a"/>
+    <path d="M17 26 Q23 31 29 26" stroke="#4a5a1a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  `);
+}
+/** The Risen: a woodcutter from last summer, pale and mossy. */
+function risen(f: number): Art {
+  const w = woodcutter(f);
+  const svg = w.svg.replace(/#c0392b/g, '#6f7f5a').replace(/#8e2418/g, '#56664a').replace(/#f0c9a0/g, '#c4d4b8').replace(/#2f6e8e/g, '#4a5a44').replace(/#8a5a30/g, '#7d8a72');
+  return art(`risen${f}`, w.w, w.h, svg + '<circle cx="27.5" cy="16.5" r="1.6" fill="#e8f080"/>');
+}
+/** The Barrow Queen: tall, grey-green, a crown of dry leaves, a lantern of cold light. */
+function barrowQueen(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`barrowQueen${f}`, 96, 128, `
+    <path d="M30 44 Q16 84 ${22 + a} 124 L74 124 Q${80 - a} 84 66 44 Z" fill="#5e6a52" ${sw}/>
+    <path d="M32 48 Q24 86 28 122 M64 48 Q72 86 68 122 M48 50 V122" stroke="#46503e" stroke-width="2" fill="none"/>
+    <path d="M${24 + a} 124 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8" stroke="${O}" stroke-width="1.6" fill="#5e6a52"/>
+    <path d="M66 58 L84 40" stroke="#4a3a2c" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M80 40 h12 v16 h-12 z" fill="#e8f4ff" ${sw}/><circle cx="86" cy="48" r="4" fill="#bfe8ff"/>
+    <circle cx="48" cy="32" r="15" fill="#c4d0bc" ${sw}/>
+    <path d="M33 30 Q30 54 40 62 Q48 50 56 62 Q66 54 63 30" fill="#8a9a80" ${sw}/>
+    <path d="M32 20 l4 -12 l4 10 l4 -14 l4 14 l4 -10 l4 12 Z" fill="#c9883a" ${sw}/>
+    <path d="M38 12 l-3 -5 M58 12 l3 -5" stroke="#a5582e" stroke-width="2" stroke-linecap="round"/>
+    <path d="M41 32 q2.5 -2 5 0 M51 32 q2.5 -2 5 0" stroke="${O}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M44 40 Q48 42 52 40" stroke="${O}" stroke-width="1.4" fill="none"/>
+  `);
+}
+/** A Risen friend: one of your own driven-off enemies, risen for the tree: pale, with a golden glow. */
+function risenFriend(f: number): Art {
+  const r = risen(f);
+  return art(`risenf${f}`, r.w, r.h, `<ellipse cx="24" cy="36" rx="20" ry="28" fill="#fff0a0" opacity="0.35"/>` + r.svg);
+}
+/** Amber, dropped or carried. */
+function amberItem(): Art {
+  return art('amberitem', 30, 26, `<path d="M15 2 L27 10 L22 24 L8 24 L3 10 Z" fill="#f2b632" ${sw}/><path d="M15 2 L15 24 M3 10 L27 10" stroke="#c98a1a" stroke-width="1.2"/><circle cx="11" cy="9" r="2.4" fill="#fff4c0"/>`);
+}
+/** The barrows: grassy mounds with a stone door, waking with every piece of Amber that gets home. */
+function barrows(level: number): Art {
+  const mound = (x: number, w: number, h: number, open: boolean) => `
+    <path d="M${x - w} 100 Q${x - w * 0.6} ${100 - h} ${x} ${100 - h} Q${x + w * 0.6} ${100 - h} ${x + w} 100 Z" fill="#7a8a52" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M${x - w * 0.6} ${100 - h * 0.6} q4 -6 8 0 M${x + w * 0.3} ${100 - h * 0.8} q4 -6 8 0" stroke="#5e6e3e" stroke-width="2" fill="none"/>
+    <path d="M${x - 12} 100 L${x - 12} 80 Q${x} 70 ${x + 12} 80 L${x + 12} 100 Z" fill="${open ? '#2a2a1e' : '#9a9486'}" stroke="${O}" stroke-width="2"/>
+    ${open ? `<path d="M${x - 8} 99 L${x - 8} 84 Q${x} 77 ${x + 8} 84 L${x + 8} 99 Z" fill="#e6f0a0" opacity="${0.35 + level * 0.15}"/>` : `<path d="M${x - 10} 88 h20" stroke="#7a7466" stroke-width="1.6"/>`}`;
+  return art(`barrows${level}`, 320, 110, `${mound(70, 60, 50, level >= 2)}${mound(160, 80, 70, level >= 1)}${mound(255, 56, 44, level >= 3)}`);
+}
+/** A Wakeful, for the Deal card: a pale girl in a summer dress, with a wreath of wilted flowers. */
+function wakeful(): Art {
+  return art('wakeful', 60, 76, `
+    <path d="M24 60 L23 72 M36 60 L37 72" stroke="#8a9a80" stroke-width="5" stroke-linecap="round"/>
+    <path d="M18 34 Q12 58 16 62 L44 62 Q48 58 42 34 Q36 28 30 28 Q24 28 18 34 Z" fill="#e8e0b0" ${sw}/>
+    <path d="M20 46 Q30 50 40 46" stroke="#c9b870" stroke-width="1.4" fill="none"/>
+    <circle cx="30" cy="20" r="10" fill="#d4dcc8" ${sw}/>
+    <path d="M20 16 Q22 6 30 6 Q38 6 40 16 Q40 26 42 32 Q36 26 36 18 Q30 14 24 18 Q24 26 18 32 Q20 26 20 16 Z" fill="#c9a860" ${sw}/>
+    ${[22, 27, 33, 38].map((x, i) => `<circle cx="${x}" cy="${9 + (i % 2) * 2}" r="2.6" fill="${['#d8a0b0', '#e8d080', '#b0a0c8', '#d8a0b0'][i]}" stroke="${O}" stroke-width="0.8" opacity="0.8"/>`).join('')}
+    <circle cx="26" cy="21" r="1.4" fill="#e8f080"/><circle cx="34" cy="21" r="1.4" fill="#e8f080"/>
+    <path d="M26 26 Q30 28 34 26" stroke="${O}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  `);
+}
+
 /** The Forge-master: the Ironworks' hungry Voice. Leather apron, sooty cheeks, a red scarf, a hammer. */
 function forgeMaster(): Art {
   return art('forgemaster', 60, 76, `
@@ -481,13 +566,24 @@ function ironSpikes(): Art {
   return art('ironspikes', 130, 60, `${spike(26, 12, -1)}${spike(22, 34, -1)}${spike(28, 52, -1)}${spike(104, 14, 1)}${spike(108, 34, 1)}${spike(102, 52, 1)}`);
 }
 
+/** The crown in Autumn: the same tree, gone gold and rust. */
+function treeCrownAutumn(): Art {
+  const map: Record<string, string> = {
+    '#3b7650': '#a8542a', '#3f7f55': '#b0602e', '#4a8c60': '#c27434', '#4a9160': '#c97a36', '#4f9466': '#d0843a',
+    '#4f9a66': '#d68c3e', '#58a46c': '#de9a46', '#5ea873': '#e4a64e', '#66b07a': '#eab45a', '#72bd84': '#f2c46a',
+  };
+  const c = treeCrown();
+  return art('crown_autumn', c.w, c.h, c.svg.replace(/#[0-9a-fA-F]{6}/g, (h) => map[h.toLowerCase()] ?? h));
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
-    hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
+    hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), treeCrownAutumn(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
     thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
     pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(), ironTap(), ironSpikes(),
+    walker(0), walker(1), barrowLight(0), barrowLight(1), risen(0), risen(1), barrowQueen(0), barrowQueen(1), risenFriend(0), risenFriend(1), amberItem(), barrows(0), barrows(1), barrows(2), barrows(3), wakeful(),
     { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
   ];
 }

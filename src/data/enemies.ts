@@ -19,7 +19,25 @@ export const ENEMIES: Record<string, EnemyDef> = {
     hp: 2100, speed: 34, radius: 34, damage: 25, attackInterval: 1.0, rings: 0, vsHedgehog: 2,
   },
 
-  // ── Chapter II: the Frostmarsh ──
+  // ── Chapter II: Autumn, the Barrow Folk ──
+  walker: {
+    id: 'walker', name: 'Barrow-walker', cls: 'armored', barrows: true, digger: true,
+    hp: 70, speed: 38, radius: 16, damage: 3, attackInterval: 1.2, rings: 1.5, vsHedgehog: 1,
+  },
+  barrowLight: {
+    id: 'barrowLight', name: 'Barrow light', cls: 'spirit', barrows: true, lures: true, floats: true,
+    hp: 16, speed: 80, radius: 12, damage: 2, attackInterval: 1.0, rings: 0.8, vsHedgehog: 0.5,
+  },
+  risen: {
+    id: 'risen', name: 'Risen', cls: 'common', barrows: true,
+    hp: 22, speed: 58, radius: 14, damage: 4, attackInterval: 1.0, rings: 0.4, vsHedgehog: 1.4,
+  },
+  barrowQueen: {
+    id: 'barrowQueen', name: 'The Barrow Queen', cls: 'common', boss: true,
+    hp: 1500, speed: 30, radius: 30, damage: 12, attackInterval: 2.0, rings: 0, vsHedgehog: 1.5,
+  },
+
+  // ── Retired: the Frostmarsh (may return with the Winter Court) ──
   thrower: {
     id: 'thrower', name: 'Axe-thrower', cls: 'common', thrower: 250,
     hp: 22, speed: 62, radius: 14, damage: 6, attackInterval: 2.4, rings: 1, vsHedgehog: 1.4,

@@ -1,6 +1,6 @@
 export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
 export type EnemyClass = 'common' | 'swarm' | 'armored' | 'helmet' | 'spirit';
-export type UnitKind = 'hedgehog' | 'bee' | 'fox';
+export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'risen';
 export type AmberKind = 'gold' | 'green' | 'white' | 'blue';
 
 /** How much each kind of damage hurts each kind of enemy. */
@@ -27,6 +27,9 @@ export interface EnemyDef {
   freezes?: boolean; // touching an ally freezes it
   floats?: boolean; // drawn above the ground
   boss?: boolean;
+  barrows?: boolean; // comes out of the barrows (the Barrow Folk's Home)
+  digger?: boolean; // a Barrow-walker: goes for Dig spots, carries the Amber home
+  lures?: boolean; // a Barrow light: lures Friends away
 }
 
 /** A stream of enemies from `from` seconds, `perSecond` growing by `growth` each second. */
@@ -37,6 +40,7 @@ export interface SpawnStream {
   growth: number;
   max: number;
   pack?: number; // arrive in loose groups of this size, split over two directions
+  when?: string[]; // only if Late Summer ended one of these ways ('none': not chosen yet)
 }
 
 export interface BossPlan {
@@ -61,6 +65,8 @@ export interface ChapterDef {
   /** Frozen channels: enemies on them slide in much faster. Polylines on the ground plane. */
   channels?: [number, number][][];
   fog?: boolean; // enemies far from the tree are hidden unless the light is near
+  home?: 'barrows'; // a Faction Home drawn on this Chapter's Grove
+  autumn?: boolean; // autumn colours: orange crown, falling leaves
   /** Later chapters make everything tougher, since the skill tree carries over. */
   scale?: { hp: number; damage: number; rings: number };
 }
@@ -88,7 +94,11 @@ export interface RunConfig {
   digTime: number;
   camp: number; // how big the Ironworks camp is: 0 tents, 1 log yard, 2 sawmill, 3 works
   campGone: boolean;
-  tap: number; // the Tap's level: 3 Logs a Round each // driven out at the end of Chapter I: no woodcutters from the camp
+  tap: number; // the Tap's level: 3 Logs a Round each
+  groveEnding: string; // how Late Summer ended: drive | forge | jarl | none
+  riseChance: number; // chance a driven-off woodcutter rises again (Autumn)
+  friendRise: number; // the Wakeful's Deal: chance a driven-off enemy rises to fight for you
+  barrows: number; // how far the barrows have woken: 0..3 // driven out at the end of Chapter I: no woodcutters from the camp
   digChance: number; // chance that a glowing spot appears, rolled every DIG_EVERY seconds (0 = digging not found yet)
   amber: AmberKind[];
 }

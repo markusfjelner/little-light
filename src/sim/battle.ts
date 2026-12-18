@@ -37,6 +37,10 @@ export const MOVES = {
 } as const;
 export type BossMove = keyof typeof MOVES;
 export const DIG = { first: 6, every: 15, lasts: 25, maxOpen: 2 };
+/** The barrows: the Barrow Folk's Home, along the bottom edge of the Grove. */
+export const BARROWS_POS = { x: WORLD.cx, y: WORLD.h - 150 };
+/** Autumn: Barrow-walkers dig (seconds), carry Amber home; the Risen; the Barrow Queen's lullaby; lured Friends. */
+export const AUTUMN = { walkerDig: 3, carrySpeed: 0.8, riseDelay: 1.4, queenRaise: 230, sleep: 3, lullabyReach: 320, lure: 2.5, lureReach: 46, friendLife: 8, digBonus: 0.15 };
 export const FOX_DEN = { x: WORLD.cx + 40, y: WORLD.cy + 130 };
 /** The Jarl catches his breath while he blows his horn: health back, but never past the top of his Phase. */
 export const BREATH = { perSecond: 0.03 };
@@ -52,7 +56,7 @@ export function rng(seed: number) {
   };
 }
 
-export type BossState = 'walk' | 'guard' | 'dash' | 'swing' | 'stuck' | 'pull' | 'stagger' | 'cast' | 'crows' | 'windup';
+export type BossState = 'walk' | 'guard' | 'dash' | 'swing' | 'stuck' | 'pull' | 'stagger' | 'cast' | 'crows' | 'windup' | 'sing';
 
 export interface Enemy {
   id: number; def: EnemyDef; x: number; y: number; hp: number; maxHp: number;
@@ -64,6 +68,7 @@ export interface Enemy {
   rootHp: number; rootT: number; // trapped by green amber until the roots are chopped or wither
   inTrail: boolean; trailCd: number; spreadT: number;
   wpX: number; wpY: number; // a camp woodcutter walks here first (wpX < 0: straight for the tree)
+  amber: AmberKind | null; digT: number; // a Barrow-walker carrying Amber home, and how long he has dug
   // bosses
   state: BossState; stateT: number; callT: number; calling: number; calls: number; phase: number; splitCd: number;
   move: BossMove | null; moveCd: number;
@@ -75,8 +80,10 @@ export interface Unit {
   stunT: number; kx: number; ky: number; kT: number; queen: boolean;
   stings: number; restT: number; // bees: stings since the last rest, and how long they rest
   healing: boolean; // a fox back at its Den
+  lureT: number; lureBy: number; // lured away by a Barrow light
+  lifeT: number; // a Risen friend: how long it stays (0: for good)
 }
-export interface DroppedLog { id: number; x: number; y: number; progress: number; t: number }
+export interface DroppedLog { id: number; x: number; y: number; progress: number; t: number; amber?: AmberKind } // a Log, or Amber a Barrow-walker dropped
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone' }
 export interface TrailPatch { x: number; y: number; t: number }
 export interface Beam { x: number; y: number; t: number; tickT: number; land: number }
@@ -96,6 +103,8 @@ export type BattleEvent =
   | { t: 'logDrop'; x: number; y: number }
   | { t: 'logPick'; x: number; y: number }
   | { t: 'logAway'; x: number; y: number }
+  | { t: 'amberDrop'; x: number; y: number } | { t: 'amberPick'; x: number; y: number; kind: AmberKind | null } | { t: 'amberAway'; x: number; y: number }
+  | { t: 'rise'; x: number; y: number; friend: boolean } | { t: 'lullaby'; x: number; y: number } | { t: 'lure'; x: number; y: number }
   | { t: 'unitSpawn'; x: number; y: number; kind: UnitKind }
   | { t: 'unitDie'; x: number; y: number }
   | { t: 'treeHit'; boss: boolean }
@@ -139,7 +148,7 @@ export class Battle {
   outcome: null | 'win' | 'loss' = null;
   boss: Enemy | null = null;
   stats: RoundStats = {
-    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, amberUsed: 0, amberFound: [],
+    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, amberDropped: 0, amberAway: 0, risenUp: 0, amberUsed: 0, amberFound: [],
     amberCast: {}, amberHit: {}, digsSeen: 0, lightNearTree: 0,
     rings: 0, reachedBoss: false, bossKilled: false,
   };
@@ -230,23 +239,26 @@ export class Battle {
   spawnEnemy(id: string, x?: number, y?: number) {
     const base = ENEMIES[id], sc = this.chapter.scale;
     let def = sc ? { ...base, hp: base.hp * sc.hp, damage: base.damage * sc.damage, rings: base.rings * sc.rings } : base;
+    if (base.barrows && this.cfg.barrows > 0) def = { ...def, hp: def.hp * (1 + 0.1 * this.cfg.barrows) };
     if (id === 'woodcutter' && this.cfg.camp > 0) def = { ...def, hp: def.hp * (1 + CAMP.tougher * this.cfg.camp) };
     // Woodcutters come from their Home: half of them out of the Ironworks camp.
     const fromCamp = x === undefined && id === 'woodcutter' && !this.cfg.campGone && this.rand() < LOG.fromCamp;
     const p = x !== undefined ? { x, y: y! }
       : fromCamp ? { x: CAMP_POS.x + (this.rand() - 0.5) * 60, y: CAMP_POS.y + (this.rand() - 0.5) * 40 }
+      : base.barrows ? this.barrowPoint()
       : this.edgePoint();
     let wpX = -1, wpY = -1;
-    if (fromCamp) {
-      // Out of the camp, along the edge of the Grove, then for the tree: they come from every side.
-      const home = Math.atan2(CAMP_POS.y - WORLD.cy, CAMP_POS.x - WORLD.cx), a = home + (this.rand() - 0.5) * 2 * SPREAD.arc;
+    if (fromCamp || (x === undefined && base.barrows && !base.digger)) {
+      // Out of their Home, along the edge of the Grove, then for the tree: they come from every side.
+      const from = fromCamp ? CAMP_POS : BARROWS_POS;
+      const home = Math.atan2(from.y - WORLD.cy, from.x - WORLD.cx), a = home + (this.rand() - 0.5) * 2 * SPREAD.arc;
       wpX = clamp(WORLD.cx + Math.cos(a) * SPREAD.reach, 40, WORLD.w - 40); wpY = clamp(WORLD.cy + Math.sin(a) * SPREAD.reach, 300, WORLD.h - 80);
     }
     const e: Enemy = {
       id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
-      chops: 0, carrying: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6, wpX, wpY,
+      chops: 0, carrying: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6, wpX, wpY, amber: null, digT: 0,
       state: 'walk', stateT: 0, callT: 8, calling: 0, calls: 0, phase: 0, splitCd: 2, move: null, moveCd: 3, homeX: 0, homeY: 0,
     };
     this.enemies.push(e);
@@ -254,11 +266,14 @@ export class Battle {
     return e;
   }
 
+  /** Somewhere along the barrows at the bottom of the Grove. */
+  private barrowPoint() { return { x: 140 + this.rand() * 440, y: BARROWS_POS.y + (this.rand() - 0.5) * 50 }; }
+
   private queueGroup(enemy: string[] | string, count: number, split: boolean) {
     const a = this.edgePoint(), b = split ? this.edgePoint() : a;
     for (let k = 0; k < count; k++) {
-      const p = k % 2 ? b : a;
       const id = Array.isArray(enemy) ? enemy[k % enemy.length] : enemy;
+      const p = ENEMIES[id]?.barrows ? this.barrowPoint() : k % 2 ? b : a;
       this.pending.push({ at: this.time + this.rand() * 2, enemy: id, x: p.x + (this.rand() - 0.5) * 140, y: p.y + (this.rand() - 0.5) * 140 });
     }
   }
@@ -269,7 +284,8 @@ export class Battle {
     if (!this.boss) {
       ch.streams.forEach((s, i) => {
         if (this.time < s.from) return;
-        const more = s.enemy === 'woodcutter' ? 1 + CAMP.more * this.cfg.camp : 1;
+        if (s.when && !s.when.includes(this.cfg.groveEnding)) return;
+        const more = s.enemy === 'woodcutter' ? 1 + CAMP.more * this.cfg.camp : ENEMIES[s.enemy]?.barrows ? 1 + 0.2 * this.cfg.barrows : 1;
         this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * more * dt;
         const pack = s.pack ?? 1;
         while (this.streamAcc[i] >= pack) {
@@ -297,11 +313,11 @@ export class Battle {
   }
 
   private spawnUnit(kind: UnitKind, x: number, y: number, fromBurrow: boolean, queen = false) {
-    const hp = kind === 'bee' ? 1 : kind === 'fox' ? FOX.hp : this.cfg.hedgehog.hp;
+    const hp = kind === 'bee' ? 1 : kind === 'fox' ? FOX.hp : kind === 'risen' ? 30 : this.cfg.hedgehog.hp;
     this.units.push({
       id: this.nextId++, kind, x: x + (this.rand() - 0.5) * 20, y: y + (this.rand() - 0.5) * 20, hp, maxHp: hp, target: null, attackT: 0,
       dir: 1, flash: 0, dead: false, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
-      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false,
+      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false, lureT: 0, lureBy: 0, lifeT: kind === 'risen' ? AUTUMN.friendLife : 0,
     });
     this.events.push({ t: 'unitSpawn', x, y, kind });
   }
@@ -448,6 +464,7 @@ export class Battle {
   bossTakes(e: Enemy) {
     if (e.state === 'stagger') return 0;
     if (e.def.id === 'ironJarl') return e.state === 'stuck' ? BOSS.stuckMul : e.state === 'guard' ? 0.2 : 1;
+    if (e.def.id === 'barrowQueen') return e.state === 'sing' ? 2 : 1;
     return e.state === 'crows' ? 1.5 : 1;
   }
 
@@ -492,6 +509,14 @@ export class Battle {
       this.drops.push({ id: this.nextId++, x: e.x, y: e.y, progress: 0, t: LOG.lasts });
       this.events.push({ t: 'logDrop', x: e.x, y: e.y });
     }
+    if (e.amber) {
+      // A Barrow-walker drops the Amber he dug up. The Light can pick it up.
+      this.drops.push({ id: this.nextId++, x: e.x, y: e.y, progress: 0, t: LOG.lasts, amber: e.amber });
+      this.stats.amberDropped++;
+      this.events.push({ t: 'amberDrop', x: e.x, y: e.y });
+      this.note('amberDrop');
+    }
+    if (!e.def.boss) this.rise(e);
     const s = this.stats;
     s.kills[e.def.id] = (s.kills[e.def.id] ?? 0) + 1;
     s.killsBy[source] = (s.killsBy[source] ?? 0) + 1;
@@ -503,6 +528,23 @@ export class Battle {
       this.events.push({ t: 'bossBeaten' });
       this.pending = [];
       for (const o of this.enemies) if (!o.dead) { o.fleeing = true; o.sunT = 0; }
+    }
+  }
+
+  /** The dead rise: near the Barrow Queen everything does; in Autumn some woodcutters do; with the Wakeful's Deal, some rise for you. */
+  private rise(e: Enemy) {
+    const q = this.boss && !this.boss.dead && this.boss.def.id === 'barrowQueen' ? this.boss : null;
+    const nearQueen = q && dist(e.x, e.y, q.x, q.y) < AUTUMN.queenRaise && (e.def.id !== 'risen' || this.rand() < 0.3);
+    const woke = this.chapter.home === 'barrows' && e.def.id === 'woodcutter' && this.rand() < this.cfg.riseChance;
+    if (nearQueen || woke) {
+      this.pending.push({ at: this.time + AUTUMN.riseDelay, enemy: 'risen', x: e.x, y: e.y });
+      this.stats.risenUp++;
+      this.events.push({ t: 'rise', x: e.x, y: e.y, friend: false });
+      return;
+    }
+    if (this.cfg.friendRise > 0 && this.rand() < this.cfg.friendRise) {
+      this.spawnUnit('risen', e.x, e.y, false);
+      this.events.push({ t: 'rise', x: e.x, y: e.y, friend: true });
     }
   }
 
@@ -520,7 +562,15 @@ export class Battle {
       }
       if (u.stunT > 0) { u.stunT -= dt; continue; }
       if (u.freezeT > 0) { u.freezeT -= dt; continue; }
-      if (u.kind === 'bee') this.bee(u, dt); else if (u.kind === 'fox') this.fox(u, dt); else this.hedgehog(u, dt);
+      if (u.lifeT > 0 && (u.lifeT -= dt) <= 0) { u.dead = true; this.events.push({ t: 'unitDie', x: u.x, y: u.y }); continue; }
+      if (u.lureT > 0) {
+        // Lured by a Barrow light: follows it, and forgets the tree.
+        u.lureT -= dt;
+        const by = this.enemies.find((e) => e.id === u.lureBy && !e.dead && !e.fleeing);
+        if (by) { this.step(u, by.x + Math.cos(u.spot) * 30, by.y + Math.sin(u.spot) * 30, 70, dt); continue; }
+        u.lureT = 0;
+      }
+      if (u.kind === 'bee') this.bee(u, dt); else if (u.kind === 'fox') this.fox(u, dt); else if (u.kind === 'risen') this.risenFriend(u, dt); else this.hedgehog(u, dt);
     }
     // Keep friends apart, so you can see how many there are.
     const us = this.units;
@@ -578,13 +628,28 @@ export class Battle {
       let best = Infinity;
       for (const e of this.enemies) {
         if (e.dead || e.fleeing || e.def.floats || e.def.boss) continue;
-        const score = dist(e.x, e.y, u.x, u.y) - (e.def.thrower ? 600 : 0) - (e.def.cls === 'helmet' ? 150 : 0);
+        const score = dist(e.x, e.y, u.x, u.y) - (e.def.thrower ? 600 : 0) - (e.def.digger ? (e.amber ? 900 : 500) : 0) - (e.def.cls === 'helmet' ? 150 : 0);
         if (score < best) { best = score; tgt = e; }
       }
       u.target = tgt ? tgt.id : null;
     }
     if (tgt) this.melee(u, tgt, 190, 0.6, this.cfg.fox.damage, 'cut', 'fox', dt);
     else this.step(u, WORLD.cx + Math.cos(u.spot) * 120, WORLD.cy + Math.sin(u.spot) * 120, 100, dt);
+  }
+
+  /** A Risen friend (the Wakeful's Deal): goes for the nearest enemy, for a while. */
+  private risenFriend(u: Unit, dt: number) {
+    let tgt = this.liveTarget(u);
+    if (!tgt) {
+      let best = Infinity;
+      for (const e of this.enemies) {
+        if (e.dead || e.fleeing || e.def.floats || e.def.boss) continue;
+        const d = dist(e.x, e.y, u.x, u.y);
+        if (d < best) { best = d; tgt = e; }
+      }
+      u.target = tgt ? tgt.id : null;
+    }
+    if (tgt) this.melee(u, tgt, 95, 0.7, 7, 'cut', 'risen', dt);
   }
 
   private bee(u: Unit, dt: number) {
@@ -692,7 +757,13 @@ export class Battle {
         }
         continue;
       }
-      if (e.def.boss) { if (e.def.id === 'ironJarl') this.jarl(e, dt); else this.hag(e, dt); continue; }
+      if (e.def.boss) { if (e.def.id === 'ironJarl') this.jarl(e, dt); else if (e.def.id === 'barrowQueen') this.queen(e, dt); else this.hag(e, dt); continue; }
+      if (e.def.digger && this.walker(e, dt)) continue;
+      // Barrow lights lure Friends away (not inside a Warm Light).
+      if (e.def.lures) for (const u of this.units) {
+        if (u.dead || u.kind === 'bee' || u.lureT > 0 || (this.cfg.warmAllies && u.warm)) continue;
+        if (dist(u.x, u.y, e.x, e.y) < AUTUMN.lureReach) { u.lureT = AUTUMN.lure; u.lureBy = e.id; u.target = null; this.events.push({ t: 'lure', x: u.x, y: u.y }); }
+      }
       if (e.dashT > 0) { e.dashT -= dt; e.x += e.dashX * 420 * dt; e.y += e.dashY * 420 * dt; e.attacking = null; continue; }
       if (e.def.skittish) {
         const dl = dist(e.x, e.y, l.x, l.y);
@@ -728,6 +799,13 @@ export class Battle {
       if (blocker) { e.attacking = blocker.id; e.dir = blocker.x >= e.x ? 1 : -1; }
       else if (e.def.thrower && dTree <= e.def.thrower) { e.attacking = 'throw'; e.dir = cx >= e.x ? 1 : -1; }
       else if (dTree <= WORLD.treeR + e.def.radius) { e.attacking = 'tree'; e.dir = cx >= e.x ? 1 : -1; }
+      else if (e.def.lures && this.units.some((u) => !u.dead && u.kind !== 'bee' && u.lureT <= 0)) {
+        // A Barrow light drifts towards the nearest Friend it has not lured yet.
+        e.attacking = null;
+        let to: Unit | undefined, md = Infinity;
+        for (const u of this.units) if (!u.dead && u.kind !== 'bee' && u.lureT <= 0) { const d = dist(u.x, u.y, e.x, e.y); if (d < md) { md = d; to = u; } }
+        if (to) this.step(e, to.x, to.y, e.def.speed * (e.slowT > 0 ? 0.4 : 1), dt);
+      }
       else if (e.wpX >= 0) {
         e.attacking = null;
         this.step(e, e.wpX, e.wpY, e.def.speed * (e.slowT > 0 ? 0.4 : 1), dt);
@@ -778,6 +856,7 @@ export class Battle {
     }
     if (!to) return;
     this.sunburn(to, e.sunDps, 3);
+    e.spreadT = Infinity; // each burning enemy passes the fire on once
     this.events.push({ t: 'spread', x: e.x, y: e.y, x2: to.x, y2: to.y });
   }
 
@@ -854,7 +933,7 @@ export class Battle {
       const near = (r: number, bees: boolean | null) => this.units.filter((u) => !u.dead && u.kT <= 0 && (bees === null || (u.kind === 'bee') === bees) && dist(u.x, u.y, b.x, b.y) < r).length;
       let move: BossMove | null = null;
       if (b.def.id === 'ironJarl') move = near(170, true) >= 3 ? 'whirl' : near(150, false) >= 4 ? 'slam' : null;
-      else move = near(170, null) >= 4 ? 'gust' : null;
+      else if (b.def.id === 'rimeHag') move = near(170, null) >= 4 ? 'gust' : null;
       if (move) {
         b.move = move; b.state = 'windup'; b.stateT = MOVES[move].windup; b.attacking = null;
         this.events.push({ t: 'windup', move, x: b.x, y: b.y });
@@ -924,6 +1003,48 @@ export class Battle {
     }
   }
 
+  /** A Barrow-walker goes for an open Dig spot, digs the Amber up and carries it home. Returns true if it acted. */
+  private walker(e: Enemy, dt: number): boolean {
+    if (e.amber) {
+      e.attacking = null;
+      this.step(e, BARROWS_POS.x + ((e.id % 5) - 2) * 80, BARROWS_POS.y, e.def.speed * AUTUMN.carrySpeed * (e.slowT > 0 ? 0.4 : 1), dt);
+      if (dist(e.x, e.y, BARROWS_POS.x + ((e.id % 5) - 2) * 80, BARROWS_POS.y) < 30) {
+        e.dead = true; this.stats.amberAway++;
+        this.events.push({ t: 'amberAway', x: e.x, y: e.y }); this.note('amberAway');
+      }
+      return true;
+    }
+    let spot: DigSpot | undefined, md = Infinity;
+    for (const d of this.digs) if (d.state === 'open') { const dd = dist(d.x, d.y, e.x, e.y); if (dd < md) { md = dd; spot = d; } }
+    if (!spot) return false; // nothing to dig: he walks to the tree like the rest
+    e.attacking = null;
+    if (md > 18) { this.step(e, spot.x, spot.y, e.def.speed * (e.slowT > 0 ? 0.4 : 1), dt); e.digT = 0; return true; }
+    e.digT += dt;
+    if (e.digT >= AUTUMN.walkerDig) {
+      spot.state = 'gone';
+      e.amber = amberFor(this.digsSoFar + this.stats.digs + 1, this.amberKnown, this.rand, this.chapter.id);
+      e.digT = 0;
+    }
+    return true;
+  }
+
+  /** The Barrow Queen: walks to the tree; what is driven off near her rises; her lullaby (with each Call) puts Friends to sleep, and while she sings she stands still. */
+  private queen(b: Enemy, dt: number) {
+    const wasCalling = b.calling > 0;
+    if (this.bossCommon(b, dt)) return;
+    const cx = WORLD.cx, cy = WORLD.cy;
+    if (b.calling > 0 && !wasCalling && b.state !== 'sing') {
+      b.state = 'sing'; b.stateT = AUTUMN.sleep; b.attacking = null;
+      this.events.push({ t: 'lullaby', x: b.x, y: b.y });
+      for (const u of this.units) if (!u.dead && !(this.cfg.warmAllies && u.warm) && dist(u.x, u.y, b.x, b.y) < AUTUMN.lullabyReach) { u.stunT = Math.max(u.stunT, AUTUMN.sleep); u.target = null; }
+    }
+    if (b.state === 'sing') { if (b.stateT <= 0) b.state = 'walk'; return; }
+    if (dist(b.x, b.y, cx, cy) <= WORLD.treeR + b.def.radius + 6) {
+      b.state = 'cast'; b.dir = cx >= b.x ? 1 : -1;
+      if ((b.attackT -= dt) <= 0) { b.attackT = b.def.attackInterval; this.hitTree(b, b.def.damage); }
+    } else { b.state = 'walk'; this.step(b, cx, cy, b.def.speed * (1 + 0.1 * b.phase), dt); }
+  }
+
   /** The Rime Hag: frost at the tree; touched by light, she scatters into crows. */
   private hag(b: Enemy, dt: number) {
     if (this.bossCommon(b, dt)) return;
@@ -981,6 +1102,13 @@ export class Battle {
       if (this.mirrorDig === d.id || this.lit(d.x, d.y, 0.7)) d.progress += dt; else d.progress = Math.max(0, d.progress - dt);
       if (d.progress >= LOG.pickup) {
         d.t = 0;
+        if (d.amber) {
+          // Amber back: into a slot, or rings if the slots are full.
+          const room = this.amber.length < AMBER_MAX;
+          if (room) this.amber.push(d.amber); else this.stats.rings += 15;
+          this.events.push({ t: 'amberPick', x: d.x, y: d.y, kind: room ? d.amber : null });
+          continue;
+        }
         this.stats.logsPicked++;
         this.events.push({ t: 'logPick', x: d.x, y: d.y });
         this.note('logPick');
@@ -995,7 +1123,8 @@ export class Battle {
     if (this.cfg.digChance > 0 && (this.digT -= dt) <= 0) {
       this.digT = DIG.every;
       const open = this.digs.filter((d) => d.state === 'open').length;
-      if (open < DIG.maxOpen && this.rand() < (this.time < DIG.first + 1 ? Math.max(0.6, this.cfg.digChance) : this.cfg.digChance)) {
+      const chance = this.cfg.digChance + (this.chapter.home === 'barrows' ? AUTUMN.digBonus : 0);
+      if (open < DIG.maxOpen && this.rand() < (this.time < DIG.first + 1 ? Math.max(0.6, chance) : chance)) {
         const a = this.rand() * Math.PI * 2, r = 240 + this.rand() * 160;
         this.digs.push({
           id: this.nextId++, x: clamp(WORLD.cx + Math.cos(a) * r, 80, WORLD.w - 80), y: clamp(WORLD.cy + Math.sin(a) * r, 330, WORLD.h - 160),

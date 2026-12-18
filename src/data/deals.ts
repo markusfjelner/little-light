@@ -1,14 +1,15 @@
 // Deals: what a Faction's Voice offers you, and what it costs. See docs/STORY.md.
 // A Deal is offered on the Tree screen, only when your pile can pay for it, and you can always say no.
 
-export type FactionId = 'ironworks' | 'winter';
-export type DealWho = 'forge' | 'jarl';
+export type FactionId = 'ironworks' | 'winter' | 'barrow';
+export type DealWho = 'forge' | 'jarl' | 'wakeful';
 
 export interface DealDef {
   id: string;
   faction: FactionId;
   who: DealWho;
-  price: number; // Logs
+  price: number;
+  currency?: 'amber'; // paid from the Amber store (default: Logs)
   gives: string; // what you get, in a few words
   lines: string[]; // the offer, in her (or his) words
   yes: string; // Uggla, after you accept
@@ -36,6 +37,16 @@ export const DEALS: DealDef[] = [
     yes: 'It drips. Can you feel it? The tree feels it. A little less of it, every Round.',
     no: 'No taps in our tree. Hoo. Some things should not be on tap.',
   },
+  {
+    id: 'risen', faction: 'barrow', who: 'wakeful', price: 2, currency: 'amber', gives: 'The Risen: enemies you drive off may rise and fight for the tree.',
+    lines: [
+      'Little light. Warm little light. We are the Wakeful. We only want the summer to go on.',
+      'You have amber by your roots. Old summers. Give us two pieces.',
+      'And whatever you drive off may rise again, for you. The dead are good at standing guard.',
+    ],
+    yes: 'Your leaves... they have gone pale, little light. The dead do not give anything for free.',
+    no: 'Good. Amber is the tree\'s own summers. It is not theirs to drink.',
+  },
 ];
 export const dealById = (id: string) => DEALS.find((d) => d.id === id)!;
 
@@ -61,3 +72,27 @@ export const GROVE_ENDING = {
 
 /** Standing, as a word. Numbers are kept per Faction; the word is what the game shows. */
 export function standingWord(n: number) { return n < 0 ? 'enemy' : n === 0 ? 'neutral' : n < 3 ? 'friend' : 'bound'; }
+
+/** Chapter II ends on a choice, when the Barrow Queen is beaten. */
+export type AutumnEnding = 'turn' | 'wakeful' | 'winter';
+export const AUTUMN_ENDING = {
+  intro: [
+    'She is down. She is so tired, little light. Listen: the Wakeful are whispering to her, and so is the cold.',
+  ],
+  queen: '"He promised me rest. One long winter, and no more waking. Why should I not take it?"',
+  wakeful: '"Give her to us. Feed us the amber, and it will be summer down here for ever. Nobody will have to rest."',
+  options: [
+    { id: 'turn' as const, label: 'Show her the turning Year', sub: 'A rest every winter, a waking every spring. The hardest way.' },
+    { id: 'wakeful' as const, label: 'Give her to the Wakeful', sub: 'Their dead fight for you. The leaves stay pale.' },
+    { id: 'winter' as const, label: 'Let Winter keep her', sub: 'She sleeps. The cold grows stronger.' },
+  ],
+  after: {
+    turn: 'She listened. She is going back into the earth, to sleep until spring, and wake again. Hoo... I have not seen her smile in a hundred years.',
+    wakeful: 'The barrows are full of summer light now. Our dead friends are... very loyal. I wish I liked it more.',
+    winter: 'She sleeps, and the frost creeps out of her barrow towards us. The Winter King has one more friend tonight.',
+  } as Record<AutumnEnding, string>,
+  next: [
+    'The leaves are down. The first frost has come. And something is coming through the gate in the north.',
+    'Rest now, little light. The next Chapter is not ready yet.',
+  ],
+};

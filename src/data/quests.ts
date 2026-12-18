@@ -11,6 +11,9 @@ export interface RoundStats {
   digs: number;
   logsPicked: number; // Logs the Light picked up after scaring off a Carrier
   logsAway: number; // Logs the Carriers got home to the Ironworks camp
+  amberDropped: number; // Amber Barrow-walkers dropped when driven off
+  amberAway: number; // Amber Barrow-walkers got home
+  risenUp: number; // enemies who rose again
   amberUsed: number;
   amberFound: AmberKind[];
   amberCast: Partial<Record<AmberKind, number>>; // how many of each kind you released
@@ -87,40 +90,40 @@ export const QUESTS: QuestDef[] = [
     owlDone: '',
   },
 
-  // ── The Frostmarsh ──
+  // ── Autumn ──
   {
-    chapter: 'frostmarsh', id: 'throwers', name: 'Far out', desc: 'Drive off 15 axe-throwers.', goal: 15, mode: 'total',
-    track: (s) => s.kills.thrower ?? 0,
+    chapter: 'autumn', id: 'walkers', name: 'Grave robbers', desc: 'Make Barrow-walkers drop 5 pieces of amber.', goal: 5, mode: 'total',
+    track: (s) => s.amberDropped,
     reward: { text: '+40 rings', rings: 40 },
-    owlGive: 'Those men stop at a distance and throw. Waiting at the tree will not do. Go out and meet them.',
-    owlDone: 'They have learned to fear the reeds. Good.',
+    owlGive: 'Those slow ones dig where the amber is, and carry it off. Make them drop it.',
+    owlDone: 'Five pieces back! The barrows will have to wait for their summer.',
   },
   {
-    chapter: 'frostmarsh', id: 'helmets', name: 'Hard hats', desc: 'Drive off 15 helmet-wearers.', goal: 15, mode: 'total',
-    track: (s) => s.kills.helmet ?? 0,
+    chapter: 'autumn', id: 'lights', name: 'Not that way', desc: 'Drive off 20 Barrow lights.', goal: 20, mode: 'total',
+    track: (s) => s.kills.barrowLight ?? 0,
     reward: { text: '+50 rings', rings: 50 },
-    owlGive: 'The iron hats keep the sun off their heads. Your light slides right off them. Your friends do not.',
-    owlDone: 'Fifteen hats in the snow. The hedgehogs are very proud.',
+    owlGive: 'Barrow lights lead friends astray. The hedgehogs follow anything that shines. Shine brighter.',
+    owlDone: 'The hedgehogs are a little embarrassed. They say the lights were very pretty.',
   },
   {
-    chapter: 'frostmarsh', id: 'stand70', name: 'Through the fog', desc: 'Keep the tree standing for 70 seconds.', goal: 70, mode: 'round',
+    chapter: 'autumn', id: 'stand70a', name: 'Into the dusk', desc: 'Keep the tree standing for 70 seconds.', goal: 70, mode: 'round',
     track: (s) => s.time,
     reward: { text: '+60 rings', rings: 60 },
-    owlGive: 'The fog is thick today. Keep your light moving, and keep the tree standing.',
-    owlDone: 'The fog thins when the tree is strong. Or maybe it is the sun. Either way, hoo!',
+    owlGive: 'At dusk the fog comes. Keep the tree standing until then.',
+    owlDone: 'Hear the singing, under the fog? Someone old is awake down there.',
   },
   {
-    chapter: 'frostmarsh', id: 'meetHag', name: 'The Rime Hag', desc: 'Hold out until the Rime Hag comes.', goal: 1, mode: 'total',
+    chapter: 'autumn', id: 'meetQueen', name: 'The Barrow Queen', desc: 'Hold out until the Barrow Queen comes.', goal: 1, mode: 'total',
     track: (s) => (s.reachedBoss ? 1 : 0),
     reward: { text: '+80 rings', rings: 80 },
-    owlGive: 'At sunset, the Rime Hag comes out of the marsh. The Winter King\'s own witch.',
-    owlDone: 'Did you see? When your light touches her she turns into crows. Only the real one casts a shadow. Watch the ground, not the sky.',
+    owlGive: 'At sunset she comes up out of the biggest barrow. The Barrow Queen. I knew her, once.',
+    owlDone: 'Did you hear her lullaby? While she sings, she cannot move. And keep your fights away from her: what falls near her, rises.',
   },
   {
-    chapter: 'frostmarsh', id: 'hag', name: 'The witch of the marsh', desc: 'Defeat the Rime Hag.', goal: 1, mode: 'total',
+    chapter: 'autumn', id: 'queen', name: 'The Queen\'s rest', desc: 'Defeat the Barrow Queen.', goal: 1, mode: 'total',
     track: (s) => (s.bossKilled ? 1 : 0),
-    reward: { text: 'The marsh thaws' },
-    owlGive: 'Defeat the Rime Hag, and the marsh will thaw.',
+    reward: { text: 'The barrows go quiet' },
+    owlGive: 'Beat her, and she will have to listen to you.',
     owlDone: '',
   },
 ];
@@ -129,7 +132,7 @@ export const AMBER: Record<AmberKind, { name: string; color: string; text: strin
   gold: { name: 'Sunbeams', color: '#f2b632', text: 'Golden amber: a sunbeam falls every second on the biggest group of enemies, six in all.', discoverAt: 1 },
   green: { name: 'Root Trap', color: '#6dbb5a', text: 'Green amber: roots burst up around the tree and trap every enemy near it. Their friends must chop them free.', discoverAt: 3 },
   white: { name: 'Owl\'s Screech', color: '#e8eef2', text: 'White amber: Uggla\'s screech. Every enemy on the map runs away for a moment.', discoverAt: 6 },
-  blue: { name: 'Frostbite', color: '#7fc8ff', text: 'Blue amber, from under the ice: everything near your light is slowed and hurts more.', discoverAt: 1, chapter: 'frostmarsh' },
+  blue: { name: 'Frostbite', color: '#7fc8ff', text: 'Blue amber, cold as a grave: everything near your light is slowed and hurts more.', discoverAt: 1, chapter: 'gift' }, // only as the Winter King's gift
 };
 /** How often each known kind turns up when digging. The Owl's Screech is rare. */
 export const AMBER_WEIGHT: Record<AmberKind, number> = { gold: 4, green: 3, white: 1, blue: 3 };

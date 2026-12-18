@@ -82,6 +82,16 @@ the Jarl, not for her.
 - **The Barrow Folk envy everyone:** the living for their summer, and winter for its rest. Above
   all they envy the Guardian Tree, which has every Season.
 
+## Every Chapter follows one template (decided)
+
+- **The Boss is the Faction's Winter's Voice.** He or she arrives at sunset.
+- **The hungry Voice makes Deals with you during the Chapter**, paid in what you collect.
+- **The Boss's first defeat ends the Chapter on a choice** about both Voices.
+- What you chose in earlier Chapters changes who comes, and how angry they are.
+
+Late Summer: the Iron Jarl is the Boss, the Forge-master deals in Logs. Autumn: the Barrow Queen is
+the Boss, the Wakeful deal in Amber.
+
 ## Chapters (direction: skeleton only)
 
 1. **Late Summer.** The Ironworks arrive. Woodcutters chop and carry Logs away; scare a Carrier and
@@ -90,9 +100,27 @@ the Jarl, not for her.
    three-way choice (decided, built in v8): drive the whole camp out; let the Forge-master take it
    over (Iron Spikes); or spare the Jarl, who offers the Winter King's first gift (blue Amber). *(Built, including Logs, Carriers and the growing camp, in v7.
    Deals and Standing: next.)*
-2. **Autumn.** The barrows open. The Barrow Folk race you to Dig spots and use Amber for dark magic.
-   How strong they are depends on how deep the Ironworks dug. *(Open. Parts of the old Frostmarsh,
-   such as fog and wisps, may move here.)*
+2. **Autumn.** *(Decided as a first try, built in v9.)* Falling leaves, fog at dusk. The barrows
+   open along the bottom edge of the Grove: the Barrow Folk's Home.
+   - **Barrow-walkers:** slow, in old grave iron (the Light does half). They do not attack the tree:
+     they go for Dig spots, dig the Amber up and carry it home. Drive one off and he drops it. Amber
+     that gets home makes the barrows wake further.
+   - **Barrow lights:** only light hurts them. They lure Friends away from the tree.
+   - **The Risen:** woodcutters driven off can rise again and come back. How many depends on how
+     much the Ironworks have dug.
+   - **The Wakeful's Deal, paid in Amber:** "Give us ◆2, and the dead you drive off will fight for
+     you." Its Mark: the Guardian Tree's leaves go pale, and Living Wood heals less (the road to the
+     Still Year).
+   - **The Barrow Queen (Boss):** she raises the dead from anything driven off near her; her
+     lullaby puts Friends to sleep, and while she sings she stands still: your moment.
+   - **The ending:** turn the Queen (show her the rest of every winter), bind yourself to the
+     Wakeful, or let Winter keep her.
+   - **What Late Summer changes:** the Forge-master has the camp: the Wakeful are angry from the
+     start (she dug up their graves), more Risen, her Deals go on. The camp driven out: no
+     woodcutters, quieter barrows, no iron. The Jarl spared: his men and the Queen's dead come
+     together; the hardest Autumn, with the blue Amber to help.
+   (The Frostmarsh is retired; its fog moves here. Helmets, axe-throwers and the Rime Hag may return
+   with the Winter Court.)
 3. **Early Winter.** The Winter Court's envoys come through the frost gate. The Sun Wardens arrive
    as saviours against the cold. *(Open.)*
 4. **Midwinter, the longest night.** Every Faction you strengthened comes back, as friend or enemy.
@@ -169,4 +197,4 @@ at once and only detailed when we are about to build it.
 2. The Faction framework (Homes, Standing, Deals, Marks), with the Ironworks fully playable.
    *(v8: Standing, the Forge-master's Deals, iron Marks, the three-way ending. Next: what the
    ending changes in later Chapters.)*
-3. The Barrow Folk, to test how Factions pull on each other.
+3. The Barrow Folk, to test how Factions pull on each other. *(v9: Autumn, first try.)*
