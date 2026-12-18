@@ -142,7 +142,8 @@ scene.onEnd = (b) => {
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
   // Chapter I ends on a choice the first time the Iron Jarl is beaten; Uggla's win lines follow it.
-  const ending = sum.chapterWon && profile.chapter === 'grove' && !profile.endings.grove;
+  // (Also on a save from before v8 that had already won Chapter I: the choice comes the next time the Jarl falls.)
+  const ending = sum.won && profile.chapter === 'grove' && !profile.endings.grove;
   if (sum.chapterWon && !ending) important.push(...(STORY.win[profile.chapter] ?? []));
   else if (profile.rounds === 1) important.push(...STORY.afterFirst);
   if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
