@@ -182,3 +182,9 @@ The first Faction framework: Standing, Deals on the Tree screen, Marks on the tr
   - *Spare the Jarl:* the Winter King's gift: blue Amber (Frostbite) can be dug in every Chapter, ◆2; Winter Court Standing +1. Uggla is shaken. No more Deals from her.
 - **Standing** is a number per Faction, shown as a word: enemy, neutral, friend, bound. On the camp chip.
 - **Balance:** Iron Jarl 2100 health (was 2300). Bot taking every Deal and the Forge-master ending: grove median 16 Rounds (14–17); never dealing: 16. Browser check: `node tools/v8.mjs`.
+
+## v8.1 — Stronger levels, and no missed Deal
+
+- **Each skill level does more** (they already cost more): Brighter +33% a level (was 25), Quick Pulse +20% (15), Wider Glow +13% (10), Swift Light +25% (20), Sharp Quills +40% (30), Bigger Swarm stings +20% (15), Deep Roots +45% (35), Keen Eyes +9% (7). Fewer buds bought per Chapter, so more of the tree is left for later Chapters.
+- **No missed Deal:** if you beat the Iron Jarl the first time you meet him and give the camp to the Forge-master, she still comes with the Iron Band (and then the Tap).
+- **Bot balance:** grove median 14 Rounds (12–15).

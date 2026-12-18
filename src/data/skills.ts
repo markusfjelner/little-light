@@ -43,25 +43,25 @@ export const SKILLS: SkillDef[] = [
     id: 'brighter', name: 'Brighter Light', icon: '✦', branch: 'light', maxLevel: 5, grows: true, cost: grow(12, 1.95), spot: [298, 592],
     desc: 'Every pulse of light hits harder.',
     show: (c) => [['Damage', n(c.light.damage)]],
-    apply: (c, l) => { c.light.damage *= 1 + 0.25 * l; },
+    apply: (c, l) => { c.light.damage *= 1 + 0.33 * l; },
   },
   {
     id: 'quick', name: 'Quick Pulse', icon: '❖', branch: 'light', maxLevel: 4, grows: true, cost: grow(20, 2.0), spot: [232, 540], parent: { skill: 'brighter', level: 1 },
     desc: 'The light pulses more often.',
     show: (c) => [['Pulse every', s(c.light.interval)]],
-    apply: (c, l) => { c.light.interval /= 1 + 0.15 * l; },
+    apply: (c, l) => { c.light.interval /= 1 + 0.2 * l; },
   },
   {
     id: 'wider', name: 'Wider Glow', icon: '◎', branch: 'light', maxLevel: 3, grows: true, cost: grow(24, 2.1), spot: [322, 518], parent: { skill: 'brighter', level: 1 },
     desc: 'A bigger light.',
     show: (c) => [['Size', n(c.light.radius)]],
-    apply: (c, l) => { c.light.radius *= 1 + 0.1 * l; },
+    apply: (c, l) => { c.light.radius *= 1 + 0.13 * l; },
   },
   {
     id: 'swift', name: 'Swift Light', icon: '➶', branch: 'light', maxLevel: 3, cost: grow(22, 2.1), spot: [302, 450], parent: { skill: 'wider', level: 1 },
     desc: 'The light keeps up with your finger.',
     show: (c) => [['Speed', n(c.light.speed)]],
-    apply: (c, l) => { c.light.speed *= 1 + 0.2 * l; },
+    apply: (c, l) => { c.light.speed *= 1 + 0.25 * l; },
   },
   {
     id: 'sunburn', name: 'Sunburn', icon: '☀', branch: 'light', maxLevel: 3, cost: grow(40, 2.1), spot: [222, 462], parent: { skill: 'quick', level: 1 },
@@ -105,7 +105,7 @@ export const SKILLS: SkillDef[] = [
     parent: { skill: 'hedgehogs', level: 1 }, gate: { enemy: 'foreman', count: 5 },
     desc: 'Harder hedgehog bites.',
     show: (c) => [['Bite', n(c.hedgehog.damage)]],
-    apply: (c, l) => { c.hedgehog.damage *= 1 + 0.3 * l; },
+    apply: (c, l) => { c.hedgehog.damage *= 1 + 0.4 * l; },
   },
   {
     id: 'burrow', name: 'The Old Burrow', icon: '◖', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 3, ringCost: () => 50, spot: [396, 452], parent: { skill: 'family', level: 1 },
@@ -130,7 +130,7 @@ export const SKILLS: SkillDef[] = [
     id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, grows: true, cost: grow(60, 2.0), spot: [502, 398], parent: { skill: 'hive', level: 1 },
     desc: 'One more bee, and sharper stings.',
     show: (c) => [['Bees', String(c.bees.count)], ['Sting', n(c.bees.damage)]],
-    apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.15 * l; },
+    apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.2 * l; },
   },
   {
     id: 'queen', name: 'The Queen', icon: '♛', branch: 'friends', maxLevel: 1, cost: () => 220, spot: [478, 330], parent: { skill: 'swarm', level: 3 },
@@ -175,7 +175,7 @@ export const SKILLS: SkillDef[] = [
     id: 'roots', name: 'Deep Roots', icon: '❦', branch: 'roots', maxLevel: 5, grows: true, cost: grow(10, 1.9), spot: [360, 800],
     desc: 'A tougher tree.',
     show: (c) => [['Tree health', n(c.tree.maxHp)]],
-    apply: (c, l) => { c.tree.maxHp *= 1 + 0.35 * l; },
+    apply: (c, l) => { c.tree.maxHp *= 1 + 0.45 * l; },
   },
   {
     id: 'thorns', name: 'Thorn Bark', icon: '⟁', branch: 'roots', maxLevel: 3, cost: grow(30, 2.0), spot: [262, 878],
@@ -200,7 +200,7 @@ export const SKILLS: SkillDef[] = [
     id: 'keen', name: 'Keen Eyes', icon: '◈', branch: 'roots', maxLevel: 3, cost: grow(35, 2.0), spot: [512, 952], parent: { skill: 'roots', level: 1 }, needs: 'dig',
     desc: 'Glowing spots turn up more often.',
     show: (c) => [['Chance of a spot', `${Math.round(c.digChance * 100)}%`]],
-    apply: (c, l) => { c.digChance += 0.07 * l; },
+    apply: (c, l) => { c.digChance += 0.09 * l; },
   },
   // ── Iron: beside the trunk, on the left, from Deals with the Forge-master. Level 1 comes with the Deal; more costs Logs. ──
   {

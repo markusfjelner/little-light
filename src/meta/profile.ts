@@ -251,7 +251,8 @@ export function dueDeal(p: Profile): DealDef | undefined {
   if (p.campGone || p.endings.grove === 'jarl') return undefined;
   const open = (id: string) => !p.deals[id] && p.logsHeld >= dealById(id).price;
   // The Iron Band: once you have met the Iron Jarl (and lost to him).
-  if (open('band') && p.quests.meetJarl?.done && !p.endings.grove) return dealById('band');
+  // (If you beat the Jarl the first time you meet him, she still comes, once you have given her the camp.)
+  if (open('band') && p.quests.meetJarl?.done && (!p.endings.grove || p.endings.grove === 'forge')) return dealById('band');
   // The Tap: she comes back after a Round in which you picked up Logs again, or once she has the camp.
   if (open('tap') && p.deals.band && p.rounds > p.dealRound && (p.lastLogsPicked >= 2 || p.endings.grove === 'forge')) return dealById('tap');
   return undefined;
