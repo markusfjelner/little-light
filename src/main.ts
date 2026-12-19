@@ -99,6 +99,9 @@ ui.pausedHook = (on) => (scene.paused = on);
 
 function begin() {
   unlockAudio();
+  // The Grove as this profile has it: its Chapter's look, the camp, iron on the tree (a new game starts in Late Summer).
+  scene.setChapter(currentChapter(profile));
+  showMarks();
   if (profile.rounds === 0) { ui.clear(); ui.owl(STORY.intro, startRound); } // round 1 starts straight away
   else { toGrove(); offerDeal(); }
 }

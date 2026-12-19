@@ -206,3 +206,7 @@ The Frostmarsh is retired; Chapter II is Autumn at the same Grove (see docs/STOR
 - **Tasks:** Grave robbers (make walkers drop 5 Amber), Not that way (20 Barrow lights), Into the dusk (70 s), The Barrow Queen (meet her), The Queen's rest (beat her). **Uggla's Book:** walkers, Barrow lights, the Risen, with pages. Rows show once you have met that enemy.
 - **Also:** fire passes on once per Burning enemy (big crowds no longer burn end to end). Fox Den opens at 10 Barrow-walkers; foxes hunt walkers carrying Amber first. Old Frostmarsh saves move to Autumn.
 - **Bot balance** (Autumn scale 2.8 health, 2.2 damage, 1.7 rings): Autumn median 11 Rounds with the Forge-master (6–23), 12 with the Jarl spared (8–13), 4 with the camp driven out (1–9: too easy, to revisit). Late Summer still 14. Browser check: `node tools/v9.mjs`.
+
+## v9.0.1 — A new game starts in Late Summer
+
+- Starting over kept the last Chapter's look (the autumn crown, the barrows, iron on the tree) until something else redrew it. A new game, and every start, now sets the Grove from the profile. Browser check: `node tools/newgame.mjs`.
