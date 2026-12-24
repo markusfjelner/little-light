@@ -4,47 +4,58 @@ Who is who, what they want and what they hide. A living document; words follow
 [GLOSSARY.md](GLOSSARY.md). Status: **decided**, **direction**, **open**.
 
 ## The Little Light (decided)
-Sunlight caught in the Guardian Tree's leaves, newly woken. Has no past that it knows of. What it
+Sunlight caught in the Guardian Tree's leaves, newly woken. Has no past that it knows of, and has not
+been told that there was a Light before it. What it
 becomes is the player's story: it can stay warm, find a balance, or be drawn into a Faction until
 it turns against the tree. Its colour shows where it is heading: gold when warm, and tinted by the
 Faction it is closest to (rust, sickly green, fire red, pale blue). *(Colours: direction.)*
 
 ## The Guardian Tree (decided)
-Planted after the Long Winter, when the year stood still. Its rings are years: as long as it
+Grown from the last acorn of the tree before it, planted by Uggla to end the Long Winter. Unlike the
+old tree it does not obey its Light: nobody can stop the Year from inside it. Its rings are years: as long as it
 stands, the Year turns. It changes with the Seasons, which is why it can keep them. It does not
 speak, but its face shows how it is: smiling, tired, afraid. Faction Marks grow on it: iron bands,
 withered leaves, scorch, frost.
 
-## Uggla (direction)
-An old owl living in the Guardian Tree. Narrator and guide, a little fussy, warm.
-- **What she hides:** she was the friend of the Light before you, the one who became the Winter
-  King. She has waited a hundred years for a new Light, and is afraid of seeing it happen again.
-- **How she changes:** her trust follows the Light. Pleased when it stays warm, worried when it
-  makes Deals, afraid when it starts to turn. She warns that the Sun Wardens are not what they
-  seem.
-- **Reveal:** at Midwinter she tells who the Winter King once was.
+## Uggla (decided in outline, details direction)
+An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
+- **What she hides:** the Light before you, Glim, was her best friend. He stopped the Year to keep her
+  alive. To end the Long Winter she tricked him out of the tree and had him shut out behind the
+  frost gate. She planted the tree of today, and has lived on his stolen time ever since.
+- **What she knows:** if the Year turns freely again, her own time runs out. She helps you anyway. She
+  does not want to be saved: she has had a hundred years too many. *(When she tells you: open.)*
+- **What she lets slip:** nearly calls you by another name; knew the Barrow Queen; changes the subject
+  when someone mentions snow.
+- **How she changes:** she fades with every Season (see STORY.md). Her tone follows the Light: pleased
+  when it stays warm, quiet when it takes Winter's gifts.
+- **How it ends for her:** she falls asleep on the first warm evening of spring, or lives for ever in the
+  snow, beside a Light she never speaks to again.
 
-## The Winter King (direction)
-Wants an eternal winter: the Year stopped forever at his Season. Once he was the Guardian Tree's
-Light. He was tempted, turned pale and turned on the tree, and that was the Long Winter. He gathers
-the other Factions against the tree, each for its own reasons. He is not winter itself: winter
-belongs in the Year, and the dead need its rest. His crime is wanting it to never end.
+## The Winter King, once Glim (decided in outline, details direction; Glim is a working name)
+The old tree's Light, before you: warm, curious, a little reckless. Uggla was dying, so he held
+back the Year one night at a time, and would not let go when the world froze around them. She lured
+him out: *"She asked me out to see the snow. What has she asked of you?"* Alone behind the frost gate
+he became the Winter King.
+- **What he wants:** to stop the Year for good, so that nobody has to lose anyone.
+- **How he speaks:** gently. He never says "destroy", he says "keep". His help is always real help.
+- **He is not winter itself.** Winter belongs in the Year. His crime is making it last for ever, even
+  out of love.
+- **If you turn,** he takes over Uggla's speech bubble, and when the tree Falls he can rest at last.
 
 ## The Iron Jarl (decided, details direction)
-Leader of the Ironworks and their Winter's Voice. Not a villain at heart: practical, proud, loud
-(his horn). But he is bought: the Winter King pays him to fell the Guardian Tree, and the Ironworks
-sell iron to the Winter Court. He does not care, or does not see, what an eternal winter would
-mean. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, catching his breath
-while he blows, Whirlwind and Shockwave. Beaten, he makes his one Deal: "Let me keep my camp, and the cold will never touch
-this tree." Spare him, and the Winter King sends his first gift. Otherwise he is driven out, alone
-(the Forge-master takes the camp) or with his whole camp.
+Leader of the Ironworks. Practical, proud, loud (his horn), and bought: the Winter King pays him to
+fell the Guardian Tree and to dig up the iron that once sealed the frost gate. He does not care, or
+does not see, what an endless winter would mean. Boss of Late Summer: three Phases, horn Calls, the
+axe that gets Stuck, catching his breath while he blows, Whirlwind and Shockwave. If you declined the
+Forge-master he brings her war machine. Beaten, he drops his payment: blue Amber.
 
 ## The Forge-master (direction; name and look open)
-The Ironworks' hungry Voice. She does not care who wins; she wants wood. She has worked out what
-the Jarl has not: a felled tree gives wood once, a living one every year. She trades with you
-behind his back: Logs for iron on the tree (Iron Band, Iron Spikes, the Tap). If the Jarl is driven
-out she can take the camp over. Every Deal with her digs deeper into the barrows, for iron.
-How far you go with her decides between the Peace of the Year (dead wood only) and the Iron Year.
+Smith of the Ironworks and leader of the rebellion against the Jarl: an endless winter would starve
+the village. She is no saint. She still wants wood and iron, and will dig in the barrows for it. Her
+forge smoke drives the bees away.
+- **If you join her:** her rebels fight for you, and later defend the tree, against you if they must.
+- **If you decline:** she rebels alone, loses, and is made to forge armour for Winter. At Midwinter
+  you can find her in chains.
 
 ## The Ironworks' people (decided)
 - **Woodcutters:** hired men. Chop the tree; later carry Logs away (Carriers). Run when the Light
@@ -55,29 +66,27 @@ How far you go with her decides between the Peace of the Year (dead wood only) a
   army. *(Open.)*
 
 ## The Barrow Folk (direction)
-The undead from the barrows: neither living nor dead, stuck in a late summer that never ends,
-where everything is dying but never dead. They long for both life and rest and can have neither,
-so they envy everyone, and above all the Guardian Tree that has every Season. They want Amber
-(old summers): it keeps their endless summer going, and they use it for dark magic. Their good
-ending is not to be beaten but to be allowed to rest, in winter. They hate the Forge-master, who
-digs up their grave goods for iron.
-- **The Barrow Queen** (Winter's Voice, Boss of Autumn): old and tired. The Winter King promised her
-  eternal rest, so she tolerates the Iron Jarl and her dead leave his men alone. In battle she
-  raises the dead from anything driven off near her, and sings a lullaby that puts Friends to sleep;
-  while she sings she stands still. She can be turned: rest every winter is better than one rest
-  and then nothing.
-- **The Wakeful** (the hungry Voice): cling to summer, hunger for Amber, and hate the Jarl and
-  Winter alike. They haunt the camp, race you to Dig spots, and raise driven-off enemies as undead.
-- **Their people:** Barrow-walkers (slow, in grave iron, dig up Amber and carry it home), Barrow
-  lights (only light hurts them; they lure Friends away), and the Risen (driven-off woodcutters,
-  risen again).
-- **What they offer in Deals:** undead magic, paid in Amber: enemies you drive off rise and fight
-  for you for a while. The Mark: pale leaves, weaker Living Wood.
+The old dead of the barrows. The Long Winter filled them; now winter comes too early and the cold
+keeps them awake. They take Amber, stored summer, to get warm. They are not evil, and they are never
+anyone you drove off. What they need is to be allowed to rest.
+- **The Barrow Queen:** old and tired. Uggla knew her once. She offers you her dark magic (the Risen
+  fight for you), and wants the Forge-master, who digs up her people's iron, sent away. She fears
+  fire. Decline and she is the Boss of Autumn. Beaten, she begs to sleep, and Winter can give her that:
+  a promise the King breaks at Midwinter. In a Pact she learns that Glim's winter filled her barrows.
+- **Their people:** Barrow-walkers (slow, in old iron; race you for Amber and carry it home), Barrow
+  lights (only light hurts them; they lure Friends away) and the Risen (climb out of Graves).
+- *(Retired from the outline, still in the game: the Wakeful.)*
 
-## The Sun Wardens (open)
-A summer cult that hates winter and wants to burn it away for good. They arrive in Early Winter as
-saviours, and they are right that the Winter King must be stopped. But they would burn the whole
-Year to do it. Their leader: a sun priestess. *(Name and look open.)*
+## The Sun Wardens (direction; leader, name and look open)
+A summer cult that wants to burn winter away for good. They arrive in Early Winter, together with the
+Winter Court, and are right that the Winter King must be stopped. But they would burn the whole Year
+to do it. They give Sunburn at full power; the animals flee the flames. Refused, they send the Boss.
+Their leader: a sun priestess.
+
+## The Rime Hag (direction)
+Winter's punisher. Boss of Autumn if you are in a Pact with the Barrow Queen: she comes for the
+Queen. Her fight, scattering into crows when the Light touches her, is in the code from the old
+Frostmarsh.
 
 ## The Friends (decided)
 - **Hedgehogs:** guard the tree; their bite cracks armour.
