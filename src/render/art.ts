@@ -76,7 +76,11 @@ function jarl(f: number): Art {
     <path d="M37 34 Q37 16 55 16 Q73 16 73 34 L73 36 L37 36 Z" fill="#33373c" ${sw}/>
     <path d="M38 24 Q26 18 26 6 Q32 16 42 20 Z" fill="#efe6d0" ${sw}/>
     <path d="M72 24 Q84 18 84 6 Q78 16 68 20 Z" fill="#efe6d0" ${sw}/>
-    <circle cx="62" cy="38" r="2" fill="#b3261e"/>
+    <path d="M42 45 l2 7 l2 -6 M52 50 l2.5 8 l2.5 -8 M64 46 l2 6 l2 -7" fill="#e6f6ff" stroke="#8ab4cc" stroke-width="0.9"/>
+    <path d="M40 24 Q55 18 70 24" stroke="#dff2ff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.9"/>
+    <path d="M42 60 Q55 72 68 60" stroke="#33281e" stroke-width="2" fill="none"/>
+    <path d="M55 64 L61 69 L58 77 L52 77 L49 69 Z" fill="#7fc8ff" ${sw}/><circle cx="53" cy="69" r="1.6" fill="#f0fbff"/>
+    <circle cx="62" cy="38" r="2" fill="#4a9ad8"/>
   `);
 }
 
@@ -98,7 +102,8 @@ function hedgehog(f: number): Art {
   `);
 }
 
-export const owlSvg = (w = 80) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90" width="${w}" height="${w * 1.125}">
+/** Uggla. `grey` 0..5: more grey feathers and heavier eyelids for every step she fades. */
+export const owlSvg = (w = 80, grey = 0) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 90" width="${w}" height="${w * 1.125}">
   <ellipse cx="40" cy="86" rx="18" ry="3" fill="#000" opacity="0.15"/>
   <path d="M18 40 Q14 70 26 84 L54 84 Q66 70 62 40 Z" fill="#9c7048" ${sw}/>
   <path d="M26 54 Q40 48 54 54 Q56 72 40 82 Q24 72 26 54 Z" fill="#e8d2ae" ${sw}/>
@@ -113,6 +118,13 @@ export const owlSvg = (w = 80) => `<svg xmlns="http://www.w3.org/2000/svg" viewB
   <circle cx="33" cy="28.6" r="1" fill="#fff"/><circle cx="51" cy="28.6" r="1" fill="#fff"/>
   <path d="M37 38 L40 45 L43 38 Z" fill="#e0a040" ${sw}/>
   <path d="M33 84 v4 M38 84 v4 M42 84 v4 M47 84 v4" stroke="#e0a040" stroke-width="2" stroke-linecap="round"/>
+  ${[
+    '<path d="M24 14 q4 -5 8 -6 M34 9 q5 -2 9 0" stroke="#e8e6e0" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    '<path d="M17 50 q-2 8 0 15 M63 50 q2 8 0 15" stroke="#dcdad4" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M48 10 q6 1 9 6" stroke="#e8e6e0" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+    '<path d="M20 38 q-1 5 3 9 M60 38 q1 5 -3 9" stroke="#e8e6e0" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 78 q10 5 20 0" stroke="#dcdad4" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    '<path d="M21 26 Q31 19 41 26 L41 23 Q31 15 21 22 Z M39 26 Q49 19 59 26 L59 22 Q49 15 39 23 Z" fill="#c9bfae" stroke="#3a2a1e" stroke-width="1"/>',
+    '<path d="M22 28 Q31 22 40 28 L40 24 Q31 16 22 23 Z M40 28 Q49 22 58 28 L58 23 Q49 16 40 24 Z" fill="#d6d0c4" stroke="#3a2a1e" stroke-width="1"/><path d="M18 58 q-1 8 2 14 M62 58 q1 8 -2 14" stroke="#f0eee8" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  ].slice(0, grey).join('')}
 </svg>`;
 
 function treeTrunk(): Art {
@@ -445,41 +457,6 @@ function camp(level: number): Art {
 }
 
 // ── Autumn: the Barrow Folk ──
-/** A Barrow-walker: a pale old farmer in rusty grave iron, with a spade. */
-function walker(f: number): Art {
-  const a = f ? 2.5 : -2.5;
-  return art(`walker${f}`, 56, 72, `
-    <path d="M22 52 L${20 + a} 68 M34 52 L${36 - a} 68" stroke="#4a4a42" stroke-width="6" stroke-linecap="round"/>
-    <path d="M14 30 Q12 50 16 56 L40 56 Q44 50 42 30 Q36 24 28 24 Q20 24 14 30 Z" fill="#8a6a4a" ${sw}/>
-    <path d="M16 34 h24 M15 42 h26 M16 50 h24" stroke="#a5582e" stroke-width="1.6" opacity="0.8"/>
-    <circle cx="19" cy="37" r="1.3" fill="#c9764a"/><circle cx="37" cy="45" r="1.3" fill="#c9764a"/>
-    <path d="M42 36 L52 10" stroke="#6e5a40" stroke-width="3" stroke-linecap="round"/>
-    <path d="M48 6 Q56 4 55 12 L51 15 Q46 12 48 6 Z" fill="#8c8478" ${sw}/>
-    <circle cx="42" cy="37" r="3.4" fill="#c9d6c4" ${sw}/>
-    <circle cx="28" cy="16" r="9.5" fill="#c9d6c4" ${sw}/>
-    <path d="M18 14 Q18 4 28 4 Q38 4 38 14 L38 16 L18 16 Z" fill="#7a5a3a" ${sw}/>
-    <path d="M18 15 h20" stroke="#a5582e" stroke-width="2"/>
-    <circle cx="24.5" cy="19" r="1.6" fill="#e8f080"/><circle cx="31.5" cy="19" r="1.6" fill="#e8f080"/>
-    <path d="M24 24 Q28 22 32 24" stroke="${O}" stroke-width="1.2" fill="none"/>
-  `);
-}
-/** A Barrow light: a warm, sickly glow on a little tail, smiling too much. */
-function barrowLight(f: number): Art {
-  const w = f ? 'M12 30 Q8 40 14 46 Q16 38 20 44 Q22 36 26 44 Q30 38 32 46 Q38 40 34 30' : 'M12 30 Q6 38 12 46 Q16 40 20 46 Q24 38 26 46 Q30 40 34 46 Q40 38 34 30';
-  return art(`barrowLight${f}`, 46, 50, `
-    <path d="${w} Z" fill="#e6f0a0" stroke="#8a9a3a" stroke-width="1.4" stroke-linejoin="round" opacity="0.85"/>
-    <circle cx="23" cy="22" r="13" fill="#f4f8c0" stroke="#8a9a3a" stroke-width="1.6" opacity="0.95"/>
-    <circle cx="23" cy="22" r="7" fill="#fffbe0"/>
-    <ellipse cx="19" cy="20" rx="1.8" ry="2.6" fill="#4a5a1a"/><ellipse cx="27.5" cy="20" rx="1.8" ry="2.6" fill="#4a5a1a"/>
-    <path d="M17 26 Q23 31 29 26" stroke="#4a5a1a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-  `);
-}
-/** The Risen: a woodcutter from last summer, pale and mossy. */
-function risen(f: number): Art {
-  const w = woodcutter(f);
-  const svg = w.svg.replace(/#c0392b/g, '#6f7f5a').replace(/#8e2418/g, '#56664a').replace(/#f0c9a0/g, '#c4d4b8').replace(/#2f6e8e/g, '#4a5a44').replace(/#8a5a30/g, '#7d8a72');
-  return art(`risen${f}`, w.w, w.h, svg + '<circle cx="27.5" cy="16.5" r="1.6" fill="#e8f080"/>');
-}
 /** The Barrow Queen: tall, grey-green, a crown of dry leaves, a lantern of cold light. */
 function barrowQueen(f: number): Art {
   const a = f ? 3 : -3;
@@ -497,39 +474,167 @@ function barrowQueen(f: number): Art {
     <path d="M44 40 Q48 42 52 40" stroke="${O}" stroke-width="1.4" fill="none"/>
   `);
 }
-/** A Risen friend: one of your own driven-off enemies, risen for the tree: pale, with a golden glow. */
-function risenFriend(f: number): Art {
-  const r = risen(f);
-  return art(`risenf${f}`, r.w, r.h, `<ellipse cx="24" cy="36" rx="20" ry="28" fill="#fff0a0" opacity="0.35"/>` + r.svg);
+
+// ── Late Summer: the rebellion ──
+/** A rebel: one of the Forge-master's people. Leather apron, yellow scarf, a hammer, no beard, no axe. */
+function rebel(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`rebel${f}`, 48, 64, `
+    <ellipse cx="24" cy="38" rx="20" ry="25" fill="#ffe28a" opacity="0.28"/>
+    <path d="M20 46 L${18 + a} 60 M28 46 L${30 - a} 60" stroke="#3d4a52" stroke-width="5" stroke-linecap="round"/>
+    <rect x="14" y="26" width="20" height="22" rx="7" fill="#5f7f94" ${sw}/>
+    <path d="M17 32 h14 v18 h-14 z" fill="#9a6a40" ${sw}/>
+    <path d="M34 32 L43 20" stroke="#6e4e2e" stroke-width="3" stroke-linecap="round"/>
+    <rect x="37" y="11" width="12" height="8" rx="1.5" transform="rotate(35 43 15)" fill="#8d959c" ${sw}/>
+    <circle cx="34" cy="32" r="3.2" fill="#d9a878" ${sw}/>
+    <circle cx="24" cy="17" r="8.5" fill="#d9a878" ${sw}/>
+    <path d="M15.5 15 Q16 6 24 6 Q32 6 32.5 15 Q28 11 24 11 Q20 11 15.5 15 Z" fill="#4a3424" ${sw}/>
+    <path d="M15 24 Q24 31 33 24 L32 29 Q24 34 16 29 Z" fill="#ffc83a" ${sw}/><path d="M16 28 L10 36 L15 35 Z" fill="#ffc83a" ${sw}/>
+    <circle cx="27.5" cy="17" r="1.2" fill="${O}"/><path d="M24 21 q3 1 5 -1" stroke="${O}" stroke-width="1.1" fill="none"/>
+  `);
 }
-/** Amber, dropped or carried. */
-function amberItem(): Art {
-  return art('amberitem', 30, 26, `<path d="M15 2 L27 10 L22 24 L8 24 L3 10 Z" fill="#f2b632" ${sw}/><path d="M15 2 L15 24 M3 10 L27 10" stroke="#c98a1a" stroke-width="1.2"/><circle cx="11" cy="9" r="2.4" fill="#fff4c0"/>`);
+/** The Forge-master's war machine: an iron catapult on wheels. */
+function machine(f: number): Art {
+  const r = f ? 22 : 0, wheel = (x: number) => `<g transform="rotate(${r} ${x} 84)"><circle cx="${x}" cy="84" r="13" fill="#7a5a3a" ${sw}/><path d="M${x - 12} 84 h24 M${x} 72 v24" stroke="${O}" stroke-width="2"/><circle cx="${x}" cy="84" r="4" fill="#4a4f56" ${sw}/></g>`;
+  return art(`machine${f}`, 120, 100, `
+    <path d="M14 66 h84 v16 h-84 z" fill="#5a6068" ${sw}/>
+    <path d="M18 70 h76" stroke="#8a929a" stroke-width="2"/>
+    ${[22, 40, 58, 76, 92].map((x) => `<circle cx="${x}" cy="76" r="1.8" fill="#c8ced4"/>`).join('')}
+    <path d="M36 66 L54 34 L72 66 Z" fill="none" stroke="#4a4f56" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M22 58 L96 18" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round"/><path d="M22 58 L96 18" stroke="${O}" stroke-width="1" opacity="0.4"/>
+    <path d="M88 26 Q92 8 108 10 Q112 22 100 28 Z" fill="#4a4f56" ${sw}/>
+    <circle cx="101" cy="11" r="7" fill="#33373c" ${sw}/><circle cx="99" cy="9" r="2" fill="#8a929a"/>
+    <rect x="12" y="52" width="16" height="14" rx="2" fill="#8d959c" ${sw}/>
+    ${wheel(30)}${wheel(84)}
+  `);
 }
-/** The barrows: grassy mounds with a stone door, waking with every piece of Amber that gets home. */
-function barrows(level: number): Art {
-  const mound = (x: number, w: number, h: number, open: boolean) => `
-    <path d="M${x - w} 100 Q${x - w * 0.6} ${100 - h} ${x} ${100 - h} Q${x + w * 0.6} ${100 - h} ${x + w} 100 Z" fill="#7a8a52" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M${x - w * 0.6} ${100 - h * 0.6} q4 -6 8 0 M${x + w * 0.3} ${100 - h * 0.8} q4 -6 8 0" stroke="#5e6e3e" stroke-width="2" fill="none"/>
-    <path d="M${x - 12} 100 L${x - 12} 80 Q${x} 70 ${x + 12} 80 L${x + 12} 100 Z" fill="${open ? '#2a2a1e' : '#9a9486'}" stroke="${O}" stroke-width="2"/>
-    ${open ? `<path d="M${x - 8} 99 L${x - 8} 84 Q${x} 77 ${x + 8} 84 L${x + 8} 99 Z" fill="#e6f0a0" opacity="${0.35 + level * 0.15}"/>` : `<path d="M${x - 10} 88 h20" stroke="#7a7466" stroke-width="1.6"/>`}`;
-  return art(`barrows${level}`, 320, 110, `${mound(70, 60, 50, level >= 2)}${mound(160, 80, 70, level >= 1)}${mound(255, 56, 44, level >= 3)}`);
-}
-/** A Wakeful, for the Deal card: a pale girl in a summer dress, with a wreath of wilted flowers. */
-function wakeful(): Art {
-  return art('wakeful', 60, 76, `
-    <path d="M24 60 L23 72 M36 60 L37 72" stroke="#8a9a80" stroke-width="5" stroke-linecap="round"/>
-    <path d="M18 34 Q12 58 16 62 L44 62 Q48 58 42 34 Q36 28 30 28 Q24 28 18 34 Z" fill="#e8e0b0" ${sw}/>
-    <path d="M20 46 Q30 50 40 46" stroke="#c9b870" stroke-width="1.4" fill="none"/>
-    <circle cx="30" cy="20" r="10" fill="#d4dcc8" ${sw}/>
-    <path d="M20 16 Q22 6 30 6 Q38 6 40 16 Q40 26 42 32 Q36 26 36 18 Q30 14 24 18 Q24 26 18 32 Q20 26 20 16 Z" fill="#c9a860" ${sw}/>
-    ${[22, 27, 33, 38].map((x, i) => `<circle cx="${x}" cy="${9 + (i % 2) * 2}" r="2.6" fill="${['#d8a0b0', '#e8d080', '#b0a0c8', '#d8a0b0'][i]}" stroke="${O}" stroke-width="0.8" opacity="0.8"/>`).join('')}
-    <circle cx="26" cy="21" r="1.4" fill="#e8f080"/><circle cx="34" cy="21" r="1.4" fill="#e8f080"/>
-    <path d="M26 26 Q30 28 34 26" stroke="${O}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+/** Iron thrown by the war machine. */
+function ironBall(): Art { return art('ironball', 26, 26, `<circle cx="13" cy="13" r="10" fill="#33373c" ${sw}/><circle cx="9" cy="9" r="3" fill="#8a929a"/>`); }
+/** The Forge-master's signal lamp on its post. */
+function signalLamp(lit: boolean): Art {
+  return art(lit ? 'lamp1' : 'lamp0', 40, 80, `
+    ${lit ? '<circle cx="24" cy="24" r="16" fill="#ffd45a" opacity="0.4"/>' : ''}
+    <path d="M12 78 V14 H24" stroke="#5a3d22" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 12 v4" stroke="${O}" stroke-width="2"/>
+    <path d="M17 18 h14 l-2 16 h-10 z" fill="${lit ? '#ffe28a' : '#8a8f94'}" ${sw}/><path d="M16 18 h16 M18 34 h12" stroke="${O}" stroke-width="3" stroke-linecap="round"/>
+    ${lit ? '<path d="M24 31 Q20 26 24 21 Q28 26 24 31 Z" fill="#ff8a2a"/>' : ''}
   `);
 }
 
-/** The Forge-master: the Ironworks' hungry Voice. Leather apron, sooty cheeks, a red scarf, a hammer. */
+// ── Autumn ──
+/** A frost digger: hooded, a spade, a sack for what he finds. */
+function digger(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`digger${f}`, 52, 66, `
+    <path d="M22 48 L${20 + a} 62 M30 48 L${32 - a} 62" stroke="#3e4650" stroke-width="5" stroke-linecap="round"/>
+    <path d="M6 32 Q4 48 14 50 Q20 48 18 34 Q12 28 6 32 Z" fill="#a08a66" ${sw}/><path d="M9 32 q4 3 8 1" stroke="${O}" stroke-width="1.3" fill="none"/>
+    <path d="M15 30 Q14 48 18 52 L34 52 Q38 48 36 30 Q30 24 26 24 Q20 24 15 30 Z" fill="#4e6a86" ${sw}/>
+    <path d="M37 50 L46 18" stroke="#8a6238" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 20 L45 6 Q51 5 53 10 L49 22 Z" fill="#cfd6dc" ${sw}/>
+    <circle cx="39" cy="40" r="3.2" fill="#e8d2bc" ${sw}/>
+    <path d="M15 22 Q14 6 26 6 Q38 6 37 22 Q32 30 26 30 Q20 30 15 22 Z" fill="#5c7c9c" ${sw}/>
+    <path d="M19 20 Q20 11 27 11 Q34 11 34 20 Q31 26 27 26 Q22 26 19 20 Z" fill="#e8d2bc" ${sw}/>
+    <circle cx="30.5" cy="18.5" r="1.2" fill="${O}"/><circle cx="24.5" cy="18.5" r="1.2" fill="${O}"/>
+    <path d="M25 23 q2 -1.4 4 0" stroke="${O}" stroke-width="1.1" fill="none"/>
+  `);
+}
+/** Rime on somebody: ice over the shoulders and boots. Melts as your light thaws it. */
+function rime(): Art {
+  return art('rime', 60, 66, `
+    <path d="M8 60 L4 30 L14 10 L30 4 L47 11 L56 32 L52 60 L30 64 Z" fill="#cfefff" opacity="0.42"/>
+    <path d="M8 60 L4 30 L14 10 L30 4 L47 11 L56 32 L52 60 L30 64 Z" fill="none" stroke="#f4fcff" stroke-width="2.4" stroke-linejoin="round" opacity="0.95"/>
+    <path d="M12 28 L20 14 M40 14 L48 30 M16 52 L22 58 M44 50 L38 58" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14 10 l-3 -6 M30 4 v-4 M47 11 l4 -6" stroke="#e4f6ff" stroke-width="2.4" stroke-linecap="round"/>
+  `);
+}
+/** The Old Smith: broad, mossy, grave iron over his chest, a hammer that has not cooled in a hundred years. */
+function smith(f: number): Art {
+  const a = f ? 2.5 : -2.5;
+  return art(`smith${f}`, 90, 92, `
+    <path d="M30 68 L${28 + a} 88 M48 68 L${50 - a} 88" stroke="#4a4a42" stroke-width="9" stroke-linecap="round"/>
+    <path d="M16 40 Q12 68 20 74 L58 74 Q66 68 62 40 Q54 30 39 30 Q24 30 16 40 Z" fill="#7a6a52" ${sw}/>
+    <path d="M24 42 h30 v24 h-30 z" fill="#8a5a3a" ${sw}/><path d="M24 50 h30 M24 58 h30" stroke="#a5582e" stroke-width="1.6"/>
+    <path d="M16 42 q6 -5 11 -2 M52 38 q6 0 9 5" stroke="#7f9a5a" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M60 52 L72 22" stroke="#6e5a40" stroke-width="5" stroke-linecap="round"/>
+    <rect x="58" y="8" width="24" height="14" rx="3" transform="rotate(20 70 15)" fill="#6b737a" ${sw}/><path d="M62 9 l16 6" stroke="#ffb35a" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <circle cx="61" cy="51" r="5" fill="#c9d6c4" ${sw}/>
+    <circle cx="39" cy="22" r="13" fill="#c9d6c4" ${sw}/>
+    <path d="M26 24 Q28 48 39 50 Q50 48 52 24 Q48 32 39 32 Q30 32 26 24 Z" fill="#e4e4da" ${sw}/>
+    <path d="M27 14 Q39 4 51 14" stroke="#7f9a5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="35" cy="21" r="1.8" fill="#f2a93a"/><circle cx="44" cy="21" r="1.8" fill="#f2a93a"/>
+    <path d="M31 17 l6 1.5 M48 17 l-6 1.5" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>
+  `);
+}
+/** The Mourner: a woman in a long grey shawl, hands out, face turned down. */
+function mourner(f: number): Art {
+  const a = f ? 2 : -2;
+  return art(`mourner${f}`, 64, 92, `
+    <path d="M20 40 Q10 72 ${14 + a} 88 L50 88 Q${54 - a} 72 44 40 Z" fill="#8792a0" ${sw}/>
+    <path d="M22 46 Q18 70 22 86 M32 44 V86 M42 46 Q46 70 42 86" stroke="#6b7684" stroke-width="1.8" fill="none"/>
+    <path d="M40 48 Q52 50 56 44" stroke="#8792a0" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="57" cy="43" r="3" fill="#d4dccf" ${sw}/>
+    <path d="M57 45 q2 8 -2 13 M58 45 q5 6 3 12" stroke="#ffd84a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M14 30 Q12 6 32 6 Q52 6 50 30 Q50 46 44 52 Q32 44 20 52 Q14 46 14 30 Z" fill="#a2adba" ${sw}/>
+    <path d="M22 28 Q22 14 32 14 Q42 14 42 28 Q40 39 32 39 Q24 39 22 28 Z" fill="#d4dccf" ${sw}/>
+    <path d="M26 27 q2.4 2.4 5 0 M34 27 q2.4 2.4 5 0" stroke="${O}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M28 30 v5 M37 30 v4" stroke="#8cc4e8" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M30 35 q2.4 -1.6 5 0" stroke="${O}" stroke-width="1.2" fill="none"/>
+  `);
+}
+/** The Lamplighter: tall and thin, a top hat with a dent in it, a lamp on a long pole. */
+function lamplighter(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`lamplighter${f}`, 72, 100, `
+    <circle cx="60" cy="20" r="15" fill="#ffe28a" opacity="0.4"/>
+    <path d="M26 72 L${23 + a} 96 M36 72 L${39 - a} 96" stroke="#3a3a48" stroke-width="5" stroke-linecap="round"/>
+    <path d="M20 42 Q16 72 20 80 L30 74 L42 80 Q46 72 42 42 Q36 36 31 36 Q26 36 20 42 Z" fill="#5a4a6a" ${sw}/>
+    <path d="M31 40 V72" stroke="#443852" stroke-width="1.6"/><circle cx="34" cy="50" r="1.4" fill="#e8c86a"/><circle cx="34" cy="58" r="1.4" fill="#e8c86a"/>
+    <path d="M48 84 L60 26" stroke="#6e5a40" stroke-width="3" stroke-linecap="round"/>
+    <path d="M54 12 h12 l-2 14 h-8 z" fill="#fff2b0" ${sw}/><path d="M53 12 h14 M60 6 v5" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/><path d="M60 24 q-3 -4 0 -8 q3 4 0 8z" fill="#ff9a3a"/>
+    <circle cx="51" cy="66" r="3.4" fill="#cfd8c8" ${sw}/><path d="M40 48 Q48 54 50 64" stroke="#5a4a6a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="31" cy="26" r="9.5" fill="#cfd8c8" ${sw}/>
+    <path d="M18 18 h26" stroke="${O}" stroke-width="4" stroke-linecap="round"/><path d="M23 17 L22 2 Q31 5 40 1 L39 17 Z" fill="#3a3048" ${sw}/><path d="M23 13 h16" stroke="#a5582e" stroke-width="2.4"/>
+    <circle cx="28" cy="26" r="1.5" fill="${O}"/><circle cx="35" cy="26" r="1.5" fill="${O}"/>
+    <path d="M26 31 Q31 35 37 30" stroke="${O}" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M25 30 q-3 4 -1 7 M38 29 q3 4 1 7" stroke="#e8e8e0" stroke-width="2" fill="none"/>
+  `);
+}
+/** One barrow: open, laid to rest (a flower on the closed door), or empty and lined with feathers. */
+function mound(kind: 'open' | 'rest' | 'empty'): Art {
+  return art(`mound_${kind}`, 120, 80, `
+    <path d="M6 72 Q22 14 60 12 Q98 14 114 72 Z" fill="${kind === 'rest' ? '#8aa05a' : '#7a8a52'}" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M26 40 q4 -6 8 0 M84 34 q4 -6 8 0 M50 20 q4 -5 8 0" stroke="#5e6e3e" stroke-width="2" fill="none"/>
+    <path d="M44 72 L44 50 Q60 38 76 50 L76 72 Z" fill="${kind === 'rest' ? '#9a9486' : '#2a2a1e'}" stroke="${O}" stroke-width="2.2"/>
+    ${kind === 'open' ? '<path d="M50 71 L50 54 Q60 46 70 54 L70 71 Z" fill="#ff9a7a" opacity="0.5"/>' : ''}
+    ${kind === 'rest' ? `<path d="M47 60 h26" stroke="#7a7466" stroke-width="1.6"/><path d="M60 72 V60" stroke="#4f8a5a" stroke-width="2"/><g fill="#ffd84a" stroke="${O}" stroke-width="0.9"><circle cx="60" cy="54" r="3.4"/><circle cx="55.5" cy="58" r="3.4"/><circle cx="64.5" cy="58" r="3.4"/><circle cx="57.5" cy="62.5" r="3.4"/><circle cx="62.5" cy="62.5" r="3.4"/></g><circle cx="60" cy="58.6" r="2.6" fill="#c0612b"/>` : ''}
+    ${kind === 'empty' ? '<path d="M52 70 q3 -8 8 -6 M60 70 q4 -9 9 -5 M56 71 q0 -6 5 -8" stroke="#c9a27a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : ''}
+  `);
+}
+/** The frost gate, far off in the north: two stones and cold light. */
+function frostGate(): Art {
+  return art('frostgate', 90, 90, `
+    <ellipse cx="45" cy="84" rx="40" ry="5" fill="#dff2ff" opacity="0.7"/>
+    <path d="M24 84 L26 22 Q45 4 64 22 L66 84 Z" fill="#bfe8ff" opacity="0.75"/><path d="M34 84 L36 34 Q45 24 54 34 L56 84 Z" fill="#f4fcff" opacity="0.8"/>
+    <path d="M10 84 L14 16 L28 12 L28 84 Z M80 84 L76 16 L62 12 L62 84 Z" fill="#7a8894" ${sw}/>
+    <path d="M10 14 L45 2 L80 14 L74 24 L45 14 L16 24 Z" fill="#8a98a4" ${sw}/>
+    <path d="M16 40 h8 M66 40 h8 M15 60 h9 M66 60 h9" stroke="#4a4f56" stroke-width="4"/>
+    <path d="M14 16 l3 -8 l4 7 M68 14 l4 -8 l4 9" stroke="#e8f8ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+  `);
+}
+const PIECE: Record<string, [string, string, string]> = { gold: ['#f2b632', '#c98a1a', '#fff4c0'], rose: ['#f08aa0', '#b8506a', '#ffe4ea'], green: ['#6dbb5a', '#3f7f34', '#e6ffd0'], white: ['#e8eef2', '#9aa8b4', '#ffffff'], red: ['#e8502a', '#9a2a10', '#ffd0a0'] };
+/** Amber, dropped or carried, in its own colour (red: one of the Barrow Folk's last summers). */
+function amberItem(k: string): Art {
+  const [c, d, h] = PIECE[k];
+  return art(`amber_${k}`, 30, 26, `<path d="M15 2 L27 10 L22 24 L8 24 L3 10 Z" fill="${c}" ${sw}/><path d="M15 2 L15 24 M3 10 L27 10" stroke="${d}" stroke-width="1.2"/><circle cx="11" cy="9" r="2.4" fill="${h}"/>`);
+}
+function shard(k: string): Art {
+  const [c, , h] = PIECE[k];
+  return art(`shard_${k}`, 20, 22, `<path d="M9 1 L18 9 L12 21 L3 13 Z" fill="${c}" ${sw}/><path d="M9 4 L8 13" stroke="${h}" stroke-width="2" stroke-linecap="round"/>`);
+}
+/** Rot on the trunk. */
+function rot(): Art {
+  return art('rot', 40, 34, `<path d="M6 18 Q4 6 16 6 Q22 0 30 7 Q40 12 34 22 Q32 32 20 29 Q8 32 6 18 Z" fill="#3b2f45" opacity="0.92" ${sw}/><circle cx="15" cy="15" r="4" fill="#6a4f7e"/><circle cx="26" cy="19" r="5" fill="#584168"/><circle cx="21" cy="11" r="2" fill="#a07cc0"/><path d="M12 28 q-1 5 1 6 M28 27 q1 5 -1 7" stroke="#3b2f45" stroke-width="3" stroke-linecap="round"/>`);
+}
+
+/** The Forge-master: the smith of the Ironworks. Leather apron, sooty cheeks, a red scarf, a hammer. */
 function forgeMaster(): Art {
   return art('forgemaster', 60, 76, `
     <path d="M24 58 L22 72 M36 58 L38 72" stroke="#3d3a38" stroke-width="6" stroke-linecap="round"/>
@@ -548,18 +653,10 @@ function forgeMaster(): Art {
   `);
 }
 
-/** Iron on the Guardian Tree: Marks of the Ironworks' Deals. */
+/** Iron on the Guardian Tree: Marks of the Pact with the Forge-master. */
 function ironBand(): Art {
   const rivets = [10, 26, 42, 58, 74].map((x) => `<circle cx="${x}" cy="11" r="1.8" fill="#c8ced4"/>`).join('');
   return art('ironband', 84, 22, `<path d="M2 6 Q42 0 82 6 L82 16 Q42 22 2 16 Z" fill="#4a4f56" ${sw}/><path d="M4 8 Q42 3 80 8" stroke="#6b737a" stroke-width="1.6" fill="none"/>${rivets}`);
-}
-function ironTap(): Art {
-  return art('irontap', 40, 44, `
-    <rect x="2" y="6" width="14" height="10" rx="2" fill="#4a4f56" ${sw}/>
-    <path d="M14 10 L28 10 Q32 10 32 14 L32 18" stroke="#3a3f46" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M32 22 q-1.5 3 0 4 q1.5 -1 0 -4" fill="#c8a25a"/>
-    <path d="M22 28 L38 28 L36 42 L24 42 Z" fill="#8a6238" ${sw}/><path d="M23 32 h14 M23.5 37 h13" stroke="#5a3d22" stroke-width="1.4"/>
-  `);
 }
 function ironSpikes(): Art {
   const spike = (x: number, y: number, d: number) => `<path d="M${x} ${y - 3} L${x + d * 14} ${y} L${x} ${y + 3} Z" fill="#6b737a" ${sw}/>`;
@@ -582,9 +679,11 @@ export function allArt(): Art[] {
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), treeCrownAutumn(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
     thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
-    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(), ironTap(), ironSpikes(),
-    walker(0), walker(1), barrowLight(0), barrowLight(1), risen(0), risen(1), barrowQueen(0), barrowQueen(1), risenFriend(0), risenFriend(1), amberItem(), barrows(0), barrows(1), barrows(2), barrows(3), wakeful(),
-    { key: 'owl', w: 80, h: 90, svg: owlSvg().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') },
+    pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(), ironSpikes(),
+    barrowQueen(0), barrowQueen(1), rebel(0), rebel(1), machine(0), machine(1), ironBall(), signalLamp(false), signalLamp(true), digger(0), digger(1), rime(),
+    smith(0), smith(1), mourner(0), mourner(1), lamplighter(0), lamplighter(1), mound('open'), mound('rest'), mound('empty'), frostGate(), rot(),
+    ...Object.keys(PIECE).map(amberItem), ...['gold', 'rose', 'green', 'white'].map(shard),
+    ...[0, 1, 2, 3, 4, 5].map((g) => ({ key: `owl${g}`, w: 80, h: 90, svg: owlSvg(80, g).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') })),
   ];
 }
 

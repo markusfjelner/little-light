@@ -24,6 +24,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
   frost gate. She planted the tree of today, and has lived on his stolen time ever since.
 - **What she knows:** if the Year turns freely again, her own time runs out. She helps you anyway. She
   does not want to be saved: she has had a hundred years too many. *(When she tells you: open.)*
+- **Her idea gone too far:** the truth would only hurt you.
 - **What she lets slip:** nearly calls you by another name; knew the Barrow Queen; changes the subject
   when someone mentions snow.
 - **How she changes:** she fades with every Season (see STORY.md). Her tone follows the Light: pleased
@@ -42,53 +43,46 @@ he became the Winter King.
   out of love.
 - **If you turn,** he takes over Uggla's speech bubble, and when the tree Falls he can rest at last.
 
-## The Iron Jarl (decided, details direction)
-Leader of the Ironworks. Practical, proud, loud (his horn), and bought: the Winter King pays him to
-fell the Guardian Tree and to dig up the iron that once sealed the frost gate. He does not care, or
-does not see, what an endless winter would mean. Boss of Late Summer: three Phases, horn Calls, the
-axe that gets Stuck, catching his breath while he blows, Whirlwind and Shockwave. If you declined the
-Forge-master he brings her war machine. Beaten, he drops his payment: blue Amber.
+## The Iron Jarl (decided, built)
+Leader of the Ironworks. Practical, proud, loud. The Winter King gave him a blue Amber and a promise: fell the tree, and the
+frost will spare the village. *His idea gone too far: I save my own, whatever it costs others.* There is frost in his beard
+now. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, Whirlwind and Shockwave; on the natural road he
+brings the war machine. Beaten, he thaws: *"I can feel my hands... How long have I been cold?"* On the natural road he
+goes on to lead the village, ashamed and wiser.
 
-## The Forge-master (direction; name and look open)
-Smith of the Ironworks and leader of the rebellion against the Jarl: an endless winter would starve
-the village. She is no saint. She still wants wood and iron, and will dig in the barrows for it. Her
-forge smoke drives the bees away.
-- **If you join her:** her rebels fight for you, and later defend the tree, against you if they must.
-- **If you decline:** she rebels alone, loses, and is made to forge armour for Winter. At Midwinter
-  you can find her in chains.
+## The Forge-master (decided, built; name open)
+Smith of the Ironworks, and leader of the rebellion. Brave, dry, likeable: she must be, because she may be the one you have
+to stop later. *Her idea gone too far: everything can be improved and controlled.*
+- **If you take her iron:** her rebels fight for you, you answer her signal lamp, and she leads the village afterwards.
+- **If you stay natural:** she rebels alone and loses; the Jarl takes her machine. Freed, she walks up the hill in
+  bitterness with her most loyal people.
+- **Early Winter (direction):** she builds the great fire. Her followers become the Sun Wardens.
 
-## The Ironworks' people (decided)
-- **Woodcutters:** hired men. Chop the tree; later carry Logs away (Carriers). Run when the Light
-  reaches them.
-- **Hounds:** fast and skittish, jump out of the Light.
-- **Foremen:** armoured; the Light barely warms the iron.
-- **Axe-throwers, helmet men:** built for the old Frostmarsh; may join the Ironworks or Winter's
-  army. *(Open.)*
+## The Ironworks' people (decided, built)
+- **Woodcutters:** village men, afraid of the cold. Chop the tree and carry Logs away.
+- **Hounds:** fast and skittish, jump out of the light.
+- **Foremen:** armoured; the light barely warms the iron.
+- **Rebels:** the Forge-master's people. Leather aprons, yellow scarves, hammers.
+- **In Autumn** they come back covered in frost, with no will of their own. Thawed, they look surprised. One of them digs: the
+  **frost digger**.
 
-## The Barrow Folk (direction)
-The old dead of the barrows. The Long Winter filled them; now winter comes too early and the cold
-keeps them awake. They take Amber, stored summer, to get warm. They are not evil, and they are never
-anyone you drove off. What they need is to be allowed to rest.
-- **The Barrow Queen:** old and tired. Uggla knew her once. She offers you her dark magic (the Risen
-  fight for you), and wants the Forge-master, who digs up her people's iron, sent away. She fears
-  fire. Decline and she is the Boss of Autumn. Beaten, she begs to sleep, and Winter can give her that:
-  a promise the King breaks at Midwinter. In a Pact she learns that Glim's winter filled her barrows.
-- **Their people:** Barrow-walkers (slow, in old iron; race you for Amber and carry it home), Barrow
-  lights (only light hurts them; they lure Friends away) and the Risen (climb out of Graves).
-- *(Retired from the outline, still in the game: the Wakeful.)*
+## The Barrow Folk (decided, built)
+Four people from the village who were dying on the night Glim stopped the Year, and could neither live nor die. They are
+not after the tree: each looks for one piece of Amber, their own last summer.
+- **The Old Smith:** made the lock for the frost gate, because the owl asked him to. The summer his girl learned to walk.
+- **The Mourner:** her daughter sat with her that night; the daughter grew old, she did not. Yellow ribbons.
+- **The Lamplighter:** very polite. Lit his lamps for a dusk that never ended. Never had to light the owl's window.
+- **The Barrow Queen:** their queen. *Her idea gone too far: I cannot rest until everyone else has.* Dug five barrows.
 
-## The Sun Wardens (direction; leader, name and look open)
-A summer cult that wants to burn winter away for good. They arrive in Early Winter, together with the
-Winter Court, and are right that the Winter King must be stopped. But they would burn the whole Year
-to do it. They give Sunburn at full power; the animals flee the flames. Refused, they send the Boss.
-Their leader: a sun priestess.
+## The Sun Wardens (direction)
+What the Forge-master's people become in Early Winter, around the great fire on the hill: they want to burn winter away for
+good. They are right that people are freezing. *(Whether they are more than that: open.)*
 
 ## The Rime Hag (direction)
-Winter's punisher. Boss of Autumn if you are in a Pact with the Barrow Queen: she comes for the
-Queen. Her fight, scattering into crows when the Light touches her, is in the code from the old
-Frostmarsh.
+Winter's punisher. Boss of Early Winter if you feed the great fire: she comes to put it out. Her fight, scattering into crows
+when the light touches her, is in the code from the old Frostmarsh.
 
 ## The Friends (decided)
 - **Hedgehogs:** guard the tree; their bite cracks armour.
 - **Bees:** fly anywhere, chase fast enemies, and stay off armour. **The Queen** stings through it.
-- **Foxes:** run far out and hunt axe-throwers.
+- **Foxes:** run far out, hunt whoever carries something away, and fetch Shards.

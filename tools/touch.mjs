@@ -1,0 +1,23 @@
+// Real touch input: open a bud, tap beside it, buy, and drag the light in a Round.
+import { open, tapBud, tapWorld, settle } from './helpers.mjs';
+const { browser, page, errs } = await open();
+await page.evaluate(() => window.__game.ui.h.dev('autumn', 'natural')); await page.waitForTimeout(2500);
+const owls = async () => { while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(80); } };
+await owls(); await settle(page);
+await tapBud(page, 'brighter'); await page.waitForTimeout(300);
+console.log('card open:', !!(await page.$('[data-a="buy"]')), '| Chapter or Defend button on screen:', !!(await page.$('[data-a="next"], [data-a="start"]')));
+await page.tap('[data-a="buy"]'); console.log('bought:', await page.evaluate(() => window.__game.profile.skills.brighter));
+await settle(page); await tapWorld(page, 548, 450); await page.waitForTimeout(100);
+console.log('closed by tapping the tree:', await page.evaluate(() => window.__game.ui.selected === null));
+
+await page.waitForTimeout(600); await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await owls();
+await page.tap('[data-a="start"]'); await page.waitForTimeout(1500);
+const at = () => page.evaluate(() => { const l = window.__game.scene.battle.light; return [Math.round(l.x), Math.round(l.y)]; });
+const pt = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(), l = window.__game.scene.battle.light, k = r.width / 720; return { x: r.left + l.x * k, y: r.top + l.y * 0.72 * k }; });
+const from = await at(), cdp = await page.context().newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+await T('touchStart', pt.x, pt.y); for (let i = 1; i <= 12; i++) { await T('touchMove', pt.x + i * 8, pt.y + i * 10); await page.waitForTimeout(40); } await page.waitForTimeout(400);
+console.log('light dragged from', from, 'to', await at()); await T('touchEnd');
+await page.evaluate(() => window.__game.scene.battle.amber.push('rose')); await page.waitForTimeout(300);
+await page.tap('[data-cast="0"]'); await page.waitForTimeout(100);
+console.log('Mending Light on:', await page.evaluate(() => window.__game.scene.battle.mendT > 0));
+console.log(errs.join('\n') || 'no errors'); await browser.close();

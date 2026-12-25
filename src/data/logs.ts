@@ -8,12 +8,12 @@ export interface LogDef { enemy: string; name: string; milestones: Milestone[] }
 export const LOGS: LogDef[] = [
   { enemy: 'woodcutter', name: 'Woodcutters', milestones: [
     { count: 40, rings: 15 },
-    { count: 150, page: 'Most of them are village men. The Ironworks pay in iron coins, and iron coins buy bread. I do not hate them, little light. I hate who pays them.' },
+    { count: 150, page: 'Most of them are village men. The Jarl told them the frost would spare their houses if the tree came down. I do not hate them, little light. They are only afraid.' },
     { count: 400, amber: 1 },
   ] },
   { enemy: 'hound', name: 'Hounds', milestones: [
     { count: 20, rings: 15 },
-    { count: 80, page: 'The hounds were bred in the Jarl\'s kennels to hunt wolves. They are afraid of the dark. That is why they keep so close to the men.' },
+    { count: 80, page: 'The hounds were bred to hunt wolves. They are afraid of the dark. That is why they keep so close to the men.' },
     { count: 200, amber: 1 },
   ] },
   { enemy: 'foreman', name: 'Foremen', milestones: [
@@ -21,20 +21,10 @@ export const LOGS: LogDef[] = [
     { count: 25, page: 'Their armour is forged at the camp, from what our wood buys. The more the camp grows, the more iron they wear. Remember that.' },
     { count: 60, amber: 1 },
   ] },
-  { enemy: 'walker', name: 'Barrow-walkers', milestones: [
+  { enemy: 'digger', name: 'Frost diggers', milestones: [
     { count: 10, rings: 25 },
-    { count: 50, page: 'Under the grave iron they are farmers, mostly. They dig for amber the way they once dug for turnips: slowly, and without stopping.' },
-    { count: 140, amber: 1 },
-  ] },
-  { enemy: 'barrowLight', name: 'Barrow lights', milestones: [
-    { count: 20, rings: 25 },
-    { count: 90, page: 'A barrow light is a summer evening that would not end. Pretty, and it never lets you go home.' },
-    { count: 220, amber: 1 },
-  ] },
-  { enemy: 'risen', name: 'The Risen', milestones: [
-    { count: 40, rings: 20 },
-    { count: 160, page: 'I know some of these faces. Woodcutters from last summer. Whoever digs in the barrows wakes more than amber.' },
-    { count: 400, amber: 1 },
+    { count: 40, page: 'I asked one of them where he was taking it. "North," he said. "He keeps it safe." I asked who. He only shivered.' },
+    { count: 120, amber: 1 },
   ] },
   { enemy: 'thrower', name: 'Axe-throwers', milestones: [
     { count: 10, rings: 20 },

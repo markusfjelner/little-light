@@ -1,7 +1,7 @@
 // DOM screens: title, Uggla's speech, battle HUD, round results, and the grove with the
 // skill tree. Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
-import { SKILLS, skillById, type SkillDef } from '../data/skills';
+import { DEEDS, SKILLS, skillById } from '../data/skills';
 import { LOGS, milestoneText } from '../data/logs';
 import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
@@ -10,35 +10,40 @@ import { activeSlot, devOn, setDev, slotSummary, snapshots, SLOTS, type SlotId }
 import { CAMP, campLevel } from '../data/ironworks';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg, portraitSvg } from '../render/art';
-import { standingWord, type DealDef } from '../data/deals';
-import { BARROWS, barrowLevel } from '../meta/profile';
+import { FOLK, LASTING, PACT } from '../data/deals';
 import { sfx } from '../render/sfx';
 import {
-  affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, level, markSeen, maxLevel, saveProfile, seen, skillState, visibleSkills,
+  affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
-import type { Battle } from '../sim/battle';
+import { RACE, type Battle } from '../sim/battle';
+import type { LastingId } from '../data/types';
 
 const root = () => document.getElementById('ui')!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const OWL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(owlSvg(240));
+const owlUris: string[] = [];
+/** Uggla as she looks now: greyer the further she has faded. */
+const owlUri = (grey: number) => (owlUris[grey] ??= 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(owlSvg(240, grey)));
+/** Someone other than Uggla speaking in the bubble. */
+export interface Line { who: string; art: string; text: string }
+export type Said = string | Line;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
-  walker: ['Barrow-walker', 'Barrow-walkers'], barrowLight: ['Barrow light', 'Barrow lights'], risen: ['Risen', 'Risen'], barrowQueen: ['Barrow Queen', 'Barrow Queen'],
-  thrower: ['axe-thrower', 'axe-throwers'], helmet: ['helmet-wearer', 'helmet-wearers'], wisp: ['frost wisp', 'frost wisps'], rimeHag: ['Rime Hag', 'Rime Hag'],
+  digger: ['frost digger', 'frost diggers'], smith: ['The Old Smith', 'The Old Smith'], mourner: ['The Mourner', 'The Mourner'], lamplighter: ['The Lamplighter', 'The Lamplighter'], barrowQueen: ['Barrow Queen', 'Barrow Queen'],
+  machine: ['the war machine', 'the war machine'], rot: ['rot', 'rot'],
 };
 const SOURCE: Record<string, string> = {
-  light: 'Light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
-  fox: 'Foxes', thorns: 'Thorn bark', spikes: 'Iron spikes', risen: 'The Risen', sunbeams: 'Sunbeams', amber: 'Amber',
+  light: 'Your light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
+  fox: 'Foxes', spikes: 'Iron spikes', rebel: 'Rebels', sunbeams: 'Sunbeams', hammer: 'Hammerfall',
 };
 
 
 export interface Handlers {
   inBattle?: () => boolean;
   pickSlot: (id: SlotId) => void;
-  dev?: (action: 'boss' | 'speed' | 'rings' | 'amber' | 'export' | 'import' | 'snapshot', arg?: string) => void;
+  dev?: (action: 'boss' | 'speed' | 'rings' | 'amber' | 'export' | 'import' | 'snapshot' | 'autumn', arg?: string) => void;
   devSpeed?: () => number;
   begin: () => void;
   newGame: () => void;
@@ -48,6 +53,7 @@ export interface Handlers {
   toggleSound: () => void;
   onSkill: () => void;
   cast: (index: number) => void;
+  castLasting: (id: LastingId) => void;
   showBuds: (views: BudView[]) => void;
   focus: (y: number) => void;
   travel: (chapter: string) => void;
@@ -58,8 +64,10 @@ export class UI {
   private hudEls: Record<string, HTMLElement> = {};
   private hudT = 0;
   private amberKey = '';
+  private lastKey = '';
 
   constructor(private p: () => Profile, private h: Handlers) {}
+  private owlImg() { return owlUri(greyness(this.p())); }
 
   clear() { root().innerHTML = ''; this.hudEls = {}; }
 
@@ -72,7 +80,7 @@ export class UI {
       const name = id === 'test' ? 'Test slot' : `Slot ${id}`;
       return `<button class="slot ${id === active ? 'active' : ''} ${id === 'test' ? 'test' : ''}" data-slot="${id}" ${id === active ? 'data-a="go"' : ''}>
         <b>${s.empty ? 'New story' : `${esc(ch?.subtitle ?? '')} · ${esc(ch?.name ?? '')}`}</b>
-        <span>${name}${s.empty ? '' : ` · round ${s.rounds}`}</span></button>`;
+        <span>${name}${s.old ? ' · an older story, begins again' : s.empty ? '' : ` · round ${s.rounds}`}</span></button>`;
     }).join('');
     root().innerHTML = `<div class="title">
       <h1>The Little Light<small>and the Guardian Tree</small></h1><p>A story about a tree, an owl, and the turning year.</p>
@@ -99,12 +107,12 @@ export class UI {
   devMenu() {
     root().querySelector('[data-modal]')?.remove();
     const inBattle = !!this.h.inBattle?.();
-    const snaps = snapshots();
+    const snaps = snapshots().filter((sn) => sn.data.startsWith('{"v":5'));
     const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} d`; };
     const list = snaps.length ? snaps.map((sn, i) => {
       const ch = CHAPTERS.find((c) => c.id === sn.chapter);
       const old = sn.build.split('-')[0] !== __BUILD__.split('-')[0];
-      return `<button class="snap" data-snap="${i}"><b>After round ${sn.round} · ${esc(ch?.subtitle ?? sn.chapter)}</b>
+      return `<button class="snap" data-snap="${snapshots().indexOf(snapshots().find((o) => o.at === sn.at)!)}"><b>After round ${sn.round} · ${esc(ch?.subtitle ?? sn.chapter)}</b>
         <span>${sn.won ? 'won' : `stood ${clock(sn.time)}`} · slot ${sn.slot} · ${ago(sn.at)} ago${old ? ' · <i>older version</i>' : ''}</span></button>`;
     }).join('') : '<div class="sub">Snapshots appear here after each round.</div>';
     this.modal('Dev menu', `
@@ -113,6 +121,8 @@ export class UI {
         <button class="btn small" data-a="dev-speed">Speed ${this.h.devSpeed?.() ?? 1}×</button>
         <button class="btn small" data-a="dev-rings">+500 rings</button>
         <button class="btn small" data-a="dev-amber">+5 amber</button>
+        <button class="btn small" data-a="dev-iron">Chapter II, iron</button>
+        <button class="btn small" data-a="dev-natural">Chapter II, natural</button>
         <button class="btn small" data-a="dev-export">Copy save</button>
         <button class="btn small" data-a="dev-import">Paste save</button>
       </div>
@@ -123,6 +133,8 @@ export class UI {
     const done = () => root().querySelector('[data-modal]')?.remove();
     on('dev-boss', () => { this.h.dev?.('boss'); done(); this.pausedHook?.(false); this.h.resume(); });
     on('dev-speed', () => { this.h.dev?.('speed'); this.devMenu(); });
+    on('dev-iron', () => this.h.dev?.('autumn', 'iron'));
+    on('dev-natural', () => this.h.dev?.('autumn', 'natural'));
     on('dev-rings', () => { this.h.dev?.('rings'); this.flash('+500 rings'); });
     on('dev-amber', () => { this.h.dev?.('amber'); this.flash('+5 amber'); });
     on('dev-export', () => { this.h.dev?.('export'); this.flash('Save copied'); });
@@ -140,28 +152,31 @@ export class UI {
   }
 
 
-  /** Uggla speaks. A tap anywhere shows the next line. */
-  owl(lines: string[], done: () => void) {
-    lines = lines.filter(Boolean);
+  /** Uggla speaks (or somebody else, with their own picture). A tap anywhere shows the next line. */
+  owl(said: Said[], done: () => void) {
+    const lines = said.filter(Boolean);
     if (!lines.length) { done(); return; }
-    let i = 0;
+    let i = 0, art = '';
     root().querySelector('.owl')?.remove();
-    root().insertAdjacentHTML('beforeend', `<div class="owl"><div class="owl-row"><img src="${OWL}" alt=""><div class="bubble">
-      <div class="who">Uggla</div><p></p><span class="more">▾</span></div></div></div>`);
-    const el = root().querySelector<HTMLElement>('.owl')!;
-    const img = el.querySelector('img')!;
+    root().insertAdjacentHTML('beforeend', `<div class="owl"><div class="owl-row"><div class="speaker"></div><div class="bubble">
+      <div class="who"></div><p></p><span class="more">▾</span></div></div></div>`);
+    const el = root().querySelector<HTMLElement>('.owl')!, sp = el.querySelector<HTMLElement>('.speaker')!;
     const show = () => {
-      el.querySelector('p')!.textContent = lines[i];
-      img.classList.remove('talk'); void img.offsetWidth; img.classList.add('talk');
+      const l = lines[i], who = typeof l === 'string' ? { who: 'Uggla', art: 'owl', text: l } : l;
+      if (who.art !== art) { art = who.art; sp.innerHTML = art === 'owl' ? `<img src="${this.owlImg()}" alt="">` : `<div class="other">${portraitSvg(art, 2)}</div>`; }
+      el.querySelector('.who')!.textContent = who.who;
+      el.querySelector('p')!.textContent = who.text;
+      const pic = sp.firstElementChild!;
+      pic.classList.remove('talk'); void (pic as HTMLElement).offsetWidth; pic.classList.add('talk');
     };
     show();
     el.addEventListener('click', () => { sfx.click(); if (++i < lines.length) show(); else { el.remove(); done(); } });
   }
 
   /** A short remark during battle that does not stop play. */
-  say(text: string) {
+  say(text: string, art = '') {
     root().querySelector('.say')?.remove();
-    root().insertAdjacentHTML('beforeend', `<div class="say"><img src="${OWL}" alt=""><span>${esc(text)}</span></div>`);
+    root().insertAdjacentHTML('beforeend', `<div class="say">${art ? `<div class="sayart">${portraitSvg(art, 0.5)}</div>` : `<img src="${this.owlImg()}" alt="">`}<span>${esc(text)}</span></div>`);
     const el = root().lastElementChild!;
     // Long enough to read while playing: a base, plus time for every word.
     setTimeout(() => el.remove(), 2600 + text.split(' ').length * 280);
@@ -177,7 +192,9 @@ export class UI {
         <button class="pause" data-a="pause" aria-label="Pause">II</button>
       </div>
       <div class="bossbar" data-h="boss"><b data-h="bossname"></b><div class="health thirds"><i data-h="bosshp"></i></div></div>
-    </div><div class="amberbar">${[0, 1, 2].map((i) => `<button class="amber empty" data-cast="${i}"><span></span></button>`).join('')}</div>`;
+    </div><div class="amberbar">${[0, 1, 2].map((i) => `<button class="amber empty" data-cast="${i}"><span></span></button>`).join('')}</div>
+    <div class="shardbar" data-h="shards" hidden>${'<i></i>'.repeat(RACE.perAmber)}</div><div class="lastbar" data-h="lasting"></div>`;
+    this.lastKey = '';
     root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
     on('pause', () => this.pauseMenu());
     // Amber buttons stay in place (never re-created mid-touch), so touches are never lost.
@@ -198,6 +215,7 @@ export class UI {
     (e.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
     e.time.textContent = clock(b.time);
     if (b.boss) { e.boss.classList.add('on'); e.bossname.textContent = b.boss.def.name; e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
+    this.hudExtras(b);
     const key = b.amber.join(',');
     if (key !== this.amberKey) {
       this.amberKey = key;
@@ -207,6 +225,24 @@ export class UI {
         el.querySelector('span')!.textContent = k ? AMBER[k].name : '';
       });
     }
+  }
+
+  /** Shards in hand, and the Spells that are ready every Round. */
+  private hudExtras(b: Battle) {
+    const e = this.hudEls;
+    e.shards.hidden = !b.chapter.digBonus && !b.shardCount;
+    [...e.shards.children].forEach((c, i) => c.classList.toggle('on', i < b.shardCount));
+    const key = b.lasting.map((l) => l.id).join();
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      e.lasting.innerHTML = b.lasting.map((l) => `<button class="last ${l.id}" data-last="${l.id}" aria-label="${LASTING[l.id].name}"><b>${LASTING[l.id].icon}</b><i></i></button>`).join('');
+      e.lasting.querySelectorAll<HTMLElement>('[data-last]').forEach((el) => el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); this.h.castLasting(el.dataset.last as LastingId); }));
+    }
+    b.lasting.forEach((l, i) => {
+      const el = e.lasting.children[i] as HTMLElement, again = LASTING[l.id].again;
+      el.classList.toggle('spent', l.cd > 0);
+      (el.lastElementChild as HTMLElement).style.height = l.cd > 0 && again ? `${(l.cd / again) * 100}%` : '0';
+    });
   }
 
   pauseMenu() {
@@ -260,24 +296,31 @@ export class UI {
     const kinds = Object.keys(s.amberCast) as (keyof typeof AMBER)[];
     const amberRows = kinds.map((k) => `<tr><td><i class="dot ${k}"></i> ${esc(AMBER[k].name)}</td><td>${s.amberCast[k]}</td><td>${s.amberHit[k] ?? 0}</td></tr>`).join('');
     const theirs = hurt.map(([k, d]) => `<tr><td>${esc(cap(ENEMY_PLURAL[k]?.[1] ?? k))}</td><td>${s.kills[k] ?? 0}</td><td><span class="mini red" style="width:${(d / maxHurt) * 100}%"></span>${Math.round(d)}</td></tr>`).join('');
-    const q = sum.questDone, active = currentQuest(p);
+    const active = currentQuest(p);
+    // What else happened, in one box.
+    const notes = [
+      s.lamps ? `You answered the Forge-master's lamp${s.lamps > 1 ? ` ${s.lamps} times` : ''}.` : '',
+      s.thawed ? `Your light thawed ${s.thawed}.` : '',
+      s.amberFound.length ? `Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}.` : '',
+      s.amberLost ? `Frost diggers got to ${plural(s.amberLost, 'piece', 'pieces')} of amber first. ${s.amberDropped} dropped, ${s.amberAway} taken north.` : '',
+      s.shards || s.shardsLost ? `${plural(s.shards, 'Shard', 'Shards')} swept up, ${s.shardsLost} swallowed by enemies.` : '',
+      s.logsAway ? `${plural(s.logsAway, 'Log', 'Logs')} carried ${p.chapter === 'grove' ? 'off to the camp' : 'to the frost gate'}.` : '',
+    ].filter(Boolean);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
     root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
       <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
-      <h2>${sum.won ? `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is beaten!` : `It stood ${clock(s.time)}`}</h2>
+      <h2>${sum.won ? `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is down` : `It stood ${clock(s.time)}`}</h2>
       <div class="sub">${sum.won ? `In ${clock(s.time)}` : sum.newBest ? 'Longer than ever before!' : `Best here: ${clock(bestTime(p))}`}</div>
+      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
       ${ours ? `<table class="tbl"><thead><tr><th>Your side</th><th>Drove off</th><th>Damage</th></tr></thead><tbody>${ours}</tbody></table>` : ''}
       ${theirs || s.treeHealed ? `<table class="tbl"><thead><tr><th>The tree</th><th>Driven off</th><th>Hurt it</th></tr></thead><tbody>${theirs}
         ${s.treeHealed ? `<tr class="heal"><td>Healed</td><td></td><td>+${Math.round(s.treeHealed)}</td></tr>` : ''}</tbody></table>` : ''}
       ${amberRows ? `<table class="tbl"><thead><tr><th>Amber</th><th>Used</th><th>Caught</th></tr></thead><tbody>${amberRows}</tbody></table>` : ''}
-      ${s.amberDropped || s.amberAway ? `<div class="qline">${s.amberDropped ? `${s.amberDropped} amber dropped by Barrow-walkers` : ''}${s.amberDropped && s.amberAway ? ' · ' : ''}${s.amberAway ? `${s.amberAway} carried into the barrows` : ''}</div>` : ''}
-      ${s.risenUp ? `<div class="qline">${s.risenUp} rose again</div>` : ''}
-      ${s.logsAway ? `<div class="qline">${s.logsAway} log${s.logsAway === 1 ? '' : 's'} carried off to the camp</div>` : ''}
-      ${s.amberFound.length ? `<div class="qline">Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}</div>` : ''}
-      <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.tapLogs ? `<div class="gain logg"><b>🪵 ${sum.tapLogs}</b><span>from the Tap</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
-      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — ${esc(l.reward)}${l.opens.length ? `, a new bud: ${esc(l.opens.join(', '))}` : ''}</div>`).join('')}
-      ${q ? `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`
-        : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
+      ${notes.length ? `<div class="qline">${notes.map(esc).join('<br>')}</div>` : ''}
+      ${sum.logs.map((l) => `<div class="qline done"><b>${esc(l.name)}: ${l.count}</b> — ${esc(l.reward)}</div>`).join('')}
+      ${sum.opened.length ? `<div class="qline done"><b>New on the tree</b> — ${esc(sum.opened.join(', '))}</div>` : ''}
+      ${sum.questsDone.map((q) => `<div class="qline done"><b>${esc(q.name)}</b> — ${esc(q.reward.text)}</div>`).join('')}
+      ${sum.questsDone.length ? '' : active && p.rounds > 1 ? `<div class="qline"><b>${esc(active.name)}</b> — ${esc(active.desc)}<div class="bar"><i style="width:${(prog / active.goal) * 100}%"></i></div></div>` : ''}
       <div class="btns">${canAgain ? '<button class="btn ghost" data-a="again">Again</button>' : ''}<button class="btn" data-a="tree">${sum.won ? 'Continue' : 'To the tree'}</button></div>
     </div></div>`);
     on('tree', () => { sfx.click(); onTree(); });
@@ -290,15 +333,15 @@ export class UI {
     const quest = currentQuest(p);
     root().innerHTML = `
       <div class="top">
-        ${p.amberBank > 0 || SKILLS.some((k) => k.currency === 'amber' && level(p, k.id) > 0) ? `<div class="chip amberchip">◆ <span data-bank>${p.amberBank}</span></div>` : ''}
-        ${p.logsHeld > 0 ? `<div class="chip logchip">🪵 ${p.logsHeld}</div>` : ''}
-        ${p.campGone ? '<button class="chip campchip" data-a="camp">⛺ gone</button>' : p.logsAway > 0 || p.deals.band ? `<button class="chip campchip" data-a="camp">⛺${p.chapter === 'grove' ? ` ${esc(CAMP.names[campLevel(p.logsAway)])}` : ''}</button>` : ''}
-        ${p.chapter === 'autumn' ? `<button class="chip campchip" data-a="barrows">⚱ ${['asleep', '1 open', '3 open', 'all open'][p.endings.autumn === 'turn' ? 0 : barrowLevel(p.amberAway)]}</button>` : ''}
+        <div class="chip ringchip" aria-label="Growth rings">◉ <span data-rings>${Math.floor(p.rings)}</span></div>
+        ${p.digUnlocked && (p.amberBank > 0 || SKILLS.some((k) => k.currency === 'amber' && level(p, k.id) > 0)) ? `<div class="chip amberchip" aria-label="Amber">◆ <span data-bank>${p.amberBank}</span></div>` : ''}
+        ${p.logsHeld > 0 || p.road !== 'none' ? `<div class="chip logchip" aria-label="Logs">🪵 <span data-logs>${p.logsHeld}</span></div>` : ''}
+        ${p.chapter === 'grove' && p.logsAway > 0 ? `<button class="chip campchip" data-a="camp">⛺ ${esc(CAMP.names[campLevel(p.logsAway)])}</button>` : ''}
         <span class="spacer"></span>
         ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Uggla’s Book">📖</button>' : ''}
         ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Chapters">📜${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
       <div class="sheet">
-        ${quest ? `<div class="task"><img src="${OWL}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
+        ${quest ? `<div class="task"><img src="${this.owlImg()}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
         <div class="detail">${this.detail()}</div>
         <div class="foot">${this.footHtml()}</div>
       </div>`;
@@ -306,18 +349,10 @@ export class UI {
     this.bindNext();
     on('log', () => { sfx.click(); this.logModal(); });
     on('journey', () => { sfx.click(); this.journeyModal(); });
-    on('barrows', () => {
-      sfx.click();
-      if (p.endings.autumn === 'turn') { this.say('The barrows are closed. She sleeps, and will wake in spring.'); return; }
-      const lvl = barrowLevel(p.amberAway), next = BARROWS.levels[lvl + 1];
-      this.say(`${p.amberAway} piece${p.amberAway === 1 ? '' : 's'} of amber went into the barrows.${next ? ` At ${next}, they wake further: more of them, and stronger.` : ' They are wide awake.'}`);
-    });
     on('camp', () => {
       sfx.click();
-      if (p.campGone) { this.say('The camp is gone. Only the fire pits are left, and the Ironworks remember who did it.'); return; }
-      const lvl = campLevel(p.logsAway), next = CAMP.levels[lvl + 1];
-      const st = standingWord(p.standing.ironworks);
-      this.say(`The Ironworks camp: ${CAMP.names[lvl].toLowerCase()}. ${p.logsAway} log${p.logsAway === 1 ? '' : 's'} of our tree went there.${next ? ` At ${next}, it grows again.` : ''} To them we are: ${st}.`);
+      const next = CAMP.levels[campLevel(p.logsAway) + 1];
+      this.say(`${plural(p.logsAway, 'Log', 'Logs')} of our tree got to the camp.${next ? ` At ${next}, it grows again: more woodcutters, and tougher.` : ''}`);
     });
     this.bindDetail();
     this.h.showBuds(this.budViews());
@@ -325,11 +360,12 @@ export class UI {
     saveProfile(p);
   }
 
+  /** The bottom of the Tree screen. While a bud's card is open there is no Defend button, so you cannot press it by mistake. */
   private footHtml() {
     const p = this.p(), ready = affordableSkills(p).length;
-    const chapterName = CHAPTERS.find((c) => c.id === p.chapter)?.name ?? '';
+    if (this.selected) return `<button class="link back" data-a="unselect">Back to the tree</button>`;
     const next = nextChapter(p);
-    return `<div class="footrow"><div class="purse"><b>◉ <span data-rings>${Math.floor(p.rings)}</span></b>${ready ? `<small>${ready} bud${ready > 1 ? 's' : ''} ready</small>` : `<small>${esc(chapterName)}</small>`}</div>
+    return `<div class="footrow"><div class="purse">${ready ? `<b>${ready}</b><small>bud${ready > 1 ? 's' : ''} ready</small>` : `<small>${esc(CHAPTERS.find((c) => c.id === p.chapter)?.name ?? '')}</small>`}</div>
       ${next ? `<button class="btn" data-a="next">Begin ${esc(next.subtitle)} →</button>` : `<button class="btn ${ready ? 'calm' : ''}" data-a="start">Defend</button>`}</div>`;
   }
 
@@ -337,20 +373,24 @@ export class UI {
     on('next', () => { sfx.click(); const n = nextChapter(this.p()); if (n) this.h.travel(n.id); });
   }
 
-  select(id: string) {
+  select(id: string | null) {
+    if (!id && !this.selected) return;
     sfx.click();
     this.selected = this.selected === id ? null : id;
     this.refresh();
-    if (this.selected) this.h.focus(skillById(id).spot[1]);
+    if (this.selected) this.h.focus(skillById(this.selected).spot[1]);
+    // Defend comes back a moment later, so a double tap cannot start a Round.
+    else { const f = root().querySelector('.foot'); f?.classList.add('waking'); setTimeout(() => f?.classList.remove('waking'), 450); }
   }
 
   private refresh() {
     const det = root().querySelector('.detail');
     if (det) det.innerHTML = this.detail();
     const foot = root().querySelector('.foot');
-    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); this.bindNext(); }
-    const bank = root().querySelector('[data-bank]');
-    if (bank) bank.textContent = String(this.p().amberBank);
+    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); on('unselect', () => this.select(null)); this.bindNext(); }
+    // Every currency, after every purchase.
+    const p = this.p(), put = (k: string, v: number) => { const el = root().querySelector(`[data-${k}]`); if (el) el.textContent = String(Math.floor(v)); };
+    put('rings', p.rings); put('bank', p.amberBank); put('logs', p.logsHeld);
     this.bindDetail();
     this.h.showBuds(this.budViews());
   }
@@ -369,8 +409,9 @@ export class UI {
     for (const s of SKILLS) {
       const st = skillState(p, s);
       const parentShown = !s.parent || shown(s.parent.skill);
-      if (st === 'hidden' && !(s.parent && parentShown)) continue;
-      const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : s.branch === 'iron' ? [318, 684] : [360, 628];
+      if (!onYourRoad(p, s) || (st === 'hidden' && !(s.parent && parentShown))) continue;
+      if (st === 'gated' && p.rounds < 2) continue; // only one bud at the very start
+      const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : s.branch === 'iron' || s.branch === 'wood' ? [318, 684] : [360, 628];
       const closed = st === 'hidden' || st === 'gated';
       const l = level(p, s.id);
       views.push({
@@ -389,9 +430,10 @@ export class UI {
     const s = skillById(this.selected);
     const st = skillState(p, s);
     if (st === 'hidden' || st === 'gated') {
-      const why = st === 'hidden'
-        ? `Opens when ${esc(skillById(s.parent!.skill).name)} reaches level ${s.parent!.level}.`
-        : `Opens after driving off ${s.gate!.count} ${esc(ENEMY_PLURAL[s.gate!.enemy]?.[1] ?? s.gate!.enemy)} (${Math.min(s.gate!.count, p.log[s.gate!.enemy] ?? 0)} so far).`;
+      const g = s.gate;
+      const why = st === 'gated' && g ? `${esc(DEEDS[g.deed](g.count))} (${Math.min(g.count, deed(p, g.deed))} so far).`
+        : s.needs === 'dig' && !p.digUnlocked ? 'Opens when you have found out what the moss hides.'
+        : `Opens when ${esc(skillById(s.parent!.skill).name)} reaches level ${s.parent!.level}.`;
       return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
     const l = level(p, s.id), cost = price(p, s), can = st === 'available' && canAfford(p, s);
@@ -404,31 +446,27 @@ export class UI {
       ${st === 'owned' ? '' : `<button class="buy ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}>${[cost.amber ? `◆ ${cost.amber}` : '', cost.rings ? `◉ ${cost.rings}` : '', cost.logs ? `🪵 ${cost.logs}` : ''].filter(Boolean).join('<br>')}</button>`}</div>`;
   }
 
-  /** A Faction's Voice offers a Deal. You can always say no. */
-  deal(d: DealDef, answer: (yes: boolean) => void) {
-    const p = this.p();
-    const who = d.who === 'forge' ? { name: 'The Forge-master', art: 'forgemaster' } : d.who === 'wakeful' ? { name: 'The Wakeful', art: 'wakeful' } : { name: 'The Iron Jarl', art: 'ironJarl0' };
-    const amber = d.currency === 'amber';
-    root().insertAdjacentHTML('beforeend', `<div class="veil" data-deal><div class="card deal">
-      <div class="dealtop"><div class="portrait">${portraitSvg(who.art, d.who === 'jarl' ? 0.9 : 1.6)}</div><div><div class="k">A Deal</div><h2>${esc(who.name)}</h2></div></div>
-      ${d.lines.map((l) => `<p class="says">${esc(l)}</p>`).join('')}
-      <div class="terms"><div><b>You give</b><span>${amber ? `◆ ${d.price} amber <small>(you have ${p.amberBank})</small>` : `🪵 ${d.price} Logs <small>(you have ${p.logsHeld})</small>`}</span></div><div><b>You get</b><span>${esc(d.gives)}</span></div>
-      <small>${amber ? 'The tree will show it.' : 'Logs you give her go to the camp, and it grows.'}</small></div>
-      <div class="btns"><button class="btn ghost" data-a="dealno">No</button><button class="btn" data-a="dealyes">Deal</button></div></div></div>`);
-    const close = (yes: boolean) => { sfx.click(); root().querySelector('[data-deal]')?.remove(); answer(yes); };
-    on('dealyes', () => close(true));
-    on('dealno', () => close(false));
+  /** The Pact: a Faction offers one Branch, and another closes. You choose once. */
+  pact(pick: (road: 'iron' | 'natural') => void) {
+    const side = (o: typeof PACT.yes | typeof PACT.no) => `<button class="choice road ${o.road}" data-road="${o.road}"><b>${esc(o.label)}</b>
+      <span class="plus">${esc(o.opens)}</span><span class="minus">${esc(o.closes)}</span><span class="does">${esc(o.does)}</span></button>`;
+    root().insertAdjacentHTML('beforeend', `<div class="veil" data-pact><div class="card deal">
+      <div class="dealtop"><div class="portrait">${portraitSvg('forgemaster', 1.6)}</div><div><div class="k">A Pact</div><h2>${esc(PACT.title)}</h2><div class="k2">You choose once. It stands for the whole story.</div></div></div>
+      <div class="choices">${side(PACT.yes)}${side(PACT.no)}</div></div></div>`);
+    root().querySelectorAll<HTMLElement>('[data-road]').forEach((el) => el.addEventListener('click', () => {
+      sfx.click(); root().querySelector('[data-pact]')?.remove(); pick(el.dataset.road as 'iron' | 'natural');
+    }));
   }
 
-  /** How a Chapter ends: both Voices speak, and you choose one of three ways. */
-  chapterEnding(o: { kicker: string; title: string; voices: { art: string; scale: number; line: string }[]; options: { id: string; label: string; sub: string }[] }, pick: (id: string) => void) {
-    root().insertAdjacentHTML('beforeend', `<div class="veil" data-ending><div class="card deal ending">
-      <div class="k">${esc(o.kicker)}</div><h2>${esc(o.title)}</h2>
-      ${o.voices.map((v) => `<div class="dealtop"><div class="portrait">${portraitSvg(v.art, v.scale)}</div><p class="says">${esc(v.line)}</p></div>`).join('')}
-      <div class="choices">${o.options.map((c) => `<button class="choice" data-end="${c.id}"><b>${esc(c.label)}</b><span>${esc(c.sub)}</span></button>`).join('')}</div>
+  /** A choice with somebody standing in front of you. */
+  choice(o: { kicker: string; title: string; art?: string; scale?: number; svg?: string; says: string; options: { id: string; label: string; sub: string }[] }, pick: (id: string) => void) {
+    root().insertAdjacentHTML('beforeend', `<div class="veil" data-choice><div class="card deal ending">
+      <div class="dealtop"><div class="portrait">${o.svg ?? portraitSvg(o.art ?? '', o.scale ?? 1)}</div><div><div class="k">${esc(o.kicker)}</div><h2>${esc(o.title)}</h2></div></div>
+      <p class="says">${esc(o.says)}</p>
+      <div class="choices">${o.options.map((c) => `<button class="choice" data-pick="${c.id}"><b>${esc(c.label)}</b><span>${esc(c.sub)}</span></button>`).join('')}</div>
     </div></div>`);
-    root().querySelectorAll<HTMLElement>('[data-end]').forEach((el) => el.addEventListener('click', () => {
-      sfx.click(); root().querySelector('[data-ending]')?.remove(); pick(el.dataset.end!);
+    root().querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.addEventListener('click', () => {
+      sfx.click(); root().querySelector('[data-choice]')?.remove(); pick(el.dataset.pick!);
     }));
   }
 
@@ -440,12 +478,13 @@ export class UI {
 
   private logModal() {
     const p = this.p();
-    this.modal('Uggla\'s Book', LOGS.filter((lg) => (p.log[lg.enemy] ?? 0) > 0).map((lg) => {
+    const folk = FOLK.filter((f) => p.folk[f.id] || seen(p, 'met:' + f.id));
+    const barrows = folk.length ? `<div class="logrow"><div class="logtop"><b>The barrows</b><span>${folk.filter((f) => p.folk[f.id] === 'rest').length} at rest</span></div>${folk.map((f) => `<small><b>${esc(f.name)}</b> ${p.folk[f.id] === 'rest' ? 'is at rest.' : p.folk[f.id] === 'kept' ? `is still awake. You kept ${esc(f.spell.name)}.` : 'is looking for a last summer.'}</small>`).join('')}</div>` : '';
+    this.modal('Uggla\'s Book', barrows + LOGS.filter((lg) => (p.log[lg.enemy] ?? 0) > 0).map((lg) => {
       const n = p.log[lg.enemy] ?? 0;
       const next = lg.milestones.find((m) => m.count > n);
-      const opens = next ? SKILLS.filter((k) => k.gate?.enemy === lg.enemy && k.gate.count === next.count).map((k) => k.name) : [];
       return `<div class="logrow"><div class="logtop"><b>${esc(lg.name)}</b><span>${n}${next ? ` / ${next.count}` : ' ✓'}</span></div>
-        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>${esc(milestoneText(next))}${opens.length ? ` · opens ${esc(opens.join(', '))}` : ''}</small>` : ''}
+        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>${esc(milestoneText(next))}</small>` : ''}
         ${lg.milestones.filter((m) => m.page && n >= m.count).map((m) => `<p class="page">“${esc(m.page!)}”</p>`).join('')}</div>`;
     }).join(''));
   }

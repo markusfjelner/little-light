@@ -1,246 +1,151 @@
 # The story: skeleton
 
-A living document. Like a book outline: the whole shape first, details where we are about to
-build. Every section says how settled it is: **decided**, **direction** (agreed, details open) or
-**open** (ideas only). Words follow [GLOSSARY.md](GLOSSARY.md); people are in
-[CHARACTERS.md](CHARACTERS.md).
-
-> **What is built differs from this.** The game today (v9) plays the earlier outline: two Voices in
-> each Faction, the Wakeful, a three-way choice at the end of Chapters I and II. See
-> [Built today](#built-today-v9). Everything else here is where we are going.
+A living document. The whole shape first, details where we are about to build. Every section says how
+settled it is: **decided**, **direction** (agreed, details open) or **open** (ideas only). Words follow
+[GLOSSARY.md](GLOSSARY.md); people are in [CHARACTERS.md](CHARACTERS.md).
+**Built:** Chapters I and II (v10). Chapters III to V are an outline.
 
 ## The premise (decided)
 
-**The Little Light and the Guardian Tree.** Above a village stands the Guardian Tree. As long as it
-stands, the Year turns: every Season comes and goes, and the tree grows a Growth Ring for each.
-The Winter King wants to stop the Year for good, so he wants the tree gone. You are the Little
-Light, newly woken. Uggla, the old owl, has waited a hundred years for you.
+Above a village stands the Guardian Tree. As long as it stands, the Year turns. The Winter King wants to
+stop the Year for good. You are the Little Light, newly woken. Uggla, the old owl, has waited a hundred
+years for you. The tree Falls again and again, and always grows back stronger.
 
-The tree Falls again and again, and always grows back stronger. Losing is how it grows.
+## The theme (decided)
 
-**The story's question:** *what will you become to save the tree?* And at the end: *will you let
-someone you love go?*
+**Selfishness and selflessness, not good and evil.** Each character has a good idea that has gone too far:
 
-## The shape: one Grove, one Year (decided)
-
-The game never leaves the Grove. The Year comes to the tree instead: each Chapter happens in a
-Season. The Grove changes with the Season (leaves, fog, snow, darkness) and with the Marks your
-choices leave on it. Winter should be felt coming closer all the way.
-
-The plan is five Chapters: Late Summer, Autumn, Early Winter, Midwinter and a last one. *(The
-number is not fixed.)*
-
-## What happened before (decided in outline, details direction)
-
-1. **Uggla and the Light before were best friends.** We call him **Glim** *(working name)*: warm,
-   curious, a little reckless. She was already old.
-2. **One autumn she was dying.** She would not live through the winter. So Glim held back the Year by
-   one night. Then another.
-3. **It worked.** She lived, but the Year stood still. The fields froze and the barrows filled. That
-   was the Long Winter.
-4. **She begged him to let go.** He refused: "Then you die."
-5. **She tricked him.** She asked him to come out and see the snow with her, one last time. Without
-   its Light the frozen tree died. She planted its last acorn, the Guardian Tree of today, and the
-   village smiths shut Glim out behind the frost gate with iron.
-
-Out there, alone, he became the Winter King. He did it all to save her, and she has lived on his
-stolen time ever since. He is wrong, but he can be understood.
-
-**Why it starts again now.** The iron that sealed the frost gate was buried in the barrows for
-safekeeping. The Winter King pays the Iron Jarl to dig it up. The gate is opening, and winter
-comes too early. This ties the Ironworks, the Barrow Folk and the Winter Court into one story.
-
-**Why the tree has to Fall for good.** Glim could hold back the Year because the old tree obeyed its
-Light. Uggla made sure the new one never would. The only way left to stop the Year is to fell it.
-
-## Every Chapter: one Pact, one Boss (decided)
-
-- Each Chapter has one big choice, a **Pact**: a Faction offers real power, and it changes what kind
-  of Light you are.
-- **Saying yes opens a Branch and closes another.** The price is a whole path of skills, not a few
-  per cent less health or healing.
-- **Saying no is a road of its own,** with its own reward and its own consequences.
-- **The choice shapes the Boss:** another Boss, or the same one armed differently.
-- **Each choice bends later Chapters** in exactly three ways: who attacks, who helps, and one scene.
-  The Grove, the main enemies and the rhythm stay the same. This limit keeps the story buildable.
-- You must have met what you are about to lose. Nobody misses bees they never had.
-- What a Pact gives must *play* differently from what it closes, not simply be stronger.
-- Early Winter is the exception: two Factions make an offer at once.
-
-## Winter's three gifts (direction)
-
-Beside the Pacts, Winter keeps helping you, and always seems to save things. The King never says
-"destroy". He says "keep".
-
-| Chapter | The gift | You gain | It costs |
-|---|---|---|---|
-| Late Summer | The Jarl's payment, blue Amber: bury it or keep it | Frostbite at once | Your glow pales a little; Uggla goes quiet |
-| Autumn | The beaten Barrow Queen begs to sleep; Winter can give her that | Her Lullaby, as your own: groups of enemies fall asleep | Her dead will never fight for you |
-| Early Winter | The Pact with the Winter Court | A Frost Branch: your light freezes enemies and shatters the ice | Sunburn closes for good; your animals hibernate |
-
-Two of the three are enough for the King to make his last offer at Midwinter. You never turn by
-accident: your colour, the frost on the leaves and Uggla's tone show the way you are going, and the
-last step is always a clear choice. Every gift must be truly good, or it tempts nobody.
-
-## Uggla fades (decided in idea, details direction)
-
-Every Season brings her closer to the winter she should have died in, and the player sees it:
-
-- **Late Summer:** quick, fussy, funny.
-- **Autumn:** a few grey feathers. She repeats herself.
-- **Early Winter:** shorter lines. In one Round she falls asleep in the middle of a sentence.
-- **Midwinter:** a Round begins and her speech bubble is empty.
-
-She must be useful and funny in play, not only in dialogue, so that her silence is felt. She also
-lets things slip: she nearly calls you by another name, she knew the Barrow Queen, and she changes
-the subject when someone mentions snow.
-
-## Chapters
-
-### I. Late Summer: the rebellion (direction)
-
-The Iron Jarl has sold out to the Winter King. An endless winter would starve the village, and the
-Forge-master means to rise against him. She must turn up early, so that she is part of this Chapter.
-
-**The Pact: join her rebellion.**
-- **Yes:** rebel woodcutters fight for you, and the Iron Branch opens. The forge smoke drives the bees
-  away: the whole Beehive path closes. Boss: the Iron Jarl.
-- **No:** she rebels alone and loses. The Jarl brings her war machine to the Boss fight. The bees
-  stay, and the foxes join you early.
-- **Later:** if you joined, she digs in the barrows for iron and angers the dead. If not, she ends up
-  forging armour for Winter.
-
-After the Boss: Winter's first gift.
-
-### II. Autumn: the Barrow Queen (direction)
-
-Winter comes too early and the cold keeps the Barrow Folk awake. Amber is stored summer: they take
-it to get warm. **The Risen are the old dead of the barrows, never anyone you drove off.** Nobody dies
-in this game. They climb out of Graves that can be seen around the Grove.
-
-New things come one at a time: Barrow-walkers and Amber first, then Graves, then Barrow lights, and
-the fog last.
-
-**The Pact: the Queen's dark magic.** If you joined the Forge-master, the Queen first wants her sent
-away: iron or the dead.
-- **Yes:** you summon the Risen. Mirror Light closes. Boss: the Rime Hag, sent by Winter to punish
-  the Queen.
-- **No:** Mirror Light can grow further. Boss: the Barrow Queen.
-
-After the Queen is beaten: Winter's second gift, or refuse it and let her sleep lightly.
-
-**The Barrow Queen as Boss:** one new power for each Phase, each played in its own way. *Raise the
-dead* (sweep over the Graves to close them), *Rot* on the trunk (go back and burn it off with light)
-and *Drink Amber* (chase the pieces carried to her; each one heals her unless you take it). Her Lullaby stays as
-your moment to hit her.
-
-#### The race for Amber (direction)
-1. **You are first:** you get the whole piece.
-2. **You interrupt the digger:** the Dig spot stays half open, so you finish faster.
-3. **He is first:** he runs with the big piece, and three **Shards** scatter.
-4. **An enemy picks up a Shard:** golden makes him fast, green gives him a bark shield, white makes him
-   fearless.
-5. **The big piece gets home:** a barrow lights up and sends out something large, glowing with your
-   Amber.
-
-For one finger on a phone: Shards are picked up by sweeping over them; three Shards make one Amber;
-they fade after about 8 seconds; only one Dig spot bursts at a time. Foxes may fetch Shards.
-**In a Pact with the Queen the race turns around:** her diggers bring Amber to you, and Winter's
-creatures try to steal it.
-
-### III. Early Winter: the crossroads (direction)
-
-The Winter Court and the Sun Wardens arrive together, and both make an offer. **The one you refuse
-sends the Boss.**
-- **The Sun Wardens:** Sunburn at full power. Your animal Friends flee the flames.
-- **The Winter Court:** Winter's third gift, the Frost Branch. Sunburn closes and your animals
-  hibernate. Nobody is angry, but the Grove goes silent.
-- **Refusing both:** *open.*
-
-### IV. Midwinter: the truth (direction)
-
-The Winter King tells you who he was, and Uggla admits it. She no longer wakes. He makes his last
-offer: *"I kept her alive once. The tree is taking her now. Help me, and she wakes."*
-
-- **No:** Boss: the Winter King, with the Friends and Pacts you have kept.
-- **Yes:** she wakes at once, young and strong, sees the frost on you and leaves: *"Oh, little light. Not
-  you too."* From then on he speaks in her place, in the same speech bubble. Boss: the Sun Wardens,
-  trying one last time to burn Winter away.
-
-**Why you would turn:** to save Uggla. It is the same choice Glim made, out of love and not for power.
-Her silence about him, and the Friends you have lost, make it easier to say yes.
-
-### V. The last Chapter (direction)
-
-- **Spring:** the Year turns. *(What is played here: open.)*
-- **Turned:** you come in from the edge of the Grove with Winter's army. The tree defends itself with
-  the skills you bought: roots, brambles, iron. The hedgehogs wake to protect it. Uggla stands before
-  the trunk and fights for her right to die: *"I have had a hundred years too many. Let me go."* You can
-  still stop. Short: a few intense Rounds.
-
-## What earlier choices do in Chapters III to V (direction)
-
-| | Early Winter | Midwinter | If you turn |
-|---|---|---|---|
-| **The Forge-master is with you** | Her rebels hold one side of the Grove. She wants you to choose the Wardens' fire. | She can seal the frost gate again, but needs the iron from your tree: lose the Iron Branch for an easier fight. | Her rebels defend the tree. |
-| **You declined her** | Winter's soldiers wear her armour: helmet-wearers and axe-throwers return. | She is in chains, and you can free her. | She builds your machines. |
-| **Pact with the Queen** | The cold makes her dead sleepy; Amber keeps them going. She leaves if you choose the Wardens. | She learns that Glim's winter filled her barrows, and turns her dead against him. | She stands with Uggla. |
-| **The Queen given to Winter** | Silent barrows, less Amber. | The King breaks his promise and wakes her as his frozen general. | Her dead march with you, without a will of their own. |
-| **The Queen beaten, Winter refused** | A few diggers still race you for Amber. | She wakes once, to help or not, depending on the Amber you left her people. | *Open.* |
-
-## Endings
-
-The two that carry the story (decided) are mirrors:
-
-| Ending | What happens |
+| Who | The idea |
 |---|---|
-| **Spring** | You let her go. The Year turns freely, and so does her time. She falls asleep in the tree on the first warm evening. |
-| **The New Winter King** | You save her. The tree Falls and does not grow back. The old King rests and you take his place. She lives for ever in the snow and never speaks to you again. A hundred years later she plants another acorn: *"Hoo! Wake up, little light."* The first line of the game: she has said it before. |
+| The Iron Jarl | I save my own, whatever it costs others. |
+| The Forge-master | Everything can be improved and controlled. |
+| The Barrow Queen | I cannot rest until everyone else has. |
+| The Winter King | Nobody should ever be lost. |
+| Uggla | The truth would only hurt you. |
 
-**There is no third way.** No Ending both saves Uggla and lets the Year turn.
+You never destroy them. You break the idea's grip, and then decide what to do with the person. The last
+question is the hardest: saving Uggla looks selfless, but is it for her, or for you?
 
-Other Endings, coloured by how much of yourself you traded away (open): **The Peace of the Year** (the
-best Spring: every Faction finds its place), **The Iron Year**, **The Still Year**, **Endless Summer**, and
-mixtures of them.
+## What happened before (decided)
 
-The core idea: **winter is not the enemy.** The dead need its rest and the Year needs its turn. The
-crime is making it last for ever, even out of love.
+1. Uggla and the Light before you, **Glim** *(working name)*, were best friends. She was already old.
+2. One autumn she was dying. Glim held back the Year by one night. Then another.
+3. It worked. She lived, but the Year stood still. That was the Long Winter.
+4. She begged him to let go. He refused: "Then you die."
+5. She asked him to come out and see the snow with her, one last time. Without its Light the frozen tree
+   died. She planted its last acorn, the tree of today. The Old Smith made the lock for the frost gate.
 
-## Logs (decided, use open)
+Out there he became the Winter King. She has lived on his stolen time ever since.
 
-Logs cannot be used at first. Uggla only says to keep them safe. Logs that get home make the camp
-grow. The Iron Branch is paid in Logs. The Forge-master's small Deals (Iron Band, the Tap) may lead up
-to the Pact. *(How: open.)*
+**The Barrow Folk are the others who were dying that night.** They could neither live nor die. There are
+five barrows and four dead. The fifth, small and lined with feathers, was dug for Uggla.
+
+## One thread through five Chapters (decided)
+
+1. **Late Summer:** who gave the Jarl blue Amber?
+2. **Autumn:** who was the empty barrow meant for?
+3. **Early Winter:** why does the warmth make Uggla weaker?
+4. **Midwinter:** the Winter King answers all three, and makes his offer.
+5. **The end:** you let her go, or you do not.
+
+**Uggla fades** a little for every step, and you see it: grey feathers, heavier eyelids, lost threads.
+
+## I. Late Summer: the rebellion (decided, built)
+
+The Winter King has given the Iron Jarl a blue Amber and a promise: fell the tree, and the frost will spare
+the village. The Forge-master sees what it has done to him and plans a rebellion.
+
+**The Pact, around Round 4: take her iron, or stay as you are.**
+
+| | Iron | Natural |
+|---|---|---|
+| Logs | pay for the Iron Branch | go back to the roots: Old Wood |
+| You gain | Iron Band, Iron Spikes, rebels | the Beehive, foxes early, Old Wood, Grasping Roots |
+| You lose | the bees, for good | iron, and her help |
+| In a Round | hold your light at her **signal lamp** | bring every Log back; each one heals the tree |
+| The Boss | the Jarl, with her rebels at your side | the Jarl, with the war machine he took from her |
+
+**After the Boss: the blue Amber.** Take it (Frostbite, ready again and again in every Round) or bury it (nothing). It is
+the use that changes you, not the choice: every use makes your glow a little paler.
+
+**Who leads the village:** on the iron road the Forge-master, very sure of herself. On the natural road the
+Jarl, thawed, ashamed and wiser, while she walks up the hill with her most loyal people.
+
+## II. Autumn: the empty barrow (decided, built)
+
+The Winter King's men come back covered in **frost**: only your light gets through it, and only then can your Friends
+drive them off. They want Amber.
+
+**The race for Amber.** Dig first and the piece is yours. Drive a frost digger off while he digs and the spot
+stays half open. If he is first, he runs north with the piece and three **Shards** scatter: sweep them up (three
+make one Amber) before an enemy swallows one. If the piece reaches the frost gate, a foreman comes back
+glowing with it.
+
+**Four people walk out of the barrows,** one each Round, each looking for one piece of Amber, their own last
+summer. Find it and they go home in peace. Afterwards you choose:
+
+- **Give it back:** they rest, and tell you something about that night. Uggla gets another grey feather. *(You
+  are not told: the Queen is also a little weaker, and they no longer come when she calls.)*
+- **Keep it:** a strong Spell, ready once every Round. They go on looking.
+
+| | How they play | Their Spell | What they remember |
+|---|---|---|---|
+| The Old Smith | armoured; his hammer stuns Friends who crowd him | Hammerfall | the lock he made for the owl |
+| The Mourner | stands still while your light sees her | Stand Still | a light in the old tree, crying |
+| The Lamplighter | your Friends follow his lamp | The Last Lamp | the window where the owl lay ill |
+| The Barrow Queen (Boss) | see below | Lullaby | five barrows, four dead |
+
+**The Barrow Queen:** her Lullaby is your moment. First **Rot** on the trunk (come home and burn it off), then she
+**drinks Amber** (catch it on the way), then both, faster. Whoever you have not laid to rest comes to her side.
+
+It ends at the fifth barrow. Uggla will not talk about it.
+
+## III. Early Winter: the great fire (direction)
+
+The village is freezing. The Forge-master builds a fire on the hill to burn winter away for good; her people
+become the **Sun Wardens**. She needs Amber: what you kept in Autumn is now her fuel. The fire works. It also melts the
+frost that holds Uggla's stolen time.
+
+| | Feed the fire | Refuse |
+|---|---|---|
+| The village | warm | freezing |
+| You gain | Sunburn | *open* |
+| Uggla | fades fast | fades slowly |
+| The Boss | the Rime Hag, sent to put it out | the Forge-master, who wants the tree as fuel |
+
+New in play: frost creeps over the Grove, and you carry **warmth** to Friends and houses. Uggla admits that she should
+have died that night, and falls asleep in the middle of a sentence.
+
+## IV. Midwinter: the truth (direction)
+
+Uggla does not wake. The Winter King tells you who he was: *"I kept her alive once. Help me, and she wakes."* You would
+turn to save her, out of love, the same choice Glim made. If you say yes she wakes, sees the frost on you and leaves:
+*"Oh, little light. Not you too."* He then speaks in her place. New in play: **searching** in the longest night.
+
+## V. The end (direction)
+
+Only its own Light can end the tree for good. If you turned, you attack it, and it defends itself with the skills you
+bought. Uggla stands before the trunk: *"I have had a hundred years too many. Let me go."* You can still stop.
+
+- **Spring:** you let her go. She falls asleep on the first warm evening, and the Year turns.
+- **The New Winter King:** she lives for ever in the snow and never speaks to you again. A hundred years later she
+  plants another acorn: *"Hoo! Wake up, little light."* The first line of the game.
+
+**There is no third way.** No Ending both saves Uggla and lets the Year turn. Other Endings are *open*.
+
+## Rules for every Chapter (decided)
+
+- **One new thing to do with the light** in each: protect, hunt, warm, search, and everything at once.
+- **Three kinds of enemy, each asking something different of you** (where is the crowd, can you catch it, what do
+  you do when light is not enough).
+- **Choices take away a whole path,** never a few per cent. What you gain must *play* differently, not only be stronger.
+- **Never take away something the player has paid for,** and let them meet what they are about to lose.
+- **An earlier choice changes three things in a later Chapter:** who attacks, who helps, and one scene.
 
 ## Open questions
 
-- **Does Uggla tell you before Midwinter that she does not want to be saved, or do you find out only
-  when she wakes?** Leaning towards before: then nobody tricks you, and you do it against her will,
-  as Glim did.
-- **Why is she dying this winter,** after living through a hundred others? One idea: Glim's stolen time
-  was sealed behind the frost gate, and runs out as the gate opens.
-- **Early Winter costs you your animals whichever offer you take.** Is that right, or should the two
-  prices differ more?
-- What happens if you refuse both offers in Early Winter.
-- Winter's second gift can only come if you declined the Queen, so losing her dead costs little. It
-  may need a real price.
-- What the Pact with the Queen means for an Iron Branch you have already paid for.
+- Does Uggla tell you before Midwinter that she does not want to be saved? (Leaning towards yes.)
+- What refusing the fire gives you in Early Winter.
+- Whether the Sun Wardens are more than the Forge-master's followers.
 - What is played in the last Chapter on the road to Spring.
 - Glim's name.
-- When Spell branches open (one idea: after you have released a Spell about 5 times).
-
-## Built today (v9)
-
-- **Late Summer:** Logs, Carriers and the growing camp; the Forge-master's Deals (Iron Band, the Tap)
-  after you have met the Jarl; a three-way choice when he is beaten: drive the camp out, give it to
-  the Forge-master (Iron Spikes), or spare the Jarl (blue Amber).
-- **Autumn:** Barrow-walkers, Barrow lights, the Risen (also raised from driven-off enemies), the
-  Wakeful's Deal, the Barrow Queen with her Lullaby, and a three-way choice.
-- **Retired:** the Frostmarsh, with helmets, axe-throwers, wisps and the Rime Hag still in the code.
-
-Retired from the outline: two Voices in every Faction, and the Wakeful.
-
-## Build order (direction)
-
-The game is built from the start, so it can be playtested; details are worked out only when we are
-about to build them. Next is Late Summer: the rebellion and its two roads.

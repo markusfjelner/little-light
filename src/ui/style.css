@@ -266,3 +266,39 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .deal .choice b { display: block; font-size: 16px; }
 .deal .choice span { font-size: 13px; opacity: 0.8; }
 .card.deal { max-height: 92vh; overflow-y: auto; }
+
+/* v10: every currency at the top, no Defend while a card is open, speakers, Pact, Shards, lasting Spells */
+.top { flex-wrap: wrap; }
+.ringchip { color: #8a5a1a; }
+.purse { min-width: 84px; }
+.link.back { display: block; width: 100%; padding: 14px; font-size: 16px; font-family: var(--serif); }
+.foot.waking { pointer-events: none; opacity: 0.6; }
+.speaker { flex: none; width: 132px; display: flex; align-items: flex-end; justify-content: center; }
+.speaker .other { width: 118px; height: 150px; display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3)); transform-origin: 50% 100%; }
+.speaker .other svg { max-width: 118px; max-height: 150px; }
+.speaker .talk { animation: talk .45s ease; }
+.k2 { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.deal .choice.road span { display: block; margin-top: 5px; padding-left: 20px; position: relative; opacity: 1; font-size: 13.5px; line-height: 1.35; }
+.deal .choice.road span:before { position: absolute; left: 0; font-weight: 800; }
+.deal .choice.road .plus:before { content: '+'; color: var(--leaf-dark); }
+.deal .choice.road .minus:before { content: '−'; color: var(--berry); }
+.deal .choice.road .does:before { content: '→'; color: var(--muted); }
+.deal .choice.road .does { color: var(--muted); }
+.deal .choice.road.iron { border-color: #8d959c; }
+.deal .choice.road.natural { border-color: var(--leaf); }
+.dot.rose, .amber.rose { background: radial-gradient(circle at 35% 30%, #fff0f3, #f08aa0 55%, #a84a62); }
+.shardbar { position: absolute; left: 14px; bottom: calc(30px + env(safe-area-inset-bottom)); display: flex; gap: 5px; pointer-events: none; }
+.shardbar[hidden] { display: none; }
+.shardbar i { width: 13px; height: 19px; clip-path: polygon(45% 0, 100% 38%, 62% 100%, 0 60%); background: rgba(58,42,30,0.45); }
+.shardbar i.on { background: linear-gradient(#ffe9a0, #f2b632); }
+.lastbar { position: absolute; right: 12px; bottom: calc(110px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.last { pointer-events: auto; position: relative; overflow: hidden; width: 54px; height: 54px; border-radius: 16px; border: 3px solid var(--ink); background: #fff3cf; box-shadow: 0 4px 0 rgba(58,42,30,0.35); font-size: 25px; line-height: 1; }
+.last b { position: relative; z-index: 1; font-weight: 400; }
+.last i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(58,42,30,0.35); }
+.last.frost { background: #bfe6ff; } .last.smith { background: #ffc48a; } .last.mourner { background: #d4deea; } .last.lamplighter { background: #ffe89a; } .last.queen { background: #eef2b4; }
+.last.spent { filter: grayscale(0.7); opacity: 0.6; }
+.sayart { width: 48px; display: flex; justify-content: center; } .sayart svg { max-width: 56px; max-height: 60px; }
+.bubble .who:empty { display: none; }
+.top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+.chip { padding: 5px 9px; }
+.logrow small b { color: var(--ink); }

@@ -1,19 +1,21 @@
 import Phaser from 'phaser';
 import './ui/style.css';
 import { GameScene } from './render/GameScene';
-import { UI } from './ui/ui';
+import { UI, type Said } from './ui/ui';
 import { Battle } from './sim/battle';
 import { setSound, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
-import { AUTUMN_ENDING, GROVE_ENDING, dealById, type AutumnEnding, type GroveEnding } from './data/deals';
+import { BLUE_AMBER, EMPTY_BARROW, FOLK, PACT, REBELLION_FAILS, folkById } from './data/deals';
+import { ENEMIES } from './data/enemies';
 import { activeSlot, autostartNext, setActiveSlot, snapshots, takeAutostart, takeSnapshot, writeSlot } from './meta/slots';
 import {
-  answerDeal, applyRound, barrowLevel, chooseAutumnEnding, chooseGroveEnding, dueDeal, compileConfig, currentChapter, currentQuest, level, loadProfile, markSeen, newProfile, resetProfile, saveProfile, seen, travel,
+  applyRound, chooseBlue, chooseFolk, choosePact, compileConfig, currentChapter, currentQuest, devAutumn, greyness, level, loadProfile, markSeen, newProfile, pactDue, rebellionFails, resetProfile, saveProfile, seen, travel,
   type Profile,
 } from './meta/profile';
+import type { FolkId } from './data/types';
 
 let profile: Profile = loadProfile();
 setSound(profile.sound);
@@ -26,27 +28,85 @@ new Phaser.Game({
 });
 
 const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: level(profile, 'hive') > 0 });
-/** The Grove as your choices have left it: the camp, and iron on the tree. */
+const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: profile.road !== 'iron' && (level(profile, 'hive') > 0 || profile.rounds >= 3) });
+/** The Grove as your choices have left it: the camp, iron on the tree, barrows at rest, a greyer Uggla. */
 function showMarks() {
-  scene.setCamp(campLevel(profile.logsAway), profile.campGone);
+  const iron = profile.road === 'iron';
+  scene.setCamp(profile.chapter === 'grove' ? campLevel(profile.logsAway) : iron ? 3 : 0);
   scene.setMarks({
-    band: level(profile, 'ironBand'), tap: level(profile, 'tap'), spikes: level(profile, 'spikes'),
-    pale: level(profile, 'risenFriends') > 0, barrows: profile.endings.autumn === 'turn' ? 0 : barrowLevel(profile.amberAway),
+    band: iron ? level(profile, 'ironBand') : 0, spikes: iron ? level(profile, 'spikes') : 0, grey: greyness(profile), frost: profile.frostUses,
+    rest: (Object.keys(profile.folk) as FolkId[]).filter((id) => profile.folk[id] === 'rest'), empty: profile.chaptersWon.includes('autumn'),
   });
 }
 
-/** On the Tree screen: if a Faction's Voice has a Deal for you, it comes now. */
-function offerDeal() {
-  const d = dueDeal(profile);
-  if (!d) return;
-  ui.deal(d, (yes) => {
-    answerDeal(profile, d.id, yes);
-    saveProfile(profile);
-    showMarks();
-    ui.grove();
-    ui.owl([yes ? dealById(d.id).yes : dealById(d.id).no], () => ui.grove());
-  });
+// ── Scenes on the Tree screen ──
+const say = (lines: Said[]) => new Promise<void>((r) => ui.owl(lines, r));
+/** Lines in quotes are said by somebody else; the rest by Uggla. */
+const by = (who: string, art: string, lines: string[]): Said[] => lines.map((t) => (t.startsWith('"') ? { who, art, text: t.replace(/^"|"$/g, '') } : t));
+const folkArt = (id: FolkId) => (id === 'queen' ? 'barrowQueen0' : id + '0');
+const refresh = () => { saveProfile(profile); showMarks(); scene.setLook(groveLook()); ui.grove(); };
+
+/** Everything in the story that is waiting for an answer. It reads the save, so nothing is lost if you close the game. */
+async function scenes() {
+  // One of the Barrow Folk's last summers lies in your light.
+  if (profile.folkHeld) await folkChoice(profile.folkHeld);
+  if (profile.chaptersWon.includes('grove') && !profile.blue) await blueAmber();
+  if (profile.chaptersWon.includes('autumn') && !profile.folk.queen) { await folkChoice('queen'); await emptyBarrow(); }
+  if (pactDue(profile)) {
+    await say(PACT.hello.map((text) => ({ who: 'Someone in the bushes', art: 'forgemaster', text })));
+    await say([PACT.worry]);
+    const road = await new Promise<'iron' | 'natural'>((r) => ui.pact(r));
+    choosePact(profile, road);
+    scene.dropBees(road === 'iron');
+    refresh();
+    await say(by('The Forge-master', 'forgemaster', PACT.after[road]));
+  } else if (rebellionFails(profile)) {
+    markSeen(profile, 'rebellionFails'); saveProfile(profile);
+    await say(REBELLION_FAILS);
+  }
+  if (!profile.chaptersWon.includes(profile.chapter)) await giveTask();
+  ui.grove();
+}
+
+async function giveTask() {
+  const q = currentQuest(profile);
+  if (!q || seen(profile, 'give:' + q.id)) return;
+  markSeen(profile, 'give:' + q.id); saveProfile(profile);
+  await say([q.owlGive]);
+}
+
+async function folkChoice(id: FolkId) {
+  const f = folkById(id), art = folkArt(id);
+  const c = await new Promise<string>((r) => ui.choice({
+    kicker: 'A last summer', title: f.name, art, scale: id === 'queen' ? 0.85 : 1.05, says: f.plea.replace(/^"|"$/g, ''),
+    options: [
+      { id: 'rest', label: 'Give it back', sub: 'They can rest at last. You get nothing for it.' },
+      { id: 'kept', label: 'Keep it', sub: `${f.spell.name}: ${f.spell.text} Ready once every Round.` },
+    ],
+  }, r));
+  chooseFolk(profile, id, c as 'rest');
+  refresh();
+  // What nobody says out loud is told without a name.
+  await say(by(f.name, art, c === 'rest' ? f.rest : f.kept).map((l) => (typeof l === 'string' ? { who: '', art, text: l } : l)));
+  if (c === 'rest' && f.uggla) await say([f.uggla]);
+  if (c === 'rest') scene.puff();
+}
+
+async function blueAmber() {
+  const road = profile.road === 'iron' ? 'iron' : 'natural';
+  await say(BLUE_AMBER.intro(profile.road));
+  await say(by('The Iron Jarl', 'ironJarl0', [BLUE_AMBER.jarl]));
+  const c = await new Promise<string>((r) => ui.choice({ kicker: 'The end of Late Summer', title: 'The blue amber', svg: BLUE_SVG, says: `Uggla: ${BLUE_AMBER.uggla.replace(/^"|"$/g, '')}`, options: BLUE_AMBER.options }, r));
+  chooseBlue(profile, c as 'took');
+  refresh();
+  await say([BLUE_AMBER.after[c as 'took'], BLUE_AMBER.leader[road], ...BLUE_AMBER.next]);
+}
+const BLUE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="84" height="84"><circle cx="40" cy="42" r="30" fill="#bfe8ff" opacity="0.45"/><path d="M40 12 L64 32 L55 64 L25 64 L16 32 Z" fill="#7fc8ff" stroke="#3a2a1e" stroke-width="2.4" stroke-linejoin="round"/><path d="M40 12 V64 M16 32 H64" stroke="#4a9ad8" stroke-width="2"/><circle cx="31" cy="28" r="5" fill="#f0fbff"/></svg>';
+
+async function emptyBarrow() {
+  await say(EMPTY_BARROW.look.map((text) => ({ who: '', art: 'mound_empty', text })));
+  await say([...EMPTY_BARROW.uggla]);
+  await say(EMPTY_BARROW.next.map((text) => ({ who: '', art: 'frostgate', text })));
 }
 
 const ui = new UI(() => profile, {
@@ -59,6 +119,7 @@ const ui = new UI(() => profile, {
   dev: (action, arg) => {
     const b = scene.battle;
     if (action === 'boss' && b && !b.boss) b.time = Math.max(b.time, currentChapter(profile).bossAt - 1);
+    if (action === 'autumn') { writeSlot('test', JSON.stringify(devAutumn(arg as 'iron'))); setActiveSlot('test'); autostartNext(); location.reload(); }
     if (action === 'speed') scene.speed = scene.speed === 1 ? 2 : 1;
     if (action === 'rings') { profile.rings += 500; saveProfile(profile); if (!b) ui.grove(); }
     if (action === 'amber') { profile.amberBank += 5; saveProfile(profile); if (!b) ui.grove(); }
@@ -81,6 +142,7 @@ const ui = new UI(() => profile, {
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
   onSkill: () => { scene.setLook(groveLook()); showMarks(); },
   cast: (i) => scene.battle?.castAmber(i),
+  castLasting: (id) => scene.battle?.castLasting(id),
   showBuds: (v) => scene.setBuds(v),
   focus: (y) => scene.focusGrove(y),
   travel: (id) => {
@@ -88,11 +150,7 @@ const ui = new UI(() => profile, {
     saveProfile(profile);
     scene.setChapter(currentChapter(profile));
     toGrove();
-    const lines = first ? [...(STORY.arrive[id] ?? [])] : [];
-    const q = currentQuest(profile);
-    if (q && !seen(profile, 'give:' + q.id)) { markSeen(profile, 'give:' + q.id); lines.push(q.owlGive); }
-    saveProfile(profile);
-    if (lines.length) ui.owl(lines, () => ui.grove());
+    void (async () => { if (first) await say(STORY.arrive[id] ?? []); await giveTask(); ui.grove(); })();
   },
 });
 ui.pausedHook = (on) => (scene.paused = on);
@@ -103,7 +161,7 @@ function begin() {
   scene.setChapter(currentChapter(profile));
   showMarks();
   if (profile.rounds === 0) { ui.clear(); ui.owl(STORY.intro, startRound); } // round 1 starts straight away
-  else { toGrove(); offerDeal(); }
+  else { toGrove(); void scenes(); }
 }
 
 function toGrove() {
@@ -115,10 +173,11 @@ function toGrove() {
 function startRound() {
   unlockAudio();
   const b = new Battle(currentChapter(profile), compileConfig(profile), { digsSoFar: profile.digsTotal, amberKnown: profile.amberKnown });
-  profile.amber = []; // carried into the battle; what is left comes back afterwards
   saveProfile(profile);
   scene.startBattle(b);
   ui.hud();
+  // The Jarl, early: you hear him from the camp long before you meet him.
+  if (profile.chapter === 'grove' && profile.rounds === 1) setTimeout(() => { if (scene.battle === b && !b.outcome) ui.say('Bring it down! Every last branch!', 'ironJarl0'); }, 5000);
 }
 
 scene.onHud = (b) => ui.updateHud(b);
@@ -127,9 +186,13 @@ scene.onFirst = (enemy) => {
   const line = STORY.first[enemy];
   if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line); }
 };
+scene.onFolk = (id, what) => {
+  if (what === 'comes') ui.say(seen(profile, 'met:' + id) ? `${ENEMIES[id].name} is out again tonight.` : FOLK.find((f) => f.id === id)!.arrives);
+  else ui.say(`You found it! Look, ${ENEMIES[id].name.replace(/^The/, 'the')} has stopped.`);
+};
 scene.onBoss = (k) => {
   const boss = currentChapter(profile).boss;
-  ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : 'Beaten! Hoo-hoo!');
+  ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : 'Down! Hoo-hoo!');
 };
 scene.onDig = (kind, isNew) => {
   if (!kind) ui.say('Your amber slots are full: rings instead.');
@@ -147,44 +210,29 @@ scene.onEnd = (b) => {
   takeSnapshot({ slot: activeSlot(), round: profile.rounds, chapter: profile.chapter, time: Math.round(b.stats.time), won: sum.won, data: JSON.stringify(profile) });
   // What Uggla needs to say. If it is only small talk, "Again" can skip it.
   const important: string[] = [];
-  // A Chapter ends on a choice the first time its Boss is beaten; Uggla's win lines follow it.
-  // (Also on a save from before v8 that had already won Chapter I: the choice comes the next time the Jarl falls.)
-  const ending = sum.won && (profile.chapter === 'grove' || profile.chapter === 'autumn') && !profile.endings[profile.chapter];
-  if (sum.chapterWon && !ending) important.push(...(STORY.win[profile.chapter] ?? []));
-  else if (profile.rounds === 1) important.push(...STORY.afterFirst);
-  if (sum.questDone?.owlDone) important.push(sum.questDone.owlDone);
+  const autumn = profile.chapter === 'autumn';
+  if (profile.rounds === 1) important.push(...STORY.afterFirst);
+  if (profile.rounds === 2) important.push(...STORY.jarlShouts);
+  for (const q of sum.questsDone) if (q.owlDone) important.push(q.owlDone);
+  if (profile.rounds >= 3 && profile.road === 'none' && !seen(profile, 'bee')) { markSeen(profile, 'bee'); important.push(STORY.beeArrives); }
   // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
-  for (const k of sum.newAmber) if (k !== 'gold') important.push(STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber[^:]*: /, '')));
+  for (const k of sum.newAmber) if (k !== 'gold') important.push(STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber: /, '')));
   for (const l of sum.logs) if (l.page) important.push(l.page);
-  if (sum.barrowsWoke) important.push(STORY.barrowsWoke[barrowLevel(profile.amberAway)] ?? '');
   if (sum.campGrew) important.push(STORY.campGrew[campLevel(profile.logsAway)] ?? '');
-  if (sum.banked && !seen(profile, 'banked')) {
-    markSeen(profile, 'banked');
-    important.push('You did not use all your amber. I put it by the roots for the tree. Gather enough, and the tree can grow something new: look for the buds marked ◆.');
-  }
+  if (sum.banked && !seen(profile, 'banked')) { markSeen(profile, 'banked'); important.push(STORY.banked); }
+  // Frostbite: she sees what it does to you.
+  const used = b.stats.lasting.frost ?? 0;
+  for (const n of [1, 4, 10]) if (profile.frostUses >= n && profile.frostUses - used < n) important.push(STORY.paler[n]);
   const next = currentQuest(profile);
-  if (next && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); important.push(next.owlGive); }
+  // Won: the scenes at the end of the Chapter say what there is to say.
+  if (next && !sum.won && !profile.folkHeld && !pactDue(profile) && !seen(profile, 'give:' + next.id)) { markSeen(profile, 'give:' + next.id); important.push(next.owlGive); }
   saveProfile(profile);
-  const talk = important.length ? important : [sum.newBest ? pick(STORY.better) : pick(STORY.loss)];
-  ui.results(sum, important.length === 0 && !ending, () => {
+  const waiting = !!profile.folkHeld || pactDue(profile) || rebellionFails(profile) || sum.chapterWon;
+  const talk = important.length ? important : waiting ? [] : [sum.newBest ? pick(STORY.better) : sum.won ? 'And they are gone. Listen to how quiet it is.' : pick(autumn ? STORY.lossAutumn : STORY.loss)];
+  ui.results(sum, important.length === 0 && !waiting, () => {
     scene.showGrove(groveLook(), false); // the stump stays while Uggla talks
     ui.grove();
-    if (ending) {
-      const done = (lines: string[]) => { saveProfile(profile); showMarks(); ui.owl([...lines, ...important], () => { scene.regrowTree(); ui.grove(); offerDeal(); }); };
-      if (profile.chapter === 'grove') {
-        ui.owl(GROVE_ENDING.intro, () => ui.chapterEnding({
-          kicker: 'The end of Late Summer', title: 'What becomes of the camp?', options: GROVE_ENDING.options,
-          voices: [{ art: 'ironJarl0', scale: 0.9, line: GROVE_ENDING.jarl }, { art: 'forgemaster', scale: 1.6, line: GROVE_ENDING.forge }],
-        }, (id) => { chooseGroveEnding(profile, id as GroveEnding); done([GROVE_ENDING.after[id as GroveEnding], ...(STORY.win.grove ?? []).slice(1)]); }));
-      } else {
-        ui.owl(AUTUMN_ENDING.intro, () => ui.chapterEnding({
-          kicker: 'The end of Autumn', title: 'What becomes of the Queen?', options: AUTUMN_ENDING.options,
-          voices: [{ art: 'barrowQueen0', scale: 0.9, line: AUTUMN_ENDING.queen }, { art: 'wakeful', scale: 1.6, line: AUTUMN_ENDING.wakeful }],
-        }, (id) => { chooseAutumnEnding(profile, id as AutumnEnding); done([AUTUMN_ENDING.after[id as AutumnEnding], ...AUTUMN_ENDING.next]); }));
-      }
-      return;
-    }
-    ui.owl(talk, () => { scene.regrowTree(); ui.grove(); offerDeal(); });
+    void (async () => { await say(talk); scene.regrowTree(); ui.grove(); await scenes(); })();
   }, startRound);
 };
 

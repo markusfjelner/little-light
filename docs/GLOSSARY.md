@@ -21,38 +21,34 @@ built or renamed in code.
 | **The Grove** | The one place the whole game happens: the Guardian Tree and the land around it. Its look changes with the Season and with Faction marks. | map, arena, level, battlefield | `WORLD`, ground textures |
 | **The Long Winter** | The time, long ago, when the Light before held back the Year to keep Uggla alive. Ended when she lured him out and planted the Guardian Tree. | the Great Winter, the old winter | — |
 | **The Light before** *(proposed)* | The old tree's Light, called **Glim** (working name). Uggla's best friend, who became the Winter King. A secret until Midwinter. | the first light, old light | — |
-| **Frost gate** *(proposed)* | The gate in the north, once sealed with iron, that shut the Light before out. The Winter Court's Home. | portal, ice door | — |
+| **Frost gate** | The gate in the north that shut the Light before out. In Autumn everything stolen from the tree goes there. | portal, ice door | `GATE_POS` |
 
 ## Factions *(proposed)*
 
 | Term | Meaning | Avoid | Code |
 |---|---|---|---|
-| **Faction** | A group with its own want, its own home at the edge of the Grove and a Standing with you. | team, side, clan, guild | — |
-| **The Ironworks** | (Built: the camp, Logs, Carriers. Deals and Standing: proposed.) Faction of the Iron Jarl: woodcutters, foremen, later the works. Want Logs. | industry, the woodcutters (as a group name), the Jarl's men | — |
-| **The Barrow Folk** | Faction of the undead from the barrows: neither living nor dead, stuck in a late summer that never ends. Want Amber for their dark magic. | undead (as a name), the dead, draugr, ghosts | — |
-| **The Sun Wardens** | Faction of the summer cult that wants winter burned away. Seem to be friends. | sun cult, fire cult | — |
+| **Faction** | A group with its own want, and its own home at the edge of the Grove. | team, side, clan, guild | — |
+| **The Ironworks** | The village's men, led by the Iron Jarl: woodcutters, hounds, foremen. Want Logs, and the tree down. | industry, the woodcutters (as a group name), the Jarl's men | — |
+| **The Barrow Folk** | Four people who were dying on the night the Year stood still: the Old Smith, the Mourner, the Lamplighter and the Barrow Queen. Each looks for their own last summer. | undead (as a name), the dead, draugr, ghosts, mini-boss | `FOLK`, `FolkId` |
+| **The Sun Wardens** *(proposed)* | What the Forge-master's people become around the great fire in Early Winter. | sun cult, fire cult | — |
 | **The Winter Court** | Faction of the Winter King, who wants an eternal winter. | winter faction, frost army | — |
-| **Voice** *(retired from the outline)* | One of two sides inside a Faction. Still how v9 is built (Iron Jarl and Forge-master, Barrow Queen and the Wakeful). | wing, sub-faction, side | — |
-| **The Forge-master** | Smith of the Ironworks. Built: trades iron for Logs behind the Iron Jarl's back. Proposed: leads the rebellion against him. | smith, blacksmith | — |
-| **The Barrow Queen** | Leader of the Barrow Folk: old and tired, kept awake by the cold. | lich, undead queen | — |
-| **The Wakeful** *(retired from the outline, still in the game)* | The Barrow Folk's hungry Voice in v9. | ghosts, draugr | — |
-| **The Tap** | The Forge-master's iron device on the trunk: Logs every Round, at a cost to the tree. | machine, log generator | — |
+| **The Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. | smith, blacksmith (the Old Smith is somebody else) | — |
+| **The Barrow Queen** | The fourth of the Barrow Folk, and Boss of Autumn. She cannot rest while any of the others still walk. | lich, undead queen | `barrowQueen` |
 | **Iron Band, Iron Spikes** | Iron the Forge-master puts on the tree: axes do less; Thorns crack armour. | upgrade (as the object) | — |
-| **Barrows** | The Barrow Folk's Home, along the bottom edge of the Grove. They wake further with every piece of Amber that gets home. | crypt, tomb, graves (a Grave is something else) | `BARROWS_POS`, `barrowLevel` |
-| **Barrow-walker** | A Barrow Folk who digs up Amber and carries it home. Does not attack the tree. | draugr, zombie, digger | `walker` |
-| **Barrow light** | A floating light from the barrows: only light hurts it, and it lures Friends away. | wisp (that was the Frostmarsh's), will-o'-wisp | `barrowLight` |
-| **The Risen** | The old dead of the barrows, climbing out of Graves. As Friends (Pact with the Barrow Queen): dead you summon. Never anyone you drove off: nobody dies. *(v9 still raises driven-off enemies; to be changed.)* | zombies, skeletons, undead (as a name) | `risen`, unit `risen` |
-| **Grave** *(proposed)* | A visible place in the Grove where the Risen climb out. The Light can close it. Not the same as the Barrows, the Barrow Folk's Home. | spawn point, hole, mound | — |
+| **Barrows** | Five mounds along the bottom edge of the Grove: four for the Barrow Folk, and a small empty one that was dug for Uggla. | crypt, tomb, graves | `MOUNDS`, `BARROWS_POS` |
+| **Frost digger** | One of Winter's men with a spade. Goes for Dig spots and carries the Amber north. | Barrow-walker (old), thief | `digger` |
 | **Lullaby** | The Barrow Queen's song: Friends near her fall asleep; while she sings she stands still. | sleep spell | `'sing'` |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the barrows, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
-| **Standing** | (Built in v8.) Where a Faction stands with you: enemy, neutral, friend, bound. A number per Faction, shown as the word. | reputation, rep, favour, alignment, karma | `standing` |
-| **Deal** | (Built in v8.) A trade offered by a Faction on the Tree screen: you give something (Logs, Amber, Fire), you get power, and Standings move. You can always say no. | offer, bargain, trade (as a noun) | `DealDef`, `deals` |
-| **Pact** *(proposed)* | The one big choice of a Chapter: a Faction opens a Branch for you and another closes. Bends later Chapters. A Deal is small and paid with things you collect; a Pact is paid with what you are. | alliance, big Deal | — |
-| **Rebels** *(proposed)* | Woodcutters who follow the Forge-master against the Iron Jarl. Friends, if you join her. | traitors, militia | — |
-| **Winter's gift** | One of the three things Winter gives you on the way to the King's last offer: blue Amber, the Lullaby, the Frost Branch. (Built: blue Amber, when you spare the Iron Jarl.) | reward, bonus | `endings.grove = 'jarl'` |
+| **Deal** *(retired in v10)* | The small trades of v8 and v9. See Pact. | — | — |
+| **Pact** | A choice that opens one Branch and closes another for the rest of the story. Built: the Forge-master's, in Late Summer. | alliance, big Deal | `PACT`, `road` |
+| **Road** | Which way you went at the Pact: iron or natural. | path, route, side | `Road` |
+| **Signal lamp** | The Forge-master's lamp by the tents. Hold your light there while it burns, to give her people cover. | beacon, objective | `LAMP` |
+| **War machine** | The iron catapult the Jarl took from the Forge-master. Only on the natural road. | tank, siege engine | `machine` |
+| **Rebels** | The Forge-master's people. Friends, on the iron road. | traitors, militia | unit `rebel` |
+| **Blue Amber** | What the Winter King gave the Iron Jarl. Taken, it is the lasting Spell Frostbite; every use makes your glow paler. | — | `blue`, `frostUses` |
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open barrows, scorched leaves, frost. | corruption, scar, effect | — |
-| **Ending** | One of the ways the game can end, decided by Standings and the Guardian Tree's state. | outcome, conclusion | — |
+| **Ending** | One of the ways the game can end, decided by the choices you have made. | outcome, conclusion | — |
 
 ## Rounds and combat
 
@@ -63,7 +59,7 @@ built or renamed in code.
 | **Drive off** | What happens to an enemy that is beaten: it runs away. Nobody dies. | kill, defeat (for normal enemies), destroy | `kills` (code only) |
 | **Enemy** | Anyone attacking the Guardian Tree. | mob, creep, monster | `Enemy` |
 | **Friend** | A creature fighting for the Guardian Tree: hedgehogs, bees, the queen, foxes. | ally, unit, minion, pet | `Unit` |
-| **Boss** | The leader who arrives at sunset: the Iron Jarl, the Rime Hag (to be reworked). | miniboss, champion | `boss` |
+| **Boss** | The leader who arrives at sunset: the Iron Jarl, the Barrow Queen. | miniboss, champion | `boss` |
 | **Phase** | A third of a Boss's health. The Boss Staggers between Phases. | stage | `phase` |
 | **Stagger** | The Boss reeling when a Phase ends. | stun (stun is for Friends) | `'stagger'` |
 | **Call** | A Boss summoning a wave: the Jarl's horn, the Hag's wail. | summon, horn wave | `bossCall` |
@@ -75,6 +71,9 @@ built or renamed in code.
 | **Den** | The foxes' home by the tree. A hurt fox runs back to it and heals. | lair, base | `FOX_DEN` |
 | **Rest** | A tired bee back in the hive after a few stings. The queen never rests. | cooldown, sleep | `restT` |
 | **Trapped** | An enemy held by Root Trap until its friends chop it free. | rooted, held, snared | `rootHp` |
+| **Frost** | Ice on an enemy. Only light gets through; Friends cannot bite until your light has **thawed** him. | shield, armour, frozen (that is a Friend) | `frost`, `frosted` |
+| **Rot** | The Barrow Queen's patches on the trunk. They drain the tree until your light burns them off. | poison, curse, debuff | `rot` |
+| **Gathering Light** | The light gathers strength as it travels, and spends it on the next pulse that hits. | charge, combo | `gather` |
 | **Burning** | An enemy hurt over time by Sunburn. Fire can jump to neighbours. | sunburnt (fine in prose), on fire | `sunT` |
 
 ## Things you collect
@@ -85,9 +84,11 @@ built or renamed in code.
 | **Amber** | Old summers hardened into stone. Dug up during a Round. A piece in a slot is a Spell. | sun-amber (old), crystal, gem | `AmberKind` |
 | **Amber slot** | One of three places for Amber during a Round. | pocket, inventory | `amber` (battle) |
 | **Amber store** | Amber left unused at the end of a Round, kept by the tree (◆). Buys Amber skills. | amber bank, banked amber, amber currency | `amberBank` |
-| **Spell** | Releasing a piece of Amber: Sunbeams, Root Trap, Owl's Screech, Frostbite. | power-up, ability, cast (as a noun) | `castAmber` |
+| **Spell** | Releasing a piece of Amber: Sunbeams, Mending Light, Root Trap, Owl's Screech. | power-up, ability, cast (as a noun) | `castAmber` |
 | **Dig spot** | A glowing patch on the ground where Amber can be dug up. In fog, a column of light rises over it. | digging spot, treasure, dig site | `digs` |
-| **Shard** *(proposed)* | A piece of Amber that scatters when an enemy digs a Dig spot open first. Three Shards make one Amber. An enemy who picks one up gets stronger. | fragment, splinter, crumb | — |
+| **Shard** | A splinter of Amber. Three scatter when a frost digger opens a Dig spot first. Sweep up three and you have one Amber; an enemy who swallows one glows and gets stronger. | fragment, splinter, crumb | `Shard` |
+| **Last summer** | The one piece of Amber each of the Barrow Folk is looking for. It glows red. Give it back or keep it. | quest item, soul | `folkAmber`, `folkHeld` |
+| **Lasting Spell** | A Spell that is ready every Round: Frostbite, and the last summers you kept. | ultimate, ability | `lasting`, `LASTING` |
 | **Log** | A piece of the Guardian Tree's own wood. Cut out by a woodcutter or foreman, dropped when its Carrier is driven off, picked up by holding the Light over it. Kept between Rounds (🪵). The Ironworks will want it. | wood (as currency), timber, lumber | `logsHeld`, `drops`, `LOG` |
 | **Carrier** | A woodcutter or foreman walking home to the camp with a Log. Slower, does not fight. | thief, hauler | `carrying` |
 | **Logs got home** | Logs a Carrier brought to the camp. They make the camp grow. | stolen logs, lost logs | `logsAway` |
@@ -100,7 +101,8 @@ built or renamed in code.
 | **Tree screen** | The screen between Rounds: the Guardian Tree with its skills, Uggla's task and Defend. | grove screen, shop, menu, hub | `grove` (UI state) |
 | **Bud** | A skill drawn on the Guardian Tree. | node, upgrade (as the object) | `BudView` |
 | **Skill** | What a Bud gives when learned. Has levels. | upgrade, perk, talent | `SkillDef` |
-| **Branch** | A group of skills: Light, Friends, Roots, Winter, Iron (beside the trunk, paid with Logs, opened by Deals), later one per Faction. | tree (the tree is the Guardian Tree), path, line | `branch` |
+| **Deed** | Something you have done over the whole story that opens a bud: digs, falls, hedgehog bites, lamps. | achievement, unlock condition | `Deed`, `DEEDS` |
+| **Branch** | A group of skills: Light, Friends, Roots, the crown's top, and the one your road opened (Iron, or Old Wood). | tree (the tree is the Guardian Tree), path, line | `branch` |
 | **Amber skill** | A big skill paid from the Amber store (◆) and with Growth Rings, with a golden ring. | premium skill | `currency: 'amber'` |
 | **Task** | What Uggla asks of you next. One at a time. | quest (code only), mission, objective | `QuestDef` |
 | **Results** | The card after a Round: your side, the tree, Amber, gains. | stats screen, summary, score | `results` |

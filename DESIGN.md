@@ -210,3 +210,25 @@ The Frostmarsh is retired; Chapter II is Autumn at the same Grove (see docs/STOR
 ## v9.0.1 — A new game starts in Late Summer
 
 - Starting over kept the last Chapter's look (the autumn crown, the barrows, iron on the tree) until something else redrew it. A new game, and every start, now sets the Grove from the profile. Browser check: `node tools/newgame.mjs`.
+
+## v10: the rebellion and the empty barrow
+
+Chapters I and II rebuilt around the new story (see docs/STORY.md).
+
+- **Two roads in Late Summer.** The Pact comes after Round 4 if you have dug and hold 2 Logs, and after Round 6 at the latest.
+  Everyone gets one wild bee after Round 3, so that the bees mean something before you may lose them. The two roads share the place beside the
+  trunk: Iron Band and Iron Spikes, or Old Wood and Grasping Roots, paid with Logs.
+- **The signal lamp** (first at 14 s, then every 26 s): hold 2.6 s. A rebel helps for 28 s, and one more comes to the Boss fight.
+- **One bud at the start.** Others open by growing the tree or by Deeds (`DEEDS` in skills.ts). The first hedgehog costs 1 Amber; until you
+  have one, a Dig spot always turns up early in the Round.
+- **Balance:** woodcutters 16 → 20 health (4 hits, then 3, 3, 2 with Brighter Light), pulse 0.55 → 0.58 s, enemies from every side.
+  Sunburn waits for the great fire; Gathering Light takes its place. Thorn Bark and the Tap are gone. Sun Trail 60 → 45% of a pulse.
+- **Frost** is 45% of an enemy's health on top, and only light melts it.
+- **The Barrow Folk** walk at 32 s; the red Amber glows for 42 s. One each Round, those you have not met first. After four Rounds of Autumn,
+  fog at dusk.
+- **Tree screen:** all currencies at the top, updated on every purchase. No Defend while a card is open, and it wakes 0.45 s after.
+- **Saves** are v5. Older stories are kept aside (`little-light-old-1`) and the slot begins again.
+- **Dev menu:** Chapter II shortcuts for both roads (with the blue Amber taken).
+- **Bot, 14 players, Rounds to win (median, range):** Late Summer iron 10 (9–12), natural 12 (11–14); Autumn iron 12 (7–15), natural 9 (6–12).
+- **Checks:** `npx tsx tools/bot.ts` (`ROAD`, `FOLK`, `BLUE`, `V=1`), `node tools/story.mjs iron|natural rest|kept` (plays the whole story in a
+  browser), `node tools/saves.mjs`.

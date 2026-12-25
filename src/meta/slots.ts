@@ -34,14 +34,18 @@ export function setActiveSlot(id: SlotId) { set(ACTIVE, id); }
 
 export function readSlot(id: SlotId): string | null { return get(slotKey(id)); }
 export function writeSlot(id: SlotId, json: string) { set(slotKey(id), json); }
+/** Put an older story aside (it no longer fits the game); the slot starts over. */
+export function archiveSlot(id: SlotId, json: string) { set(`little-light-old-${id}`, json); }
 export function clearSlot(id: SlotId) { del(slotKey(id)); }
 
-export interface SlotSummary { id: SlotId; empty: boolean; chapter: string; rounds: number; savedAt: number }
+export interface SlotSummary { id: SlotId; empty: boolean; old?: boolean; chapter: string; rounds: number; savedAt: number }
 export function slotSummary(id: SlotId): SlotSummary {
   const raw = readSlot(id);
   if (!raw) return { id, empty: true, chapter: '', rounds: 0, savedAt: 0 };
   try {
     const p = JSON.parse(raw);
+    // A story from before v10 (save v5) starts over.
+    if (p.v !== 5) return { id, empty: true, old: p.rounds > 0, chapter: '', rounds: 0, savedAt: 0 };
     return { id, empty: !p.rounds, chapter: p.chapter ?? 'grove', rounds: p.rounds ?? 0, savedAt: p.savedAt ?? 0 };
   } catch { return { id, empty: true, chapter: '', rounds: 0, savedAt: 0 }; }
 }

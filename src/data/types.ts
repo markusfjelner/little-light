@@ -1,7 +1,13 @@
 export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
 export type EnemyClass = 'common' | 'swarm' | 'armored' | 'helmet' | 'spirit';
-export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'risen';
-export type AmberKind = 'gold' | 'green' | 'white' | 'blue';
+export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'rebel';
+export type AmberKind = 'gold' | 'rose' | 'green' | 'white';
+/** Which way Late Summer went: the Forge-master's iron, or the tree's own wood. */
+export type Road = 'none' | 'iron' | 'natural';
+/** The Barrow Folk: four people who were dying on the night the Year stood still. */
+export type FolkId = 'smith' | 'mourner' | 'lamplighter' | 'queen';
+/** Spells that are ready every Round: the blue Amber, and a last summer you kept. */
+export type LastingId = 'frost' | FolkId;
 
 /** How much each kind of damage hurts each kind of enemy. */
 export const DAMAGE_MATRIX: Record<DamageType, Record<EnemyClass, number>> = {
@@ -27,9 +33,8 @@ export interface EnemyDef {
   freezes?: boolean; // touching an ally freezes it
   floats?: boolean; // drawn above the ground
   boss?: boolean;
-  barrows?: boolean; // comes out of the barrows (the Barrow Folk's Home)
-  digger?: boolean; // a Barrow-walker: goes for Dig spots, carries the Amber home
-  lures?: boolean; // a Barrow light: lures Friends away
+  folk?: FolkId; // one of the Barrow Folk: comes out of a barrow, looking for one piece of Amber
+  digger?: boolean; // goes for Dig spots, carries the Amber to the frost gate
 }
 
 /** A stream of enemies from `from` seconds, `perSecond` growing by `growth` each second. */
@@ -40,7 +45,6 @@ export interface SpawnStream {
   growth: number;
   max: number;
   pack?: number; // arrive in loose groups of this size, split over two directions
-  when?: string[]; // only if Late Summer ended one of these ways ('none': not chosen yet)
 }
 
 export interface BossPlan {
@@ -65,7 +69,9 @@ export interface ChapterDef {
   /** Frozen channels: enemies on them slide in much faster. Polylines on the ground plane. */
   channels?: [number, number][][];
   fog?: boolean; // enemies far from the tree are hidden unless the light is near
-  home?: 'barrows'; // a Faction Home drawn on this Chapter's Grove
+  home?: 'barrows'; // the barrows are drawn on this Chapter's Grove
+  frosted?: number; // the Ironworks' men come covered in frost: its thickness, as a share of their health
+  digBonus?: number; // Dig spots turn up more often here
   autumn?: boolean; // autumn colours: orange crown, falling leaves
   /** Later chapters make everything tougher, since the skill tree carries over. */
   scale?: { hp: number; damage: number; rings: number };
@@ -74,31 +80,39 @@ export interface ChapterDef {
 export interface RunConfig {
   light: {
     radius: number; damage: number; interval: number; speed: number;
-    sunburnChance: number; sunburnDps: number; sunburnSpread: number;
+    sunburnChance: number; sunburnDps: number; sunburnSpread: number; // Sunburn waits for the great fire (Chapter III)
+    gather: number; // Gathering Light: how much harder a pulse hits after a long way travelled
     trail: number; pull: number;
     mirror: number; // size of the mirror light across the tree, as a share of yours (0 = none)
     pierce: number; // how much of the light gets past helmets (0 = none)
     reveal: number; // how far the light reveals through fog, as a share of its size
   };
   tree: {
-    maxHp: number; thorns: number; ironThorns: boolean; regen: number; // ironThorns: unused since v8 (now Iron Spikes)
+    maxHp: number; regen: number;
     bramble: number; axeGuard: number;
     band: number; // Iron Band: share of every blow the iron takes
     spikes: number; // Iron Spikes: crushing damage back at whoever strikes the tree
+    woodHeal: number; // Old Wood: what the tree gets back from every Log you save
+    grasp: number; // Grasping Roots: how much slower Carriers walk
   };
   hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number };
   burrow: number; // seconds between hedgehogs from the burrow (0 = closed)
   bees: { count: number; damage: number; queen: boolean };
   fox: { count: number; damage: number };
-  warmAllies: boolean; // allies near the light cannot be frozen
+  warmAllies: boolean; // Friends in your light cannot be lured, lulled or frozen
   digTime: number;
+  digChance: number; // chance that a glowing spot appears, rolled every DIG.every seconds (0 = digging not found yet)
+  digSure: boolean; // until the first hedgehog has moved in, a Dig spot always turns up early
+  shards: number; // Shards carried over from the last Round (three make one Amber)
   camp: number; // how big the Ironworks camp is: 0 tents, 1 log yard, 2 sawmill, 3 works
-  campGone: boolean;
-  tap: number; // the Tap's level: 3 Logs a Round each
-  groveEnding: string; // how Late Summer ended: drive | forge | jarl | none
-  riseChance: number; // chance a driven-off woodcutter rises again (Autumn)
-  friendRise: number; // the Wakeful's Deal: chance a driven-off enemy rises to fight for you
-  barrows: number; // how far the barrows have woken: 0..3 // driven out at the end of Chapter I: no woodcutters from the camp
-  digChance: number; // chance that a glowing spot appears, rolled every DIG_EVERY seconds (0 = digging not found yet)
+  road: Road;
+  lamp: boolean; // the Forge-master's signal lamp lights up at the camp now and then
+  rebels: number; // rebels who come to the Boss fight
+  guards: number; // rebels who stayed with the tree after Late Summer
+  machine: boolean; // the Jarl brings the Forge-master's war machine
+  fog: boolean;
+  folk: FolkId | null; // which of the Barrow Folk walks this Round
+  folkRest: FolkId[]; // those you have laid to rest: they do not come when the Queen calls
+  lasting: LastingId[]; // Spells that are ready every Round
   amber: AmberKind[];
 }

@@ -17,7 +17,6 @@ npm run bot      # headless balance check: how long the tree stands, round by ro
 ```
 
 Browser checks (after `npm run build`, needs Chrome), screenshots go to `shots/`:
-`node tools/flow.mjs` plays the opening with real touch input, `node tools/advanced.mjs` loads a
-mid-chapter save and fights the Jarl, `node tools/grove.mjs` shows the tree-as-skill-tree at three stages, `node tools/ambertest.mjs` checks touches with amber, `node tools/v73.mjs` checks Begin Chapter II, light columns in fog and Mirror Light digging, `node tools/v8.mjs` the Forge-master's Deal and the end of Late Summer, `node tools/v9.mjs` Autumn and its ending.
+`node tools/story.mjs iron|natural rest|kept` plays the whole story in a browser (about 7 minutes, pictures in `shots/`), `node tools/saves.mjs` checks saves, interrupted choices and the Chapter II shortcuts, and `node tools/touch.mjs` checks real taps and drags.
 
 Phaser 4 skills for coding agents ship in `node_modules/phaser/skills/`.

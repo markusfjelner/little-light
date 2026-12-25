@@ -1,11 +1,12 @@
-// What Uggla the owl says.
+// What Uggla the owl says. She fades a little with every Season (see docs/CHARACTERS.md):
+// in Late Summer she is quick and fussy; in Autumn she repeats herself and loses her thread.
 
 export const STORY = {
   intro: [
     'Hoo! Wake up, little light. Wake up!',
-    'I am Uggla. I have lived in this guardian tree longer than the village below has had a name. I have waited a long time for you.',
+    'I am Uggla. I have lived in this tree longer than the village below has had a name. I have waited a long time for you.',
     'You are the tree\'s little light: sunlight caught in its leaves. As long as this tree stands, the year keeps turning.',
-    'And it is in trouble. The Iron Jarl has made camp at the edge of the grove, and he wants its wood. Here come his woodcutters!',
+    'And it is in trouble. The Iron Jarl has made camp at the edge of the grove, and he wants it down. Here come his woodcutters!',
     'Put your finger on the light, drag it onto them, and they will run. Quickly now!',
   ],
   afterFirst: [
@@ -13,43 +14,59 @@ export const STORY = {
     'But listen: the roots are still alive. A guardian tree does not die so easily. Every time it falls, it grows back with a new ring.',
     'Every ring is strength. Spend them, and you will hold longer next time.',
   ],
+  /** After the second Round: the Jarl, whom you have just heard shouting from the camp. */
+  jarlShouts: [
+    'Did you hear him shouting? That is the Iron Jarl. He used to say good morning to me.',
+    'Something has got into him this summer. Something cold.',
+  ],
+  /** A taste of bees, before anyone asks you to give them up. */
+  beeArrives: 'Oh, look! A bee has moved into our crown. She has only the one sting in her, but she means every bit of it.',
   loss: [
     'Down again. Up again. That is how trees grow.',
     'Another ring. The roots go deeper each time.',
     'They have more men than sense. We have time.',
     'Rest, little light. The tree is already growing back.',
   ],
+  lossAutumn: [
+    'Down again. Up again. That is how... I have said that before, have I not?',
+    'Another ring. I have lost count of them. I never used to lose count.',
+    'Rest, little light. I think I will rest a little too.',
+    'Did I tell you about the roots? They go deeper each time. Did I tell you that?',
+  ],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
-    logCut: 'He cut a Log out of the tree! Stop him before he reaches the camp!',
+    logCut: 'He cut a Log out of the tree! Stop him before he gets home!',
     logPick: 'The tree\'s own wood. Keep it safe.',
     logAway: 'He got it home. The camp grows from our wood.',
     hound: 'Hounds! They jump out of your light.',
     foreman: 'A foreman. Your light barely warms that iron.',
-    thrower: 'He throws from far out. Go and get him!',
-    helmet: 'An iron hat! Your light slides off it.',
-    wisp: 'Frost wisps! Only light hurts them.',
-    walker: 'A Barrow-walker! He is after the amber, not the tree.',
-    barrowLight: 'Barrow lights! Do not let the friends follow them.',
-    risen: 'Woodcutters... risen from the barrows. Hoo.',
+    machine: 'Her machine! It throws iron. Get to it!',
+    lampLit: 'Her lamp is lit! Hold your light there!',
+    lampDone: 'Done! And one of hers is coming to help.',
+    lampOut: 'The lamp went out. She managed without us.',
+    frost: 'They are covered in frost! Thaw them first!',
+    digger: 'He is digging for our amber!',
+    burst: 'He got it! Sweep up the Shards!',
     amberDrop: 'He dropped it! Hold your light over the amber.',
-    amberAway: 'The amber got home. The barrows drink it like summer.',
+    amberAway: 'It got north. Hoo. What is that coming back?',
+    glow: 'That one swallowed a Shard. Look at him glow!',
+    shardAmber: 'Three Shards make one amber!',
+    folkSpot: 'There, the red glow! That is what they are looking for.',
+    folkLost: 'The diggers took it. Poor soul.',
+    rot: 'Rot on the trunk! Come home and burn it off!',
+    motes: 'She is drinking amber! Catch it before it reaches her!',
+    kin: 'She called, and they came. They cannot rest either.',
+    fog: 'Fog. I never liked the fog.',
   } as Record<string, string>,
-  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', rimeHag: 'Sunset. The Rime Hag rises out of the ice!', barrowQueen: 'Sunset. The Barrow Queen comes up out of the earth.' } as Record<string, string>,
-  bossCalls: { ironJarl: 'He blows his horn! More are coming.', rimeHag: 'She wails! The marsh answers.', barrowQueen: 'Her lullaby! Now, while she stands still!' } as Record<string, string>,
-  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', rimeHag: 'She shrieks! Not beaten yet.', barrowQueen: 'She sways! Not yet.' } as Record<string, string>,
-  amberFirst: 'Amber! Tap it below to release the sunlight.',
+  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', barrowQueen: 'Sunset. The Barrow Queen comes up out of the earth.' } as Record<string, string>,
+  bossCalls: { ironJarl: 'He blows his horn! More are coming.', barrowQueen: 'Her lullaby! Now, while she stands still!' } as Record<string, string>,
+  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', barrowQueen: 'She sways! Not yet.' } as Record<string, string>,
+  amberFirst: 'Amber! Tap it below, or keep it for later.',
   amberNew: 'A new kind of amber!',
   /** After the Round, on the Tree screen: what a new kind of Amber does. */
   amberLearn: (name: string, text: string) => `That ${name} amber you found: ${text.charAt(0).toLowerCase()}${text.slice(1)}`,
-  /** When the barrows wake further (index = how far). */
-  barrowsWoke: [
-    '',
-    'One of the barrows has opened. A cold light inside. Every piece of amber that goes in there wakes them more.',
-    'Three barrows open now. More of them will come, and stronger.',
-    'All the barrows stand open. Down there it is summer, and it never ends.',
-  ],
+  banked: 'You did not use all your amber, so I put it by the roots. Look for the buds marked ◆: that is what it can wake.',
   /** When the Ironworks camp reaches a new size (index = the new size). */
   campGrew: [
     '',
@@ -57,18 +74,17 @@ export const STORY = {
     'They have built a sawmill out of the tree\'s own wood. Hear it? More woodcutters, and tougher ones.',
     'A chimney. That camp is a works now. It will not stop growing on its own, little light.',
   ],
-  win: {
-    grove: [
-      'The Jarl runs! But look: his camp still stands at the edge of the grove. He will be back.',
-      'And feel the wind. Summer is ending. The marsh below us is already freezing, earlier than it should.',
-      'Something is pushing the year towards winter, little light. When you are ready, the next Chapter begins.',
-    ],
-  } as Record<string, string[]>,
+  /** Frostbite: Uggla sees what it does to you (at the first, fourth and tenth use). */
+  paler: {
+    1: 'You used it. Of course you did, it works. It is only... you are a little paler this morning. It is probably the weather.',
+    4: 'You are cold to sit next to, do you know that? You did not use to be.',
+    10: 'I knew someone who shone like that, once. Pale, and very beautiful. Please be careful.',
+  } as Record<number, string>,
   arrive: {
     autumn: [
-      'Smell that? Wet leaves. Autumn has come to the grove, little light, and the tree is turning gold.',
-      'And listen, down by the old barrows. Something is digging. The Barrow Folk are waking, and they want amber.',
-      'Watch the slow ones: they go for the glowing spots. And mind the little lights in the fog. Here they come!',
+      'Smell that? Wet leaves. Autumn already, and the tree is turning gold.',
+      'The men from the camp are back. But look at them: frost on their backs, and they do not hear me when I shout. They are digging. Every one of them wants amber.',
+      'And down by the old barrows there was a light last night. I am sure it was nothing. Come, Gl... come, little light. Here they are!',
     ],
   } as Record<string, string[]>,
 };
