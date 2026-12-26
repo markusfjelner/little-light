@@ -232,3 +232,26 @@ Chapters I and II rebuilt around the new story (see docs/STORY.md).
 - **Bot, 14 players, Rounds to win (median, range):** Late Summer iron 10 (9–12), natural 12 (11–14); Autumn iron 12 (7–15), natural 9 (6–12).
 - **Checks:** `npx tsx tools/bot.ts` (`ROAD`, `FOLK`, `BLUE`, `V=1`), `node tools/story.mjs iron|natural rest|kept` (plays the whole story in a
   browser), `node tools/saves.mjs`.
+
+## v11: the Sleepless, people and tools, and a harder race
+
+After Markus's playthrough of v10. The story is in [docs/STORY.md](docs/STORY.md); this is what changed in play.
+
+- **The Sleepless** replace the Barrow Folk. Neither friend nor foe: nobody can hurt them (`calm`), they walk to the red spot (`seek`),
+  wait (`waits`), and use one big move (`POWER`, `windT`) on everyone near. Keep a last summer and they come angry, one a Round
+  (`angryThisRound`), all in Hild's fight (`folkKept`). Give back later: `giveBack` from Uggla's Book. Hidden help: `updateHelp`.
+- **The race:** diggers walk 74 (was 52), dig in 2.4 s (3), carry thicker frost and come in pairs 45% of the time. Shards take 0.5 s each,
+  one at a time; enemies carry them north; three north make a glowing foreman (`shardsNorth`). Red Amber takes 5 s.
+- **Mirror Light only shines.** Digging and picking up is its own Amber skill, Twin Hands.
+- **Spells:** Mending Light is gone. The iron road forges the other three for Logs and Amber (`forged`). The natural road wakes hedgehogs
+  (`wake`). Uggla's task "A full burrow" lets two hedgehogs out at once (`twins`).
+- **Logs:** Iron Spikes made 3–8% of the damage and are replaced by rebels at the roots and better hammers. A **log crew** (`CREW`) comes
+  every 34 s with health that follows your light, so a strong player still gets Logs.
+- **Frostbite** freezes solid first, then slows. **Gathering Light** shows its charge round the rim. **Warm Light** appears once you have
+  seen a Friend led astray. Enemies behind the tree get an outline over the crown.
+- **Uggla:** at most three lines at a time (`onEnd` in main.ts weighs them); the rest is in her Book, now an index (`ui/book.ts`).
+- **Saves** stay at v5. `migrate` renames people, gives back the Logs for Iron Spikes and drops rose Amber.
+- **Balance** (bot, 12 players a path, median Rounds): Late Summer 10 iron, 11 natural. Autumn 9 iron and 9 natural if you give everything
+  back, 9 and 12 if you keep everything. Skills that grow with the Chapters now grow three levels a Chapter (was two), so a player who
+  struggles does not run out of things to learn.
+- **Checks:** `tools/looks.mjs` stages every new moment and takes a picture.

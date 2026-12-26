@@ -1,11 +1,11 @@
 export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
 export type EnemyClass = 'common' | 'swarm' | 'armored' | 'helmet' | 'spirit';
 export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'rebel';
-export type AmberKind = 'gold' | 'rose' | 'green' | 'white';
+export type AmberKind = 'gold' | 'green' | 'white';
 /** Which way Late Summer went: the Forge-master's iron, or the tree's own wood. */
 export type Road = 'none' | 'iron' | 'natural';
-/** The Barrow Folk: four people who were dying on the night the Year stood still. */
-export type FolkId = 'smith' | 'mourner' | 'lamplighter' | 'queen';
+/** The Sleepless: four people who were dying on the night the Year stood still. */
+export type FolkId = 'halvar' | 'signe' | 'lykt' | 'hild';
 /** Spells that are ready every Round: the blue Amber, and a last summer you kept. */
 export type LastingId = 'frost' | FolkId;
 
@@ -33,7 +33,7 @@ export interface EnemyDef {
   freezes?: boolean; // touching an ally freezes it
   floats?: boolean; // drawn above the ground
   boss?: boolean;
-  folk?: FolkId; // one of the Barrow Folk: comes out of a barrow, looking for one piece of Amber
+  folk?: FolkId; // one of the Sleepless: comes out of the hill, looking for one piece of Amber
   digger?: boolean; // goes for Dig spots, carries the Amber to the frost gate
 }
 
@@ -69,7 +69,7 @@ export interface ChapterDef {
   /** Frozen channels: enemies on them slide in much faster. Polylines on the ground plane. */
   channels?: [number, number][][];
   fog?: boolean; // enemies far from the tree are hidden unless the light is near
-  home?: 'barrows'; // the barrows are drawn on this Chapter's Grove
+  home?: 'beds'; // the hill with the five doors is drawn on this Chapter's Grove
   frosted?: number; // the Ironworks' men come covered in frost: its thickness, as a share of their health
   digBonus?: number; // Dig spots turn up more often here
   autumn?: boolean; // autumn colours: orange crown, falling leaves
@@ -83,6 +83,7 @@ export interface RunConfig {
     sunburnChance: number; sunburnDps: number; sunburnSpread: number; // Sunburn waits for the great fire (Chapter III)
     gather: number; // Gathering Light: how much harder a pulse hits after a long way travelled
     trail: number; pull: number;
+    mirrorDig: boolean; // Twin Hands: the mirror light digs and picks things up too
     mirror: number; // size of the mirror light across the tree, as a share of yours (0 = none)
     pierce: number; // how much of the light gets past helmets (0 = none)
     reveal: number; // how far the light reveals through fog, as a share of its size
@@ -91,12 +92,15 @@ export interface RunConfig {
     maxHp: number; regen: number;
     bramble: number; axeGuard: number;
     band: number; // Iron Band: share of every blow the iron takes
-    spikes: number; // Iron Spikes: crushing damage back at whoever strikes the tree
     woodHeal: number; // Old Wood: what the tree gets back from every Log you save
     grasp: number; // Grasping Roots: how much slower Carriers walk
   };
   hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number };
   burrow: number; // seconds between hedgehogs from the burrow (0 = closed)
+  twins: number; // chance that two come out at once
+  wake: number; // chance that digging wakes a hedgehog
+  rebel: { damage: number; hp: number };
+  forged: { lens: boolean; barbs: boolean; horn: boolean }; // Spells the Forge-master has worked on
   bees: { count: number; damage: number; queen: boolean };
   fox: { count: number; damage: number };
   warmAllies: boolean; // Friends in your light cannot be lured, lulled or frozen
@@ -108,10 +112,12 @@ export interface RunConfig {
   road: Road;
   lamp: boolean; // the Forge-master's signal lamp lights up at the camp now and then
   rebels: number; // rebels who come to the Boss fight
-  guards: number; // rebels who stayed with the tree after Late Summer
+  guards: number; // rebels who are with the tree from the start of the Round
   machine: boolean; // the Jarl brings the Forge-master's war machine
   fog: boolean;
-  folk: FolkId | null; // which of the Barrow Folk walks this Round
+  folk: FolkId | null; // which of the Sleepless walks this Round
+  angry: FolkId | null; // you kept their last summer: they come to get it
+  folkKept: FolkId[]; // everyone whose last summer you kept (they all come when Hild does)
   folkRest: FolkId[]; // those you have laid to rest: they do not come when the Queen calls
   lasting: LastingId[]; // Spells that are ready every Round
   amber: AmberKind[];

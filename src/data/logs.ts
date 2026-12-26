@@ -3,40 +3,44 @@
 // tells you something about them, and, late and rare, a piece of Amber for the store.
 
 export interface Milestone { count: number; rings?: number; amber?: number; page?: string }
-export interface LogDef { enemy: string; name: string; milestones: Milestone[] }
+export interface LogDef { enemy: string; name: string; about: string; milestones: Milestone[] }
 
 export const LOGS: LogDef[] = [
-  { enemy: 'woodcutter', name: 'Woodcutters', milestones: [
+  { enemy: 'woodcutter', name: 'Woodcutters', about: 'They come from every side, and there are many of them.', milestones: [
     { count: 40, rings: 15 },
     { count: 150, page: 'Most of them are village men. The Jarl told them the frost would spare their houses if the tree came down. I do not hate them, little light. They are only afraid.' },
     { count: 400, amber: 1 },
   ] },
-  { enemy: 'hound', name: 'Hounds', milestones: [
+  { enemy: 'logger', name: 'The log crew', about: 'They walk straight in, take one Log each, and carry it home. Scare them off on the way back.', milestones: [
+    { count: 8, rings: 20 },
+    { count: 30, page: 'They used to ask before they took a branch. They would knock on the trunk, three times, and take off their hats.' },
+  ] },
+  { enemy: 'hound', name: 'Hounds', about: 'Fast. They jump out of your light, but not away from bees or a quick finger.', milestones: [
     { count: 20, rings: 15 },
     { count: 80, page: 'The hounds were bred to hunt wolves. They are afraid of the dark. That is why they keep so close to the men.' },
     { count: 200, amber: 1 },
   ] },
-  { enemy: 'foreman', name: 'Foremen', milestones: [
+  { enemy: 'foreman', name: 'Foremen', about: 'Your light barely warms the iron. Hammers and hedgehog teeth crack it.', milestones: [
     { count: 5, rings: 20 },
     { count: 25, page: 'Their armour is forged at the camp, from what our wood buys. The more the camp grows, the more iron they wear. Remember that.' },
     { count: 60, amber: 1 },
   ] },
-  { enemy: 'digger', name: 'Frost diggers', milestones: [
+  { enemy: 'digger', name: 'Frost diggers', about: 'Quick, and thick with frost. They go for glowing spots, and run north with what they find.', milestones: [
     { count: 10, rings: 25 },
     { count: 40, page: 'I asked one of them where he was taking it. "North," he said. "He keeps it safe." I asked who. He only shivered.' },
     { count: 120, amber: 1 },
   ] },
-  { enemy: 'thrower', name: 'Axe-throwers', milestones: [
+  { enemy: 'thrower', name: 'Axe-throwers', about: 'They stay back and throw.', milestones: [
     { count: 10, rings: 20 },
     { count: 60, page: 'They learned to throw because they are afraid to come close. Fear makes clever enemies.' },
     { count: 160, amber: 1 },
   ] },
-  { enemy: 'helmet', name: 'Helmet-wearers', milestones: [
+  { enemy: 'helmet', name: 'Helmet-wearers', about: 'Light slides off the helmet.', milestones: [
     { count: 10, rings: 20 },
     { count: 50, page: 'These hats come from the same forge as the foremen\'s armour. Someone is selling iron to the cold.' },
     { count: 140, amber: 1 },
   ] },
-  { enemy: 'wisp', name: 'Frost wisps', milestones: [
+  { enemy: 'wisp', name: 'Frost wisps', about: 'They freeze any friend they touch.', milestones: [
     { count: 20, rings: 20 },
     { count: 90, page: 'A wisp is breath, frozen. Old breath. Something in the north breathes very slowly, and for a very long time.' },
     { count: 220, amber: 1 },

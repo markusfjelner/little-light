@@ -2,7 +2,7 @@
 // skills between Rounds. Prints how long the tree stands each Round.
 // Run: npx tsx tools/bot.ts [players] [skill 0..1]
 //   ROAD=iron|natural   the Pact (default iron)       BLUE=took|buried   the blue Amber (default buried)
-//   FOLK=rest|kept      the Barrow Folk (default rest)  V=1  one line per Round   MAX=40  give up after this many Rounds
+//   FOLK=rest|kept      the Sleepless (default rest)  V=1  one line per Round   MAX=40  give up after this many Rounds
 import { Battle, GATE_POS, LAMP_POS, WORLD, dist } from '../src/sim/battle';
 import { chapterById } from '../src/data/chapters';
 import { SKILLS } from '../src/data/skills';
@@ -33,24 +33,21 @@ function play(p: Profile, seed: number) {
     think -= 1 / 30;
     if (think <= 0) {
       think = 0.2 + (1 - skill) * 0.5;
-      const foes = b.enemies.filter((e) => !e.fleeing && !e.calm && !e.carrying && !e.amber);
+      const foes = b.enemies.filter((e) => !e.fleeing && !e.calm && !e.carrying && !e.amber && !e.shard);
       const threat = [...foes].sort((a, c) => (T(a) - (a.def.thrower ? 130 : 0)) - (T(c) - (c.def.thrower ? 130 : 0)))[0];
       const near = foes.filter((e) => dist(e.x, e.y, b.light.x, b.light.y) < 140).length;
       const crowd = foes.filter((e) => !e.def.boss && T(e) < 150).length;
       const hp = b.tree.hp / b.tree.max, boss = b.boss && !b.boss.dead ? b.boss : null;
       const red = b.digs.find((s) => s.state === 'open' && s.folk), dig = red ?? b.digs.find((s) => s.state === 'open');
-      const thief = b.enemies.find((e) => (e.carrying || e.amber) && !e.dead && dist(e.x, e.y, GATE_POS.x, GATE_POS.y) > 90);
+      const thief = b.enemies.find((e) => (e.carrying || e.amber || e.shard) && !e.dead && dist(e.x, e.y, GATE_POS.x, GATE_POS.y) > 90);
       const far = threat ? T(threat) : 999;
-      // Spells: the Mending Light when the tree is hurt, the rest in a crowd or against the Boss.
-      const rose = b.amber.indexOf('rose'), other = b.amber.findIndex((k) => k !== 'rose');
+      // Spells in a crowd, or against the Boss.
       const keep = !level(p, 'hedgehogs'); // the first piece is for the hedgehog
-      if (!keep && rose >= 0 && hp < 0.45 && b.mendT <= 0) b.castAmber(rose);
-      else if (!keep && other >= 0 && ((crowd >= 6 && hp < 0.5) || (boss && boss.state !== 'stagger' && (near >= 5 || boss.state === 'stuck')))) b.castAmber(other);
+      if (!keep && b.amber.length && ((crowd >= 6 && hp < 0.5) || (boss && boss.state !== 'stagger' && (near >= 5 || boss.state === 'stuck')))) b.castAmber(0);
       if (crowd >= 5 || (boss && near >= 3)) for (const l of b.lasting) if (l.cd <= 0) { b.castLasting(l.id); break; }
-      const shard = b.shards[0], mote = b.motes.sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0];
+      const shard = [...b.shards].sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0], mote = b.motes.sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0];
       const go = (e: { x: number; y: number }, j = 0) => b.setTarget(e.x + (rand() - 0.5) * j, e.y + (rand() - 0.5) * j);
-      if (b.mendT > 0) go({ x: WORLD.cx, y: WORLD.cy });
-      else if (b.rot >= 2 && crowd < 8) go({ x: WORLD.cx, y: WORLD.cy + 40 });
+      if (b.rot >= 2 && crowd < 8) go({ x: WORLD.cx, y: WORLD.cy + 40 });
       else if (shard && crowd < 4) go(shard);
       else if (mote && crowd < 4) go(mote);
       else if (boss && crowd < 4 && ['stuck', 'sing', 'crows'].includes(boss.state)) go(boss);
@@ -59,7 +56,7 @@ function play(p: Profile, seed: number) {
       else if (b.drops.length && far > 150) go(b.drops[0]);
       else if (thief && far > 150) go(thief);
       else if (dig && (far > 140 || currentQuest(p)?.id === 'dig1' || (b.cfg.digSure && crowd < 4))) go(dig);
-      else if (boss && b.boss!.def.id === 'barrowQueen' && crowd < 3) go(boss);
+      else if (boss && b.boss!.def.id === 'hild' && crowd < 3) go(boss);
       else if (threat) go(threat, 80 * (1 - skill));
     }
     b.update(1 / 30);
@@ -69,7 +66,7 @@ function play(p: Profile, seed: number) {
   if (pactDue(p)) choosePact(p, ROAD as 'iron');
   if (p.folkHeld) chooseFolk(p, p.folkHeld, FOLK as 'rest');
   if (sum.chapterWon && p.chapter === 'grove') chooseBlue(p, BLUE as 'took');
-  if (sum.chapterWon && p.chapter === 'autumn') chooseFolk(p, 'queen', FOLK as 'rest');
+  if (sum.chapterWon && p.chapter === 'autumn') chooseFolk(p, 'hild', FOLK as 'rest');
   return { sum, phase: b.boss ? b.boss.phase + 1 : 0 };
 }
 
@@ -88,7 +85,7 @@ for (let i = 0; i < players; i++) {
       if (!had && p.road !== 'none') (at.pact ??= []).push(r + 1);
       if (!hog && level(p, 'hedgehogs')) (at.hedgehog ??= []).push(r + 1);
       times.push(sum.won ? `WIN@${Math.round(s.time)}` : `${Math.round(s.time)}${phase ? '*' + phase : ''}`);
-      if (V && i === 0) console.log(`${ch} r${r + 1} ${sum.won ? 'WIN' : 'loss'} ${Math.round(s.time)}s boss ${phase} | rings+${sum.rings} logs ${s.logsPicked}/${s.logsAway} held ${p.logsHeld} lamps ${s.lamps} | digs ${s.digs}/${s.digsSeen} lost ${s.amberLost} back ${s.amberDropped} away ${s.amberAway} shards ${s.shards}/${s.shardsLost} folk ${s.folkMet ?? '-'}/${s.folkAmber ?? '-'} bank ${p.amberBank} | ${pct(s.damageBy)} | tree ${pct(s.treeDamage)} heal ${s.treeHealed} | ${Object.entries(p.skills).map(([k, v]) => k + v).join(' ')}`);
+      if (V && i === 0) console.log(`${ch} r${r + 1} ${sum.won ? 'WIN' : 'loss'} ${Math.round(s.time)}s boss ${phase} | rings+${sum.rings} logs ${s.logsPicked}/${s.logsAway} held ${p.logsHeld} lamps ${s.lamps} | digs ${s.digs}/${s.digsSeen} lost ${s.amberLost} back ${s.amberDropped} away ${s.amberAway} shards ${s.shards}/${s.shardsLost} folk ${s.folkMet ?? '-'}/${s.folkAmber ?? '-'} angry ${s.angryMet ?? '-'} helped ${s.helped.join() || '-'} bank ${p.amberBank} | ${pct(s.damageBy)} | tree ${pct(s.treeDamage)} heal ${s.treeHealed} | ${Object.entries(p.skills).map(([k, v]) => k + v).join(' ')}`);
       if (sum.won) break;
     }
     totals[ch].push(r + 1);

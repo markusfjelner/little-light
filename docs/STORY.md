@@ -3,7 +3,7 @@
 A living document. The whole shape first, details where we are about to build. Every section says how
 settled it is: **decided**, **direction** (agreed, details open) or **open** (ideas only). Words follow
 [GLOSSARY.md](GLOSSARY.md); people are in [CHARACTERS.md](CHARACTERS.md).
-**Built:** Chapters I and II (v10). Chapters III to V are an outline.
+**Built:** Chapters I and II (v11). Chapters III to V are an outline.
 
 ## The premise (decided)
 
@@ -19,7 +19,7 @@ years for you. The tree Falls again and again, and always grows back stronger.
 |---|---|
 | The Iron Jarl | I save my own, whatever it costs others. |
 | The Forge-master | Everything can be improved and controlled. |
-| The Barrow Queen | I cannot rest until everyone else has. |
+| Grandmother Hild | Nobody leaves the table until everyone is home. |
 | The Winter King | Nobody should ever be lost. |
 | Uggla | The truth would only hurt you. |
 
@@ -33,20 +33,23 @@ question is the hardest: saving Uggla looks selfless, but is it for her, or for 
 3. It worked. She lived, but the Year stood still. That was the Long Winter.
 4. She begged him to let go. He refused: "Then you die."
 5. She asked him to come out and see the snow with her, one last time. Without its Light the frozen tree
-   died. She planted its last acorn, the tree of today. The Old Smith made the lock for the frost gate.
+   died. She planted its last acorn, the tree of today. Old Halvar made the lock for the frost gate.
 
 Out there he became the Winter King. She has lived on his stolen time ever since.
 
-**The Barrow Folk are the others who were dying that night.** They could neither live nor die. There are
-five barrows and four dead. The fifth, small and lined with feathers, was dug for Uggla.
+**The Sleepless are the others who were dying that night.** They could neither live nor die, and they have not slept since.
+Grandmother Hild made up five beds in the hill. Four of them came. The fifth, small and lined with feathers, was for Uggla.
 
 ## One thread through five Chapters (decided)
 
 1. **Late Summer:** who gave the Jarl blue Amber?
-2. **Autumn:** who was the empty barrow meant for?
+2. **Autumn:** who was the fifth bed made up for?
 3. **Early Winter:** why does the warmth make Uggla weaker?
 4. **Midwinter:** the Winter King answers all three, and makes his offer.
 5. **The end:** you let her go, or you do not.
+
+**And one question that grows:** will you change the tree to save it? (Late Summer) Will you keep someone's last summer?
+(Autumn) Will you burn it? (Early Winter)
 
 **Uggla fades** a little for every step, and you see it: grey feathers, heavier eyelids, lost threads.
 
@@ -60,7 +63,7 @@ the village. The Forge-master sees what it has done to him and plans a rebellion
 | | Iron | Natural |
 |---|---|---|
 | Logs | pay for the Iron Branch | go back to the roots: Old Wood |
-| You gain | Iron Band, Iron Spikes, rebels | the Beehive, foxes early, Old Wood, Grasping Roots |
+| You gain | **people and tools:** Iron Band, rebels, Spells she has forged (the Lens, Iron Thorns, the Horn) | **life:** the Beehive, foxes early, hedgehogs that wake when you dig, Old Wood, Grasping Roots |
 | You lose | the bees, for good | iron, and her help |
 | In a Round | hold your light at her **signal lamp** | bring every Log back; each one heals the tree |
 | The Boss | the Jarl, with her rebels at your side | the Jarl, with the war machine he took from her |
@@ -71,56 +74,70 @@ the use that changes you, not the choice: every use makes your glow a little pal
 **Who leads the village:** on the iron road the Forge-master, very sure of herself. On the natural road the
 Jarl, thawed, ashamed and wiser, while she walks up the hill with her most loyal people.
 
-## II. Autumn: the empty barrow (decided, built)
+The Pact card says nothing in numbers: two voices, and what they sense (*"The tree will hold. But bees do not like smoke."*).
+
+## II. Autumn: the fifth bed (decided, built)
 
 The Winter King's men come back covered in **frost**: only your light gets through it, and only then can your Friends
 drive them off. They want Amber.
 
-**The race for Amber.** Dig first and the piece is yours. Drive a frost digger off while he digs and the spot
-stays half open. If he is first, he runs north with the piece and three **Shards** scatter: sweep them up (three
-make one Amber) before an enemy swallows one. If the piece reaches the frost gate, a foreman comes back
-glowing with it.
+**The race for Amber.** Dig first and the piece is yours. The frost diggers are fast and often two. If one of them is first, he
+runs north with the piece and three **Shards** fly off, to be picked up one at a time. **Three Shards make one Amber, for you and
+for them,** and what gets north comes back as a glowing foreman.
 
-**Four people walk out of the barrows,** one each Round, each looking for one piece of Amber, their own last
-summer. Find it and they go home in peace. Afterwards you choose:
+**Four people in the hill cannot sleep.** One each Round walks to a red glow and waits there: the ground is frozen, and only your
+light can open it. On the way comes one big, slow move that hits everybody near, enemies and Friends alike. After the Round you
+choose:
 
-- **Give it back:** they rest, and tell you something about that night. Uggla gets another grey feather. *(You
-  are not told: the Queen is also a little weaker, and they no longer come when she calls.)*
-- **Keep it:** a strong Spell, ready once every Round. They go on looking.
+- **Give it back:** they sleep, and tell you something about that night. Uggla gets another grey feather. *(Not told: Hild is a
+  little less worried for each of them. And if the tree is about to fall in her fight, they get out of bed once and help.)*
+- **Keep it:** a strong Spell, once every Round, and *"Then I will come and get it."* One of them comes **every Round**, in turn,
+  with their big move turned against you and the tree, and all of them come to Hild's table. You can think better of it: their page
+  in Uggla's Book has *Give it back*. Then the Spell goes too.
 
-| | How they play | Their Spell | What they remember |
+| | The big move | Their Spell | What they remember |
 |---|---|---|---|
-| The Old Smith | armoured; his hammer stuns Friends who crowd him | Hammerfall | the lock he made for the owl |
-| The Mourner | stands still while your light sees her | Stand Still | a light in the old tree, crying |
-| The Lamplighter | your Friends follow his lamp | The Last Lamp | the window where the owl lay ill |
-| The Barrow Queen (Boss) | see below | Lullaby | five barrows, four dead |
+| Old Halvar | strikes the ground, everyone is thrown back | Hammerfall | the lock he made for the owl |
+| Signe | sings, everyone stops and listens | Stand Still | a light in the old tree, crying |
+| Master Lykt | lifts his lamp, everyone follows him | The Last Lamp | the window where the owl lay ill |
+| Grandmother Hild (Boss) | see below | The Long Table | five beds, four guests |
 
-**The Barrow Queen:** her Lullaby is your moment. First **Rot** on the trunk (come home and burn it off), then she
-**drinks Amber** (catch it on the way), then both, faster. Whoever you have not laid to rest comes to her side.
+**Grandmother Hild** has come to fetch the last guest. Uggla goes quiet, then: *"Do not let her see me."* Her Lullaby is your moment.
+First **Rot** on the trunk (come home and burn it off), then she pours **Amber into the cups** (catch it on the way), then both,
+faster.
 
-It ends at the fifth barrow. Uggla will not talk about it.
+It ends at the fifth bed. Uggla will not talk about it.
 
-## III. Early Winter: the great fire (direction)
+**Planted for Early Winter (built):** the Lens. The Forge-master looks in and sees the red Amber: *"How long does a thing like that
+burn?"* A fire on the hill at the end. The game remembers what you kept, what you gave back and how pale you are.
 
-The village is freezing. The Forge-master builds a fire on the hill to burn winter away for good; her people
-become the **Sun Wardens**. She needs Amber: what you kept in Autumn is now her fuel. The fire works. It also melts the
-frost that holds Uggla's stolen time.
+## III. Early Winter: the great fire (direction, agreed in outline)
 
-| | Feed the fire | Refuse |
+The village is freezing. The Forge-master wants a fire on the hill big enough to burn winter away, and nothing burns longer than a
+last summer. Her people become the **Sun Wardens**.
+
+- **If you kept red Amber,** she asks for it. Burn it and the village is warm, but its owner can never sleep.
+- **If you gave it back,** she wants to open the doors in the hill. *"They are dead. The children down there are not."*
+
+| | Feed the great fire | Give your own warmth |
 |---|---|---|
-| The village | warm | freezing |
-| You gain | Sunburn | *open* |
+| Who pays | others | you: your light is smaller for the whole Chapter |
+| The village | warm | lives, and lights its lamps for you |
+| You gain | Sunburn, and you keep your strength | the lamps: real strength, not thanks |
 | Uggla | fades fast | fades slowly |
 | The Boss | the Rime Hag, sent to put it out | the Forge-master, who wants the tree as fuel |
 
-New in play: frost creeps over the Grove, and you carry **warmth** to Friends and houses. Uggla admits that she should
-have died that night, and falls asleep in the middle of a sentence.
+New in play: frost creeps in over the Grove, and you carry **warmth** to houses and Friends. Thawing saves people you know. Logs
+keep the hearths burning. The paler you are from Frostbite, the worse you warm; the Long Table heals your Friends. Uggla gets tired
+when it is warm (*"Funny. I should like a warm evening."*), admits that she should have died that night, and falls asleep in the
+middle of a sentence. *Watch out for:* keeping the humour, and making the village's lamps worth as much as the fire.
 
 ## IV. Midwinter: the truth (direction)
 
 Uggla does not wake. The Winter King tells you who he was: *"I kept her alive once. Help me, and she wakes."* You would
 turn to save her, out of love, the same choice Glim made. If you say yes she wakes, sees the frost on you and leaves:
-*"Oh, little light. Not you too."* He then speaks in her place. New in play: **searching** in the longest night.
+*"Oh, little light. Not you too."* He then speaks in her place. New in play: **searching** in the longest night, in **fog** (moved here from Autumn).
+The Chapter begins with an empty speech bubble.
 
 ## V. The end (direction)
 
@@ -145,7 +162,7 @@ bought. Uggla stands before the trunk: *"I have had a hundred years too many. Le
 ## Open questions
 
 - Does Uggla tell you before Midwinter that she does not want to be saved? (Leaning towards yes.)
-- What refusing the fire gives you in Early Winter.
+- What the village's lamps do in play when you give your own warmth.
 - Whether the Sun Wardens are more than the Forge-master's followers.
 - What is played in the last Chapter on the road to Spring.
 - Glim's name.

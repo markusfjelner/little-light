@@ -17,7 +17,7 @@ const pt = await page.evaluate(() => { const r = document.querySelector('canvas'
 const from = await at(), cdp = await page.context().newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
 await T('touchStart', pt.x, pt.y); for (let i = 1; i <= 12; i++) { await T('touchMove', pt.x + i * 8, pt.y + i * 10); await page.waitForTimeout(40); } await page.waitForTimeout(400);
 console.log('light dragged from', from, 'to', await at()); await T('touchEnd');
-await page.evaluate(() => window.__game.scene.battle.amber.push('rose')); await page.waitForTimeout(300);
+await page.evaluate(() => window.__game.scene.battle.amber.push('green')); await page.waitForTimeout(300);
 await page.tap('[data-cast="0"]'); await page.waitForTimeout(100);
-console.log('Mending Light on:', await page.evaluate(() => window.__game.scene.battle.mendT > 0));
+console.log('Root Trap cast:', await page.evaluate(() => window.__game.scene.battle.stats.amberCast.green === 1));
 console.log(errs.join('\n') || 'no errors'); await browser.close();

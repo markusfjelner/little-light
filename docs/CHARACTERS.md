@@ -25,7 +25,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
 - **What she knows:** if the Year turns freely again, her own time runs out. She helps you anyway. She
   does not want to be saved: she has had a hundred years too many. *(When she tells you: open.)*
 - **Her idea gone too far:** the truth would only hurt you.
-- **What she lets slip:** nearly calls you by another name; knew the Barrow Queen; changes the subject
+- **What she lets slip:** nearly calls you by another name; knew Grandmother Hild (*"Do not let her see me"*); changes the subject
   when someone mentions snow.
 - **How she changes:** she fades with every Season (see STORY.md). Her tone follows the Light: pleased
   when it stays warm, quiet when it takes Winter's gifts.
@@ -56,23 +56,35 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
 - **If you take her iron:** her rebels fight for you, you answer her signal lamp, and she leads the village afterwards.
 - **If you stay natural:** she rebels alone and loses; the Jarl takes her machine. Freed, she walks up the hill in
   bitterness with her most loyal people.
+- **Late Autumn (built):** she looks in, whichever road you took, and sees the red Amber in your light: *"How long does a thing
+  like that burn?"*
 - **Early Winter (direction):** she builds the great fire. Her followers become the Sun Wardens.
 
 ## The Ironworks' people (decided, built)
 - **Woodcutters:** village men, afraid of the cold. Chop the tree and carry Logs away.
 - **Hounds:** fast and skittish, jump out of the light.
 - **Foremen:** armoured; the light barely warms the iron.
-- **Rebels:** the Forge-master's people. Leather aprons, yellow scarves, hammers.
+- **The log crew:** two men in green with a saw. They only want the wood.
+- **Rebels:** the Forge-master's people. Leather aprons, yellow scarves, hammers. Some sleep in a tent among the roots.
 - **In Autumn** they come back covered in frost, with no will of their own. Thawed, they look surprised. One of them digs: the
   **frost digger**.
 
-## The Barrow Folk (decided, built)
-Four people from the village who were dying on the night Glim stopped the Year, and could neither live nor die. They are
-not after the tree: each looks for one piece of Amber, their own last summer.
-- **The Old Smith:** made the lock for the frost gate, because the owl asked him to. The summer his girl learned to walk.
-- **The Mourner:** her daughter sat with her that night; the daughter grew old, she did not. Yellow ribbons.
-- **The Lamplighter:** very polite. Lit his lamps for a dusk that never ended. Never had to light the owl's window.
-- **The Barrow Queen:** their queen. *Her idea gone too far: I cannot rest until everyone else has.* Dug five barrows.
+## The Sleepless (decided, built)
+Four people from the village who were dying on the night Glim stopped the Year. They could neither live nor die, and they have
+not slept since. Five beds were made up in the hill; the fifth, small and lined with feathers, was never slept in. They are
+**neither friend nor foe**: each looks for one piece of Amber, their own last summer, and one of them alone cannot open the frozen
+ground. If you keep it: *"Then I will come and get it."*
+- **Old Halvar, the smith.** Worked through that last night because he had promised to finish a lock for the frost gate. The owl
+  never told him what it was for. Looks for the summer his girl learned to walk. He strikes the ground, and everyone is thrown back.
+  The Forge-master comes from his family and uses his hammer.
+- **Signe, who sings.** Had the fever; her daughter sat with her. The daughter grew old, she did not. She sings so that she will not
+  forget her, and has lost the colour of the ribbons (yellow). When she sings, everyone stops and listens.
+- **Master Lykt, the lamplighter.** Promised that no child would ever walk home in the dark. The dusk never ended. Polite, a little
+  confused, takes everyone for a lost child. He lifts his lamp, and everyone follows him home.
+- **Grandmother Hild.** Delivered every child in the village and made up all five beds. *Her idea gone too far: nobody leaves the
+  table until everyone is home.* One chair is empty, and she has come to fetch the last guest. You think she means you. She means
+  Uggla, her oldest friend. Warm, far too big and far too tired: shawl, apron, slippers, a candle. Boss of Autumn.
+- **Not told anywhere:** those you gave their summer back to get out of bed once, if the tree is about to fall in Hild's fight.
 
 ## The Sun Wardens (direction)
 What the Forge-master's people become in Early Winter, around the great fire on the hill: they want to burn winter away for
@@ -83,6 +95,6 @@ Winter's punisher. Boss of Early Winter if you feed the great fire: she comes to
 when the light touches her, is in the code from the old Frostmarsh.
 
 ## The Friends (decided)
-- **Hedgehogs:** guard the tree; their bite cracks armour.
+- **Hedgehogs:** guard the tree; their bite cracks armour. More of them sleep under the moss, and may wake when you dig.
 - **Bees:** fly anywhere, chase fast enemies, and stay off armour. **The Queen** stings through it.
 - **Foxes:** run far out, hunt whoever carries something away, and fetch Shards.

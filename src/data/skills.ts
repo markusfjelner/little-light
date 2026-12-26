@@ -1,4 +1,4 @@
-import type { Road, RunConfig } from './types';
+import type { AmberKind, Road, RunConfig } from './types';
 
 /**
  * The skill tree IS the guardian tree. Buds sit on the real tree in the scene:
@@ -13,7 +13,7 @@ import type { Road, RunConfig } from './types';
 export type Branch = 'light' | 'friends' | 'roots' | 'winter' | 'iron' | 'wood';
 
 /** What you have done so far, counted over the whole story. `text` is how a closed bud asks for it. */
-export type Deed = 'woodcutter' | 'hound' | 'foreman' | 'digger' | 'digs' | 'hedgehogDamage' | 'lamps' | 'falls';
+export type Deed = 'woodcutter' | 'hound' | 'foreman' | 'digger' | 'digs' | 'hedgehogDamage' | 'lamps' | 'falls' | 'astray';
 export const DEEDS: Record<Deed, (n: number) => string> = {
   woodcutter: (n) => `Opens after driving off ${n} woodcutters`,
   hound: (n) => `Opens after driving off ${n} hounds`,
@@ -22,6 +22,7 @@ export const DEEDS: Record<Deed, (n: number) => string> = {
   digs: (n) => `Opens after digging ${n} times`,
   hedgehogDamage: (n) => `Opens when your hedgehogs have bitten for ${n}`,
   lamps: (n) => `Opens after answering the Forge-master's lamp ${n} times`,
+  astray: () => 'Opens when you have seen your friends led astray',
   falls: (n) => `Opens after the tree has fallen ${n} times`,
 };
 
@@ -40,6 +41,8 @@ export interface SkillDef {
   currency?: 'amber' | 'logs'; // amber: paid from the Amber store (the big skills); logs: the Iron branch, or Old Wood
   road?: Road; // only on this road (see PACT in deals.ts)
   free?: boolean; // level 1 comes with the Pact
+  amberCost?: number; // a Log skill that also costs Amber (the Forge-master's work on your Spells)
+  knows?: AmberKind; // hidden until you have found this kind of Amber
   ringCost?: (nextLevel: number) => number; // an Amber skill also costs Growth Rings
   needs?: 'dig'; // hidden until Uggla has shown you how to dig
   spot: [number, number];
@@ -94,9 +97,15 @@ export const SKILLS: SkillDef[] = [
   },
   {
     id: 'mirror', name: 'Mirror Light', icon: '◐', branch: 'light', maxLevel: 2, currency: 'amber', cost: (l) => (l === 1 ? 4 : 6), ringCost: (l) => (l === 1 ? 80 : 160), spot: [205, 388], parent: { skill: 'gather', level: 1 },
-    desc: 'A second light shines on the far side of the tree, mirroring yours. It digs, picks up Logs, and stays on a dig spot until the amber is out.',
+    desc: 'A second light shines on the far side of the tree, mirroring yours.',
     show: (c) => [['Mirror size', c.light.mirror ? n(c.light.radius * c.light.mirror) : 'none']],
     apply: (c, l) => { c.light.mirror = l === 1 ? 0.7 : 0.9; },
+  },
+  {
+    id: 'mirrordig', name: 'Twin Hands', icon: '◑', branch: 'light', maxLevel: 1, currency: 'amber', cost: () => 3, ringCost: () => 90, spot: [188, 334], parent: { skill: 'mirror', level: 1 },
+    desc: 'The mirror light can dig and pick things up too. It stays where it is until it is done.',
+    show: (c) => [['The mirror light', c.light.mirrorDig ? 'digs' : 'only shines']],
+    apply: (c) => { c.light.mirrorDig = true; },
   },
   {
     id: 'trail', name: 'Sun Trail', icon: '〰', branch: 'light', maxLevel: 3, cost: grow(50, 2.0), spot: [330, 378], parent: { skill: 'swift', level: 1 },
@@ -137,6 +146,13 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.burrow = 20 - 4 * l; },
   },
   {
+    id: 'wake', name: 'Something Stirs', icon: '❍', branch: 'friends', maxLevel: 2, currency: 'amber', cost: (l) => l + 1, ringCost: (l) => 40 * l, spot: [538, 536], road: 'natural', needs: 'dig',
+    parent: { skill: 'hedgehogs', level: 1 }, gate: { deed: 'digs', count: 6 },
+    desc: 'Hedgehogs sleep under the moss. When you dig, one of them may wake and come along for the rest of the round.',
+    show: (c) => [['One wakes', c.wake ? (c.wake >= 1 ? 'every time' : 'every other time') : 'never']],
+    apply: (c, l) => { c.wake = l === 1 ? 0.5 : 1; },
+  },
+  {
     id: 'hive', name: 'Beehive', icon: '🐝', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 0, spot: [478, 468], road: 'natural', free: true,
     desc: 'The bees build a real hive. They fly anywhere and chase fast enemies. After a few stings they rest in the hive. Armour is too hard for them.',
     show: (c) => [['Bees', String(c.bees.count)]],
@@ -163,9 +179,9 @@ export const SKILLS: SkillDef[] = [
   },
   // ── The crown's top: opened in Autumn (Warm Light, Lantern Light); the rest waits for the Winter Court ──
   {
-    id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'autumn',
-    desc: 'Friends inside your light cannot be lured, lulled or frozen.',
-    show: (c) => [['Friends in the light', c.warmAllies ? 'stay awake and stay put' : 'can be lured and lulled']],
+    id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'autumn', gate: { deed: 'astray', count: 1 },
+    desc: 'Friends inside your light stay with you. Nobody can lead them away or sing them to sleep.',
+    show: (c) => [['Friends in the light', c.warmAllies ? 'stay with you' : 'can be led astray']],
     apply: (c) => { c.warmAllies = true; },
   },
   {
@@ -175,7 +191,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.light.pierce = l / 3; },
   },
   {
-    id: 'lantern', name: 'Lantern Light', icon: '☼', branch: 'winter', maxLevel: 2, cost: grow(70, 2.0), spot: [434, 244], parent: { skill: 'warmth', level: 1 },
+    id: 'lantern', name: 'Lantern Light', icon: '☼', branch: 'winter', maxLevel: 2, cost: grow(70, 2.0), spot: [434, 244], parent: { skill: 'warmth', level: 1 }, chapter: 'midwinter',
     desc: 'Your light shows more through the fog.',
     show: (c) => [['Sees through fog', n(c.light.radius * c.light.reveal)]],
     apply: (c, l) => { c.light.reveal += 0.8 * l; },
@@ -219,17 +235,45 @@ export const SKILLS: SkillDef[] = [
   },
   // ── The road you took in Late Summer, beside the trunk. Paid with Logs. ──
   {
-    id: 'ironBand', name: 'Iron Band', icon: '⛓', branch: 'iron', maxLevel: 4, currency: 'logs', road: 'iron', free: true, grows: true, cost: logs(5), spot: [222, 652],
+    id: 'ironBand', name: 'Iron Band', icon: '⛓', branch: 'iron', maxLevel: 4, currency: 'logs', road: 'iron', free: true, grows: true, cost: logs(5), spot: [230, 652],
     desc: 'Iron round the trunk. Every blow at the tree bites less.',
     show: (c) => [['A blow at the tree does', `${Math.round((1 - c.tree.band) * 100)}%`]],
     apply: (c, l) => { c.tree.band = 1 - Math.pow(0.87, l); },
   },
   {
-    id: 'spikes', name: 'Iron Spikes', icon: '⚔', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', grows: true, cost: (l) => logs(6)(l + 1), spot: [262, 700],
-    parent: { skill: 'ironBand', level: 1 }, gate: { deed: 'lamps', count: 2 },
-    desc: 'Spikes in the bark. Whoever strikes the tree is hurt back, and the spikes crack armour.',
-    show: (c) => [['Spikes', n(c.tree.spikes)]],
-    apply: (c, l) => { c.tree.spikes = 3 + 4 * l; },
+    id: 'rebelcamp', name: 'Rebels at the Roots', icon: '⚑', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', grows: true, cost: (l) => logs(5)(l + 1), spot: [270, 702],
+    parent: { skill: 'ironBand', level: 1 }, gate: { deed: 'lamps', count: 1 },
+    desc: 'Some of her people sleep under the tree, and are there from the start of every round.',
+    show: (c) => [['Rebels from the start', String(c.guards)]],
+    apply: (c, l) => { c.guards += l; },
+  },
+  {
+    id: 'hammers', name: 'Better Hammers', icon: '⚒', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', grows: true, cost: (l) => logs(6)(l + 1), spot: [236, 748],
+    parent: { skill: 'rebelcamp', level: 1 },
+    desc: 'She forges at night. Her people hit harder, and stand longer.',
+    show: (c) => [['A hammer blow', n(c.rebel.damage)], ['A rebel stands', n(c.rebel.hp)]],
+    apply: (c, l) => { c.rebel.damage *= 1 + 0.4 * l; c.rebel.hp *= 1 + 0.25 * l; },
+  },
+  {
+    id: 'lens', name: 'The Lens', icon: '◉', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 8, amberCost: 1, spot: [190, 598], knows: 'gold',
+    parent: { skill: 'ironBand', level: 2 },
+    desc: 'She grinds it out of amber, night after night. Sunbeams through it are wider, and iron does not stop them. "Think what a big one could do," she says.',
+    show: (c) => [['Sunbeams', c.forged.lens ? 'wide, and go through iron' : 'as wide as your light']],
+    apply: (c) => { c.forged.lens = true; },
+  },
+  {
+    id: 'barbs', name: 'Iron Thorns', icon: '✣', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 12, amberCost: 1, spot: [176, 650], knows: 'green',
+    parent: { skill: 'ironBand', level: 3 },
+    desc: 'She has set iron in the sleeping roots. The Root Trap bites whoever it holds.',
+    show: (c) => [['The Root Trap', c.forged.barbs ? 'holds and hurts' : 'only holds']],
+    apply: (c) => { c.forged.barbs = true; },
+  },
+  {
+    id: 'horn', name: 'The Horn', icon: '⌒', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 16, amberCost: 1, spot: [178, 704], knows: 'white',
+    parent: { skill: 'ironBand', level: 3 },
+    desc: 'A horn for an owl. Uggla pretends not to like it. The Screech lasts longer, and everyone drops what they are carrying.',
+    show: (c) => [['The Screech', c.forged.horn ? 'longer, and they drop everything' : 'they run for a moment']],
+    apply: (c) => { c.forged.horn = true; },
   },
   {
     id: 'oldwood', name: 'Old Wood', icon: '❧', branch: 'wood', maxLevel: 4, currency: 'logs', road: 'natural', free: true, grows: true, cost: logs(6), spot: [222, 652],

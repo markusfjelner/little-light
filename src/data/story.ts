@@ -10,9 +10,8 @@ export const STORY = {
     'Put your finger on the light, drag it onto them, and they will run. Quickly now!',
   ],
   afterFirst: [
-    'Oh... the tree fell.',
-    'But listen: the roots are still alive. A guardian tree does not die so easily. Every time it falls, it grows back with a new ring.',
-    'Every ring is strength. Spend them, and you will hold longer next time.',
+    'Oh... the tree fell. But listen: the roots are still alive.',
+    'A guardian tree does not die so easily. Every time it falls it grows back with a new ring. Every ring is strength. Spend them, and you will hold longer next time.',
   ],
   /** After the second Round: the Jarl, whom you have just heard shouting from the camp. */
   jarlShouts: [
@@ -21,6 +20,10 @@ export const STORY = {
   ],
   /** A taste of bees, before anyone asks you to give them up. */
   beeArrives: 'Oh, look! A bee has moved into our crown. She has only the one sting in her, but she means every bit of it.',
+  /** Said once, the first time you play on with somebody's last summer in your light. */
+  angry: 'You kept what was theirs. If you think better of it, their page in my book is still open.',
+  warmTip: 'Did you see them wander off? There is a warm bud at the very top of the crown. Friends inside your light do not wander.',
+  helped: 'They got out of bed. For us. I did not think that anyone remembered how to do that.',
   loss: [
     'Down again. Up again. That is how trees grow.',
     'Another ring. The roots go deeper each time.',
@@ -47,21 +50,26 @@ export const STORY = {
     lampOut: 'The lamp went out. She managed without us.',
     frost: 'They are covered in frost! Thaw them first!',
     digger: 'He is digging for our amber!',
-    burst: 'He got it! Sweep up the Shards!',
+    burst: 'He got it! It broke! Pick up the Shards.',
     amberDrop: 'He dropped it! Hold your light over the amber.',
-    amberAway: 'It got north. Hoo. What is that coming back?',
-    glow: 'That one swallowed a Shard. Look at him glow!',
+    amberAway: 'That got north. And look what it turned into.',
+    shardTaken: 'He is running off with a Shard!',
+    shardAway: 'A Shard got north. Three make one for them, too.',
+    folkWaits: 'The ground is frozen. They cannot open it. You can.',
+    astray: 'Our friends have forgotten where they are!',
+    woken: 'Oh! You woke a hedgehog. Good morning.',
+    logger: 'A log crew. They only want the wood. Catch them on the way home!',
     shardAmber: 'Three Shards make one amber!',
     folkSpot: 'There, the red glow! That is what they are looking for.',
-    folkLost: 'The diggers took it. Poor soul.',
+    folkLost: 'The diggers took it. Go after him!',
     rot: 'Rot on the trunk! Come home and burn it off!',
-    motes: 'She is drinking amber! Catch it before it reaches her!',
-    kin: 'She called, and they came. They cannot rest either.',
+    motes: 'She is pouring our amber into the cups! Catch it!',
+    kin: 'She has called them to the table. And you know what you owe them.',
     fog: 'Fog. I never liked the fog.',
   } as Record<string, string>,
-  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', barrowQueen: 'Sunset. The Barrow Queen comes up out of the earth.' } as Record<string, string>,
-  bossCalls: { ironJarl: 'He blows his horn! More are coming.', barrowQueen: 'Her lullaby! Now, while she stands still!' } as Record<string, string>,
-  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', barrowQueen: 'She sways! Not yet.' } as Record<string, string>,
+  bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', hild: 'Sunset. ...Do not let her see me.' } as Record<string, string>,
+  bossCalls: { ironJarl: 'He blows his horn! More are coming.', hild: 'She sang that for all the children. Now, while she stands still!' } as Record<string, string>,
+  bossStagger: { ironJarl: 'He staggers! Not beaten yet.', hild: 'She has to hold on to the table. Not yet.' } as Record<string, string>,
   amberFirst: 'Amber! Tap it below, or keep it for later.',
   amberNew: 'A new kind of amber!',
   /** After the Round, on the Tree screen: what a new kind of Amber does. */
@@ -84,7 +92,7 @@ export const STORY = {
     autumn: [
       'Smell that? Wet leaves. Autumn already, and the tree is turning gold.',
       'The men from the camp are back. But look at them: frost on their backs, and they do not hear me when I shout. They are digging. Every one of them wants amber.',
-      'And down by the old barrows there was a light last night. I am sure it was nothing. Come, Gl... come, little light. Here they are!',
+      'And there was a light in the hill last night. I am sure it was nothing. Come, Glim— come, little light. Here they are!',
     ],
   } as Record<string, string[]>,
 };

@@ -2,7 +2,6 @@
 // skill tree. Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
 import { DEEDS, SKILLS, skillById } from '../data/skills';
-import { LOGS, milestoneText } from '../data/logs';
 import type { BudView } from '../render/GameScene';
 import { AMBER } from '../data/quests';
 import { copyLog } from '../meta/playlog';
@@ -11,13 +10,14 @@ import { CAMP, campLevel } from '../data/ironworks';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg, portraitSvg } from '../render/art';
 import { FOLK, LASTING, PACT } from '../data/deals';
+import { bookPages, SECTIONS } from './book';
 import { sfx } from '../render/sfx';
 import {
   affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
 import { RACE, type Battle } from '../sim/battle';
-import type { LastingId } from '../data/types';
+import type { FolkId, LastingId } from '../data/types';
 
 const root = () => document.getElementById('ui')!;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -31,12 +31,12 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
-  digger: ['frost digger', 'frost diggers'], smith: ['The Old Smith', 'The Old Smith'], mourner: ['The Mourner', 'The Mourner'], lamplighter: ['The Lamplighter', 'The Lamplighter'], barrowQueen: ['Barrow Queen', 'Barrow Queen'],
+  digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['Old Halvar', 'Old Halvar'], signe: ['Signe', 'Signe'], lykt: ['Master Lykt', 'Master Lykt'], hild: ['Grandmother Hild', 'Grandmother Hild'],
   machine: ['the war machine', 'the war machine'], rot: ['rot', 'rot'],
 };
 const SOURCE: Record<string, string> = {
   light: 'Your light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
-  fox: 'Foxes', spikes: 'Iron spikes', rebel: 'Rebels', sunbeams: 'Sunbeams', hammer: 'Hammerfall',
+  fox: 'Foxes', barbs: 'Iron Thorns', rebel: 'Rebels', sunbeams: 'Sunbeams', hammer: 'Hammerfall',
 };
 
 
@@ -54,6 +54,7 @@ export interface Handlers {
   onSkill: () => void;
   cast: (index: number) => void;
   castLasting: (id: LastingId) => void;
+  giveBack: (id: FolkId) => void;
   showBuds: (views: BudView[]) => void;
   focus: (y: number) => void;
   travel: (chapter: string) => void;
@@ -235,8 +236,8 @@ export class UI {
     const key = b.lasting.map((l) => l.id).join();
     if (key !== this.lastKey) {
       this.lastKey = key;
-      e.lasting.innerHTML = b.lasting.map((l) => `<button class="last ${l.id}" data-last="${l.id}" aria-label="${LASTING[l.id].name}"><b>${LASTING[l.id].icon}</b><i></i></button>`).join('');
-      e.lasting.querySelectorAll<HTMLElement>('[data-last]').forEach((el) => el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); this.h.castLasting(el.dataset.last as LastingId); }));
+      e.lasting.innerHTML = b.lasting.map((l) => `<button class="last ${l.id} ${seen(this.p(), 'cast:' + l.id) ? '' : 'new'}" data-last="${l.id}" aria-label="${LASTING[l.id].name}"><b>${LASTING[l.id].icon}</b><i></i></button>`).join('');
+      e.lasting.querySelectorAll<HTMLElement>('[data-last]').forEach((el) => el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); this.h.castLasting(el.dataset.last as LastingId); el.classList.remove('new'); markSeen(this.p(), 'cast:' + el.dataset.last); }));
     }
     b.lasting.forEach((l, i) => {
       const el = e.lasting.children[i] as HTMLElement, again = LASTING[l.id].again;
@@ -303,13 +304,15 @@ export class UI {
       s.thawed ? `Your light thawed ${s.thawed}.` : '',
       s.amberFound.length ? `Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}.` : '',
       s.amberLost ? `Frost diggers got to ${plural(s.amberLost, 'piece', 'pieces')} of amber first. ${s.amberDropped} dropped, ${s.amberAway} taken north.` : '',
-      s.shards || s.shardsLost ? `${plural(s.shards, 'Shard', 'Shards')} swept up, ${s.shardsLost} swallowed by enemies.` : '',
+      s.shards || s.shardsLost ? `${plural(s.shards, 'Shard', 'Shards')} picked up, ${s.shardsLost} carried north.` : '',
+      s.woken ? `${plural(s.woken, 'hedgehog', 'hedgehogs')} woke when you dug.` : '',
+      s.helped.length ? `${s.helped.map((id) => FOLK.find((f) => f.id === id)!.name).join(' and ')} came to help.` : '',
       s.logsAway ? `${plural(s.logsAway, 'Log', 'Logs')} carried ${p.chapter === 'grove' ? 'off to the camp' : 'to the frost gate'}.` : '',
     ].filter(Boolean);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
     root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
       <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
-      <h2>${sum.won ? `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is down` : `It stood ${clock(s.time)}`}</h2>
+      <h2>${sum.won ? p.chapter === 'autumn' ? 'Hild has sat down' : `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is down` : `It stood ${clock(s.time)}`}</h2>
       <div class="sub">${sum.won ? `In ${clock(s.time)}` : sum.newBest ? 'Longer than ever before!' : `Best here: ${clock(bestTime(p))}`}</div>
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
       ${ours ? `<table class="tbl"><thead><tr><th>Your side</th><th>Drove off</th><th>Damage</th></tr></thead><tbody>${ours}</tbody></table>` : ''}
@@ -336,9 +339,9 @@ export class UI {
         <div class="chip ringchip" aria-label="Growth rings">◉ <span data-rings>${Math.floor(p.rings)}</span></div>
         ${p.digUnlocked && (p.amberBank > 0 || SKILLS.some((k) => k.currency === 'amber' && level(p, k.id) > 0)) ? `<div class="chip amberchip" aria-label="Amber">◆ <span data-bank>${p.amberBank}</span></div>` : ''}
         ${p.logsHeld > 0 || p.road !== 'none' ? `<div class="chip logchip" aria-label="Logs">🪵 <span data-logs>${p.logsHeld}</span></div>` : ''}
-        ${p.chapter === 'grove' && p.logsAway > 0 ? `<button class="chip campchip" data-a="camp">⛺ ${esc(CAMP.names[campLevel(p.logsAway)])}</button>` : ''}
+        ${p.chapter === 'grove' && p.logsAway > 0 ? `<button class="chip campchip" data-a="camp" aria-label="The camp">⛺ ${p.logsAway}</button>` : ''}
         <span class="spacer"></span>
-        ${p.rounds >= 2 ? '<button class="iconbtn" data-a="log" aria-label="Uggla’s Book">📖</button>' : ''}
+        ${p.rounds >= 2 ? `<button class="iconbtn" data-a="log" aria-label="Uggla’s Book">📖${bookPages(p).some((g) => !seen(p, g.key)) ? '<i class="ping"></i>' : ''}</button>` : ''}
         ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Chapters">📜${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
       <div class="sheet">
         ${quest ? `<div class="task"><img src="${this.owlImg()}" alt=""><div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
@@ -352,7 +355,7 @@ export class UI {
     on('camp', () => {
       sfx.click();
       const next = CAMP.levels[campLevel(p.logsAway) + 1];
-      this.say(`${plural(p.logsAway, 'Log', 'Logs')} of our tree got to the camp.${next ? ` At ${next}, it grows again: more woodcutters, and tougher.` : ''}`);
+      this.say(`${CAMP.names[campLevel(p.logsAway)]}: ${plural(p.logsAway, 'Log', 'Logs')} of our tree got to the camp.${next ? ` At ${next}, it grows again: more woodcutters, and tougher.` : ''}`);
     });
     this.bindDetail();
     this.h.showBuds(this.budViews());
@@ -410,6 +413,7 @@ export class UI {
       const st = skillState(p, s);
       const parentShown = !s.parent || shown(s.parent.skill);
       if (!onYourRoad(p, s) || (st === 'hidden' && !(s.parent && parentShown))) continue;
+      if (s.gate?.deed === 'astray' && closed0(p, s)) continue; // it means nothing until you have seen why
       if (st === 'gated' && p.rounds < 2) continue; // only one bud at the very start
       const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : s.branch === 'iron' || s.branch === 'wood' ? [318, 684] : [360, 628];
       const closed = st === 'hidden' || st === 'gated';
@@ -433,6 +437,7 @@ export class UI {
       const g = s.gate;
       const why = st === 'gated' && g ? `${esc(DEEDS[g.deed](g.count))} (${Math.min(g.count, deed(p, g.deed))} so far).`
         : s.needs === 'dig' && !p.digUnlocked ? 'Opens when you have found out what the moss hides.'
+        : s.knows && !p.amberKnown.includes(s.knows) && level(p, s.parent!.skill) >= s.parent!.level ? 'Opens when you have found an amber you do not know yet.'
         : `Opens when ${esc(skillById(s.parent!.skill).name)} reaches level ${s.parent!.level}.`;
       return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
@@ -448,8 +453,9 @@ export class UI {
 
   /** The Pact: a Faction offers one Branch, and another closes. You choose once. */
   pact(pick: (road: 'iron' | 'natural') => void) {
+    const q = (t: string) => t.replace(/^"|"$/g, '');
     const side = (o: typeof PACT.yes | typeof PACT.no) => `<button class="choice road ${o.road}" data-road="${o.road}"><b>${esc(o.label)}</b>
-      <span class="plus">${esc(o.opens)}</span><span class="minus">${esc(o.closes)}</span><span class="does">${esc(o.does)}</span></button>`;
+      <span class="voice">“${esc(q(o.she))}”<small>The Forge-master</small></span><span class="voice">“${esc(o.uggla)}”<small>Uggla</small></span></button>`;
     root().insertAdjacentHTML('beforeend', `<div class="veil" data-pact><div class="card deal">
       <div class="dealtop"><div class="portrait">${portraitSvg('forgemaster', 1.6)}</div><div><div class="k">A Pact</div><h2>${esc(PACT.title)}</h2><div class="k2">You choose once. It stands for the whole story.</div></div></div>
       <div class="choices">${side(PACT.yes)}${side(PACT.no)}</div></div></div>`);
@@ -476,17 +482,28 @@ export class UI {
     on('close', () => { root().querySelector('[data-modal]')?.remove(); onClose?.(); });
   }
 
+  /** Uggla's Book: an index first. New pages have a dot. */
   private logModal() {
-    const p = this.p();
-    const folk = FOLK.filter((f) => p.folk[f.id] || seen(p, 'met:' + f.id));
-    const barrows = folk.length ? `<div class="logrow"><div class="logtop"><b>The barrows</b><span>${folk.filter((f) => p.folk[f.id] === 'rest').length} at rest</span></div>${folk.map((f) => `<small><b>${esc(f.name)}</b> ${p.folk[f.id] === 'rest' ? 'is at rest.' : p.folk[f.id] === 'kept' ? `is still awake. You kept ${esc(f.spell.name)}.` : 'is looking for a last summer.'}</small>`).join('')}</div>` : '';
-    this.modal('Uggla\'s Book', barrows + LOGS.filter((lg) => (p.log[lg.enemy] ?? 0) > 0).map((lg) => {
-      const n = p.log[lg.enemy] ?? 0;
-      const next = lg.milestones.find((m) => m.count > n);
-      return `<div class="logrow"><div class="logtop"><b>${esc(lg.name)}</b><span>${n}${next ? ` / ${next.count}` : ' ✓'}</span></div>
-        ${next ? `<div class="bar"><i style="width:${(n / next.count) * 100}%"></i></div><small>${esc(milestoneText(next))}</small>` : ''}
-        ${lg.milestones.filter((m) => m.page && n >= m.count).map((m) => `<p class="page">“${esc(m.page!)}”</p>`).join('')}</div>`;
-    }).join(''));
+    const p = this.p(), pages = bookPages(p);
+    const row = (g: (typeof pages)[number]) => `<button class="pg" data-page="${g.id}"><span class="pgic">${g.art ? portraitSvg(g.art, 0.5) : g.icon}</span><span><b>${esc(g.title)}</b><small>${esc(g.sub)}</small></span>${seen(p, g.key) ? '' : '<i class="ping"></i>'}</button>`;
+    this.modal('Uggla’s Book', SECTIONS.map((s) => { const own = pages.filter((g) => g.section === s.id); return own.length ? `<div class="k bookk">${esc(s.title)}</div>${own.map(row).join('')}` : ''; }).join('') || '<p>Nothing here yet.</p>', () => this.grove());
+    root().querySelectorAll<HTMLElement>('[data-page]').forEach((el) => el.addEventListener('click', () => { sfx.click(); this.page(el.dataset.page!); }));
+  }
+
+  private page(id: string) {
+    const p = this.p(), g = bookPages(p).find((x) => x.id === id);
+    if (!g) return;
+    markSeen(p, g.key); saveProfile(p);
+    root().querySelector('[data-modal]')?.remove();
+    const f = FOLK.find((x) => 'folk:' + x.id === id), kept = f && p.folk[f.id] === 'kept';
+    root().insertAdjacentHTML('beforeend', `<div class="veil" data-modal><div class="card modal bookpage">
+      ${g.art ? `<div class="bigpic">${portraitSvg(g.art, 1.3)}</div>` : `<div class="bigpic icon">${g.icon}</div>`}<h2>${esc(g.title)}</h2>
+      ${g.count ? `<div class="k2 center">${esc(g.count)}</div>` : ''}${g.bar !== undefined ? `<div class="bar"><i style="width:${g.bar * 100}%"></i></div>` : ''}
+      ${g.text.map((t) => (t.startsWith('"') ? `<p class="page">“${esc(t.replace(/^"|"$/g, ''))}”</p>` : `<p>${esc(t)}</p>`)).join('')}
+      ${kept ? '<button class="btn ghost" data-a="giveback">Give it back</button>' : ''}
+      <button class="btn" data-a="back">Back to the book</button></div></div>`);
+    on('back', () => { sfx.click(); root().querySelector('[data-modal]')?.remove(); this.logModal(); });
+    on('giveback', () => { sfx.click(); root().querySelector('[data-modal]')?.remove(); this.h.giveBack(f!.id); });
   }
 
   private journeyModal() {
@@ -520,4 +537,5 @@ function nextChapter(p: Profile) {
   return n && canTravel(p, n.id) && !p.visited.includes(n.id) ? n : undefined;
 }
 
+const closed0 = (p: Profile, s: (typeof SKILLS)[number]) => skillState(p, s) === 'gated';
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

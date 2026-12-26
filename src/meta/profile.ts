@@ -37,7 +37,7 @@ export interface Profile {
   roadRound: number; // the Round when you answered
   blue: '' | 'took' | 'buried'; // the Jarl's blue Amber
   frostUses: number; // how many times you have used Frostbite: your glow pales
-  folk: Partial<Record<FolkId, 'rest' | 'kept'>>; // what became of the Barrow Folk
+  folk: Partial<Record<FolkId, 'rest' | 'kept'>>; // what became of the Sleepless
   folkHeld: FolkId | null; // you hold their last summer and have not decided yet
 }
 
@@ -60,12 +60,32 @@ export function loadProfile(): Profile {
         return { ...newProfile(), sound: old.sound ?? true };
       }
       const p: Profile = { ...newProfile(), ...old };
-      // Skills that no longer exist are refunded.
-      for (const id of Object.keys(p.skills)) if (!SKILLS.some((s) => s.id === id)) { p.rings += 100 * p.skills[id]; delete p.skills[id]; }
+      migrate(p);
       return p;
     }
   } catch { /* unavailable */ }
   return newProfile();
+}
+/** Within v5: what has changed name or gone since the save was made. Nothing you paid for is lost. */
+export function migrate(p: Profile) {
+  const rename = { smith: 'halvar', mourner: 'signe', lamplighter: 'lykt', queen: 'hild' } as Record<string, FolkId>;
+  for (const [a, b] of Object.entries(rename)) {
+    const was = (p.folk as Record<string, 'rest' | 'kept'>)[a];
+    if (was) { p.folk[b] = was; delete (p.folk as Record<string, unknown>)[a]; }
+    if ((p.folkHeld as string) === a) p.folkHeld = b;
+    if (seen(p, 'met:' + a)) { p.seen = p.seen.filter((s) => s !== 'met:' + a); markSeen(p, 'met:' + b); }
+  }
+  for (const [a, b] of [['meetQueen', 'meetHild'], ['queen', 'hild']]) if (p.quests[a]) { p.quests[b] = p.quests[a]; delete p.quests[a]; }
+  // Mending Light is gone: the pieces you knew are simply not in the moss any more.
+  p.amberKnown = p.amberKnown.filter((k) => !!AMBER[k]);
+  // Iron Spikes are gone: their Logs come back. Other skills that no longer exist give Rings.
+  for (const id of Object.keys(p.skills)) if (!SKILLS.some((s) => s.id === id)) {
+    if (id === 'spikes') for (let l = 1; l <= p.skills[id]; l++) p.logsHeld += Math.round(6 * Math.pow(1.7, l - 1));
+    else p.rings += 100 * p.skills[id];
+    delete p.skills[id];
+  }
+  // Warm Light opens when you have seen why you need it; whoever has it has seen it.
+  if (p.skills.warmth) p.deeds.astray = Math.max(1, p.deeds.astray ?? 0);
 }
 export function saveProfile(p: Profile) { p.savedAt = Date.now(); writeSlot(activeSlot(), JSON.stringify(p)); }
 export function resetProfile() { clearSlot(activeSlot()); }
@@ -76,7 +96,7 @@ export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.pus
 
 // ── Skills ──
 /** How far a skill can grow: some grow further in every chapter you reach. */
-export const maxLevel = (p: Profile, s: SkillDef) => s.maxLevel + (s.grows ? 2 * (p.visited.length - 1) : 0);
+export const maxLevel = (p: Profile, s: SkillDef) => s.maxLevel + (s.grows ? 3 * (p.visited.length - 1) : 0);
 
 /** How far you have come with a deed, over the whole story. */
 export function deed(p: Profile, d: Deed): number {
@@ -94,6 +114,7 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
   if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
   if (s.needs === 'dig' && !p.digUnlocked) return 'hidden';
+  if (s.knows && !p.amberKnown.includes(s.knows)) return 'hidden';
   if (s.gate && level(p, s.id) === 0 && deed(p, s.gate.deed) < s.gate.count) return 'gated';
   return 'available';
 }
@@ -106,7 +127,7 @@ export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = s
 /** What the next level costs: Amber skills cost Amber and Growth Rings; Iron skills cost Logs. */
 export function price(p: Profile, s: SkillDef) {
   const l = level(p, s.id) + 1;
-  if (s.currency === 'logs') return { amber: 0, rings: 0, logs: s.cost(l) };
+  if (s.currency === 'logs') return { amber: s.amberCost ?? 0, rings: 0, logs: s.cost(l) };
   return s.currency === 'amber' ? { amber: s.cost(l), rings: s.ringCost?.(l) ?? 0, logs: 0 } : { amber: 0, rings: s.cost(l), logs: 0 };
 }
 export function canAfford(p: Profile, s: SkillDef) { const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings && c.logs <= p.logsHeld; }
@@ -128,7 +149,7 @@ export function buySkill(p: Profile, id: string) {
 // ── Tasks: one at a time ──
 export function currentQuest(p: Profile): QuestDef | undefined {
   if (p.rounds < 1) return undefined;
-  return QUESTS.find((q) => q.chapter === p.chapter && !p.quests[q.id]?.done && (!q.road || q.road === p.road));
+  return QUESTS.find((q) => q.chapter === p.chapter && !p.quests[q.id]?.done && (!q.road || q.road === p.road) && (!q.skill || level(p, q.skill) > 0));
 }
 
 /** The config as it would be with one skill at another level (for "before → after"). */
@@ -137,28 +158,38 @@ export function configAt(p: Profile, id: string, lvl: number): RunConfig {
 }
 
 // ── What a battle needs ──
-/** The three who walk before the Queen, and who is still looking. */
-export const WALKERS: FolkId[] = ['smith', 'mourner', 'lamplighter'];
+/** The three who walk before Hild, and who is still looking. */
+export const WALKERS: FolkId[] = ['halvar', 'signe', 'lykt'];
 export const waiting = (p: Profile) => WALKERS.filter((id) => !p.folk[id]);
-/** Who comes out of the barrows in this Round: from the second Round of Autumn, one at a time, in turn. */
+/** Who comes out of the hill to look for their Amber: from the second Round of Autumn, one at a time, in turn. */
 export function folkThisRound(p: Profile): FolkId | null {
   const n = p.chapterRounds.autumn ?? 0, w = waiting(p);
   if (p.chapter !== 'autumn' || n < 1 || !w.length || p.chaptersWon.includes('autumn')) return null;
   // Whoever you have not met yet comes first.
   return w.find((id) => !seen(p, 'met:' + id)) ?? w[n % w.length];
 }
+/** Whose summer you kept: one of them comes every Round to get it, in turn. */
+export const keptFrom = (p: Profile) => WALKERS.filter((id) => p.folk[id] === 'kept');
+export function angryThisRound(p: Profile): FolkId | null {
+  const k = keptFrom(p);
+  return p.chapter === 'autumn' && k.length ? k[(p.chapterRounds.autumn ?? 0) % k.length] : null;
+}
 /** Spells ready every Round: the blue Amber, and every last summer you kept. */
-export const lastingSpells = (p: Profile): LastingId[] => [...(p.blue === 'took' ? ['frost' as const] : []), ...(['smith', 'mourner', 'lamplighter', 'queen'] as const).filter((id) => p.folk[id] === 'kept')];
+export const lastingSpells = (p: Profile): LastingId[] => [...(p.blue === 'took' ? ['frost' as const] : []), ...(['halvar', 'signe', 'lykt', 'hild'] as const).filter((id) => p.folk[id] === 'kept')];
 /** How far the rebellion has come: everyone her lamp has saved, and never fewer than two. */
 export const rebels = (p: Profile) => (p.road === 'iron' ? Math.min(7, 2 + (p.deeds.lamps ?? 0)) : 0);
 
 export function compileConfig(p: Profile): RunConfig {
-  const grove = p.chapter === 'grove', autumn = p.chapter === 'autumn';
+  const grove = p.chapter === 'grove';
   const cfg: RunConfig = {
-    light: { radius: 52, damage: 6, interval: 0.58, speed: 470, sunburnChance: 0, sunburnDps: 0, sunburnSpread: 0, gather: 0, trail: 0, pull: 0, mirror: 0, pierce: 0, reveal: 2.2 },
-    tree: { maxHp: 80, regen: 0, bramble: 0, axeGuard: 0, band: 0, spikes: 0, woodHeal: 0, grasp: 0 },
+    light: { radius: 52, damage: 6, interval: 0.58, speed: 470, sunburnChance: 0, sunburnDps: 0, sunburnSpread: 0, gather: 0, trail: 0, pull: 0, mirror: 0, mirrorDig: false, pierce: 0, reveal: 2.2 },
+    tree: { maxHp: 80, regen: 0, bramble: 0, axeGuard: 0, band: 0, woodHeal: 0, grasp: 0 },
     hedgehog: { start: 0, hp: 44, damage: 7, interval: 0.7, speed: 85 },
     burrow: 0,
+    twins: p.quests.pairs?.done ? 0.35 : 0,
+    wake: 0,
+    rebel: { damage: 8, hp: 70 },
+    forged: { lens: false, barbs: false, horn: false },
     // One wild bee moves in after the third Round, so that everyone has met the bees before the Forge-master comes.
     bees: { count: p.rounds >= 3 && p.road !== 'iron' ? 1 : 0, damage: 3, queen: false },
     fox: { count: 0, damage: 9 },
@@ -173,8 +204,10 @@ export function compileConfig(p: Profile): RunConfig {
     rebels: grove ? rebels(p) : 0,
     guards: grove ? 0 : Math.ceil(rebels(p) / 3),
     machine: grove && p.road === 'natural',
-    fog: autumn && (p.chapterRounds.autumn ?? 0) >= 4,
+    fog: !!currentChapter(p).fog,
     folk: folkThisRound(p),
+    angry: angryThisRound(p),
+    folkKept: keptFrom(p),
     folkRest: (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === 'rest'),
     lasting: lastingSpells(p),
     amber: [],
@@ -233,7 +266,7 @@ const gated = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'gated')
 function already(p: Profile, q: QuestDef, s: RoundStats): number {
   if (q.id === 'logs2') return Math.min(q.goal, p.logsHeld - s.logsPicked);
   if (q.id === 'stand80') return Math.min(q.goal, p.bestTimes.grove ?? 0);
-  if (q.id === 'meetJarl' || q.id === 'meetQueen') return seen(p, 'boss:' + q.chapter) ? 1 : 0;
+  if (q.id === 'meetJarl' || q.id === 'meetHild') return seen(p, 'boss:' + q.chapter) ? 1 : 0;
   if (q.id === 'folk1') return p.folkHeld || Object.keys(p.folk).length ? 1 : 0;
   return 0;
 }
@@ -249,11 +282,14 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   if (!won) p.bestTimes[p.chapter] = Math.max(best, s.time);
   p.digsTotal += s.digs;
   p.deeds.lamps = (p.deeds.lamps ?? 0) + s.lamps;
+  p.deeds.astray = (p.deeds.astray ?? 0) + s.astray;
   p.deeds.hedgehogDamage = (p.deeds.hedgehogDamage ?? 0) + (s.damageBy.hedgehog ?? 0);
   p.frostUses += s.lasting.frost ?? 0;
   p.shards = s.shardsLeft;
   if (s.reachedBoss) markSeen(p, 'boss:' + p.chapter);
   if (s.folkMet) markSeen(p, 'met:' + s.folkMet);
+  if (s.angryMet) markSeen(p, 'angry:' + s.angryMet);
+  if (s.helped.length) markSeen(p, 'helped');
   if (s.folkAmber) p.folkHeld = s.folkAmber;
   for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
   // Logs: the ones picked up are kept; the ones that got away make the camp grow (in Late Summer).
@@ -282,7 +318,7 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   // Tasks. A task you have already managed when its turn comes counts at once, so the story never waits for it.
   if (!firstRound) for (let q = currentQuest(p); q; q = currentQuest(p)) {
     const st = (p.quests[q.id] ??= { progress: already(p, q, s), done: false });
-    const v = sum.questsDone.length && q.mode === 'total' && q.id !== 'meetJarl' && q.id !== 'meetQueen' ? 0 : q.track(s);
+    const v = sum.questsDone.length && q.mode === 'total' && q.id !== 'meetJarl' && q.id !== 'meetHild' ? 0 : q.track(s);
     st.progress = Math.min(q.goal, q.mode === 'round' ? Math.max(st.progress, v) : st.progress + v);
     if (st.progress < q.goal) break;
     st.done = true;
@@ -317,9 +353,11 @@ export function choosePact(p: Profile, road: 'iron' | 'natural') {
 /** On the natural road, the rebellion fails a few Rounds later (and always before you have beaten the Jarl). */
 export const rebellionFails = (p: Profile) => p.chapter === 'grove' && p.road === 'natural' && p.rounds >= p.roadRound + 2 && !seen(p, 'rebellionFails') && !p.chaptersWon.includes('grove');
 export function chooseBlue(p: Profile, c: 'took' | 'buried') { p.blue = c; }
-/** You hold one of the Barrow Folk's last summers: give it back, or keep it. */
+/** You hold one of the Sleepless' last summers: give it back, or keep it. */
 export function chooseFolk(p: Profile, id: FolkId, c: 'rest' | 'kept') { p.folk[id] = c; p.folkHeld = null; }
-/** How much Uggla has faded: one step for Autumn, and one for each of the Barrow Folk you have laid to rest. */
+/** You kept somebody's last summer, and think better of it: the Spell goes, and so do they. */
+export function giveBack(p: Profile, id: FolkId) { if (p.folk[id] === 'kept') p.folk[id] = 'rest'; }
+/** How much Uggla has faded: one step for Autumn, and one for each of the Sleepless you have laid to rest. */
 export const greyness = (p: Profile) => Math.min(5, (p.visited.includes('autumn') ? 1 : 0) + Object.values(p.folk).filter((v) => v === 'rest').length);
 
 /** Dev: a story that has just reached Autumn, about as strong as a player who won Late Summer in eleven Rounds. */
@@ -327,8 +365,8 @@ export function devAutumn(road: 'iron' | 'natural'): Profile {
   const p = newProfile();
   const common = { brighter: 4, roots: 4, quick: 3, hedgehogs: 1, wider: 3, swift: 3, quills: 3, gather: 2, keen: 2, fastdig: 3, trail: 1, bramble: 2, regrow: 2 };
   Object.assign(p, {
-    rings: 480, digUnlocked: true, amberBank: 2, logsHeld: 8, logsAway: 4, amberKnown: ['gold', 'rose', 'green', 'white'], digsTotal: 14,
-    skills: road === 'iron' ? { ...common, ironBand: 4, spikes: 1, family: 2 } : { ...common, hive: 1, swarm: 2, oldwood: 3, grasp: 2, family: 3 },
+    rings: 480, digUnlocked: true, amberBank: 2, logsHeld: 8, logsAway: 4, amberKnown: ['gold', 'green', 'white'], digsTotal: 14,
+    skills: road === 'iron' ? { ...common, ironBand: 4, rebelcamp: 1, family: 2 } : { ...common, hive: 1, swarm: 2, oldwood: 3, grasp: 2, family: 3 },
     log: { woodcutter: 700, hound: 90, foreman: 30 }, deeds: { lamps: 5, hedgehogDamage: 2000 },
     chaptersWon: ['grove'], rounds: 11, chapterRounds: { grove: 11 }, bestTimes: { grove: 190 }, road, roadRound: 4, blue: 'took',
     seen: ['banked', 'bee', 'rebellionFails', 'boss:grove'],

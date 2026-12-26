@@ -26,13 +26,13 @@ export const CHAPTERS: ChapterDef[] = [
   },
   {
     id: 'autumn', index: 2, playable: true,
-    name: 'The Empty Barrow', subtitle: 'Chapter II', season: 'Autumn',
-    teaser: 'The men from the camp come back covered in frost, digging for amber. And someone walks out of the old barrows.',
-    boss: 'barrowQueen', bossAt: 125,
+    name: 'The Fifth Bed', subtitle: 'Chapter II', season: 'Autumn',
+    teaser: 'The men from the camp come back covered in frost, digging for amber. And in the hill, someone cannot sleep.',
+    boss: 'hild', bossAt: 125,
     openers: ['woodcutter', 'digger', 'woodcutter'],
     streams: [
       { enemy: 'woodcutter', from: 3, perSecond: 1.7, growth: 0.012, max: 3.0 },
-      { enemy: 'digger', from: 9, perSecond: 0.1, growth: 0.001, max: 0.2 },
+      { enemy: 'digger', from: 9, perSecond: 0.11, growth: 0.001, max: 0.22 },
       { enemy: 'hound', from: 28, perSecond: 0.45, growth: 0.004, max: 0.85, pack: 4 },
       { enemy: 'foreman', from: 50, perSecond: 0.09, growth: 0.002, max: 0.22 },
     ],
@@ -45,8 +45,8 @@ export const CHAPTERS: ChapterDef[] = [
       ],
       elite: '',
     },
-    fog: true, home: 'barrows', autumn: true, frosted: 0.45, digBonus: 0.3,
-    scale: { hp: 2.5, damage: 2.15, rings: 1.6 },
+    home: 'beds', autumn: true, frosted: 0.45, digBonus: 0.3,
+    scale: { hp: 2.75, damage: 2.3, rings: 1.6 },
   },
   {
     id: 'earlyWinter', index: 3, playable: false,

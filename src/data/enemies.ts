@@ -6,6 +6,11 @@ export const ENEMIES: Record<string, EnemyDef> = {
     id: 'woodcutter', name: 'Woodcutter', cls: 'common',
     hp: 20, speed: 70, radius: 14, damage: 4, attackInterval: 1.0, rings: 1.0, vsHedgehog: 1.6,
   },
+  // The log crew: they come for the tree's wood, not to fight. Always tough enough to get as far as the trunk (see spawnEnemy).
+  logger: {
+    id: 'logger', name: 'Log crew', cls: 'common',
+    hp: 60, speed: 74, radius: 16, damage: 3, attackInterval: 0.8, rings: 2, vsHedgehog: 1,
+  },
   hound: {
     id: 'hound', name: 'Hunting hound', cls: 'swarm', skittish: true,
     hp: 14, speed: 150, radius: 11, damage: 3, attackInterval: 0.6, rings: 0.5, vsHedgehog: 1,
@@ -26,24 +31,24 @@ export const ENEMIES: Record<string, EnemyDef> = {
   // ── Chapter II: Autumn. The Ironworks' men come back covered in frost; one of Winter's men digs. ──
   digger: {
     id: 'digger', name: 'Frost digger', cls: 'common', digger: true,
-    hp: 24, speed: 52, radius: 14, damage: 3, attackInterval: 1.2, rings: 1.6, vsHedgehog: 1,
+    hp: 26, speed: 74, radius: 14, damage: 3, attackInterval: 1.2, rings: 1.6, vsHedgehog: 1,
   },
-  // The Barrow Folk: four people, not a crowd.
-  smith: {
-    id: 'smith', name: 'The Old Smith', cls: 'armored', folk: 'smith',
-    hp: 210, speed: 27, radius: 24, damage: 9, attackInterval: 1.5, rings: 14, vsHedgehog: 1.2,
+  // The Sleepless: four people, not a crowd. Nobody can hurt them, unless you kept what is theirs and they come for it.
+  halvar: {
+    id: 'halvar', name: 'Old Halvar', cls: 'armored', folk: 'halvar',
+    hp: 190, speed: 58, radius: 24, damage: 8, attackInterval: 1.5, rings: 10, vsHedgehog: 1.2,
   },
-  mourner: {
-    id: 'mourner', name: 'The Mourner', cls: 'common', folk: 'mourner',
-    hp: 120, speed: 62, radius: 18, damage: 5, attackInterval: 0.9, rings: 14, vsHedgehog: 0.6,
+  signe: {
+    id: 'signe', name: 'Signe', cls: 'common', folk: 'signe',
+    hp: 150, speed: 60, radius: 18, damage: 5, attackInterval: 1.0, rings: 10, vsHedgehog: 0.6,
   },
-  lamplighter: {
-    id: 'lamplighter', name: 'The Lamplighter', cls: 'spirit', folk: 'lamplighter',
-    hp: 130, speed: 78, radius: 17, damage: 0, attackInterval: 1.0, rings: 14, vsHedgehog: 0.4,
+  lykt: {
+    id: 'lykt', name: 'Master Lykt', cls: 'common', folk: 'lykt',
+    hp: 150, speed: 66, radius: 17, damage: 4, attackInterval: 1.0, rings: 10, vsHedgehog: 0.4,
   },
-  barrowQueen: {
-    id: 'barrowQueen', name: 'The Barrow Queen', cls: 'common', boss: true,
-    hp: 1500, speed: 34, radius: 30, damage: 12, attackInterval: 2.0, rings: 0, vsHedgehog: 1.5, folk: 'queen',
+  hild: {
+    id: 'hild', name: 'Grandmother Hild', cls: 'common', boss: true, folk: 'hild',
+    hp: 1700, speed: 34, radius: 32, damage: 12, attackInterval: 2.0, rings: 0, vsHedgehog: 1.5,
   },
 
   // ── Retired: the Frostmarsh (may return with the Winter Court) ──
