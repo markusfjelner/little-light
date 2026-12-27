@@ -17,7 +17,7 @@ built or renamed in code.
 | **Uggla** | The old owl in the Guardian Tree. Narrator, guide, friend of the Light before you. | the owl (fine in prose, but not as a name), narrator | `owl` |
 | **The Year** | The turning of the seasons that the Guardian Tree keeps going. What the Winter King wants to stop. | time, cycle (in story text) | — |
 | **Chapter** | One part of the story, like a chapter of a book. Each Chapter happens at the Grove during a Season. | level, map, world, act, stage | `chapter` |
-| **Season** | A time of the Year: Late Summer, Autumn, Early Winter, Midwinter, Spring. Central to the story; its full meaning in play is still open. Not a synonym for Chapter. | chapter (they are different things) | — |
+| **Season** | A time of the Year: Late Summer, Autumn, Early Winter, Midwinter, and Spring as an Ending. Not a synonym for Chapter. | chapter (they are different things) | — |
 | **The Grove** | The one place the whole game happens: the Guardian Tree and the land around it. Its look changes with the Season and with Faction marks. | map, arena, level, battlefield | `WORLD`, ground textures |
 | **The Long Winter** | The time, long ago, when the Light before held back the Year to keep Uggla alive. Ended when she lured him out and planted the Guardian Tree. | the Great Winter, the old winter | — |
 | **The Light before** *(proposed)* | The old tree's Light, called **Glim** (working name). Uggla's best friend, who became the Winter King. A secret until Midwinter. | the first light, old light | — |
@@ -31,8 +31,11 @@ built or renamed in code.
 | **The Ironworks** | The village's men, led by the Iron Jarl: woodcutters, hounds, foremen. Want Logs, and the tree down. | industry, the woodcutters (as a group name), the Jarl's men | — |
 | **The Sleepless** | Four people who were dying on the night the Year stood still, and have not been able to sleep since: **Old Halvar**, **Signe**, **Master Lykt** and **Grandmother Hild**. Each looks for their own last summer. Neither friend nor foe. | Barrow Folk (old), undead, the dead, ghosts, mini-boss | `FOLK`, `FolkId` |
 | **Angry** | One of the Sleepless whose last summer you kept, come to get it. One a Round, in turn; all of them in Hild's fight. | hostile, enraged | `angry` |
-| **The Sun Wardens** *(proposed)* | What the Forge-master's people become around the great fire in Early Winter. | sun cult, fire cult | — |
-| **The Winter Court** | Faction of the Winter King, who wants an eternal winter. | winter faction, frost army | — |
+| **The great fire** | What the Forge-master builds on the hill in Early Winter. Fed with last summers, or a living branch. | Sun Wardens (old), sun cult, bonfire | — |
+| **Tova** | The Forge-master's young daughter. | — | — |
+| **The frozen men** | The Winter King's men: villagers and the old watch, covered in Frost. | Winter Court (old), frost army, undead | `frosted` |
+| **Captain Vide** *(working name)* | Leads the frozen men. Boss of Early Winter. | winter general | — |
+| **Mother Rime** *(working name)* | Death, and the real winter that belongs to the Year. Never fought. | Rime Hag (old), the reaper | — |
 | **The Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. Old Halvar's great-great-grandchild; his hammer is hers. | smith, blacksmith (Old Halvar was the smith) | — |
 | **Grandmother Hild** | The fourth of the Sleepless, and Boss of Autumn. Nobody leaves the table until everyone is home. | Barrow Queen (old), queen (that is a bee), witch | `hild` |
 | **Iron Band** | Iron the Forge-master puts round the trunk: every blow bites less. | upgrade (as the object) | `ironBand` |
@@ -45,7 +48,7 @@ built or renamed in code.
 | **The Long Table** | Hild's last summer as a lasting Spell: for a while your light gives the tree and your Friends what it takes from the enemies. | lifesteal (in UI text), heal | `tableT` |
 | **Led astray** | A Friend who follows Master Lykt, or has been sung to sleep. Warm Light holds on to them. | charmed, stunned | `astray` |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
-| **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the hill, the Wardens' bonfire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
+| **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the hill, the great fire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
 | **Deal** *(retired in v10)* | The small trades of v8 and v9. See Pact. | — | — |
 | **Pact** | A choice that opens one Branch and closes another for the rest of the story. Built: the Forge-master's, in Late Summer. | alliance, big Deal | `PACT`, `road` |
 | **Road** | Which way you went at the Pact: iron or natural. | path, route, side | `Road` |
@@ -54,7 +57,9 @@ built or renamed in code.
 | **Rebels** | The Forge-master's people. Friends, on the iron road. | traitors, militia | unit `rebel` |
 | **Blue Amber** | What the Winter King gave the Iron Jarl. Taken, it is the lasting Spell Frostbite; every use makes your glow paler. | — | `blue`, `frostUses` |
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open doors in the hill, scorched leaves, frost. | corruption, scar, effect | — |
-| **Ending** | One of the ways the game can end, decided by the choices you have made. | outcome, conclusion | — |
+| **Ending** | One of three ways the game can end: **Spring**, **The Long Summer**, **The Long Winter**. | outcome, conclusion | — |
+| **Midsummer** *(working name)* | The Spell through the great lens, once, in the last fight. It wins, and it burns the tree. | nuke, ultimate | — |
+| **Gift** | Small, real help from the Winter King, offered again and again. | bribe, buff | — |
 
 ## Rounds and combat
 

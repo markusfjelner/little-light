@@ -29,7 +29,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
   when someone mentions snow.
 - **How she changes:** she fades with every Season (see STORY.md). Her tone follows the Light: pleased
   when it stays warm, quiet when it takes Winter's gifts.
-- **How it ends for her:** she falls asleep on the first warm evening of spring, or lives for ever in the
+- **How it ends for her:** you let go, and she walks off with Mother Rime. Or she burns with the tree. Or she lives for ever in the
   snow, beside a Light she never speaks to again.
 
 ## The Winter King, once Glim (decided in outline, details direction; Glim is a working name)
@@ -41,7 +41,9 @@ he became the Winter King.
 - **How he speaks:** gently. He never says "destroy", he says "keep". His help is always real help.
 - **He is not winter itself.** Winter belongs in the Year. His crime is making it last for ever, even
   out of love.
-- **If you turn,** he takes over Uggla's speech bubble, and when the tree Falls he can rest at last.
+- **What he does:** attacks the tree and tries to win you, both at once, because only its own Light can end it. Small gifts, real help.
+- **In Midwinter** he speaks in Uggla's empty bubble. If you stand by the tree he comes home to it, loses his frost and is a small
+  light again, who has to learn to let go. *"There. Now nobody is lost"* if you turn.
 
 ## The Iron Jarl (decided, built)
 Leader of the Ironworks. Practical, proud, loud. The Winter King gave him a blue Amber and a promise: fell the tree, and the
@@ -58,7 +60,22 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
   bitterness with her most loyal people.
 - **Late Autumn (built):** she looks in, whichever road you took, and sees the red Amber in your light: *"How long does a thing
   like that burn?"*
-- **Early Winter (direction):** she builds the great fire. Her followers become the Sun Wardens.
+- **Why (decided):** every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
+  came home; she has his hammer.
+- **Early Winter (decided in outline):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
+  If you fed the fire she stands beside you in Midwinter, with Midsummer.
+
+## Tova (decided, new)
+The Forge-master's young daughter. Lights the lamp by the tree, names the hedgehogs, asks the questions nobody else asks, sleeps in her
+coat. The player must like her before she starts to cough. She does not die on any road.
+
+## Captain Vide (decided, new; working name)
+Led the village watch, and begged the Winter King to save his freezing men. *His idea gone too far: I have never lost a man.* Boss of Early
+Winter. Shows that the Winter King's help is real, and what it costs.
+
+## Mother Rime (decided, new; working name)
+Death, and the real winter that belongs to the Year. Calm, tired, a little dry, never cruel. She always comes, and she can wait. On the
+tree's side. Shut out a hundred years ago, so she is late for Uggla. **Never fought.** Ends Early Winter, and walks with Uggla in Spring.
 
 ## The Ironworks' people (decided, built)
 - **Woodcutters:** village men, afraid of the cold. Chop the tree and carry Logs away.
@@ -85,14 +102,6 @@ ground. If you keep it: *"Then I will come and get it."*
   table until everyone is home.* One chair is empty, and she has come to fetch the last guest. You think she means you. She means
   Uggla, her oldest friend. Warm, far too big and far too tired: shawl, apron, slippers, a candle. Boss of Autumn.
 - **Not told anywhere:** those you gave their summer back to get out of bed once, if the tree is about to fall in Hild's fight.
-
-## The Sun Wardens (direction)
-What the Forge-master's people become in Early Winter, around the great fire on the hill: they want to burn winter away for
-good. They are right that people are freezing. *(Whether they are more than that: open.)*
-
-## The Rime Hag (direction)
-Winter's punisher. Boss of Early Winter if you feed the great fire: she comes to put it out. Her fight, scattering into crows
-when the light touches her, is in the code from the old Frostmarsh.
 
 ## The Friends (decided)
 - **Hedgehogs:** guard the tree; their bite cracks armour. More of them sleep under the moss, and may wake when you dig.
