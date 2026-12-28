@@ -35,6 +35,7 @@ export const CHAPTERS: ChapterDef[] = [
       { enemy: 'digger', from: 9, perSecond: 0.11, growth: 0.001, max: 0.22 },
       { enemy: 'hound', from: 28, perSecond: 0.45, growth: 0.004, max: 0.85, pack: 4 },
       { enemy: 'foreman', from: 50, perSecond: 0.09, growth: 0.002, max: 0.22 },
+      { enemy: 'thrower', from: 72, perSecond: 0.06, growth: 0.0008, max: 0.1 }, // a handful, late: a taste of what is coming
     ],
     plan: {
       every: 17,
@@ -49,21 +50,33 @@ export const CHAPTERS: ChapterDef[] = [
     scale: { hp: 2.75, damage: 2.3, rings: 1.6 },
   },
   {
-    id: 'earlyWinter', index: 3, playable: false,
+    id: 'earlyWinter', index: 3, playable: true,
     name: 'The Great Fire', subtitle: 'Chapter III', season: 'Early Winter',
-    teaser: 'Snow. The village is freezing, and on the hill the Forge-master builds a fire to burn winter away.',
-    boss: '', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [], elite: '' },
+    teaser: 'Snow. The village has moved in under the tree, and on the hill the Forge-master wants to build a fire big enough to burn winter away.',
+    boss: 'vide', bossAt: 130,
+    openers: ['woodcutter', 'woodcutter', 'villager'],
+    streams: [
+      { enemy: 'woodcutter', from: 3, perSecond: 1.1, growth: 0.015, max: 2.9 },
+      { enemy: 'snuffer', from: 14, perSecond: 0.24, growth: 0.003, max: 0.6, pack: 2 },
+      { enemy: 'thrower', from: 26, perSecond: 0.13, growth: 0.0018, max: 0.32 },
+      { enemy: 'foreman', from: 55, perSecond: 0.07, growth: 0.0015, max: 0.18 },
+    ],
+    plan: {
+      every: 18,
+      waves: [
+        [...W(8), 'thrower', 'thrower', 'snuffer', 'snuffer'],
+        [...W(10), 'foreman', 'thrower', 'thrower', 'snuffer', 'snuffer', 'snuffer'],
+        [...W(10), 'foreman', 'thrower', 'thrower', 'thrower', 'snuffer', 'snuffer', 'snuffer'],
+      ],
+      elite: '',
+    },
+    home: 'beds', winter: true, frosted: 0.4, digBonus: 0.12,
+    scale: { hp: 5.1, damage: 3.65, rings: 2.8 },
   },
   {
     id: 'midwinter', index: 4, playable: false,
     name: 'The Longest Night', subtitle: 'Chapter IV', season: 'Midwinter',
     teaser: 'One morning Uggla does not wake. And someone who knows her name comes to talk to you.',
-    boss: '', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [], elite: '' },
-  },
-  {
-    id: 'spring', index: 5, playable: false,
-    name: 'The Turning', subtitle: 'Chapter V', season: 'Spring',
-    teaser: 'You let go, or you do not.',
     boss: '', bossAt: 0, openers: [], streams: [], plan: { every: 0, waves: [], elite: '' },
   },
 ];

@@ -32,10 +32,11 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
   digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['Old Halvar', 'Old Halvar'], signe: ['Signe', 'Signe'], lykt: ['Master Lykt', 'Master Lykt'], hild: ['Grandmother Hild', 'Grandmother Hild'],
+  thrower: ['frost thrower', 'frost throwers'], snuffer: ['snuffer', 'snuffers'], shieldman: ['shield bearer', 'shield bearers'], vide: ['Captain Vide', 'Captain Vide'], villager: ['villagers’ firewood', 'villagers’ firewood'], cold: ['the cold', 'the cold'],
   machine: ['the war machine', 'the war machine'], rot: ['rot', 'rot'],
 };
 const SOURCE: Record<string, string> = {
-  light: 'Your light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
+  light: 'Your light', mirror: 'Mirror light', trail: 'Sun trail', sunburn: 'Sunburn', militia: 'The village', hedgehog: 'Hedgehogs', bee: 'Bees', queen: 'The queen',
   fox: 'Foxes', barbs: 'Iron Thorns', rebel: 'Rebels', sunbeams: 'Sunbeams', hammer: 'Hammerfall',
 };
 
@@ -43,7 +44,7 @@ const SOURCE: Record<string, string> = {
 export interface Handlers {
   inBattle?: () => boolean;
   pickSlot: (id: SlotId) => void;
-  dev?: (action: 'boss' | 'speed' | 'rings' | 'amber' | 'export' | 'import' | 'snapshot' | 'autumn', arg?: string) => void;
+  dev?: (action: 'boss' | 'speed' | 'rings' | 'amber' | 'export' | 'import' | 'snapshot' | 'autumn' | 'winter', arg?: string) => void;
   devSpeed?: () => number;
   begin: () => void;
   newGame: () => void;
@@ -124,6 +125,8 @@ export class UI {
         <button class="btn small" data-a="dev-amber">+5 amber</button>
         <button class="btn small" data-a="dev-iron">Chapter II, iron</button>
         <button class="btn small" data-a="dev-natural">Chapter II, natural</button>
+        <button class="btn small" data-a="dev-w1">Chapter III, iron, gave back</button>
+        <button class="btn small" data-a="dev-w2">Chapter III, natural, kept</button>
         <button class="btn small" data-a="dev-export">Copy save</button>
         <button class="btn small" data-a="dev-import">Paste save</button>
       </div>
@@ -136,6 +139,8 @@ export class UI {
     on('dev-speed', () => { this.h.dev?.('speed'); this.devMenu(); });
     on('dev-iron', () => this.h.dev?.('autumn', 'iron'));
     on('dev-natural', () => this.h.dev?.('autumn', 'natural'));
+    on('dev-w1', () => this.h.dev?.('winter', 'iron rest'));
+    on('dev-w2', () => this.h.dev?.('winter', 'natural kept'));
     on('dev-rings', () => { this.h.dev?.('rings'); this.flash('+500 rings'); });
     on('dev-amber', () => { this.h.dev?.('amber'); this.flash('+5 amber'); });
     on('dev-export', () => { this.h.dev?.('export'); this.flash('Save copied'); });
@@ -305,6 +310,10 @@ export class UI {
       s.amberFound.length ? `Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}.` : '',
       s.amberLost ? `Frost diggers got to ${plural(s.amberLost, 'piece', 'pieces')} of amber first. ${s.amberDropped} dropped, ${s.amberAway} taken north.` : '',
       s.shards || s.shardsLost ? `${plural(s.shards, 'Shard', 'Shards')} picked up, ${s.shardsLost} carried north.` : '',
+      s.warmed || s.woodGiven ? `${plural(s.warmed, 'villager', 'villagers')} went home warm. ${plural(s.woodGiven, 'Log', 'Logs')} went to the hearths.` : '',
+      s.kindled ? `You lit ${plural(s.kindled, 'hearth', 'hearths')} again.` : '',
+      s.freed ? `You warmed ${s.freed} in the snow before the Captain could raise them.${s.raised ? ` He raised ${s.raised}.` : ''}` : '',
+      s.giftsUsed.friends ? `${plural(s.giftsUsed.friends, 'friend', 'friends')} got up again, covered in frost.` : '',
       s.woken ? `${plural(s.woken, 'hedgehog', 'hedgehogs')} woke when you dug.` : '',
       s.helped.length ? `${s.helped.map((id) => FOLK.find((f) => f.id === id)!.name).join(' and ')} came to help.` : '',
       s.logsAway ? `${plural(s.logsAway, 'Log', 'Logs')} carried ${p.chapter === 'grove' ? 'off to the camp' : 'to the frost gate'}.` : '',
@@ -312,7 +321,7 @@ export class UI {
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
     root().insertAdjacentHTML('beforeend', `<div class="veil"><div class="card results">
       <div class="k">${sum.won ? 'Victory' : 'The tree fell'}</div>
-      <h2>${sum.won ? p.chapter === 'autumn' ? 'Hild has sat down' : `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is down` : `It stood ${clock(s.time)}`}</h2>
+      <h2>${sum.won ? p.chapter === 'autumn' ? 'Hild has sat down' : p.chapter === 'earlyWinter' ? 'The watch goes home' : `${esc(ENEMIES[CHAPTERS.find((c) => c.id === p.chapter)!.boss]?.name ?? 'The boss')} is down` : `It stood ${clock(s.time)}`}</h2>
       <div class="sub">${sum.won ? `In ${clock(s.time)}` : sum.newBest ? 'Longer than ever before!' : `Best here: ${clock(bestTime(p))}`}</div>
       <div class="gains"><div class="gain"><b>◉ ${sum.rings}</b><span>growth rings</span></div>${s.logsPicked ? `<div class="gain logg"><b>🪵 ${s.logsPicked}</b><span>log${s.logsPicked === 1 ? '' : 's'} saved</span></div>` : ''}${sum.banked ? `<div class="gain amberg"><b>◆ ${sum.banked}</b><span>amber kept</span></div>` : ''}</div>
       ${ours ? `<table class="tbl"><thead><tr><th>Your side</th><th>Drove off</th><th>Damage</th></tr></thead><tbody>${ours}</tbody></table>` : ''}
@@ -465,11 +474,11 @@ export class UI {
   }
 
   /** A choice with somebody standing in front of you. */
-  choice(o: { kicker: string; title: string; art?: string; scale?: number; svg?: string; says: string; options: { id: string; label: string; sub: string }[] }, pick: (id: string) => void) {
+  choice(o: { kicker: string; title: string; art?: string; scale?: number; svg?: string; says: string; options: { id: string; label: string; sub: string; voices?: { who: string; text: string }[] }[] }, pick: (id: string) => void) {
     root().insertAdjacentHTML('beforeend', `<div class="veil" data-choice><div class="card deal ending">
       <div class="dealtop"><div class="portrait">${o.svg ?? portraitSvg(o.art ?? '', o.scale ?? 1)}</div><div><div class="k">${esc(o.kicker)}</div><h2>${esc(o.title)}</h2></div></div>
       <p class="says">${esc(o.says)}</p>
-      <div class="choices">${o.options.map((c) => `<button class="choice" data-pick="${c.id}"><b>${esc(c.label)}</b><span>${esc(c.sub)}</span></button>`).join('')}</div>
+      <div class="choices">${o.options.map((c) => `<button class="choice" data-pick="${c.id}"><b>${esc(c.label)}</b><span>${esc(c.sub)}</span>${(c.voices ?? []).map((v) => `<span class="voice">“${esc(v.text)}”<small>${esc(v.who)}</small></span>`).join('')}</button>`).join('')}</div>
     </div></div>`);
     root().querySelectorAll<HTMLElement>('[data-pick]').forEach((el) => el.addEventListener('click', () => {
       sfx.click(); root().querySelector('[data-choice]')?.remove(); pick(el.dataset.pick!);

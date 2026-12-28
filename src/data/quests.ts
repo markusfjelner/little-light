@@ -1,4 +1,4 @@
-import type { AmberKind, FolkId, LastingId, Road } from './types';
+import type { AmberKind, Fire, FolkId, GiftId, LastingId, Road } from './types';
 
 /** What a battle reports back. */
 export interface RoundStats {
@@ -22,6 +22,14 @@ export interface RoundStats {
   helped: FolkId[]; // Sleepless at rest who came back to help
   shardsLeft: number; // Shards you still hold (three make one Amber)
   thawed: number; // enemies your light thawed
+  kindled: number; // hearths you (or a villager's Log) lit again
+  hearthsOut: number;
+  warmed: number; // villagers you sent home warm
+  woodGiven: number; // Logs villagers took to a hearth
+  allLit: number; // seconds with every hearth burning
+  freed: number; // men in the snow you warmed before the Captain could raise them
+  raised: number;
+  giftsUsed: Partial<Record<GiftId, number>>;
   folkMet: FolkId | null; // who came out of the hill this Round
   angryMet: FolkId | null; // who came to get back what you kept
   folkAmber: FolkId | null; // whose last summer you dug up
@@ -47,6 +55,7 @@ export interface QuestDef {
   goal: number;
   mode: 'round' | 'total'; // best in one round, or added up over rounds
   track: (s: RoundStats) => number;
+  fire?: Fire; // only if you answered the Forge-master this way
   skill?: string; // only once you have this skill
   reward: { text: string; rings?: number; unlock?: 'dig' | 'twins' };
   owlGive: string;
@@ -152,6 +161,49 @@ export const QUESTS: QuestDef[] = [
     track: (s) => (s.bossKilled ? 1 : 0),
     reward: { text: 'The hill goes quiet' },
     owlGive: 'She delivered every child in that village. Be kind, if you can. But be quick.',
+    owlDone: '',
+  },
+  // ── Early Winter ──
+  {
+    chapter: 'earlyWinter', id: 'kindle3', name: 'Keep them burning', desc: 'Light hearths that have gone out: 3 in all.', goal: 3, mode: 'total',
+    track: (s) => s.kindled,
+    reward: { text: '+120 rings', rings: 120 },
+    owlGive: 'The village sleeps around those hearths. If one goes out, hold your light on it until it catches.',
+    owlDone: 'Did you hear them? Somebody clapped. Nobody has clapped for a fire since I was young.',
+  },
+  {
+    chapter: 'earlyWinter', id: 'warm4', name: 'Cold hands, again', desc: 'Send 4 villagers home warm: hold your light on them.', goal: 4, mode: 'total',
+    track: (s) => s.warmed,
+    reward: { text: '+120 rings', rings: 120 },
+    owlGive: 'The ones with the sleds are not our enemies. They are only cold. Warm them, or let them have a Log for the hearth. I will not tell you which.',
+    owlDone: 'He took off his hat to you. Nobody has done that since before the Jarl.',
+  },
+  {
+    chapter: 'earlyWinter', id: 'throwers', name: 'Ice from far away', desc: 'Drive off 12 frost throwers.', goal: 12, mode: 'total',
+    track: (s) => s.kills.thrower ?? 0,
+    reward: { text: '+150 rings', rings: 150 },
+    owlGive: 'The ones who throw stay out where the hedgehogs do not go. You will have to go to them.',
+    owlDone: 'Good. One of those went right past my ear.',
+  },
+  {
+    chapter: 'earlyWinter', id: 'all20', name: 'Every window', desc: 'Keep every hearth burning at once, for 40 seconds in one round.', goal: 40, mode: 'round',
+    track: (s) => Math.floor(s.allLit),
+    reward: { text: '+200 rings', rings: 200 },
+    owlGive: 'When all of them burn, the snow draws back. I should like to see that for a while.',
+    owlDone: 'There. For a moment it looked like the old days. Every window lit.',
+  },
+  {
+    chapter: 'earlyWinter', id: 'meetVide', name: 'The one who gives orders', desc: 'Hold out until the Captain comes.', goal: 1, mode: 'total',
+    track: (s) => (s.reachedBoss ? 1 : 0),
+    reward: { text: '+200 rings', rings: 200 },
+    owlGive: 'Somebody is giving them orders out there. I know that voice. He used to call the hours at night, down in the village.',
+    owlDone: 'Captain Vide. He led the night watch. He went out one winter to bring his men home, and none of them came back.',
+  },
+  {
+    chapter: 'earlyWinter', id: 'vide', name: 'Not one man lost', desc: 'Thaw Captain Vide.', goal: 1, mode: 'total',
+    track: (s) => (s.bossKilled ? 1 : 0),
+    reward: { text: 'The watch goes home' },
+    owlGive: 'He is not cruel, little light. He made a promise to his men, and somebody helped him keep it.',
     owlDone: '',
   },
 ];

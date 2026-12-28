@@ -1,4 +1,4 @@
-import type { AmberKind, Road, RunConfig } from './types';
+import type { AmberKind, Fire, Road, RunConfig } from './types';
 
 /**
  * The skill tree IS the guardian tree. Buds sit on the real tree in the scene:
@@ -35,6 +35,7 @@ export interface SkillDef {
   cost: (nextLevel: number) => number;
   parent?: { skill: string; level: number };
   gate?: { deed: Deed; count: number }; // opens when you have done this, all told
+  fire?: Fire; // only if you answered the Forge-master this way in Early Winter
   chapter?: string; // hidden until this chapter has been reached
   chapterOn?: Partial<Record<Road, string>>; // the same, but only on that road
   grows?: boolean; // gains 2 more levels in every new chapter you reach
@@ -185,7 +186,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.warmAllies = true; },
   },
   {
-    id: 'pierce', name: 'Piercing Rays', icon: '⟡', branch: 'winter', maxLevel: 2, cost: grow(90, 2.0), spot: [286, 244], parent: { skill: 'warmth', level: 1 }, chapter: 'earlyWinter',
+    id: 'pierce', name: 'Piercing Rays', icon: '⟡', branch: 'winter', maxLevel: 2, cost: grow(90, 2.0), spot: [286, 184], parent: { skill: 'warmth', level: 1 }, chapter: 'midwinter',
     desc: 'Light gets past helmets.',
     show: (c) => [['Light through helmets', ['none', 'a third', 'two thirds'][Math.round(c.light.pierce * 3)] ?? 'none']],
     apply: (c, l) => { c.light.pierce = l / 3; },
@@ -196,11 +197,42 @@ export const SKILLS: SkillDef[] = [
     show: (c) => [['Sees through fog', n(c.light.radius * c.light.reveal)]],
     apply: (c, l) => { c.light.reveal += 0.8 * l; },
   },
+  // ── Early Winter: the hearths ──
   {
-    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(80, 2.0), spot: [360, 204], parent: { skill: 'warmth', level: 1 }, chapter: 'earlyWinter',
-    desc: 'Thrown axes bounce off the bark.',
-    show: (c) => [['Thrown axe damage', n(6 * (1 - c.tree.axeGuard))]],
-    apply: (c, l) => { c.tree.axeGuard = 0.25 * l; },
+    id: 'kindling', name: 'Quick Kindling', icon: '♦', branch: 'winter', maxLevel: 3, cost: grow(180, 1.9), spot: [286, 262], chapter: 'earlyWinter',
+    desc: 'A cold hearth catches sooner under your light.',
+    show: (c) => [['A hearth catches in', s(c.hearth.kindle)]],
+    apply: (c, l) => { c.hearth.kindle /= 1 + 0.35 * l; },
+  },
+  {
+    id: 'embers', name: 'Deep Embers', icon: '♨', branch: 'winter', maxLevel: 3, cost: grow(220, 1.9), spot: [246, 222], parent: { skill: 'kindling', level: 1 }, chapter: 'earlyWinter',
+    desc: 'The hearths burn longer before they have to be lit again.',
+    show: (c) => [['A hearth burns for', s(c.hearth.burn)]],
+    apply: (c, l) => { c.hearth.burn *= 1 + 0.25 * l; },
+  },
+  {
+    id: 'wide', name: 'A Wider Circle', icon: '◌', branch: 'winter', maxLevel: 2, cost: grow(320, 2.0), spot: [322, 214], parent: { skill: 'kindling', level: 1 }, chapter: 'earlyWinter',
+    desc: 'The warmth of a hearth reaches further, and heals your friends faster.',
+    show: (c) => [['Warmth reaches', n(c.hearth.reach)], ['Heals a friend', `${n(c.hearth.heal * 100)}% a second`]],
+    apply: (c, l) => { c.hearth.reach *= 1 + 0.18 * l; c.hearth.heal *= 1 + 0.5 * l; },
+  },
+  {
+    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(260, 2.0), spot: [434, 262], chapter: 'earlyWinter',
+    desc: 'The bark thickens. Ice that is thrown at the tree breaks against it.',
+    show: (c) => [['Thrown ice does', `${Math.round((1 - c.tree.axeGuard) * 100)}%`]],
+    apply: (c, l) => { c.tree.axeGuard = 0.3 * l; },
+  },
+  {
+    id: 'wildfire', name: 'Wildfire', icon: '🔥', branch: 'winter', maxLevel: 3, cost: grow(300, 1.9), spot: [400, 214], fire: 'fed', chapter: 'earlyWinter',
+    desc: 'Sunburn catches more often, and jumps from one enemy to the next.',
+    show: (c) => [['Your light sets fire', `${Math.round(c.light.sunburnChance * 100)}% of the time`], ['Fire jumps', `${Math.round(c.light.sunburnSpread * 100)}%`]],
+    apply: (c, l) => { c.light.sunburnChance += 0.1 * l; c.light.sunburnSpread += 0.2 * l; },
+  },
+  {
+    id: 'heartwood', name: 'Heartwood', icon: '❤', branch: 'winter', maxLevel: 3, cost: grow(300, 1.9), spot: [400, 214], fire: 'refused', chapter: 'earlyWinter',
+    desc: 'The tree keeps its warmth at its very heart. It stands firmer, and heals.',
+    show: (c) => [['Tree health', n(c.tree.maxHp)], ['Heals a second', n(c.tree.regen)]],
+    apply: (c, l) => { c.tree.maxHp *= 1 + 0.12 * l; c.tree.regen += 1.5 * l; },
   },
   // ── Roots: underground ──
   {
@@ -279,7 +311,7 @@ export const SKILLS: SkillDef[] = [
     id: 'oldwood', name: 'Old Wood', icon: '❧', branch: 'wood', maxLevel: 4, currency: 'logs', road: 'natural', free: true, grows: true, cost: logs(6), spot: [222, 652],
     desc: 'The tree remembers its own wood. It grows stronger, and every Log you save heals it at once.',
     show: (c) => [['Tree health', n(c.tree.maxHp)], ['A saved Log heals', n(c.tree.woodHeal)]],
-    apply: (c, l) => { c.tree.maxHp *= 1 + 0.05 * l; c.tree.woodHeal = 3 + 2 * l; },
+    apply: (c, l) => { c.tree.maxHp *= 1 + 0.08 * l; c.tree.woodHeal = 3 + 2 * l; },
   },
   {
     id: 'grasp', name: 'Grasping Roots', icon: '⟁', branch: 'wood', maxLevel: 3, currency: 'logs', road: 'natural', cost: (l) => logs(8)(l + 1), spot: [262, 700],

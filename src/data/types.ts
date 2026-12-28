@@ -1,11 +1,15 @@
 export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
 export type EnemyClass = 'common' | 'swarm' | 'armored' | 'helmet' | 'spirit';
-export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'rebel';
+export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'rebel' | 'militia';
 export type AmberKind = 'gold' | 'green' | 'white';
 /** Which way Late Summer went: the Forge-master's iron, or the tree's own wood. */
 export type Road = 'none' | 'iron' | 'natural';
 /** The Sleepless: four people who were dying on the night the Year stood still. */
 export type FolkId = 'halvar' | 'signe' | 'lykt' | 'hild';
+/** Early Winter: did the Forge-master get fuel for the great fire? */
+export type Fire = '' | 'fed' | 'refused';
+/** What the Winter King offers. Nothing should be lost: not the tree, not a Friend, not a Spell. */
+export type GiftId = 'night' | 'friends' | 'spells';
 /** Spells that are ready every Round: the blue Amber, and a last summer you kept. */
 export type LastingId = 'frost' | FolkId;
 
@@ -29,11 +33,14 @@ export interface EnemyDef {
   rings: number; // growth rings when driven off
   vsHedgehog: number; // damage multiplier against hedgehogs and foxes
   skittish?: boolean; // jumps out of the light
-  thrower?: number; // stops this far from the tree and throws axes
+  thrower?: number; // stops this far from the tree (or a burning hearth) and throws
   freezes?: boolean; // touching an ally freezes it
   floats?: boolean; // drawn above the ground
   boss?: boolean;
   folk?: FolkId; // one of the Sleepless: comes out of the hill, looking for one piece of Amber
+  villager?: boolean; // comes for firewood: never fights, and nobody can hurt them
+  snuffer?: boolean; // goes for the hearths
+  shield?: number; // carries a shield of ice this strong: everyone close to it is safe behind it
   digger?: boolean; // goes for Dig spots, carries the Amber to the frost gate
 }
 
@@ -73,6 +80,7 @@ export interface ChapterDef {
   frosted?: number; // the Ironworks' men come covered in frost: its thickness, as a share of their health
   digBonus?: number; // Dig spots turn up more often here
   autumn?: boolean; // autumn colours: orange crown, falling leaves
+  winter?: boolean; // snow: hearths, creeping cold, and villagers who come for firewood
   /** Later chapters make everything tougher, since the skill tree carries over. */
   scale?: { hp: number; damage: number; rings: number };
 }
@@ -86,6 +94,7 @@ export interface RunConfig {
     mirrorDig: boolean; // Twin Hands: the mirror light digs and picks things up too
     mirror: number; // size of the mirror light across the tree, as a share of yours (0 = none)
     pierce: number; // how much of the light gets past helmets (0 = none)
+    melt: number; // how fast your light melts frost: warmer for every summer you gave back, colder for every gift from the Winter King
     reveal: number; // how far the light reveals through fog, as a share of its size
   };
   tree: {
@@ -113,6 +122,13 @@ export interface RunConfig {
   lamp: boolean; // the Forge-master's signal lamp lights up at the camp now and then
   rebels: number; // rebels who come to the Boss fight
   guards: number; // rebels who are with the tree from the start of the Round
+  hearths: number; // Early Winter: how many hearths stand around the tree
+  hearth: { burn: number; kindle: number; reach: number; heal: number };
+  fire: Fire;
+  treeHearth: boolean; // refused the great fire: the tree itself is a hearth
+  owlHelps: boolean; // Uggla is awake enough to screech by herself, once a Round
+  militia: number; // villagers who fight beside you, because their houses are warm
+  gifts: GiftId[];
   machine: boolean; // the Jarl brings the Forge-master's war machine
   fog: boolean;
   folk: FolkId | null; // which of the Sleepless walks this Round

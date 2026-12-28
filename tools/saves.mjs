@@ -36,6 +36,17 @@ for (const road of ['iron', 'natural']) {
     await page.waitForTimeout(1500); await page.screenshot({ path: 'shots/x-hild.png' });
   }
 }
+// A story that finished Autumn before Early Winter existed can walk straight on.
+const owls = async () => { while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(80); } };
+for (const arg of ['iron rest', 'natural kept']) {
+  await set({ 'little-light-dev': '1' });
+  await page.evaluate((a) => window.__game.ui.h.dev('winter', a), arg); await page.waitForTimeout(2500); await owls();
+  // Take away every field that a v11 save does not have.
+  await page.evaluate(() => { const p = JSON.parse(JSON.stringify(window.__game.profile)); for (const k of ['fire', 'fireRound', 'branch', 'gifts', 'giftAsked', 'giftRound', 'fell']) delete p[k]; localStorage.setItem('little-light-slot-test', JSON.stringify(p)); });
+  await page.reload(); await page.waitForTimeout(1800); await page.tap('[data-a="go"]'); await page.waitForTimeout(1500); await owls();
+  await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await owls(); await page.tap('[data-a="start"]'); await page.waitForTimeout(1500);
+  console.log('v11 save,', arg, await page.evaluate(() => { const b = window.__game.scene.battle; return JSON.stringify({ chapter: b.chapter.id, hearths: b.hearths.length, gifts: window.__game.profile.gifts, spells: b.lasting.map((l) => l.id) }); }));
+}
 // Closing the game in the middle of a choice.
 await page.evaluate(() => { const g = window.__game; g.profile.folkHeld = 'halvar'; localStorage.setItem('little-light-slot-test', JSON.stringify(g.profile)); });
 await page.reload(); await page.waitForTimeout(1800); await page.tap('[data-a="go"]'); await page.waitForTimeout(1800);

@@ -62,18 +62,19 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
   like that burn?"*
 - **Why (decided):** every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
   came home; she has his hammer.
-- **Early Winter (decided in outline):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
+- **Early Winter (built):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
   If you fed the fire she stands beside you in Midwinter, with Midsummer.
 
-## Tova (decided, new)
+## Tova (decided, built)
 The Forge-master's young daughter. Lights the lamp by the tree, names the hedgehogs, asks the questions nobody else asks, sleeps in her
-coat. The player must like her before she starts to cough. She does not die on any road.
+coat. If the fire makes Uggla too tired to warn you, Tova does the shouting. The player must like her before she starts to cough. She does not die on any road.
 
-## Captain Vide (decided, new; working name)
+## Captain Vide (decided, built; working name)
 Led the village watch, and begged the Winter King to save his freezing men. *His idea gone too far: I have never lost a man.* Boss of Early
 Winter. Shows that the Winter King's help is real, and what it costs.
+Freed, he calls the roll, and every man answers.
 
-## Mother Rime (decided, new; working name)
+## Mother Rime (decided, scene built; working name)
 Death, and the real winter that belongs to the Year. Calm, tired, a little dry, never cruel. She always comes, and she can wait. On the
 tree's side. Shut out a hundred years ago, so she is late for Uggla. **Never fought.** Ends Early Winter, and walks with Uggla in Spring.
 

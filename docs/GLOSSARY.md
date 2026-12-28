@@ -31,10 +31,12 @@ built or renamed in code.
 | **The Ironworks** | The village's men, led by the Iron Jarl: woodcutters, hounds, foremen. Want Logs, and the tree down. | industry, the woodcutters (as a group name), the Jarl's men | — |
 | **The Sleepless** | Four people who were dying on the night the Year stood still, and have not been able to sleep since: **Old Halvar**, **Signe**, **Master Lykt** and **Grandmother Hild**. Each looks for their own last summer. Neither friend nor foe. | Barrow Folk (old), undead, the dead, ghosts, mini-boss | `FOLK`, `FolkId` |
 | **Angry** | One of the Sleepless whose last summer you kept, come to get it. One a Round, in turn; all of them in Hild's fight. | hostile, enraged | `angry` |
-| **The great fire** | What the Forge-master builds on the hill in Early Winter. Fed with last summers, or a living branch. | Sun Wardens (old), sun cult, bonfire | — |
+| **The great fire** | What the Forge-master builds on the hill in Early Winter. Fed with last summers, or a living branch. | Sun Wardens (old), sun cult, bonfire | `fire` |
 | **Tova** | The Forge-master's young daughter. | — | — |
+| **Villager** | One of the village's people in scarf and cap, with a sled, out for firewood. Neither friend nor foe: nobody can hurt them. Warm one and he goes home; leave him and he takes a Log to a hearth. | civilian, neutral, thief | `villager` |
+| **The village's helpers** | Villagers who fight beside you once you have fed the great fire. | soldiers, rebels (they are the Forge-master's) | unit `militia` |
 | **The frozen men** | The Winter King's men: villagers and the old watch, covered in Frost. | Winter Court (old), frost army, undead | `frosted` |
-| **Captain Vide** *(working name)* | Leads the frozen men. Boss of Early Winter. | winter general | — |
+| **Captain Vide** *(working name)* | Led the village watch, and leads the frozen men. Boss of Early Winter. | winter general | `vide` |
 | **Mother Rime** *(working name)* | Death, and the real winter that belongs to the Year. Never fought. | Rime Hag (old), the reaper | — |
 | **The Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. Old Halvar's great-great-grandchild; his hammer is hers. | smith, blacksmith (Old Halvar was the smith) | — |
 | **Grandmother Hild** | The fourth of the Sleepless, and Boss of Autumn. Nobody leaves the table until everyone is home. | Barrow Queen (old), queen (that is a bee), witch | `hild` |
@@ -59,7 +61,7 @@ built or renamed in code.
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open doors in the hill, scorched leaves, frost. | corruption, scar, effect | — |
 | **Ending** | One of three ways the game can end: **Spring**, **The Long Summer**, **The Long Winter**. | outcome, conclusion | — |
 | **Midsummer** *(working name)* | The Spell through the great lens, once, in the last fight. It wins, and it burns the tree. | nuke, ultimate | — |
-| **Gift** | Small, real help from the Winter King, offered again and again. | bribe, buff | — |
+| **Gift** | Small, real help from the Winter King, offered again and again: **One More Night**, **Nobody Is Gone** and **Nothing Runs Out**. Each makes your light a little paler. | bribe, buff | `gifts`, `GIFT` |
 
 ## Rounds and combat
 
@@ -83,6 +85,12 @@ built or renamed in code.
 | **Rest** | A tired bee back in the hive after a few stings. The queen never rests. | cooldown, sleep | `restT` |
 | **Trapped** | An enemy held by Root Trap until its friends chop it free. | rooted, held, snared | `rootHp` |
 | **Frost** | Ice on an enemy. Only light gets through; Friends cannot bite until your light has **thawed** him. | shield, armour, frozen (that is a Friend) | `frost`, `frosted` |
+| **Hearth** | A fire by the tree in Early Winter. Hold your light on it to **light** it; it burns down again. Keeps the cold away, heals Friends, thaws frozen men. | campfire, brazier, tower | `hearths`, `HEARTH` |
+| **The cold** | Winter creeping in over the Grove from the edges. Friends are slow in it, and thawed men freeze again. | fog, storm, aura | `coldR`, `COLD` |
+| **Snuffer** | A small, quick frozen man with a bucket of snow. Goes for the hearths. | imp, runner | `snuffer` |
+| **Frost thrower** | A frozen man who throws snowballs from further out than the hedgehogs go. | archer, ranged unit | `thrower` |
+| **Ice shield** | What Captain Vide's shield bearers carry. Protects everyone close until light or a hearth has melted it. | barrier, armour | `shield` |
+| **The fallen** | Frozen men lying in the snow in Captain Vide's fight. He raises them, unless your light frees them first. | corpses, dead | `fallen` |
 | **Rot** | Patches on the trunk from Hild's feast, which has stood for a hundred years. They drain the tree until your light burns them off. | poison, curse, debuff | `rot` |
 | **Gathering Light** | The light gathers strength as it travels, and spends it on the next pulse that hits. | charge, combo | `gather` |
 | **Burning** | An enemy hurt over time by Sunburn. Fire can jump to neighbours. | sunburnt (fine in prose), on fire | `sunT` |

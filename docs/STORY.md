@@ -120,41 +120,52 @@ burn?"* A fire on the hill at the end. The game remembers what you kept, what yo
 **The Sleepless after this Chapter (decided):** they are history. They do not come back to help. They have shown what "nobody is ever
 lost" means: neither living nor dead. Only Spring lets them rest for good.
 
-## III. Early Winter: the great fire (story decided, play not yet agreed)
+## III. Early Winter: the great fire (decided, built)
 
-The village is freezing and moves in under the tree. The Forge-master wants to build a fire big enough to burn winter away.
-Her daughter **Tova** lights the lamp by the tree, gives the hedgehogs names and asks you things. Then she starts to cough.
-*"You ask us to wait for spring. Not all of us have until spring."*
+The village is freezing and moves in under the tree. **Tova** lights the lamp, gives the hedgehogs names and asks you things. Then she
+starts to cough. *"You ask us to wait for spring. Not all of us have until spring."*
 
-**Who comes.** The Winter King's **frozen men** attack the tree. **Villagers** come only for firewood: they do not fight, they take
-their wood and run home. The race for Amber rests in this Chapter: you still dig, but nobody competes.
+**What the light does here: it warms.** Two **hearths** burn round the tree, and a third from halfway through the Chapter. Hold your light on
+one to light it; it burns down again. Where a hearth burns the **cold** stays away, Friends heal and frozen men thaw. Without them the cold
+creeps in from the edges: Friends slow down in it, and men you have thawed freeze again.
 
-**The choice, after 3 to 4 Rounds: does she get her fuel?**
+**Who comes.** The Winter King's **frozen men** are the crowd. **Snuffers** are quick and go for the hearths. **Frost throwers** stand further
+out than the hedgehogs go (a handful of them already come late in Autumn). **Villagers** come only for firewood: scarf, lantern, sled. Neither
+your light nor your Friends can hurt them. Hold your light on one and he goes home warm. Leave him and he takes a Log to a hearth, which burns
+longer, and the tree pays a little. The race for Amber rests: you still dig, but nobody competes. If you kept a last summer, its owner still
+comes for it.
 
-| | Feed the fire | Refuse, and think of the tree |
+**The choice, after 3 Rounds, or once you have met the Captain: does she get her fuel?**
+
+| | Feed the fire | Keep the tree whole |
 |---|---|---|
-| Who pays | those whose summers you kept: they burn, and the Spells with them. If you gave everything back: a living branch, and the tree is weaker for the whole Chapter | the village: its windows go dark one by one, more villagers come for wood, and people you know come back frozen |
-| You gain | the village fights at your side, the frost retreats, Sunburn | you keep your Spells, the tree grows much stronger |
-| Uggla | gets worse: she lives on frozen time | stays well |
-| Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody, and her fire will want the tree next |
+| Who pays | those whose summers you kept: they burn, and the Spells with them. If you gave everything back: a living branch, and a weaker tree | the village: windows go dark, more villagers come for wood |
+| You gain | the hearths burn much longer, the village fights at your side, Sunburn | you keep your Spells, the tree is much stronger and is a hearth itself, down in its roots |
+| You lose | Uggla's warnings: she is too tired, and Tova shouts instead | the other hearths burn out faster |
+| Uggla | gets worse: she lives on frozen time | stays well, and screeches once every Round |
+| Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody |
 | In Midwinter | the great lens is lit: Midsummer, and the Forge-master beside you | a stronger tree |
 
 *The hardest scene:* Halvar's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother.
 You see the summer one last time as it burns.
 
-**The Winter King's gifts.** He speaks to you after a Fall, while Uggla sleeps, gently. *"That was the twenty-third time. Did she tell you
-that you can stop?"* (the player's real number). He offers small, real help, again and again, where it hurts: if you fed the fire he can
-make Uggla better, if you refused he can keep the villagers from dying. **Yes:** you grow paler, frost spreads on the tree, and those you
-laid to rest begin to stir. **No:** the Rounds are harder and somebody suffers for it, but you stay warm. No hidden meter decides an Ending: the
-gifts make his offer in Midwinter easier to understand, not impossible to refuse.
+**The Winter King's gifts.** He speaks to you after a Fall, gently, and counts right: *"That was the 23rd time it fell. Did she tell you
+that you can stop?"* His idea is that nothing should be lost, and each gift does exactly that:
 
-**The Boss: Captain Vide.** He led the village watch. One terrible winter his men were freezing to death, and he begged the Winter King
-for help. He got it. Not one of them has died in a hundred years, and not one has come home. He leads them in formation behind shields, and
-raises those you drive off; only men you have thawed right through are free. Beaten, he thaws, and calls his men by name.
+- **One More Night:** once a Round, when the tree is about to fall, everything stops, and it gets a third of its strength back.
+- **Nobody Is Gone:** Friends who fall get up again after eight seconds, with frost in their fur.
+- **Nothing Runs Out:** the first Spell you use each Round comes back.
 
-**The end: death comes, and nobody fights her.** It goes quiet. Mother Rime walks through the snow. Uggla: *"You're late."* She says goodbye:
-*"If he ever asks you, little light, say—"* The snow stops in mid-air. *"One more night. I can do that for you."* Uggla is saved, and
-does not wake.
+**The price** for each: your light turns paler, thaws more slowly, and hearths are slower to light and quicker to burn out. Those you laid to
+rest begin to stir. *Direction:* the gifts stop working if you face him in Midwinter. No hidden meter decides an Ending.
+
+**The Boss: Captain Vide.** He led the village watch. One terrible winter his men were freezing to death, and he begged the Winter King for
+help. He got it. Not one of them has died in a hundred years, and not one has come home. *First Phase:* a wall of men with **ice shields**, which
+protect everyone close until light or a hearth has melted them. *Second:* he raises **the fallen**, unless you hold your light on them first.
+*Third:* he puts out every hearth, and strikes the tree in the dark. Beaten, he thaws, and calls his men by name.
+
+**The end: death comes, and nobody fights her.** It goes quiet. Mother Rime walks through the snow. Uggla: *"You are late."* She says goodbye:
+*"Little light. If he ever asks you, say—"* The snow stops in mid-air. *"One more night. I can do that for you."* Uggla is saved, and does not wake.
 
 ## IV. Midwinter: the longest night (decided in outline)
 
@@ -197,7 +208,6 @@ hold your light on the trunk yourself.** If you lift your finger, nothing happen
 
 ## Open questions
 
-- How Early Winter plays: warmth, the hearths, what the gifts do, how the Captain's shields work.
 - Exactly what you search for in the fog.
-- Whether what you accepted from the Winter King changes the last fight.
+- What it feels like when his gifts stop working in the last fight.
 - Names: Glim, Captain Vide, Mother Rime, Tova, Midsummer are working names.

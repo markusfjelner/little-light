@@ -1,7 +1,7 @@
 // Draws the battle and the calm grove between rounds, in a storybook 3/4 view.
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
-import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, SUNBEAMS, dist } from '../sim/battle';
+import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, HEARTH, HEARTHS, TREE_HEARTH, VIDE, VILLAGE, SUNBEAMS, dist } from '../sim/battle';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind, FolkId, LastingId } from '../data/types';
 import { LASTING } from '../data/deals';
@@ -18,7 +18,7 @@ const MOUNDS: { id: FolkId | null; x: number; y: number; s: number }[] = [
   { id: 'halvar', x: 96, y: 1132, s: 1.0 }, { id: 'signe', x: 222, y: 1150, s: 0.92 }, { id: 'hild', x: 366, y: 1158, s: 1.3 }, { id: 'lykt', x: 516, y: 1146, s: 0.98 }, { id: null, x: 630, y: 1100, s: 0.66 },
 ];
 /** What the story has done to the Grove. */
-export interface GroveMarks { band: number; camp: number; fire: boolean; grey: number; frost: number; rest: FolkId[]; empty: boolean }
+export interface GroveMarks { fed: boolean; dark: number; asleep: boolean; band: number; camp: number; fire: boolean; grey: number; frost: number; rest: FolkId[]; empty: boolean }
 
 interface Ent { line?: Phaser.GameObjects.Image; body: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image; over?: Phaser.GameObjects.Image; carry?: Phaser.GameObjects.Image }
 
@@ -29,6 +29,8 @@ export interface BudView {
   amber?: boolean; // bought with amber: a golden ring and a small diamond
   from: [number, number]; // where its vine starts
 }
+/** The village, up by the edge of the wood: five houses. */
+const HOUSES = [[256, 190], [306, 206], [352, 186], [402, 208], [450, 190]];
 const GROVE = { zoom: 1.7, home: 666, top: 520, bottom: 905 };
 
 export class GameScene extends Phaser.Scene {
@@ -54,11 +56,23 @@ export class GameScene extends Phaser.Scene {
   private mounds: Phaser.GameObjects.Image[] = [];
   private gate!: Phaser.GameObjects.Image;
   private lampImg!: Phaser.GameObjects.Image;
+  // Early Winter
+  private hearthImgs: { fire: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image }[] = [];
+  private houses: Phaser.GameObjects.Image[] = [];
+  private tova!: Phaser.GameObjects.Image;
+  private mother: Phaser.GameObjects.Image | null = null;
+  private cold!: Phaser.GameObjects.Image;
+  private coldData!: ImageData;
+  private coldT = 0;
+  private coldGrain: number[] = [];
+  private snow!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private stoppedT = 0;
+  private fallenImgs = new Map<number, Phaser.GameObjects.Image>();
   private rots: Phaser.GameObjects.Image[] = [];
   private shardImgs = new Map<number, Phaser.GameObjects.Image>();
   /** Marks of the story on the tree: iron bands, the rebels' tent, a fire on the hill. */
   private marks: { band: Phaser.GameObjects.Image[]; camp: Phaser.GameObjects.Image; fire: Phaser.GameObjects.Image } | null = null;
-  private look: GroveMarks = { band: 0, camp: 0, fire: false, grey: 0, frost: 0, rest: [], empty: false };
+  private look: GroveMarks = { band: 0, camp: 0, fire: false, grey: 0, frost: 0, rest: [], empty: false, fed: false, dark: 0, asleep: false };
   private campSmoke = 0;
   private dropImgs = new Map<number, Phaser.GameObjects.Image>();
   private light!: { disc: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; tdisc: Phaser.GameObjects.Image; tring: Phaser.GameObjects.Image };
@@ -166,6 +180,20 @@ export class GameScene extends Phaser.Scene {
       sparks: this.add.particles(0, 0, 'glow', { emitting: false, lifespan: 550, scale: { start: 0.16, end: 0 }, speedY: { min: -90, max: -40 }, speedX: { min: -25, max: 25 }, blendMode: 'ADD', tint: [0xff7a2a, 0xffb040, 0xffe080] }).setDepth(5465),
     };
 
+    // Early Winter: hearths, houses, Tova, the creeping cold, and snow.
+    this.hearthImgs = HEARTHS.map((h) => ({
+      glow: this.add.image(h.x, sy(h.y) - 14, 'glow').setScale(3.4, 2.5).setDepth(-470).setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setVisible(false),
+      fire: this.add.image(h.x, sy(h.y) + 14, 'hearth0').setOrigin(0.5, 0.9).setScale(ART_SCALE * 1.35).setDepth(sy(h.y)).setVisible(false),
+    }));
+    this.houses = HOUSES.map(([x, y]) => this.add.image(x, y, 'house1').setOrigin(0.5, 0.95).setScale(ART_SCALE * 1.05).setDepth(y).setVisible(false));
+    this.tova = this.add.image(WORLD.cx + 172, BASE_Y + 14, 'tova0').setOrigin(0.5, 0.96).setScale(ART_SCALE * 1.05).setDepth(BASE_Y + 14).setVisible(false);
+    if (this.textures.exists('cold')) this.textures.remove('cold');
+    const cc = this.textures.createCanvas('cold', 72, 128)!;
+    this.coldData = cc.getContext().createImageData(72, 128);
+    this.coldGrain = Array.from({ length: 72 * 128 }, () => Math.random());
+    this.cold = this.add.image(0, 0, 'cold').setOrigin(0).setScale(10).setDepth(-505).setVisible(false);
+    this.snow = this.add.particles(0, 0, 'dot', { emitting: false, frequency: 70, lifespan: 9000, speedY: { min: 42, max: 78 }, speedX: { min: -16, max: 12 }, scale: { min: 0.25, max: 0.62 }, alpha: { start: 0.95, end: 0.5 }, tint: 0xffffff, emitZone: { type: 'random', source: new Phaser.Geom.Rectangle(-20, -40, 780, 700) } as never }).setDepth(6500);
+
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.pointerDown(p));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.pointerMove(p));
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.pointerUp(p));
@@ -181,10 +209,12 @@ export class GameScene extends Phaser.Scene {
     const r = Phaser.Math.RND;
     r.sow([chapter]);
     const marsh = chapter === 'frostmarsh';
-    const tree = () => (marsh ? `pine${r.between(0, 1)}` : `ftree${r.between(0, 1)}`);
+    const winter = chapter === 'earlyWinter';
+    const tree = () => (marsh || (winter && r.frac() < 0.6) ? `pine${r.between(0, 1)}` : `ftree${r.between(0, 1)}`);
     const place = (key: string, x: number, y: number, s: number) => {
       const o = this.add.image(x, y, key).setOrigin(0.5, 0.96).setScale(ART_SCALE * s).setDepth(y).setFlipX(r.frac() < 0.5);
       if (chapter === 'autumn' && key.startsWith('ftree')) o.setTint([0xffb060, 0xe88a4a, 0xf2c870][r.between(0, 2)]);
+      if (winter && !key.startsWith('pine')) o.setTint(key === 'bush' ? 0xd8e4ea : 0xc4ccd0);
       this.sceneryObjs.push(o);
     };
     for (let x = -30; x < 780; x += marsh ? 52 : 62) place(tree(), x + r.between(-12, 12), 150 + r.between(0, 46), 1 + r.frac() * 0.3);
@@ -211,7 +241,7 @@ export class GameScene extends Phaser.Scene {
   /** What your choices have left on the Grove: iron on the tree, doors closed in the hill, a greyer Uggla, a paler light. */
   setMarks(o: GroveMarks) {
     this.look = o;
-    this.owl?.setTexture('owl' + o.grey);
+    this.owl?.setTexture(o.asleep && this.chapter?.winter ? 'owl_sleep' : 'owl' + o.grey);
     this.syncHomes();
     this.tintCrown();
   }
@@ -222,10 +252,18 @@ export class GameScene extends Phaser.Scene {
       m.setVisible(autumn && (!!d.id || this.look.empty)).setTexture(!d.id ? 'mound_empty' : this.look.rest.includes(d.id) ? 'mound_rest' : 'mound_open');
     });
     this.gate?.setVisible(autumn);
+    const winter = !!this.chapter?.winter;
+    this.mounds.forEach((m) => (winter ? m.setTint(0xdfeaf0) : m.clearTint()));
+    this.houses.forEach((h, i) => h.setVisible(winter).setTexture(i < 5 - this.look.dark ? 'house1' : 'house0'));
+    this.tova?.setVisible(winter);
+    this.snow && (winter ? this.snow.start() : (this.snow.stop(), this.snow.killAll()));
+    // Between Rounds the hearths are out of view: the buds need the room.
+    if (!this.battle) this.hearthImgs.forEach((h) => { h.fire.setVisible(false); h.glow.setVisible(false); });
+    this.cold?.setVisible(winter && !!this.battle);
   }
   private tintCrown() {
     if (!this.crown) return;
-    const key = this.chapter?.autumn ? 'crown_autumn' : 'crown';
+    const key = this.chapter?.autumn ? 'crown_autumn' : this.chapter?.winter ? 'crown_winter' : 'crown';
     if (this.crown.texture.key !== key) this.crown.setTexture(key);
     this.crown.clearTint();
   }
@@ -235,7 +273,7 @@ export class GameScene extends Phaser.Scene {
     const m = this.marks, o = this.look, x = this.trunk.x;
     m.band.forEach((b, i) => b.setVisible(standing && o.band > i).setX(x));
     m.camp.setVisible(o.camp > 0);
-    m.fire.setVisible(o.fire).setAlpha(0.75 + 0.2 * Math.sin(this.time.now / 230) + 0.05 * Math.sin(this.time.now / 70));
+    m.fire.setVisible(o.fire).setScale(o.fed ? 3.2 : 1.5, o.fed ? 2.2 : 1.1).setAlpha(0.75 + 0.2 * Math.sin(this.time.now / 230) + 0.05 * Math.sin(this.time.now / 70));
     this.rots.forEach((r, i) => r.setVisible(standing && !!this.battle && this.battle.rot > i));
   }
 
@@ -245,11 +283,11 @@ export class GameScene extends Phaser.Scene {
     if (ch.id === 'frostmarsh' && !this.textures.exists('ground_frostmarsh')) makeMarsh(this, ch.channels ?? [], PERSP);
     this.groundImg.setTexture(this.textures.exists('ground_' + ch.id) ? 'ground_' + ch.id : 'ground_grove');
     this.syncHomes();
-    this.fx?.leaves.setParticleTint(ch.autumn ? 0xe08a3a : 0x5fa070);
+    this.fx?.leaves.setParticleTint(ch.autumn ? 0xe08a3a : ch.winter ? 0xf4faff : 0x5fa070);
     this.tintCrown();
     this.scenery(ch.id);
-    this.snowcap.setVisible(ch.id === 'frostmarsh');
-    this.cameras.main.setBackgroundColor(ch.id === 'frostmarsh' ? '#3d5a5e' : ch.autumn ? '#4a4a2c' : '#2f5a3f');
+    this.snowcap.setVisible(ch.id === 'frostmarsh' || !!ch.winter);
+    this.cameras.main.setBackgroundColor(ch.id === 'frostmarsh' ? '#3d5a5e' : ch.winter ? '#4a5a66' : ch.autumn ? '#4a4a2c' : '#2f5a3f');
   }
 
   // ── The tree falls, and grows back ──
@@ -294,7 +332,9 @@ export class GameScene extends Phaser.Scene {
     this.fog.setVisible(false);
     this.sky.setFillStyle(this.chapter?.id === 'frostmarsh' ? 0xeef4ff : 0xffffff, 1);
     this.setSun(0.45);
-    this.cameras.main.pan(WORLD.cx, this.chapter?.id === 'frostmarsh' ? GROVE.home - 50 : GROVE.home, 900, 'Sine.easeInOut', true);
+    this.syncHomes();
+    // In winter the new buds sit at the very top of the crown.
+    this.cameras.main.pan(WORLD.cx, this.chapter?.winter ? 548 : GROVE.home, 900, 'Sine.easeInOut', true);
     this.cameras.main.zoomTo(GROVE.zoom, 900, 'Sine.easeInOut', true);
   }
 
@@ -315,6 +355,19 @@ export class GameScene extends Phaser.Scene {
   }
   /** A few feathers fall from the crown: Uggla has faded a little. */
   puff() { for (let i = 0; i < 5; i++) this.time.delayedCall(i * 160, () => this.fx.leaves.emitParticleAt(this.owl.x + (Math.random() - 0.5) * 30, this.owl.y - 30, 1)); }
+
+  /** Mother Rime walks through the snow towards the tree; nobody stops her. */
+  motherComes() {
+    this.mother?.destroy();
+    const m = (this.mother = this.add.image(600, BASE_Y + 26, 'mother0').setOrigin(0.5, 0.96).setScale(ART_SCALE * 1.25).setDepth(BASE_Y + 26).setFlipX(true).setAlpha(0));
+    this.tweens.add({ targets: m, alpha: 1, duration: 1800 });
+    this.tweens.add({ targets: m, x: 462, duration: 9000, ease: 'Sine.easeOut', onUpdate: () => m.setTexture('mother' + (Math.floor(m.x / 14) % 2)), onComplete: () => m.setTexture('mother0') });
+  }
+  /** The Winter King holds the night still: the snow hangs in the air. */
+  stopSnow(on: boolean) {
+    this.snow.timeScale = on ? 0 : 1;
+    if (on) { sfx.stop(); this.cameras.main.flash(900, 200, 225, 255); this.sky.setFillStyle(0xa8c0e4, 1); if (this.mother) this.tweens.add({ targets: this.mother, alpha: 0, duration: 1600, onComplete: () => { this.mother?.destroy(); this.mother = null; } }); }
+  }
 
   /** Draw the skill buds on the tree. */
   setBuds(views: BudView[]) {
@@ -357,8 +410,8 @@ export class GameScene extends Phaser.Scene {
       if (b.max > 1) {
         const pip = this.add.graphics();
         for (let i = 0; i < b.max; i++) {
-          const x = (i - (b.max - 1) / 2) * 8;
-          pip.fillStyle(i < b.level ? 0xf2c04a : 0xfbf3df, 1).fillCircle(x, r + 6, 3.2).lineStyle(1.5, 0x3a2a1e, 1).strokeCircle(x, r + 6, 3.2);
+          const gap = Math.min(8, 62 / b.max), size = Math.min(3.2, gap * 0.42), x = (i - (b.max - 1) / 2) * gap;
+          pip.fillStyle(i < b.level ? 0xf2c04a : 0xfbf3df, 1).fillCircle(x, r + 6, size).lineStyle(gap < 6 ? 1 : 1.5, 0x3a2a1e, 1).strokeCircle(x, r + 6, size);
         }
         c.add(pip);
       }
@@ -374,8 +427,8 @@ export class GameScene extends Phaser.Scene {
   /** Scroll the grove view to a bud (e.g. the roots). */
   focusGrove(y: number) {
     const cam = this.cameras.main, v = cam.worldView;
-    if (y > v.y + 50 && y < v.y + v.height * 0.68) return; // already in view above the panel
-    const target = Phaser.Math.Clamp(y + 90, GROVE.top, GROVE.bottom);
+    if (y > v.y + 70 && y < v.y + v.height * 0.68) return; // already in view above the panel
+    const target = Phaser.Math.Clamp(y + 90, this.chapter?.winter ? 510 : GROVE.top, GROVE.bottom);
     cam.pan(WORLD.cx, target, 500, 'Sine.easeInOut', true);
   }
 
@@ -392,6 +445,10 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.pan(WORLD.cx, 640, 500, 'Sine.easeInOut', true);
     this.cameras.main.zoomTo(1, 500, 'Sine.easeInOut', true);
     this.showLight(true);
+    const winter = !!b.chapter.winter;
+    this.cold.setVisible(winter); this.coldT = 0;
+    this.hearthImgs.forEach((h, i) => { h.fire.setVisible(i < b.hearths.length); h.glow.setVisible(false); });
+    if (this.snow) this.snow.timeScale = 1;
   }
 
   private clearBattle() {
@@ -408,6 +465,9 @@ export class GameScene extends Phaser.Scene {
     this.dropImgs.clear();
     for (const d of this.shardImgs.values()) d.destroy();
     this.shardImgs.clear();
+    for (const d of this.fallenImgs.values()) d.destroy();
+    this.fallenImgs.clear();
+    this.cold?.setVisible(false);
     this.lampImg?.setVisible(false);
     this.bars?.clear(); this.ground?.clear(); this.beacons?.clear();
     this.bossShield?.setVisible(false); this.bossHorn?.setVisible(false); this.bossLabel?.setText('');
@@ -446,7 +506,7 @@ export class GameScene extends Phaser.Scene {
       if (g.moved) {
         const cam = this.cameras.main;
         cam.panEffect.reset();
-        cam.scrollY = Phaser.Math.Clamp(g.scroll - dy / cam.zoom, GROVE.top - cam.height / 2, GROVE.bottom - cam.height / 2);
+        cam.scrollY = Phaser.Math.Clamp(g.scroll - dy / cam.zoom, (this.chapter?.winter ? 500 : GROVE.top) - cam.height / 2, GROVE.bottom - cam.height / 2);
       }
       return;
     }
@@ -463,6 +523,8 @@ export class GameScene extends Phaser.Scene {
       const v = this.cameras.main.worldView;
       this.fx.leaves.emitParticleAt(v.x + Math.random() * v.width, v.y + Math.random() * v.height * 0.4, 1);
     }
+    if (this.tova.visible) this.tova.setTexture('tova' + (Math.sin(t * 2.2) > 0.7 ? 1 : 0)).setRotation(Math.sin(t * 1.7) * 0.03);
+    if (this.look.fed && this.look.fire && Math.random() < 0.2) this.fx.sparks.emitParticleAt(455 + Math.random() * 50, 168, 1);
     if (!this.felled && !this.tweens.isTweening(this.owl)) this.owl.y = BASE_Y - 318 + Math.sin(t * 1.4) * 1.5;
     this.crown.rotation = Math.sin(t * 0.7) * 0.006;
     this.hive.rotation = Math.sin(t * 1.3) * 0.04;
@@ -484,6 +546,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.handleEvents(b);
     this.syncGround(b);
+    if (b.chapter.winter) this.syncWinter(b, dt);
     this.syncLight(b);
     this.syncEnemies(b);
     this.syncUnits(b);
@@ -539,7 +602,8 @@ export class GameScene extends Phaser.Scene {
     let r = r0 + (r1 - r0) * k, g = g0 + (g1 - g0) * k, bl = b0 + (b1 - b0) * k;
     if (b.chapter.id === 'frostmarsh') { r *= 0.94; g *= 0.97; }
     if (b.chapter.autumn) { g *= 0.96; bl *= 0.9; }
-    if (b.boss) { [r, g, bl] = b.chapter.id === 'frostmarsh' ? [214, 222, 246] : [250, 205, 180]; }
+    if (b.chapter.winter) { r *= 0.93; g *= 0.97; bl = Math.min(255, bl * 1.06); }
+    if (b.boss) { [r, g, bl] = b.chapter.winter ? [186, 198, 238] : b.chapter.id === 'frostmarsh' ? [214, 222, 246] : [250, 205, 180]; }
     this.sky.setFillStyle(Phaser.Display.Color.GetColor(Math.round(r), Math.round(g), Math.round(bl)), 1);
     this.setSun(p);
   }
@@ -574,6 +638,8 @@ export class GameScene extends Phaser.Scene {
       if (f > 0.04) { g.lineStyle(full ? 9 : 6, full ? 0xffd23a : 0xffe58a, full ? 1 : 0.85).beginPath(); for (let i = 0; i <= 40; i++) { const an = -Math.PI / 2 + (i / 40) * f * Math.PI * 2, px = x + Math.cos(an) * R, py = y + Math.sin(an) * R * PERSP; if (i) g.lineTo(px, py); else g.moveTo(px, py); } g.strokePath(); }
       if (full && Math.random() < 0.5) this.fx.flies.emitParticleAt(x + (Math.random() - 0.5) * r * 1.6, y + (Math.random() - 0.5) * r, 1);
     }
+    // On snow a pale light needs a rim to be seen.
+    if (b.chapter.winter) this.ground.lineStyle(4, 0x9a6420, 0.55).strokeEllipse(x, y, 2 * r * beat + 5, (2 * r * beat + 5) * PERSP);
     L.glow.setPosition(x, y - 10).setScale((r * 3.2) / 128, (r * 2.2) / 128).setAlpha(0.26);
     // The mirror light: on the far side of the tree, a cooler, paler light.
     const mirror = c.mirror > 0;
@@ -636,7 +702,7 @@ export class GameScene extends Phaser.Scene {
       const boss = !!en.def.boss, id = en.def.id;
       const crowForm = id === 'rimeHag' && en.state === 'crows';
       const e = this.ent(en.id, id + '0');
-      const moving = boss ? ['walk', 'dash', 'stagger', 'crows'].includes(en.state) : en.attacking === null && en.holdT <= 0 && en.iceT <= 0 && en.windT <= 0 && !en.waits;
+      const moving = boss ? ['walk', 'dash', 'stagger', 'crows'].includes(en.state) : en.attacking === null && en.holdT <= 0 && en.iceT <= 0 && en.windT <= 0 && !en.waits && !(en.def.villager && (en.warmT > 0.15 && en.mood !== 'home'));
       const k = crowForm ? 'crow' + (Math.floor(t * 8) % 2) : id + (moving || en.def.floats ? Math.floor((en.def.floats ? t * 4 : en.walk / 12)) % 2 : 0);
       if (e.body.texture.key !== k) e.body.setTexture(k);
       let lift = crowForm ? 60 : en.def.floats ? 14 + Math.sin(t * 3 + en.id) * 5 : 0;
@@ -650,7 +716,7 @@ export class GameScene extends Phaser.Scene {
       if (en.windT > 0) rot = -0.22 * (1 - en.windT / POWER.windup);
       if (en.kT > 0) rot = t * 14;
       if (en.scareT > 0 || en.fleeing) rot = Math.sin(t * 30) * 0.12;
-      const scale = ART_SCALE * (boss ? (crowForm ? 1.6 : 1) : en.def.folk ? 1.3 : id === 'machine' ? 1.2 : en.glow ? 1.42 : 1.25);
+      const scale = ART_SCALE * (boss ? (crowForm ? 1.6 : 1) : en.def.folk ? 1.3 : id === 'machine' ? 1.2 : en.glow ? 1.42 : id === 'snuffer' ? 1.15 : 1.25);
       if (en.kT > 0) lift = Math.sin((en.kT / 0.45) * Math.PI) * 60;
       e.body.setPosition(en.x, s - lift).setDepth(crowForm ? 5450 : s).setFlipX(en.dir < 0).setRotation(rot * en.dir).setScale(scale);
       this.placeShadow(e.shadow, en.x, s, en.def.radius * 2.2, lift);
@@ -694,12 +760,31 @@ export class GameScene extends Phaser.Scene {
       } else e.line?.setVisible(false);
       // The Sleepless: a warm ring while they walk; a red one when they have come to take back what is theirs.
       if (en.def.folk && !boss) this.ground.lineStyle(4, en.calm ? 0xffe9a8 : 0xe0482a, 0.55 + 0.25 * Math.sin(t * 4)).strokeEllipse(en.x, s, 64, 64 * PERSP);
-      if (en.windT > 0) {
+      if (en.windT > 0 && en.def.folk) {
         const P = POWER[en.def.folk as 'halvar'], f = 1 - en.windT / POWER.windup, R = P.reach * (en.helper ? 1.9 : 1), col = LASTING_TINT[en.def.folk!];
         this.ground.fillStyle(col, 0.2 * f).fillEllipse(en.x, s, 2 * R, 2 * R * PERSP);
         this.ground.lineStyle(6, col, 0.5 + 0.5 * f).strokeEllipse(en.x, s, 2 * R * f, 2 * R * f * PERSP);
       }
       if (en.waits && Math.random() < 0.03) this.fx.steam.emitParticleAt(en.x, s - 70, 1);
+      if (en.def.villager) {
+        // A warm yellow ring: not an enemy. It fills while your light warms him.
+        this.ground.fillStyle(0xffe08a, 0.28).fillEllipse(en.x, s, 60, 60 * PERSP);
+        this.ground.lineStyle(3, 0xffc83a, 0.8).strokeEllipse(en.x, s, 60, 60 * PERSP);
+        if (en.warmT > 0 && en.mood !== 'home') { const bc = this.beacons; bc.lineStyle(7, 0xff9a3a, 1).beginPath(); bc.arc(en.x, s - 86, 15, -Math.PI / 2, -Math.PI / 2 + Math.min(1, en.warmT / VILLAGE.warm) * Math.PI * 2).strokePath(); }
+        if (en.warmT >= VILLAGE.warm && Math.random() < 0.03) this.word(en.x, s - 80, '♪', '#fff0b0');
+      }
+      if (id === 'vide' && en.windT > 0) {
+        const f = 1 - en.windT / VIDE.windup;
+        this.ground.lineStyle(7, 0x9fd8ff, 0.4 + 0.6 * f).strokeEllipse(en.x, s, 900 * f, 900 * f * PERSP);
+      }
+      if (en.shield > 0) {
+        // The shield, thinner as it melts, and how far it covers the others.
+        const k = en.shield / en.shieldMax;
+        this.ground.fillStyle(0xaee2ff, 0.2).fillEllipse(en.x, s, 2 * VIDE.shieldReach, 2 * VIDE.shieldReach * PERSP);
+        this.ground.lineStyle(3, 0xe8f8ff, 0.75).strokeEllipse(en.x, s, 2 * VIDE.shieldReach, 2 * VIDE.shieldReach * PERSP);
+        if (!e.carry) e.carry = this.add.image(0, 0, 'iceshield');
+        e.carry.setVisible(true).setTexture('iceshield').setPosition(en.x + en.dir * 15, s - 30).setScale(ART_SCALE * 1.5 * (0.72 + 0.28 * k)).setDepth(s + 2).setRotation(0).setAlpha(0.45 + 0.55 * k);
+      } else
       // A Carrier has a Log on his shoulder; a frost digger carries Amber.
       if (en.carrying || en.amber || en.shard) {
         const key = en.amberOf ? 'amber_red' : en.amber ? 'amber_' + en.amber : en.shard ? 'shard_' + en.shard : 'logitem';
@@ -728,16 +813,17 @@ export class GameScene extends Phaser.Scene {
         if (dz) dz.setPosition(u.x, s - 16).setScale(ART_SCALE * 1.1).setDepth(5401).setRotation(Math.sin(t * 6) * 0.2);
         continue;
       }
-      const base = u.kind;
+      const base = u.kind, down = u.downT > 0;
       const e = this.ent(u.id, base + '0');
       const k = base + (u.freezeT > 0 ? 0 : Math.floor(u.walk / (u.kind === 'fox' ? 12 : 8)) % 2);
       if (e.body.texture.key !== k) e.body.setTexture(k);
       const s = sy(u.y);
       // Thrown by a boss: tumbling through the air.
       const air = u.kT > 0 ? Math.sin((u.kT / 0.5) * Math.PI) * 50 : 0;
-      e.body.setPosition(u.x, s - air).setDepth(u.kT > 0 ? 5440 : s).setFlipX(u.dir < 0).setScale(ART_SCALE * (u.kind === 'fox' ? 1.1 : u.kind === 'rebel' ? 1.25 : 1.15)).setRotation(u.kT > 0 ? t * 16 : 0);
+      e.body.setPosition(u.x, s - air).setDepth(u.kT > 0 ? 5440 : s).setFlipX(u.dir < 0).setScale(ART_SCALE * (u.kind === 'fox' ? 1.1 : u.kind === 'rebel' || u.kind === 'militia' ? 1.25 : 1.15)).setRotation(u.kT > 0 ? t * 16 : down ? 1.5 : 0).setAlpha(down ? 0.75 : 1);
       this.placeShadow(e.shadow, u.x, s, u.kind === 'fox' ? 30 : 24);
       if (u.flash > 0) e.body.setTint(0xff8a8a).setTintMode(Phaser.TintModes.FILL);
+      else if (down || u.cold) e.body.setTint(down ? 0x9cc8ea : 0xb8dcf6).setTintMode(Phaser.TintModes.MULTIPLY); // the Winter King's gift
       else if (u.freezeT > 0) e.body.setTint(0xbfe8ff).setTintMode(Phaser.TintModes.MULTIPLY);
       else if (u.lureT > 0) e.body.setTint(0xf0f4a0).setTintMode(Phaser.TintModes.MULTIPLY); // following Master Lykt
       else e.body.clearTint();
@@ -756,7 +842,7 @@ export class GameScene extends Phaser.Scene {
     this.axeImgs.forEach((img, i) => {
       const a = b.axes[i];
       img.setVisible(!!a);
-      if (a) { const k = a.from === 'machine' ? 'ironball' : 'axe'; if (img.texture.key !== k) img.setTexture(k); }
+      if (a) { const k = a.from === 'machine' ? 'ironball' : a.from === 'thrower' ? 'iceball' : 'axe'; if (img.texture.key !== k) img.setTexture(k); }
       if (a) { const k = a.t / a.dur; img.setPosition(a.x, sy(a.y) - 30 - Math.sin(k * Math.PI) * 90).setRotation(t * 14); }
     });
     // The Rime Hag's decoy crows: no shadow.
@@ -849,11 +935,64 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Early Winter: how far the cold has come, the hearths, and the men lying in the snow. */
+  private syncWinter(b: Battle, dt: number) {
+    const t = this.time.now / 1000, l = b.light, H = b.cfg.hearth, bc = this.beacons, g = this.ground;
+    if ((this.coldT -= dt) <= 0) {
+      this.coldT = 0.1;
+      const d = this.coldData.data, r = b.cfg.light.radius, lit = b.hearths.filter((h) => h.burn > 0), k = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+      for (let j = 0, i = 0; j < 128; j++) for (let q = 0; q < 72; q++, i++) {
+        const x = q * 10 + 5, y = (j * 10 + 5) / PERSP;
+        let c = k((Math.hypot(x - WORLD.cx, y - WORLD.cy) - b.coldR) / 70 + 0.5);
+        if (c > 0) for (const h of lit) c *= k((Math.hypot(x - h.x, y - h.y) - H.reach) / 45 + 0.4);
+        if (c > 0) c *= k((Math.hypot(x - l.x, y - l.y) - r) / 30 + 0.4);
+        if (c > 0 && b.cfg.treeHearth) c *= k((Math.hypot(x - WORLD.cx, y - WORLD.cy) - TREE_HEARTH.reach) / 45 + 0.4);
+        const n = this.coldGrain[i], w = n > 0.93 ? 70 : 0;
+        d[i * 4] = 122 + w; d[i * 4 + 1] = 172 + w; d[i * 4 + 2] = 222 + w / 3; d[i * 4 + 3] = c * (150 + n * 34);
+      }
+      const tex = this.textures.get('cold') as Phaser.Textures.CanvasTexture;
+      tex.getContext().putImageData(this.coldData, 0, 0); tex.refresh();
+    }
+    if (b.cfg.treeHearth) g.lineStyle(4, 0xffb45a, 0.4 + 0.15 * Math.sin(t * 2)).strokeEllipse(WORLD.cx, sy(WORLD.cy), 2 * TREE_HEARTH.reach, 2 * TREE_HEARTH.reach * PERSP);
+    b.hearths.forEach((h, i) => {
+      const o = this.hearthImgs[i], x = h.x, y = sy(h.y), f = h.burn / H.burn, on = h.burn > 0, low = on && f < HEARTH.low;
+      const key = on ? 'hearth' + (1 + (Math.floor(t * 7 + i) % 2)) : 'hearth0';
+      if (o.fire.texture.key !== key) o.fire.setTexture(key);
+      o.glow.setVisible(on).setAlpha((0.35 + 0.35 * f) * (0.9 + 0.1 * Math.sin(t * 9 + i)));
+      if (on) {
+        g.lineStyle(3, 0xffb45a, 0.35).strokeEllipse(x, y, 2 * H.reach, 2 * H.reach * PERSP);
+        // How much is left to burn: red and blinking when it is about to go out.
+        const a = low ? 0.5 + 0.5 * Math.abs(Math.sin(t * 6)) : 0.95;
+        bc.lineStyle(8, 0x3a2a1e, 0.45 * a).strokeCircle(x, y - 84, 17);
+        bc.lineStyle(7, low ? 0xe0402a : 0xffa83a, a).beginPath(); bc.arc(x, y - 84, 17, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2).strokePath();
+        if (Math.random() < 0.12) this.fx.sparks.emitParticleAt(x + (Math.random() - 0.5) * 20, y - 24, 1);
+      } else {
+        // Cold: hold your light here.
+        const p = 0.65 + 0.35 * Math.sin(t * 5);
+        bc.lineStyle(5, 0xffc83a, p).strokeEllipse(x, y, 104, 104 * PERSP);
+        bc.fillStyle(0xe0402a, p).fillRoundedRect(x - 3.5, y - 104, 7, 19, 3).fillCircle(x, y - 78, 4.5);
+        if (h.kindle > 0) { bc.lineStyle(9, 0xff8a2a, 1).beginPath(); bc.arc(x, y - 30, 42, -Math.PI / 2, -Math.PI / 2 + (h.kindle / H.kindle) * Math.PI * 2).strokePath(); }
+        if (Math.random() < 0.05) this.fx.steam.emitParticleAt(x, y - 20, 1);
+      }
+    });
+    const live = new Set<number>();
+    for (const f of b.fallen) {
+      live.add(f.id);
+      let img = this.fallenImgs.get(f.id);
+      if (!img) { img = this.add.image(f.x, sy(f.y), f.enemy + '0').setOrigin(0.5, 0.6).setScale(ART_SCALE * 1.25).setRotation(1.5).setTint(0x9cc8ea).setDepth(sy(f.y) - 6); this.fallenImgs.set(f.id, img); }
+      img.setAlpha(f.t < 3 ? 0.5 : 0.9);
+      g.lineStyle(3, 0xe8f6ff, 0.5 + 0.3 * Math.sin(t * 5 + f.id)).strokeEllipse(f.x, sy(f.y), 60, 60 * PERSP);
+    }
+    for (const [id, img] of this.fallenImgs) if (!live.has(id)) { img.destroy(); this.fallenImgs.delete(id); }
+    // One more night: while everything stands still, so does the snow.
+    if (this.stoppedT > 0 && (this.stoppedT -= dt) <= 0) this.snow.timeScale = 1;
+  }
+
   /** The bosses' rules, shown: shield before a dodge, "Stuck!", a horn or a wail before a wave. */
   private syncBoss(b: Battle) {
     const j = b.boss;
     if (!j || j.dead) { this.bossShield.setVisible(false); this.bossHorn.setVisible(false); this.bossLabel.setText(''); return; }
-    const t = this.time.now / 1000, x = j.x, top = sy(j.y) - (j.def.id === 'rimeHag' || j.def.id === 'hild' ? 150 : 140);
+    const t = this.time.now / 1000, x = j.x, top = sy(j.y) - (j.def.id === 'rimeHag' || j.def.id === 'hild' || j.def.id === 'vide' ? 156 : 140);
     const guard = j.state === 'guard';
     this.bossShield.setVisible(guard).setPosition(x + (b.light.x > x ? 34 : -34), sy(j.y) - 70).setScale(ART_SCALE * (1.5 + Math.sin(t * 30) * 0.1));
     const calling = j.calling > 0;
@@ -864,6 +1003,9 @@ export class GameScene extends Phaser.Scene {
     else if (j.state === 'stuck') this.bossLabel.setText('Stuck!').setColor('#fff3c4').setScale(1 + Math.sin(t * 10) * 0.06);
     else if (guard) this.bossLabel.setText('Shield!').setColor('#dbe6ee');
     else if (calling && j.def.id === 'rimeHag') this.bossLabel.setText('❄ wail ❄').setColor('#dff4ff');
+    else if (j.def.id === 'vide' && j.windT > 0) this.bossLabel.setText(j.phase >= 2 && j.used ? 'Lights out!' : 'On your feet!').setColor('#cfeaff').setScale(1 + Math.sin(t * 14) * 0.07);
+    else if (j.def.id === 'vide' && b.behindShield(j)) this.bossLabel.setText('Behind the shields').setColor('#dff4ff');
+    else if (j.def.id === 'vide' && j.phase >= 2) { const n = b.litHearths(); this.bossLabel.setText(n ? (n === b.hearths.length ? 'He is thawing!' : 'The warmth hurts') : 'Too cold to hurt').setColor(n ? '#ffe0a0' : '#cfe4ff'); }
     else if (j.state === 'sing') this.bossLabel.setText('♪ Lullaby ♪').setColor('#f4f8c0').setScale(1 + Math.sin(t * 6) * 0.06);
     else if (j.def.id === 'hild' && b.motes.length) this.bossLabel.setText('Fills the cups').setColor('#ffe0a0');
     else this.bossLabel.setText('');
@@ -875,8 +1017,8 @@ export class GameScene extends Phaser.Scene {
       g.fillStyle(0x3a2a1e, 0.7).fillRoundedRect(x - w / 2 - 1, y - 1, w + 2, 6, 3);
       g.fillStyle(col, 1).fillRoundedRect(x - w / 2, y, w * Math.max(0, f), 4, 2);
     };
-    for (const e of b.enemies) if (!e.def.boss && !e.fleeing && !e.calm && e.maxHp >= 90 && (e.hp < e.maxHp || e.def.folk)) bar(e.x, sy(e.y) - (e.def.folk || e.def.id === 'machine' ? 118 : 74), e.def.folk ? 54 : 34, e.hp / e.maxHp, e.def.folk ? 0xe8a05a : 0xe0603a);
-    for (const u of b.units) if ((u.kind === 'hedgehog' || u.kind === 'rebel') && u.hp < u.maxHp) bar(u.x, sy(u.y) - (u.kind === 'rebel' ? 52 : 30), 24, u.hp / u.maxHp, 0x7cc35a);
+    for (const e of b.enemies) if (!e.def.boss && !e.fleeing && !e.calm && (e.def.cls === 'armored' || e.def.folk || e.def.shield) && (e.hp < e.maxHp || e.def.folk)) bar(e.x, sy(e.y) - (e.def.folk || e.def.id === 'machine' ? 118 : 74), e.def.folk ? 54 : 34, e.hp / e.maxHp, e.def.folk ? 0xe8a05a : 0xe0603a);
+    for (const u of b.units) if (u.kind !== 'bee' && u.kind !== 'fox' && u.downT <= 0 && u.hp < u.maxHp) bar(u.x, sy(u.y) - (u.kind !== 'hedgehog' ? 52 : 30), 24, u.hp / u.maxHp, 0x7cc35a);
   }
 
   /** A defeated enemy drops everything and runs off the map. */
@@ -951,6 +1093,30 @@ export class GameScene extends Phaser.Scene {
         case 'gathered': this.burst(ev.x, sy(ev.y), b.cfg.light.radius * 1.5, 0xffd23a); this.fx.stars.emitParticleAt(ev.x, sy(ev.y) - 10, 12); break;
         case 'woken': this.word(ev.x, sy(ev.y) - 40, 'Awake!', '#e8ffd0'); this.fx.leaves.emitParticleAt(ev.x, sy(ev.y), 14); break;
         case 'shardUp': this.word(ev.x, sy(ev.y) - 60, 'Mine!', '#ffd0c0'); sfx.evade(); break;
+        case 'hearth': {
+          const y = sy(ev.y);
+          if (ev.what === 'out') { this.fx.steam.emitParticleAt(ev.x, y - 20, 24); sfx.snuff(); }
+          else { this.burst(ev.x, y, ev.what === 'lit' ? 170 : 90, 0xffa040); this.fx.sparks.emitParticleAt(ev.x, y - 20, 20); sfx.kindle(); }
+          break;
+        }
+        case 'villager':
+          if (ev.what === 'warm') { this.word(ev.x, sy(ev.y) - 70, 'Thank you!', '#fff0b0'); this.fx.stars.emitParticleAt(ev.x, sy(ev.y) - 30, 12); sfx.warm(); }
+          else { this.fx.dust.emitParticleAt(ev.x, sy(ev.y) - 10, 8); sfx.treeHit(false); }
+          break;
+        case 'ball': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 20, 6); sfx.ball(); break;
+        case 'shieldMelt': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 30, 18); this.burst(ev.x, sy(ev.y), 80, 0xbfe8ff); sfx.shatter(); break;
+        case 'fallen': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 5); break;
+        case 'freed': this.fx.stars.emitParticleAt(ev.x, sy(ev.y) - 10, 8); this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 10, 6); sfx.thaw(); break;
+        case 'videWinds': sfx.boss(); break;
+        case 'raise': this.burst(ev.x, sy(ev.y), 520, 0x9fd8ff); this.cameras.main.shake(260, 0.005); sfx.frost(); break;
+        case 'snuffAll': this.burst(ev.x, sy(ev.y), 700, 0x9fd8ff); this.burst(ev.x, sy(ev.y), 400, 0xffffff); this.cameras.main.shake(400, 0.009); sfx.snuff(); this.shout('Lights out!', 0xbfe4ff); break;
+        case 'gift':
+          if (ev.id === 'night') { this.cameras.main.flash(500, 190, 215, 255); this.snow.timeScale = 0; this.stoppedT = 3.5; sfx.stop(); this.shout('One More Night', 0xbfdcff); }
+          else if (ev.id === 'spells') { this.word(ev.x, sy(ev.y) - 60, 'Not gone', '#d4ecff'); sfx.stop(); }
+          else this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 10, 8);
+          break;
+        case 'unitUp': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 10, 10); sfx.frost(); break;
+        case 'owlScreech': this.cameras.main.flash(250, 255, 250, 225); this.burst(this.owl.x, this.owl.y, 700, 0xfff0c0); sfx.hoot(); this.shout('HOOO!', 0xffe9a8); break;
         case 'rot': this.fx.dust.emitParticleAt(WORLD.cx, BASE_Y - 60, 18); sfx.rot(); break;
         case 'rotBurnt': this.fx.sparks.emitParticleAt(WORLD.cx, BASE_Y - 60, 16); this.fx.stars.emitParticleAt(WORLD.cx, BASE_Y - 60, 10); sfx.shard(2); break;
         case 'motes': if (b.boss) this.burst(b.boss.x, sy(b.boss.y), 280, 0xf2b632); sfx.amber(); break;

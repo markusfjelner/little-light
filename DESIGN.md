@@ -255,3 +255,21 @@ After Markus's playthrough of v10. The story is in [docs/STORY.md](docs/STORY.md
   back, 9 and 12 if you keep everything. Skills that grow with the Chapters now grow three levels a Chapter (was two), so a player who
   struggles does not run out of things to learn.
 - **Checks:** `tools/looks.mjs` stages every new moment and takes a picture.
+
+## v12: Chapter III, Early Winter
+
+The story and what everything does is in [docs/STORY.md](docs/STORY.md); this is how it is built.
+
+- **Where:** all words in `data/winter.ts`, the rules in `updateWinter` and its neighbours in `sim/battle.ts` (`HEARTH`, `COLD`, `VILLAGE`,
+  `VIDE`, `GIFT`), the scenes between Rounds in `winterScenes` in `main.ts`. A Chapter with `winter: true` gets hearths and the cold.
+- **The choice** is `fire` ('fed' or 'refused') and turns into numbers in the profile's `config`: burn time, tree, helpers, Sunburn.
+  Summers that burned are `burnt` in `folk`.
+- **Gifts** (`giftDue`) are offered only after a Fall and only once she has asked about the fire. A no is respected, and asked again later.
+- **Given-back summers make your light warmer** in winter (it thaws faster and hits harder). Without that, giving everything back was by far
+  the harder way through the Chapter, since you have no lasting Spells.
+- **Old Wood** gives a little more health a level, and Autumn has a few frost throwers late in the Round.
+- **Uggla** says at most three lines at a time: when a scene is due, the talk after the Round is skipped.
+- **New buds:** Quick Kindling, Deep Embers, A Wider Circle, Bark Shield, and Wildfire (fed) or Heartwood (refused).
+- **Dev menu:** two shortcuts start Chapter III, one on each road.
+- **Balance** (bot, 12 players a path, median Rounds in Early Winter): iron 12 if you gave everything back and
+  refused the fire, 11 if you kept everything, fed it and took the gifts; natural 9 (gave back, fed) and 9 (kept, refused, gifts).

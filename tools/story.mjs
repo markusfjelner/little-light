@@ -1,9 +1,10 @@
-// Plays the whole story in a real browser, from "New story" to the fifth bed, on one road.
+// Plays the whole story in a real browser, from "New story" to the end of Early Winter, on one road.
 // A small bot plays the Rounds (fast-forwarded); everything between them is tapped like a person would.
-// Run after `npm run build`: node tools/story.mjs [iron|natural] [rest|kept]. Pictures go to shots/.
+// Run after `npm run build`: node tools/story.mjs [iron|natural] [rest|kept] [fed|refused] [yes|no] [winter].
+// The fourth is the answer to the Winter King; `winter` starts at Chapter III. Pictures go to shots/.
 import { mkdirSync } from 'node:fs';
 import { open, tapBud } from './helpers.mjs';
-const road = process.argv[2] ?? 'iron', folk = process.argv[3] ?? 'rest', blue = folk === 'rest' ? 'buried' : 'took';
+const road = process.argv[2] ?? 'iron', folk = process.argv[3] ?? 'rest', blue = folk === 'rest' ? 'buried' : 'took', fire = process.argv[4] ?? 'refused', gift = process.argv[5] ?? 'no', late = process.argv[6] === 'winter';
 mkdirSync('shots', { recursive: true });
 const { browser, page, errs } = await open();
 let n = 0; const seen = new Set();
@@ -16,7 +17,7 @@ async function talk() {
     if (await page.$('[data-pact]')) { await shot('pact'); await page.tap(`[data-road="${road}"]`); quiet = 0; continue; }
     if (await page.$('[data-choice]')) {
       const t = await page.textContent('[data-choice] h2'); row = 0; await shot('choice-' + t.replace(/\W+/g, '-'));
-      await page.tap(`[data-pick="${t.includes('amber') ? blue : folk}"]`); quiet = 0; continue;
+      await page.tap(`[data-pick="${t.includes('amber') ? blue : t.includes('fire') ? fire : await page.$('[data-pick="yes"]') ? gift : folk}"]`); quiet = 0; continue;
     }
     if (await page.$('.owl')) {
       const who = await page.textContent('.owl .who'), text = await page.textContent('.owl p'); said.push(`${who || '—'}: ${text}`); row = who === 'Uggla' ? row + 1 : 0; if (row > 3) errs.push('more than three lines from Uggla: ' + text);
@@ -37,10 +38,12 @@ const run = (until = 999) => page.evaluate((until) => {
       think = 0.25;
       const foes = b.enemies.filter((e) => !e.fleeing && !e.calm && !e.carrying && !e.amber && !e.shard).sort((p, q) => d(p, 360, 972) - d(q, 360, 972));
       const crowd = foes.filter((e) => d(e, 360, 972) < 150).length, red = b.digs.find((o) => o.state === 'open' && o.folk), dig = b.digs.find((o) => o.state === 'open');
-      const boss = b.boss && !b.boss.dead && ['stuck', 'sing'].includes(b.boss.state) ? b.boss : null;
+      const boss = b.boss && !b.boss.dead && (['stuck', 'sing'].includes(b.boss.state) || b.boss.def.id === 'vide') ? b.boss : null;
       if (window.__game.profile.skills.hedgehogs && b.amber.length && (crowd > 5 || boss)) b.castAmber(0);
       if (crowd > 4) for (const l of b.lasting) if (l.cd <= 0) { b.castLasting(l.id); break; }
-      const go = b.rot > 1 && crowd < 8 ? { x: 360, y: 990 } : crowd < 4 && b.shards[0] ? b.shards[0] : crowd < 4 && b.motes[0] ? b.motes[0] : crowd < 4 && boss ? boss
+      const weak = b.hearths.find((h) => h.burn < b.cfg.hearth.burn * 0.3), busy = b.hearths.find((h) => h.burn > 0 && h.burn < b.cfg.hearth.burn * 0.75 && d(h, b.light.x, b.light.y) < 30);
+      const wall = foes.find((e) => e.shield > 0), far = foes.find((e) => e.def.thrower && e.attacking === 'throw');
+      const go = crowd < 5 && (busy || weak) ? busy || weak : crowd < 5 && wall ? wall : crowd < 4 && b.fallen[0] ? b.fallen[0] : crowd < 3 && far ? far : b.rot > 1 && crowd < 8 ? { x: 360, y: 990 } : crowd < 4 && b.shards[0] ? b.shards[0] : crowd < 4 && b.motes[0] ? b.motes[0] : crowd < 4 && boss ? boss
         : crowd < 3 && b.lamp ? { x: 262, y: 452 } : crowd < 4 && red ? red : crowd < 3 && b.drops[0] ? b.drops[0] : crowd < 2 && dig ? dig : foes[0];
       if (go) b.setTarget(go.x, go.y);
     }
@@ -66,16 +69,20 @@ async function learn() {
   await page.evaluate(() => window.__game.ui.selected && window.__game.ui.select(null));
   await page.waitForTimeout(500);
 }
-await page.waitForTimeout(1500); await shot('title');
-await page.tap('[data-a="go"], [data-slot="1"]'); await page.waitForTimeout(600); await shot('intro');
+await page.waitForTimeout(1500);
+if (late) {
+  await page.evaluate((a) => window.__game.ui.h.dev('winter', a), `${road} ${folk}`); await page.waitForTimeout(2600); await talk(); await shot('tree-before'); await learn();
+  await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await talk(); await shot('tree-winter'); await learn(); await page.tap('[data-a="start"]');
+} else { await shot('title'); await page.tap('[data-a="go"], [data-slot="1"]'); await page.waitForTimeout(600); await shot('intro'); }
 while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(60); }
 let state;
-for (let r = 1; r <= 45; r++) {
+for (let r = late ? 101 : 1; r <= (late ? 135 : 75); r++) {
   await page.waitForFunction(() => window.__game.scene.battle, null, { timeout: 20000 });
   const chap = await page.evaluate(() => window.__game.profile.chapter);
   if (r === 1) { await page.waitForTimeout(900); await shot('round1'); }
   if (chap === 'autumn' && !seen.has('autumn-round')) { await run(13); await page.waitForTimeout(500); await shot('autumn-round'); }
   if (r === 6) { await run(12); }
+  if (chap === 'earlyWinter') { const k = await page.evaluate(() => window.__game.profile.chapterRounds.earlyWinter ?? 0); if ([0, 4, 6].includes(k)) { await run(22 + k * 6); await page.waitForTimeout(500); await shot('winter-r' + (k + 1)); } }
   const p0 = await page.evaluate(() => { const b = window.__game.scene.battle; return { angry: b.cfg.angry, folk: b.cfg.folk, lamp: b.cfg.lamp, boss: b.chapter.bossAt }; });
   if (p0.lamp && !seen.has('lamp')) { await run(15); await page.waitForTimeout(500); if (await page.evaluate(() => !!window.__game.scene.battle.lamp)) await shot('lamp'); }
   if (p0.folk && !seen.has('folk-' + p0.folk)) { await run(42); await page.waitForTimeout(600); if (await page.evaluate(() => !!window.__game.scene.battle.stats.folkMet)) await shot('folk-' + p0.folk); }
@@ -90,13 +97,14 @@ for (let r = 1; r <= 45; r++) {
   await page.tap('[data-a="tree"]'); await page.waitForTimeout(500);
   await talk(); await page.waitForTimeout(r === 1 ? 1900 : 500);
   if (r === 1) await shot('tree-first');
-  if (state.won.includes('autumn')) break;
+  if (state.won.includes('earlyWinter')) break;
+  if (chap === 'earlyWinter') await shot('tree-w' + (r % 100));
   await learn();
   if (r === 5) await shot('tree-r5');
-  if (await page.$('[data-a="next"]')) { await shot('tree-end-grove'); await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await talk(); await shot('tree-autumn'); await learn(); }
+  if (await page.$('[data-a="next"]')) { await shot('tree-end-' + chap); await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await talk(); await shot('tree-new-' + chap); await learn(); }
   await page.tap('[data-a="start"]');
 }
-await page.waitForTimeout(1200); await shot('after-autumn');
+await page.waitForTimeout(1200); await shot('after-all');
 console.log(said.join('\n'));
 console.log(errs.join('\n') || 'no errors');
 await browser.close();

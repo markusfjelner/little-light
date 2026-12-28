@@ -30,10 +30,19 @@ export const LOGS: LogDef[] = [
     { count: 40, page: 'I asked one of them where he was taking it. "North," he said. "He keeps it safe." I asked who. He only shivered.' },
     { count: 120, amber: 1 },
   ] },
-  { enemy: 'thrower', name: 'Axe-throwers', about: 'They stay back and throw.', milestones: [
-    { count: 10, rings: 20 },
-    { count: 60, page: 'They learned to throw because they are afraid to come close. Fear makes clever enemies.' },
-    { count: 160, amber: 1 },
+  { enemy: 'thrower', name: 'Frost throwers', about: 'They stop far out, where the hedgehogs do not go, and throw ice at the tree and at burning hearths. Go to them.', milestones: [
+    { count: 10, rings: 40 },
+    { count: 50, page: 'Down in the village they used to throw snowballs at the mill, on the way home from school. I wonder if their arms remember that.' },
+    { count: 140, amber: 1 },
+  ] },
+  { enemy: 'snuffer', name: 'Snuffers', about: 'Small and quick. They run for the hearths and throw snow on them.', milestones: [
+    { count: 20, rings: 40 },
+    { count: 90, page: 'They were the lamp boys. Master Lykt taught them to put the lights out in the morning. Nobody ever told them that the morning did not come.' },
+    { count: 200, amber: 1 },
+  ] },
+  { enemy: 'shieldman', name: 'Shield bearers', about: 'Nothing gets past a shield of ice, to them or to anybody close by. Your light melts it. A burning hearth does it faster.', milestones: [
+    { count: 8, rings: 60 },
+    { count: 24, page: 'The night watch. Four and four, side by side. They walked like that past my tree every night, and one of them always waved.' },
   ] },
   { enemy: 'helmet', name: 'Helmet-wearers', about: 'Light slides off the helmet.', milestones: [
     { count: 10, rings: 20 },

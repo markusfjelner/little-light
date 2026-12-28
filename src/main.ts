@@ -10,12 +10,13 @@ import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
 import { BLUE_AMBER, FIFTH_BED, FORGE_VISIT, FOLK, LASTING, PACT, REBELLION_FAILS, folkById } from './data/deals';
 import { ENEMIES } from './data/enemies';
+import { WINTER, nth } from './data/winter';
 import { activeSlot, autostartNext, setActiveSlot, snapshots, takeAutostart, takeSnapshot, writeSlot } from './meta/slots';
 import {
-  applyRound, chooseBlue, chooseFolk, choosePact, compileConfig, currentChapter, currentQuest, devAutumn, giveBack, greyness, level, loadProfile, markSeen, newProfile, pactDue, rebellionFails, resetProfile, saveProfile, seen, travel,
+  answerGift, applyRound, chooseBlue, chooseFire, deed, devWinter, fireDue, giftDue, keptAll, winterRounds, winterWon, chooseFolk, choosePact, compileConfig, currentChapter, currentQuest, devAutumn, giveBack, greyness, level, loadProfile, markSeen, newProfile, pactDue, rebellionFails, resetProfile, saveProfile, seen, travel,
   type Profile,
 } from './meta/profile';
-import type { FolkId } from './data/types';
+import type { FolkId, GiftId } from './data/types';
 
 let profile: Profile = loadProfile();
 setSound(profile.sound);
@@ -27,14 +28,17 @@ new Phaser.Game({
   render: { antialias: true }, input: { activePointers: 3 }, scene: [scene],
 });
 
-const pick = <T>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+let lastPick: unknown;
+/** One at random, but not the same one twice in a row. */
+const pick = <T>(a: T[]): T => { const b = a.filter((x) => x !== lastPick), x = (b.length ? b : a)[Math.floor(Math.random() * (b.length || a.length))]; lastPick = x; return x; };
 const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: profile.road !== 'iron' && (level(profile, 'hive') > 0 || profile.rounds >= 3) });
 /** The Grove as your choices have left it: the camp, iron on the tree, doors closed in the hill, a greyer Uggla. */
 function showMarks() {
   const iron = profile.road === 'iron';
   scene.setCamp(profile.chapter === 'grove' ? campLevel(profile.logsAway) : iron ? 3 : 0);
   scene.setMarks({
-    band: iron ? level(profile, 'ironBand') : 0, camp: iron ? level(profile, 'rebelcamp') : 0, fire: profile.chaptersWon.includes('autumn'), grey: greyness(profile), frost: profile.frostUses,
+    band: iron ? level(profile, 'ironBand') : 0, camp: iron ? level(profile, 'rebelcamp') : 0, fire: profile.chaptersWon.includes('autumn'), fed: profile.fire === 'fed', asleep: winterWon(profile),
+    dark: profile.fire === 'refused' ? Math.min(4, 1 + Math.floor((winterRounds(profile) - profile.fireRound) / 2)) : profile.fire === 'fed' ? 0 : 1, grey: greyness(profile), frost: profile.frostUses + 4 * profile.gifts.length,
     rest: (Object.keys(profile.folk) as FolkId[]).filter((id) => profile.folk[id] === 'rest'), empty: profile.chaptersWon.includes('autumn'),
   });
 }
@@ -74,7 +78,73 @@ async function scenes() {
     ui.grove();
     return; // enough for one night: the next task waits for tomorrow
   }
+  if (profile.chapter === 'earlyWinter' && (await winterScenes())) return;
   if (!profile.chaptersWon.includes(profile.chapter)) await giveTask();
+  ui.grove();
+}
+
+/** Early Winter, one beat at a time. Returns true if that was enough for one night. */
+async function winterScenes(): Promise<boolean> {
+  const n = winterRounds(profile), once = (k: string) => { if (seen(profile, k)) return false; markSeen(profile, k); saveProfile(profile); return true; };
+  if (fireDue(profile)) {
+    const kept = keptAll(profile), W = WINTER.fire;
+    if (once('cough')) await say(WINTER.cough);
+    await say(WINTER.ask(profile.road, kept));
+    const voices = (o: { she: string; uggla: string }) => [{ who: 'The Forge-master', text: o.she }, { who: 'Uggla', text: o.uggla }];
+    const c = await new Promise<string>((r) => ui.choice({ kicker: W.kicker, title: W.title, art: 'forgemaster', scale: 1.4, says: W.says, options: [
+      { id: 'fed', label: W.fed.label, sub: W.fed.sub(kept.length), voices: voices(W.fed) }, { id: 'refused', label: W.refused.label, sub: W.refused.sub(), voices: voices(W.refused) },
+    ] }, r));
+    chooseFire(profile, c as 'fed');
+    refresh();
+    if (c === 'fed') { for (const id of kept) await say(WINTER.burns[id]); if (!kept.length) await say(WINTER.branch); await say(WINTER.afterFed); } else await say(WINTER.afterRefused);
+    ui.grove();
+    if (!winterWon(profile)) return true;
+  }
+  if (winterWon(profile)) {
+    if (seen(profile, 'mother')) return false;
+    await say(WINTER.thawed(profile.fire));
+    scene.motherComes();
+    await say(WINTER.mother);
+    scene.stopSnow(true);
+    markSeen(profile, 'mother'); saveProfile(profile);
+    await say(WINTER.stopped);
+    refresh();
+    await say(WINTER.next);
+    scene.stopSnow(false); scene.showGrove(groveLook());
+    ui.grove();
+    return true;
+  }
+  if (n >= 1 && once('names')) { await say(WINTER.names); return false; }
+  if (n >= 2 && profile.fell && once('voice')) { await say(WINTER.voice(nth(deed(profile, 'falls')))); ui.grove(); return true; }
+  if (!profile.fire) return false;
+  const since = n - profile.fireRound;
+  if (truthDue() && once('truth')) { await say(WINTER.truth); ui.grove(); return true; }
+  const g = giftDue(profile);
+  if (g) { await gift(g); return true; }
+  if (since >= 2 && once('later')) { await say(WINTER.later[profile.fire]); ui.grove(); return true; }
+  return false;
+}
+
+/** Uggla tells you that she has been old once before. */
+const truthDue = () => !!profile.fire && !winterWon(profile) && winterRounds(profile) - profile.fireRound >= 1 && !seen(profile, 'truth');
+
+/** The Winter King offers something small, and real. */
+async function gift(id: GiftId) {
+  const g = WINTER.gifts[id], again = profile.giftAsked.includes(id);
+  scene.stopSnow(true);
+  await say(again ? [{ who: 'A voice in the snow', art: 'voice', text: 'I only wanted to say that it is still here, if you want it.' }] : g.offer(profile.fire));
+  const c = await new Promise<string>((r) => ui.choice({ kicker: 'A gift', title: g.name, art: 'voice', scale: 1.25, says: WINTER.giftSays, options: [
+    { id: 'yes', label: 'Take it', sub: g.text }, { id: 'no', label: 'No', sub: 'You manage without it.' },
+  ] }, r));
+  answerGift(profile, id, c === 'yes');
+  refresh();
+  await say(c === 'yes' ? [WINTER.giftYes[Math.min(profile.gifts.length, WINTER.giftYes.length) - 1]] : WINTER.giftNo);
+  scene.stopSnow(false); scene.showGrove(groveLook());
+  if (c === 'yes') {
+    await say(g.noticed);
+    if (Object.values(profile.folk).includes('rest') && !seen(profile, 'stirs')) { markSeen(profile, 'stirs'); await say(WINTER.stirs); }
+  } else if (!seen(profile, 'giftNo')) { markSeen(profile, 'giftNo'); await say(WINTER.giftNoAfter); }
+  saveProfile(profile);
   ui.grove();
 }
 
@@ -130,6 +200,7 @@ const ui = new UI(() => profile, {
     const b = scene.battle;
     if (action === 'boss' && b && !b.boss) b.time = Math.max(b.time, currentChapter(profile).bossAt - 1);
     if (action === 'autumn') { writeSlot('test', JSON.stringify(devAutumn(arg as 'iron'))); setActiveSlot('test'); autostartNext(); location.reload(); }
+    if (action === 'winter') { const [road, folk] = (arg ?? '').split(' '); writeSlot('test', JSON.stringify(devWinter(road as 'iron', folk as 'rest'))); setActiveSlot('test'); autostartNext(); location.reload(); }
     if (action === 'speed') scene.speed = scene.speed === 1 ? 2 : 1;
     if (action === 'rings') { profile.rings += 500; saveProfile(profile); if (!b) ui.grove(); }
     if (action === 'amber') { profile.amberBank += 5; saveProfile(profile); if (!b) ui.grove(); }
@@ -166,7 +237,7 @@ const ui = new UI(() => profile, {
     saveProfile(profile);
     scene.setChapter(currentChapter(profile));
     toGrove();
-    void (async () => { if (first) await say(STORY.arrive[id] ?? []); else await giveTask(); ui.grove(); })();
+    void (async () => { if (first) await say(id === 'earlyWinter' ? WINTER.arrive(profile.road) : STORY.arrive[id] ?? []); else await giveTask(); ui.grove(); })();
   },
 });
 ui.pausedHook = (on) => (scene.paused = on);
@@ -199,11 +270,14 @@ function startRound() {
   if (profile.chapter === 'grove' && profile.rounds === 1) setTimeout(() => { if (scene.battle === b && !b.outcome) ui.say('Bring it down! Every last branch!', 'ironJarl0'); }, 5000);
 }
 
+const tovaWatches = () => profile.chapter === 'earlyWinter' && (profile.fire === 'fed' || winterWon(profile));
+
 scene.onHud = (b) => ui.updateHud(b);
 scene.onBud = (id) => ui.select(id);
 scene.onFirst = (enemy) => {
+  // When Uggla is too tired (or asleep), Tova looks out for things.
   const line = STORY.first[enemy];
-  if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line); }
+  if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line, tovaWatches() ? 'tova0' : ''); }
 };
 scene.onFolk = (id, what) => {
   const f = folkById(id), name = f.name;
@@ -214,7 +288,7 @@ scene.onFolk = (id, what) => {
 };
 scene.onBoss = (k) => {
   const boss = currentChapter(profile).boss;
-  ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : boss === 'hild' ? 'She is sitting down. Oh, at last. She is sitting down.' : 'Down! Hoo-hoo!');
+  ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : boss === 'hild' ? 'She is sitting down. Oh, at last. She is sitting down.' : boss === 'vide' ? 'He is thawing. Listen... he is saying their names.' : 'Down! Hoo-hoo!', tovaWatches() ? 'tova0' : '');
 };
 scene.onDig = (kind, isNew) => {
   if (!kind) ui.say('Your amber slots are full: rings instead.');
@@ -252,12 +326,13 @@ scene.onEnd = (b) => {
   const next = currentQuest(profile);
   // Won: the scenes at the end of the Chapter say what there is to say.
   if (next && !sum.won && !profile.folkHeld && !pactDue(profile)) add(8.5, next.owlGive, 'give:' + next.id);
-  const three = [...lines].sort((x, y) => y.weight - x.weight).slice(0, rebellionFails(profile) ? 1 : 3);
+  const winter = profile.chapter === 'earlyWinter', waitingW = winter && (sum.chapterWon || fireDue(profile) || truthDue() || !!giftDue(profile));
+  const three = [...lines].sort((x, y) => y.weight - x.weight).slice(0, rebellionFails(profile) || sum.chapterWon ? 1 : waitingW ? 0 : profile.chapter === 'earlyWinter' ? 2 : 3);
   const important = lines.filter((l) => three.includes(l)).map((l) => { if (l.key) markSeen(profile, l.key); return l.text; });
   saveProfile(profile);
   const waiting = !!profile.folkHeld || pactDue(profile) || rebellionFails(profile) || sum.chapterWon;
-  const talk = important.length ? important : waiting ? [] : [sum.newBest ? pick(STORY.better) : sum.won ? 'And they are gone. Listen to how quiet it is.' : pick(autumn ? STORY.lossAutumn : STORY.loss)];
-  ui.results(sum, important.length === 0 && !waiting, () => {
+  const talk: Said[] = winter && winterWon(profile) ? (sum.chapterWon ? [] : [pick(WINTER.asleep)]) : important.length ? important : waiting || waitingW ? [] : winter && !sum.won && !sum.newBest ? [pick<Said>(profile.fire === 'fed' ? WINTER.lossFed : WINTER.loss[profile.fire])] : [sum.newBest ? pick(STORY.better) : sum.won ? 'And they are gone. Listen to how quiet it is.' : pick(autumn ? STORY.lossAutumn : STORY.loss)];
+  ui.results(sum, important.length === 0 && !waiting && !winter, () => {
     scene.showGrove(groveLook(), false); // the stump stays while Uggla talks
     ui.grove();
     void (async () => { await say(talk); scene.regrowTree(); ui.grove(); await scenes(); })();

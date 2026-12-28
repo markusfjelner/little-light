@@ -168,7 +168,6 @@ export const FIFTH_BED = {
   ],
   next: [
     'You wake before she does. The grass is white. It is much too early for snow. And up on the hill, behind the village, somebody has lit a fire.',
-    'The next Chapter is not ready yet. Until then you can go back to any Chapter, or begin again and choose differently.',
   ],
 };
 

@@ -254,22 +254,157 @@ function hand(): Art {
   `);
 }
 
+/** A frost thrower: hood up, a sling of ice over his shoulder, an arm drawn back. */
 function thrower(f: number): Art {
   const a = f ? 3 : -3;
-  return art(`thrower${f}`, 48, 64, `
+  return art(`thrower${f}`, 54, 64, `
     <path d="M20 46 L${18 + a} 60" stroke="#3e3a44" stroke-width="5" stroke-linecap="round"/>
     <path d="M28 46 L${30 - a} 60" stroke="#4a4652" stroke-width="5" stroke-linecap="round"/>
-    <rect x="14" y="26" width="20" height="22" rx="7" fill="#3f6f8e" ${sw}/>
-    <path d="M14 33 h20 M14 40 h20" stroke="#2c5068" stroke-width="1.1"/>
-    <path d="M16 28 L32 44" stroke="#8a6238" stroke-width="2.5"/>
-    <g transform="rotate(-30 36 18)"><path d="M33 8 L36 26" stroke="#8a6238" stroke-width="2.4" stroke-linecap="round"/><path d="M32 6 Q40 2 41 10 L36 12 Z" fill="#cfd6dc" ${sw}/></g>
-    <g transform="rotate(25 12 22)"><path d="M12 12 L12 30" stroke="#8a6238" stroke-width="2.4" stroke-linecap="round"/><path d="M8 10 Q4 4 12 4 L12 12 Z" fill="#cfd6dc" ${sw}/></g>
-    <circle cx="24" cy="18" r="8.5" fill="#f0c9a0" ${sw}/>
-    <path d="M15.5 17 Q16 6 24 6 Q32 6 32.5 17 L32.5 19 L15.5 19 Z" fill="#9a3b2e" ${sw}/>
-    <path d="M15.5 19 L32.5 19" stroke="#e8e2d0" stroke-width="3"/>
-    <circle cx="27.5" cy="21" r="1.2" fill="${O}"/>
+    <rect x="14" y="26" width="20" height="22" rx="7" fill="#4b5f8e" ${sw}/>
+    <path d="M14 34 h20 M14 41 h20" stroke="#34446a" stroke-width="1.1"/>
+    <path d="M15 27 L33 45" stroke="#8a6238" stroke-width="3"/>
+    <path d="M12 38 q-8 4 -4 11 q8 3 11 -3 z" fill="#a98a5a" ${sw}/><circle cx="9" cy="40" r="3.4" fill="#dff4ff" ${sw}/><circle cx="14" cy="38.5" r="3" fill="#c4e8fb" ${sw}/>
+    <path d="M33 30 L42 ${f ? 18 : 21}" stroke="#4b5f8e" stroke-width="6" stroke-linecap="round"/><circle cx="44" cy="${f ? 13 : 16}" r="6.4" fill="#dff4ff" stroke="#4a7a98" stroke-width="1.8"/><path d="M41 ${f ? 11 : 14} l3 -2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M13 22 Q12 5 24 5 Q36 5 35 22 Q30 28 24 28 Q18 28 13 22 Z" fill="#34446a" ${sw}/>
+    <ellipse cx="25" cy="18" rx="7.4" ry="7.6" fill="#f0c9a0" ${sw}/>
+    <circle cx="28" cy="17" r="1.2" fill="${O}"/><path d="M24 22 h5" stroke="${O}" stroke-width="1.2"/>
   `);
 }
+/** A snuffer: a small one in a pointed hood, a big snuffer on a stick, and a pail of snow. */
+function snuffer(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`snuffer${f}`, 44, 52, `
+    <path d="M18 38 L${16 + a} 49 M25 38 L${27 - a} 49" stroke="#3b4048" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M12 40 Q12 22 21 20 Q31 22 31 40 Z" fill="#6a7f9c" ${sw}/>
+    <path d="M12 34 h19" stroke="#4b5c74" stroke-width="1.6"/>
+    <path d="M32 40 L38 8" stroke="#8a6238" stroke-width="2.6" stroke-linecap="round"/><path d="M33 12 L43 13 L39 3 Z" fill="#8d959c" ${sw}/>
+    <path d="M4 34 h11 l-2 9 h-7 z" fill="#8a6238" ${sw}/><path d="M4 34 q5 -6 11 0 z" fill="#f7fcff" ${sw}/>
+    <path d="M11 24 Q10 12 23 2 Q32 14 31 24 Q21 30 11 24 Z" fill="#506684" ${sw}/>
+    <ellipse cx="22" cy="20" rx="6.4" ry="5.6" fill="#f0c9a0" ${sw}/><circle cx="20.4" cy="20" r="1.1" fill="${O}"/><circle cx="25" cy="20" r="1.1" fill="${O}"/>
+  `);
+}
+/** A villager: bobble hat, a yellow scarf, a lantern, and a small sled behind. Nothing sharp anywhere. */
+function villager(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`villager${f}`, 78, 64, `
+    <path d="M4 58 H30 Q35 58 34 52" stroke="#8a4a2a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 52 H28 M10 52 V58 M25 52 V58" stroke="#b0703e" stroke-width="3" stroke-linecap="round"/><path d="M33 53 L46 40" stroke="#6e5a40" stroke-width="1.6"/>
+    <path d="M46 48 L${44 + a} 60 M54 48 L${56 - a} 60" stroke="#5a4634" stroke-width="5" stroke-linecap="round"/>
+    <path d="M38 52 Q38 28 50 27 Q62 28 62 52 Z" fill="#b8643e" ${sw}/><path d="M50 30 V52" stroke="#8a4526" stroke-width="1.4"/><circle cx="53" cy="38" r="1.3" fill="#f2d8a0"/><circle cx="53" cy="45" r="1.3" fill="#f2d8a0"/>
+    <path d="M60 37 L68 40" stroke="#b8643e" stroke-width="5" stroke-linecap="round"/><path d="M69 40 V44" stroke="${O}" stroke-width="1.4"/><rect x="65" y="44" width="9" height="11" rx="2" fill="#ffd76a" ${sw}/><circle cx="69.5" cy="49.500" r="9" fill="#ffe9a0" opacity="0.4"/>
+    <circle cx="50" cy="19" r="8.6" fill="#f0c9a0" ${sw}/><circle cx="46" cy="22" r="1.9" fill="#e88a72" opacity="0.8"/><circle cx="56" cy="22" r="1.9" fill="#e88a72" opacity="0.8"/>
+    <path d="M41 16 Q41 7 50 7 Q59 7 59 16 Z" fill="#3f8a6a" ${sw}/><path d="M41 16 H59" stroke="#f4ead6" stroke-width="3.6" stroke-linecap="round"/><circle cx="50" cy="5.500" r="3.2" fill="#f4ead6" ${sw}/>
+    <circle cx="53.500" cy="19" r="1.2" fill="${O}"/><path d="M50 23 q3 2 5 0" stroke="${O}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M41 27 Q50 33 60 27 L59 31.500 Q50 36 42 31.500 Z" fill="#ffc83a" ${sw}/><path d="M43 31 l-3 10 l5 -1 l1 -8 z" fill="#ffc83a" ${sw}/>
+  `);
+}
+/** One of the villagers who fights beside you: the same scarf, and a frying pan or a pitchfork. */
+function militia(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`militia${f}`, 50, 64, `
+    <ellipse cx="24" cy="38" rx="20" ry="25" fill="#ffe28a" opacity="0.28"/>
+    <path d="M20 46 L${18 + a} 60 M28 46 L${30 - a} 60" stroke="#5a4634" stroke-width="5" stroke-linecap="round"/>
+    <path d="M13 50 Q13 27 24 26 Q35 27 35 50 Z" fill="#5a8a6a" ${sw}/>
+    <path d="M34 34 L41 24" stroke="#4a4f56" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="43" cy="16" rx="6.6" ry="8" fill="#4a4f56" ${sw}/><ellipse cx="42" cy="15" rx="3.6" ry="5" fill="#6b737a"/>
+    <circle cx="33" cy="34" r="3.2" fill="#e8bd92" ${sw}/><circle cx="24" cy="17" r="8.5" fill="#e8bd92" ${sw}/>
+    <path d="M15 15 Q15 6 24 6 Q33 6 33 15 Z" fill="#a8443a" ${sw}/><path d="M15 15 H33" stroke="#f4ead6" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M15 25 Q24 31 33 25 L32 29.500 Q24 34 16 29.500 Z" fill="#ffc83a" ${sw}/>
+    <circle cx="27.500" cy="18" r="1.2" fill="${O}"/><path d="M24 22 q3 1 5 -1" stroke="${O}" stroke-width="1.1" fill="none"/>
+  `);
+}
+/** The night watch: a long grey coat. The shield is drawn on its own, so that it can melt. */
+function shieldman(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`shieldman${f}`, 50, 68, `
+    <path d="M20 50 L${18 + a} 64 M29 50 L${31 - a} 64" stroke="#2e3440" stroke-width="5.4" stroke-linecap="round"/>
+    <path d="M12 54 Q13 27 25 26 Q37 27 38 54 Z" fill="#56657e" ${sw}/><path d="M25 28 V54" stroke="#3e4a60" stroke-width="1.6"/><path d="M13 42 H37" stroke="#8a6238" stroke-width="3.400"/>
+    <circle cx="25" cy="18" r="8.600" fill="#dfc4aa" ${sw}/>
+    <path d="M14 16 Q15 5 25 5 Q35 5 36 16 Z" fill="#3e4a60" ${sw}/><path d="M12 16 H38" stroke="#3a2a1e" stroke-width="4.600" stroke-linecap="round"/><path d="M13 16 H37" stroke="#6b7a94" stroke-width="2.200" stroke-linecap="round"/><circle cx="25" cy="10" r="2" fill="#f2c04a"/>
+    <path d="M21 20 h3 M28 20 h3" stroke="${O}" stroke-width="1.600" stroke-linecap="round"/><path d="M19 25 Q25 30 31 25 Q28 27 25 27 Q22 27 19 25" fill="#e9f3fa" stroke="#8fa8ba" stroke-width="0.800"/>
+  `);
+}
+function iceShield(): Art {
+  return art('iceshield', 46, 56, `
+    <path d="M23 2 L42 9 L41 34 Q36 48 23 54 Q10 48 5 34 L4 9 Z" fill="#bfe8ff" stroke="#3f7a9c" stroke-width="2.600" stroke-linejoin="round" opacity="0.94"/>
+    <path d="M23 8 L36 13 L35 32 Q32 42 23 47 Z" fill="#e8f8ff" opacity="0.8"/><path d="M11 16 L19 26 M14 34 L20 30 M28 38 L33 28" stroke="#ffffff" stroke-width="2.200" stroke-linecap="round"/>
+    <path d="M23 17 v18 M15 22 l16 9 M31 22 l-16 9" stroke="#7fbfe0" stroke-width="2.200" stroke-linecap="round"/>
+  `);
+}
+/** Captain Vide of the night watch: tall, upright, a frozen greatcoat, a lantern that no longer burns. Tired more than cruel. */
+function vide(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`vide${f}`, 100, 128, `
+    <path d="M40 92 L${37 + a} 120 M58 92 L${61 - a} 120" stroke="#2a303c" stroke-width="11" stroke-linecap="round"/>
+    <path d="M22 104 Q20 50 48 46 Q78 50 78 104 L66 98 L58 106 L48 98 L38 106 L32 98 Z" fill="#46557a" ${sw}/>
+    <path d="M48 50 V98" stroke="#303c5a" stroke-width="2.400"/>${[58, 68, 78, 88].map((y) => `<circle cx="42" cy="${y}" r="2.100" fill="#e2b84a"/><circle cx="54" cy="${y}" r="2.100" fill="#e2b84a"/>`).join('')}
+    <path d="M24 78 H76" stroke="#7a5a34" stroke-width="5"/><rect x="43" y="74.500" width="10" height="7.500" rx="1.500" fill="#e2b84a" ${sw}/>
+    <path d="M20 58 Q34 40 48 50 Q64 40 78 58 L72 66 Q60 54 48 60 Q36 54 26 66 Z" fill="#e6f4fb" stroke="#6f98b2" stroke-width="2.200" stroke-linejoin="round"/><path d="M26 66 l2 10 l4 -8 M70 64 l-2 11 l-4 -8 M44 60 l3 8 l3 -8" fill="#d2ecfa" stroke="#6f98b2" stroke-width="1.500" stroke-linejoin="round"/>
+    <path d="M76 62 Q90 66 88 80" stroke="#46557a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M88 82 V90" stroke="${O}" stroke-width="2.200"/><path d="M81 90 h14 l-2 17 h-10 z" fill="#9fb8c8" ${sw}/><path d="M84 93 h8 M85 100 h6" stroke="#e6f4fb" stroke-width="1.800"/>
+    <path d="M24 62 Q12 74 16 92" stroke="#46557a" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M17 112 L17 30" stroke="#6e5a40" stroke-width="4.500" stroke-linecap="round"/><path d="M8 34 Q17 8 26 34 L17 40 Z" fill="#cfe6f2" ${sw}/><circle cx="17" cy="92" r="5.500" fill="#d8c2ac" ${sw}/>
+    <circle cx="48" cy="32" r="14.500" fill="#d8c2ac" ${sw}/>
+    <path d="M37 38 Q48 58 60 38 Q55 43 48 43 Q41 43 37 38 Z" fill="#f2f9fd" stroke="#8fb0c4" stroke-width="1.800"/><path d="M43 50 l2 6 l3 -5 l3 5 l2 -7" stroke="#bfe0f0" stroke-width="1.800" fill="none"/>
+    <path d="M39 30 q3.400 2.200 6 0 M51 30 q3.400 2.200 6 0" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M38 25.500 l7 1.500 M58 25.500 l-7 1.500" stroke="#f2f9fd" stroke-width="3" stroke-linecap="round"/><path d="M39 34.500 q3 1.800 6 0 M51 34.500 q3 1.800 6 0" stroke="#a88a94" stroke-width="1.600" fill="none"/>
+    <path d="M30 22 Q30 5 48 5 Q66 5 66 22 Z" fill="#303c5a" ${sw}/><path d="M27 22 H69" stroke="${O}" stroke-width="7.500" stroke-linecap="round"/><path d="M28 22 H68" stroke="#53648c" stroke-width="4" stroke-linecap="round"/><path d="M48 9 l2 4.200 4.600 .5 -3.400 3.100 1 4.500 -4.200 -2.300 -4.200 2.300 1 -4.500 -3.400 -3.100 4.600 -.5 z" fill="#e2b84a" stroke="${O}" stroke-width="1"/><path d="M31 21 l2 5 l3 -5 M60 21 l2 5 l3 -5" fill="#e6f4fb"/>
+  `);
+}
+/** Tova: seven or so, a coat far too big, a red hat, a lantern as big as her head. */
+function tova(f: number): Art {
+  const a = f ? 2 : -2;
+  return art(`tova${f}`, 60, 72, `
+    <circle cx="48" cy="42" r="15" fill="#ffe9a0" opacity="0.4"/>
+    <path d="M23 58 L${21 + a} 68 M33 58 L${35 - a} 68" stroke="#7a3a2a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M12 60 Q14 33 28 32 Q42 33 44 60 Z" fill="#d8a23e" ${sw}/><path d="M28 36 V60" stroke="#a87820" stroke-width="1.600"/><circle cx="31.500" cy="44" r="1.700" fill="#7a4e1a"/><circle cx="31.500" cy="52" r="1.700" fill="#7a4e1a"/><path d="M12 60 H44" stroke="#f4ead6" stroke-width="3.600" stroke-linecap="round"/>
+    <path d="M16 40 Q8 46 9 53" stroke="#d8a23e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M40 40 Q46 40 47 34" stroke="#d8a23e" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M48 33 V37" stroke="${O}" stroke-width="1.600"/><path d="M42 37 h12 l-1.500 13 h-9 z" fill="#ffd76a" ${sw}/><path d="M48 47 q-3 -3 0 -7 q3 4 0 7 z" fill="#ff9a3a"/>
+    <circle cx="28" cy="22" r="11" fill="#f4cda6" ${sw}/><circle cx="22" cy="26" r="2.700" fill="#ec8f78" opacity="0.800"/><circle cx="35" cy="26" r="2.700" fill="#ec8f78" opacity="0.800"/>
+    <path d="M17 22 Q14 32 19 35 M39 22 Q42 32 37 35" stroke="#b0602e" stroke-width="4.200" fill="none" stroke-linecap="round"/><circle cx="19" cy="36" r="2" fill="#4f9ad0"/><circle cx="37" cy="36" r="2" fill="#4f9ad0"/>
+    <path d="M16.500 18 Q16 5 28 5 Q40 5 39.500 18 Z" fill="#c8402e" ${sw}/><path d="M16.500 18 H39.500" stroke="#f4ead6" stroke-width="4.600" stroke-linecap="round"/><circle cx="28" cy="4.500" r="3.800" fill="#f4ead6" ${sw}/>
+    <circle cx="24.500" cy="23" r="1.700" fill="${O}"/><circle cx="32.500" cy="23" r="1.700" fill="${O}"/><circle cx="25" cy="22.400" r=".6" fill="#fff"/><circle cx="33" cy="22.400" r=".6" fill="#fff"/><path d="M25.500 28 q3 2.600 6 0" stroke="${O}" stroke-width="1.400" fill="none" stroke-linecap="round"/>
+  `);
+}
+/** Mother Rime: an old woman in white and grey, bent, with a staff and an empty basket. Calm. She has all the time there is. */
+function mother(f: number): Art {
+  const a = f ? 2 : -2;
+  return art(`mother${f}`, 84, 104, `
+    <path d="M20 100 Q16 52 40 44 Q62 50 64 100 Q${52 + a} 94 42 100 Q${30 - a} 94 20 100 Z" fill="#dfe8ee" ${sw}/>
+    <path d="M40 48 Q36 74 40 98 M52 60 Q56 80 54 96 M28 62 Q24 80 27 96" stroke="#a9bcc8" stroke-width="1.800" fill="none"/>
+    <path d="M22 62 Q28 38 44 38 Q60 40 62 64 Q52 56 42 60 Q32 56 22 62 Z" fill="#8fa3b4" ${sw}/><path d="M24 62 l-1 7 M31 59 l-1 7 M42 60 v7 M52 58 l1 7 M60 63 l2 6" stroke="#8fa3b4" stroke-width="2" stroke-linecap="round"/>
+    <path d="M60 60 Q68 62 70 56" stroke="#8fa3b4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M71 98 L70 26 Q70 16 61 18" stroke="#6e5a48" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="70.500" cy="56" r="4" fill="#e8d6c8" ${sw}/>
+    <path d="M12 70 Q21 64 30 70 L27 84 H15 Z" fill="#b89868" ${sw}/><path d="M13 75 H29 M14 80 H28" stroke="#8a6a3e" stroke-width="1.300"/><path d="M14 70 Q21 52 28 70" stroke="#8a6a3e" stroke-width="2.600" fill="none"/>
+    <path d="M28 34 Q24 12 44 10 Q62 12 60 36 Q54 46 44 46 Q33 46 28 34 Z" fill="#f4f8fa" ${sw}/>
+    <ellipse cx="46" cy="30" rx="10.500" ry="11.500" fill="#ecdccf" ${sw}/><path d="M36 26 Q40 15 52 19 Q57 22 56 27 Q48 21 36 26 Z" fill="#ffffff" stroke="#b8c8d2" stroke-width="1.200"/>
+    <circle cx="43" cy="31" r="1.500" fill="#4a6a80"/><circle cx="51.500" cy="31" r="1.500" fill="#4a6a80"/><path d="M40 34.500 q3 1.500 5.500 0 M49 34.500 q3 1.500 5 0 M39 27.500 l4 -1 M54 27.500 l-3.500 -1" stroke="#b09c94" stroke-width="1.100" fill="none"/><path d="M43.500 38 q4 1.800 7 0" stroke="${O}" stroke-width="1.300" fill="none" stroke-linecap="round"/>
+  `);
+}
+/** Who speaks in the snow: you never quite see him. Two pale lights, and flakes that have stopped falling. */
+function voice(): Art {
+  const flakes = [[14, 16], [66, 20], [10, 50], [70, 58], [24, 74], [58, 80], [40, 8], [74, 38]].map(([x, y]) => `<path d="M${x - 3} ${y} h6 M${x} ${y - 3} v6 M${x - 2} ${y - 2} l4 4 M${x + 2} ${y - 2} l-4 4" stroke="#ffffff" stroke-width="1.200" stroke-linecap="round"/>`).join('');
+  return art('voice', 80, 90, `
+    <circle cx="40" cy="44" r="38" fill="#54769c" opacity="0.300"/><circle cx="40" cy="44" r="29" fill="#7fa6cc" opacity="0.450"/><circle cx="40" cy="44" r="19" fill="#c4e2f7" opacity="0.850"/><circle cx="40" cy="44" r="12" fill="#f4fbff"/>
+    <ellipse cx="35.500" cy="43" rx="1.700" ry="2.600" fill="#3a5a7c"/><ellipse cx="44.500" cy="43" rx="1.700" ry="2.600" fill="#3a5a7c"/>${flakes}
+  `);
+}
+/** A hearth the village has built: a ring of stones, a pot on a hook, a lean-to. Cold, or burning (two frames). */
+function hearth(k: 0 | 1 | 2): Art {
+  const flame = k === 1 ? 'M50 60 Q38 48 48 34 Q49 42 54 40 Q50 28 60 20 Q59 34 68 42 Q74 52 66 61 Z' : 'M50 60 Q40 50 45 38 Q50 44 52 36 Q53 24 62 24 Q57 34 67 40 Q76 50 66 61 Z';
+  const inner = k === 1 ? 'M54 60 Q48 52 55 44 Q57 50 61 42 Q68 52 63 60 Z' : 'M54 60 Q50 54 53 47 Q58 50 58 41 Q68 50 63 60 Z';
+  return art(`hearth${k}`, 116, 82, `
+    <path d="M4 68 L18 26 L46 34 L40 70 Z" fill="${k ? '#b88a56' : '#8a7a68'}" ${sw}/><path d="M18 26 L46 34 M12 44 L44 50 M8 57 L42 60" stroke="#6e4e2e" stroke-width="1.800"/><path d="M14 30 Q30 20 48 33 L46 38 Q30 28 16 35 Z" fill="#f7fcff" stroke="#b8ccd8" stroke-width="1.200"/>
+    ${k ? '' : '<path d="M52 58 l14 4 M66 57 l-13 5" stroke="#4a3a2c" stroke-width="5" stroke-linecap="round"/><path d="M48 60 Q58 52 70 60 Z" fill="#f7fcff" opacity="0.900"/>'}
+    ${k ? `<path d="M46 63 l24 5 M71 62 l-24 6" stroke="#6e4326" stroke-width="6" stroke-linecap="round"/><path d="${flame}" fill="#ff8a2a" stroke="#b8481a" stroke-width="1.600"/><path d="${inner}" fill="#ffd84a"/>` : ''}
+    <path d="M78 74 L88 24 M98 74 L88 24" stroke="#6e5a40" stroke-width="3.600" stroke-linecap="round"/><path d="M88 26 V44" stroke="${O}" stroke-width="1.600"/><path d="M79 45 h18 q1 13 -9 13 q-10 0 -9 -13 z" fill="#4a4f56" ${sw}/>
+    ${[40, 49, 58, 67, 76].map((x, i) => `<ellipse cx="${x}" cy="${[69, 73, 75, 73, 69][i]}" rx="6.200" ry="4.600" fill="${i % 2 ? '#a9a59a' : '#c2beb2'}" ${sw}/>`).join('')}
+  `);
+}
+/** A little house down in the village, with a lit window or a dark one. */
+function house(lit: boolean): Art {
+  return art(lit ? 'house1' : 'house0', 62, 58, `
+    <rect x="42" y="10" width="7" height="14" fill="#8a6a5a" ${sw}/><path d="M10 30 H52 V54 H10 Z" fill="${lit ? '#c98a5a' : '#8a7f86'}" ${sw}/><path d="M4 32 L31 8 L58 32 Z" fill="#f4fafd" ${sw}/><path d="M4 32 H58" stroke="#c4d8e4" stroke-width="3"/>
+    <rect x="17" y="36" width="10" height="10" fill="${lit ? '#ffdf7a' : '#4a4a5c'}" ${sw}/><path d="M22 36 v10 M17 41 h10" stroke="${O}" stroke-width="1.200"/><rect x="34" y="38" width="9" height="16" fill="${lit ? '#8a4a2a' : '#5e5660'}" ${sw}/>${lit ? '<circle cx="22" cy="41" r="11" fill="#ffe08a" opacity="0.300"/>' : ''}
+  `);
+}
+/** A snowball with ice in it. */
+function iceball(): Art { return art('iceball', 24, 24, `<circle cx="12" cy="12" r="9" fill="#dff4ff" stroke="#4a7a98" stroke-width="2"/><path d="M8 9 l3 -2 M14 16 l3 -2" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>`); }
+
 
 function helmet(f: number): Art {
   const a = f ? 2.5 : -2.5;
@@ -689,16 +824,28 @@ function treeCrownAutumn(): Art {
   return art('crown_autumn', c.w, c.h, c.svg.replace(/#[0-9a-fA-F]{6}/g, (h) => map[h.toLowerCase()] ?? h));
 }
 
+/** The crown in Early Winter: the leaves that are left, dark and rust, under the snow. */
+function treeCrownWinter(): Art {
+  const map: Record<string, string> = {
+    '#3b7650': '#4e5a5c', '#3f7f55': '#566466', '#4a8c60': '#647270', '#4a9160': '#6c7a76', '#4f9466': '#74827c',
+    '#4f9a66': '#7a8882', '#58a46c': '#86938a', '#5ea873': '#909c92', '#66b07a': '#9ca69a', '#72bd84': '#aeb6a8',
+  };
+  const c = treeCrown();
+  return art('crown_winter', c.w, c.h, c.svg.replace(/#[0-9a-fA-F]{6}/g, (h) => map[h.toLowerCase()] ?? h));
+}
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), treeCrownAutumn(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
-    thrower(0), thrower(1), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
+    thrower(0), thrower(1), snuffer(0), snuffer(1), villager(0), villager(1), militia(0), militia(1), shieldman(0), shieldman(1), iceShield(), vide(0), vide(1), tova(0), tova(1), mother(0), mother(1), voice(), hearth(0), hearth(1), hearth(2), house(true), house(false), iceball(), treeCrownWinter(), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),
     pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(),
     hild(0), hild(1), logger(0), logger(1), rebelTent(), rebel(0), rebel(1), machine(0), machine(1), ironBall(), signalLamp(false), signalLamp(true), digger(0), digger(1), rime(),
     halvar(0), halvar(1), signe(0), signe(1), lykt(0), lykt(1), mound('open'), mound('rest'), mound('empty'), frostGate(), rot(),
     ...Object.keys(PIECE).map(amberItem), ...['gold', 'green', 'white'].map(shard),
+    // Uggla asleep, with Tova's scarf round her.
+    { key: 'owl_sleep', w: 80, h: 90, svg: owlSvg(80, 5).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + `<circle cx="31" cy="30" r="9.6" fill="#d6d0c4"/><circle cx="49" cy="30" r="9.6" fill="#d6d0c4"/><path d="M23 31 q8 6 16 0 M41 31 q8 6 16 0" stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M37 38 L40 45 L43 38 Z" fill="#e0a040" ${sw}/><path d="M18 48 Q40 60 62 48 L61 55 Q40 67 19 55 Z" fill="#ffc83a" ${sw}/><path d="M48 56 l5 16 l7 -3 l-6 -15 z" fill="#ffc83a" ${sw}/>` },
     ...[0, 1, 2, 3, 4, 5].map((g) => ({ key: `owl${g}`, w: 80, h: 90, svg: owlSvg(80, g).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') })),
   ];
 }

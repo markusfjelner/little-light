@@ -51,11 +51,30 @@ export const ENEMIES: Record<string, EnemyDef> = {
     hp: 1700, speed: 34, radius: 32, damage: 12, attackInterval: 2.0, rings: 0, vsHedgehog: 1.5,
   },
 
-  // ── Retired: the Frostmarsh (may return with the Winter Court) ──
+  // ── Chapter III: Early Winter. The frozen men, and the village that is freezing. ──
+  // Stops far out, where the hedgehogs do not go, and throws ice at the tree and at burning hearths. A few come late in Autumn.
   thrower: {
-    id: 'thrower', name: 'Axe-thrower', cls: 'common', thrower: 250,
-    hp: 22, speed: 62, radius: 14, damage: 6, attackInterval: 2.4, rings: 1, vsHedgehog: 1.4,
+    id: 'thrower', name: 'Frost thrower', cls: 'common', thrower: 330,
+    hp: 24, speed: 62, radius: 14, damage: 5, attackInterval: 2.6, rings: 1.4, vsHedgehog: 1.2,
   },
+  snuffer: {
+    id: 'snuffer', name: 'Snuffer', cls: 'swarm', snuffer: true,
+    hp: 15, speed: 122, radius: 11, damage: 2, attackInterval: 0.8, rings: 0.8, vsHedgehog: 0.8,
+  },
+  villager: {
+    id: 'villager', name: 'Villager', cls: 'common', villager: true,
+    hp: 40, speed: 62, radius: 14, damage: 0, attackInterval: 1.2, rings: 0, vsHedgehog: 0,
+  },
+  shieldman: {
+    id: 'shieldman', name: 'Shield bearer', cls: 'common', shield: 26,
+    hp: 34, speed: 40, radius: 17, damage: 5, attackInterval: 1.2, rings: 2, vsHedgehog: 1.2,
+  },
+  vide: {
+    id: 'vide', name: 'Captain Vide', cls: 'common', boss: true,
+    hp: 2300, speed: 33, radius: 30, damage: 10, attackInterval: 1.7, rings: 0, vsHedgehog: 1.5,
+  },
+
+  // ── Retired ──
   helmet: {
     id: 'helmet', name: 'Helmet-wearer', cls: 'helmet',
     hp: 46, speed: 52, radius: 16, damage: 5, attackInterval: 1.0, rings: 1.4, vsHedgehog: 1.2,

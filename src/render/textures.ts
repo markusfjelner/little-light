@@ -149,6 +149,35 @@ export function makeTextures(scene: Phaser.Scene) {
       c.fillStyle = '#b0aa98'; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); c.fill();
     }
   });
+  // Early Winter: thin snow over sleeping grass, trodden brown around the tree where the village has moved in.
+  make(scene, 'ground_earlyWinter', 720, 1280, (c) => {
+    const r = seeded(23), W = 720, H = 1280;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#d3d9d6'); g.addColorStop(0.5, '#e6e6dc'); g.addColorStop(1, '#d6dcda');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const x = r() * W, y = r() * H, rx = 30 + r() * 100;
+      c.fillStyle = r() < 0.45 ? 'rgba(168,170,140,0.28)' : 'rgba(255,255,255,0.45)';
+      c.beginPath(); c.ellipse(x, y, rx, rx * 0.5, 0, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = 'rgba(186,164,122,0.5)'; c.beginPath(); c.ellipse(360, 702, 230, 150, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(166,146,100,0.45)'; c.beginPath(); c.ellipse(360, 704, 150, 98, 0, 0, Math.PI * 2); c.fill();
+    for (let i = 0; i < 420; i++) {
+      const x = r() * W, y = r() * H;
+      c.strokeStyle = `rgba(${130 + r() * 30},${125 + r() * 25},${84},0.5)`; c.lineWidth = 1.3;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - 2, y - 5 - r() * 4); c.moveTo(x, y); c.lineTo(x + 2, y - 5 - r() * 4); c.stroke();
+    }
+    // Footprints, from the hearths to the tree and back.
+    for (const [ax, ay] of [[142, 585], [590, 789], [214, 958], [30, 700], [690, 640]]) for (let i = 0; i < 16; i++) {
+      const k = i / 16, x = ax + (360 - ax) * k + (i % 2 ? 5 : -5), y = ay + (704 - ay) * k;
+      c.fillStyle = 'rgba(120,130,140,0.3)'; c.beginPath(); c.ellipse(x, y, 4, 2.4, 0.4, 0, Math.PI * 2); c.fill();
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = r() * W, y = r() * H, s = 5 + r() * 8;
+      c.fillStyle = '#a8a69e'; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fbfdfd'; c.beginPath(); c.ellipse(x, y - s * 0.22, s * 0.9, s * 0.4, 0, 0, Math.PI * 2); c.fill();
+    }
+  });
   // A cross-section of the soil under the tree, shown between rounds for the root buds.
   make(scene, 'soil', 560, 400, (c) => {
     const r = seeded(17), W = 560, H = 400;
