@@ -63,7 +63,7 @@ const kg = nb + "b.time = 104.9; setTimeout(() => { const k = b.boss; b.tree.hp 
 await stage('n-king1', 2300, kg + "k.x = 470; k.y = 800; k.powerCd = 0.3; b.setTarget(560, 980); }, 300)");
 await stage('n-king2', 2000, kg + "k.x = 520; k.y = 900; k.phase = 1; b.setTarget(420, 1150); }, 300)");
 await stage('n-king3', 1900, kg + "k.x = 360; k.y = 940; k.phase = 2; b.showT = 0; b.setTarget(420, 1200); }, 300)");
-await stage('n-midsummer', 2900, kg + "b.castMidsummer(); }, 900)");
+await stage('n-midsummer', 2900, kg + "b.boss.phase = 2; b.lightLens(); }, 900)");
 await page.evaluate(() => window.__game.ui.h.dev('mid', 'natural rest refused turned')); await page.waitForTimeout(2600); await tapOwls(); await page.screenshot({ path: 'shots/n-turned-tree.png' });
 await stage('n-turned', 2500, nb + "for (let i = 0; i < 12; i++) b.spawnEnemy('snowman', 200 + (i % 6) * 60, 700 + Math.floor(i / 6) * 60); b.setTarget(300, 900)");
 await stage('n-counter', 1300, nb + "for (let i = 0; i < 8; i++) b.spawnEnemy('snowman', 240 + (i % 4) * 60, 1180 + Math.floor(i / 4) * 60); b.treeSpellT = 0; b.amber = ['gold', 'green', 'white']; setTimeout(() => b.counter && b.setTarget(b.counter.x, b.counter.y), 500)");

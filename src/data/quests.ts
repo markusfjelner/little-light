@@ -36,7 +36,8 @@ export interface RoundStats {
   shown: number; // memories you showed the Winter King
   loops: number; // circles you closed with your trail
   heavy: number; // Carriers with two Logs you caught
-  midsummer: boolean;
+  midsummer: boolean; // the fire went into the tree
+  fireOut: boolean; // you carried it out into the snow
   folkMet: FolkId | null; // who came out of the hill this Round
   angryMet: FolkId | null; // who came to get back what you kept
   folkAmber: FolkId | null; // whose last summer you dug up

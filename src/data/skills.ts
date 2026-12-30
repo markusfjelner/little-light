@@ -13,7 +13,7 @@ import type { AmberKind, Fire, Road, RunConfig } from './types';
 export type Branch = 'light' | 'friends' | 'roots' | 'winter' | 'iron' | 'wood';
 
 /** What you have done so far, counted over the whole story. `text` is how a closed bud asks for it. */
-export type Deed = 'woodcutter' | 'hound' | 'foreman' | 'digger' | 'digs' | 'hedgehogDamage' | 'lamps' | 'falls' | 'astray';
+export type Deed = 'woodcutter' | 'hound' | 'foreman' | 'digger' | 'digs' | 'hedgehogDamage' | 'lamps' | 'falls' | 'astray' | 'sunbeams';
 export const DEEDS: Record<Deed, (n: number) => string> = {
   woodcutter: (n) => `Opens after driving off ${n} woodcutters`,
   hound: (n) => `Opens after driving off ${n} hounds`,
@@ -23,6 +23,7 @@ export const DEEDS: Record<Deed, (n: number) => string> = {
   hedgehogDamage: (n) => `Opens when your hedgehogs have bitten for ${n}`,
   lamps: (n) => `Opens after answering the Forge-master's lamp ${n} times`,
   astray: () => 'Opens when you have seen your friends led astray',
+  sunbeams: (n) => `Opens after ${n} golden ambers`,
   falls: (n) => `Opens after the tree has fallen ${n} times`,
 };
 

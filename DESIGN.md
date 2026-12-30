@@ -309,4 +309,13 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
   three levels and ends in fire, and she comes to look at your golden Amber in Autumn, so that the great lens does not come from nowhere.
 - **The Iron Jarl** has a portrait of his own once he is free (`jarl_free`): no stone, no ice.
 - **Balance** (bot): Midwinter 6 to 14 Rounds, at least three of them in the fog.
-- **Open:** how the Ending is decided. See docs/STORY.md.
+
+## v15: who the Little Light has become decides the Ending
+
+- **No choice card, and no Midsummer button.** `src/meta/temper.ts` works out `coldness` and `heat` from what you have done. Never shown as a number.
+- **Talks** (`src/data/talks.ts`): three, with answers that depend on `temper`. A wintry light has no "no" to give, and is not told to resist.
+- **The pull** (`src/sim/pull.ts`), used for his hand and for the fire. Left alone the light only glides (about 9 to 16 seconds to his hand). Pulling back
+  takes about 2 seconds for a steady light and 9 for the coldest, holding on the whole time. The further ahead the finger is, the harder it pulls.
+- **The fire** (`lightLens`, `carry`) comes in the King's last Phase, or when less than a quarter of the tree is left. Everything else stands still meanwhile.
+  Carried out into the snow it shakes the King and freezes the snowmen for a moment.
+- **The last page** lists what led there (`ledHere`), and goes back to his hand or to the last fight (`goBack`).

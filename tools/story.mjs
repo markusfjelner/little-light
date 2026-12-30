@@ -17,8 +17,10 @@ async function talk() {
     if (await page.$('[data-pact]')) { await shot('pact'); await page.tap(`[data-road="${road}"]`); quiet = 0; continue; }
     if (await page.$('[data-choice]')) {
       const t = await page.textContent('[data-choice] h2'); row = 0; await shot('choice-' + t.replace(/\W+/g, '-'));
-      await page.tap(`[data-pick="${t.includes('amber') ? blue : t.includes('fire') ? fire : t === 'One more night' ? stance : await page.$('[data-pick="yes"]') ? gift : folk}"]`); quiet = 0; continue;
+      await page.tap(`[data-pick="${t.includes('amber') ? blue : t.includes('fire') ? fire : await page.$('[data-pick="yes"]') ? gift : folk}"]`); quiet = 0; continue;
     }
+    if (await page.$('[data-ask]')) { said.push('(asked) ' + await page.textContent('[data-ask] p')); const r = await page.$$('.reply'); await shot('ask'); said.push('(you) ' + await r[stance === 'turned' ? 0 : r.length - 1].textContent()); await r[stance === 'turned' ? 0 : r.length - 1].tap(); quiet = 0; continue; }
+    if (await page.evaluate(() => !!window.__game.scene.hand2)) { await hand(); quiet = 0; continue; }
     if (await page.$('.owl')) {
       const who = await page.textContent('.owl .who'), text = await page.textContent('.owl p'); said.push(`${who || '—'}: ${text}`); row = who === 'Uggla' ? row + 1 : 0; if (row > 3) errs.push('more than three lines from Uggla: ' + text);
       const box = await page.evaluate(() => { const b = document.querySelector('.bubble').getBoundingClientRect(); return b.top; });
@@ -29,11 +31,18 @@ async function talk() {
     quiet++; await page.waitForTimeout(140);
   }
 }
+/** His hand: go along, or hold on to Uggla until the light is back. */
+async function hand() {
+  await page.waitForTimeout(3200); await shot('hand');
+  await page.waitForFunction((go) => { const s = window.__game.scene, h = s.hand2; if (!h) return true; if (!go && h.t > 0 && !h.over) { s.dragging = true; h.tx = 384; h.ty = 330; } return false; }, stance === 'turned', { timeout: 60000, polling: 30 });
+  if ((await page.evaluate(() => window.__game.profile.stance)) !== stance) errs.push('his hand did not end where it should');
+}
 /** Run the battle fast with a simple player, until `until` (seconds) or its end. */
 const run = (until = 999) => page.evaluate(([until, wish]) => {
   const s = window.__game.scene, b = s.battle, d = (a, x, y) => Math.hypot(a.x - x, a.y - y);
   s.paused = true; let think = 0;
   while (!b.outcome && b.time < until) {
+    if (b.fire) { const r = d(b.light, 360, 972) || 1; b.held = wish !== 'summer'; b.setTarget(360 + ((b.light.x - 360) / r) * 420, 972 + ((b.light.y - 972) / r) * 420); b.update(1 / 30); continue; }
     if ((think -= 1 / 30) <= 0) {
       think = 0.25;
       const foes = b.enemies.filter((e) => !e.fleeing && !e.calm && !e.carrying && !e.amber && !e.shard).sort((p, q) => d(p, 360, 972) - d(q, 360, 972));
@@ -43,7 +52,6 @@ const run = (until = 999) => page.evaluate(([until, wish]) => {
       if (crowd > 4) for (const l of b.lasting) if (l.cd <= 0) { b.castLasting(l.id); break; }
       const weak = b.hearths.find((h) => h.burn < b.cfg.hearth.burn * 0.3), busy = b.hearths.find((h) => h.burn > 0 && h.burn < b.cfg.hearth.burn * 0.75 && d(h, b.light.x, b.light.y) < 30);
       const k = b.boss?.def.id === 'king' && !b.boss.dead ? b.boss : null, mem = b.memories[0]; b.held = true;
-      if (k && wish === 'summer' && b.time > b.chapter.bossAt + 25) b.castMidsummer();
       if (b.cfg.stance === 'turned' && b.last === null && b.amber.length) b.castAmber(0);
       const friend = b.cfg.stance === 'turned' ? b.units.filter((u) => !['bee', 'engine', 'sapling'].includes(u.kind)).sort((p, q) => d(p, b.light.x, b.light.y) - d(q, b.light.x, b.light.y))[0] : null;
       const wall = foes.find((e) => e.shield > 0), far = foes.find((e) => e.def.thrower && e.attacking === 'throw');
@@ -145,7 +153,7 @@ console.log(said.join('\n')); said.length = 0;
 await page.evaluate(() => localStorage.setItem('little-light-dev', '1')); await page.reload(); await page.waitForTimeout(2000); await page.tap('[data-a="go"]'); await page.waitForTimeout(1200);
 if (!(await page.$('.endcard'))) errs.push('the Ending is gone after a restart');
 if (await page.$('[data-a="stay"]')) { await page.tap('[data-a="stay"]'); await page.waitForTimeout(1500); await talk(); await shot('after-spring'); await page.tap('[data-a="journey"]'); await page.waitForTimeout(300); await page.tap('[data-travel="midwinter"]'); await page.waitForTimeout(1200); }
-await page.tap('[data-a="backto"]'); await page.waitForTimeout(2500); if (!(await page.$('[data-choice]'))) errs.push('the choice did not come back'); await shot('choice-again');
+await page.tap('[data-a="backto"]'); await page.waitForTimeout(2500); for (let i = 0; i < 20 && !(await page.$('[data-ask]')); i++) { if (await page.$('.owl')) await page.tap('.owl'); await page.waitForTimeout(150); } if (!(await page.$('[data-ask]'))) errs.push('his question did not come back'); await shot('ask-again');
 console.log(said.join('\n'));
 console.log(errs.join('\n') || 'no errors');
 await browser.close();

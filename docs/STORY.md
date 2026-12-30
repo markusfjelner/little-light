@@ -145,7 +145,7 @@ comes for it.
 | You lose | Uggla is only half awake | the other hearths burn out faster |
 | Uggla | gets worse: she lives on frozen time | stays well, and screeches once every Round |
 | Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody |
-| In Midwinter | the great lens is ready (she has been grinding bigger and bigger ones since Autumn): Midsummer, and the Forge-master beside you | a stronger tree |
+| In Midwinter | the great lens is ready (she has been grinding bigger and bigger ones since Autumn): the fire pulls much harder at your light, and the Forge-master stands beside you | a stronger tree |
 
 *The hardest scene:* Halvar's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother.
 You see the summer one last time as it burns.
@@ -184,18 +184,30 @@ them."* After five nights he tells you himself what you have not found. After th
 4. *"Let go now, Glim." "Then you die." "Yes. That is how it works." "No."*
 5. *"Come out and look at the snow with me."* The gate closes behind him. She plants an acorn, and says that she is sorry.
 
-**How the Ending is decided (open, being rethought).** Today there is one choice card, and Midsummer is one Spell. Markus wants earlier choices to lead
-up to the Ending instead. The proposal: earlier choices set how strongly cold and heat pull at you, talks between the nights move that a little, and the
-last fight settles it. What is built today:
+**How the Ending is decided (decided with Markus).** There is no card and no bar. Who the Little Light has become decides what it can answer, and how hard
+it is to pull away. You are on the tree's side, unless you go with the Winter King, and that can only happen in one moment, before the last fight.
 
-**What he asks.** End the tree, and the Year stops. She wakes, and nobody is ever lost again. Tova: *"Will I still be eight?" "For ever." "But I was
-going to be nine."* **You choose once**, and the card says plainly what each answer means.
+1. **The talks.** After each of the first two nights in the fog he sits down with you, and once more when you know all of it. What you can answer depends on
+   what you have done. Your answers move the pull a little.
+   - *A wintry light* (his gifts, the last summers you kept, Frostbite) finds that he is right. He is kind, and he is the only one who asks how you are. None of
+     its answers is a no, and **nobody encourages it to resist.** What it costs, it learns afterwards, from Uggla.
+   - *A burning light* (the great fire, Sunburn, Wildfire, the Lens, golden Amber) wants it to be over.
+   - *A steady light* (gave the last summers back, said no) can answer him.
+2. **His hand.** He holds it out, and your light glides to him by itself. Do nothing, and you go. Drag it back to Uggla, and you stand by the tree. The colder
+   you are, the harder it pulls, and he calls you with the voices of those whose summers you kept. Those you laid to rest stand along the way with lamps, and near
+   them it pulls less.
+3. **The fire.** In the last fight, when it looks worst, the Forge-master lights the great lens and the fire comes down through your light. It wants to go to the
+   tree. Carry it out into the snow, or everything burns. The more fire there is in you, the harder it pulls; somebody who hardly used any barely notices.
+4. **Letting go.** See below. The Chapter is one gesture, three times: moving your light away from what it wants.
+
+It is always possible to resist, also with every gift taken. It is possible to end up in the Long Summer or the Long Winter without having meant to: the last page
+says what led there, and you can go back to his hand or to the fire.
 
 **Stand by the tree.** The gifts stop working. *First Phase, the crown:* he walks to the tree, and with a ring you can see coming he holds everything
 in it still, your light too. *Second, a light like you:* the crown breaks, and he circles the tree and beats with cold, unless your light is on top of
 his. *Third, he will not let go:* he settles on the tree. Memories glimmer in the snow: show him one, and he remembers, and everything stops for a while.
 
-**Midsummer.** If you fed the fire, the great lens is lit: one Spell, once, held down and not tapped. It wins the fight at once.
+**The fire goes into the tree.** He is gone at once, and so is the tree. That is the Long Summer.
 
 **Letting go.** Beaten, he is a small light who sits down beside her and holds on. You put yours there too, and it stays where you put it. She wakes, and
 talks: about the snow, about how many times you fell, about what you chose. Then she asks: *"And now you have to go, the two of you. Not far. Only away
@@ -215,7 +227,7 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
 - **The Long Winter: you saved her.** The Year stops. Uggla lives, and sits with her back to you. *"There. Now nobody is lost."*
 
 **Let go or hold on:** in both last scenes Uggla asks you to move your light away. In Spring you do. In the Long Winter you do not.
-**There is no fourth way.** No Ending both saves Uggla and lets the Year turn. After an Ending you can go back to the choice.
+**There is no fourth way.** No Ending both saves Uggla and lets the Year turn. After an Ending you can go back to his hand, or to the fire.
 
 ## Rules for every Chapter (decided)
 
@@ -228,4 +240,4 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
 
 ## Open questions
 
-- Names: Glim, Captain Vide, Mother Rime, Tova, Midsummer are working names.
+- Names: Glim, Captain Vide, Mother Rime, Tova are working names.

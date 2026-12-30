@@ -42,7 +42,7 @@ built or renamed in code.
 | **Grandmother Hild** | The fourth of the Sleepless, and Boss of Autumn. Nobody leaves the table until everyone is home. | Barrow Queen (old), queen (that is a bee), witch | `hild` |
 | **Iron Band** | Iron the Forge-master puts round the trunk: every blow bites less. | upgrade (as the object) | `ironBand` |
 | **Forged Spell** | A Spell the Forge-master has worked on, for Logs and Amber: Sunbeams through **the Lens**, the Root Trap with **Iron Thorns**, the Screech through **the Horn**. | upgraded spell, enchanted | `forged` |
-| **The Lens** | Ground out of Amber for the Sunbeams. Midsummer comes through a much bigger one, up on the hill. | mirror, glass | `lens` |
+| **The Lens** | Ground out of Amber for the Sunbeams. **The great lens** is the biggest one, up on the hill: the fire comes through it. | mirror, glass | `lens` |
 | **The hill** | The low hill along the bottom edge of the Grove, with five doors and a **bed** behind each: four for the Sleepless, and the small **fifth bed**, lined with feathers, that was made up for Uggla. | barrow (old), crypt, tomb, grave | `MOUNDS`, `BEDS_POS` |
 | **Frost digger** | One of Winter's men with a spade. Fast, thick with Frost, often two at a time. Goes for Dig spots and carries the Amber north. | thief | `digger` |
 | **Log crew** | Two men in green who come at regular intervals, take one Log each and carry it home. Tough on the way in, tired on the way out. | loggers (code only), woodcutters | `logger`, `CREW` |
@@ -66,12 +66,16 @@ built or renamed in code.
 | **Winter Spells** | What Amber does once you have turned on the tree: **Hail**, **Black Ice**, **North Wind**. | dark amber | `WINTER_AMBER`, `castWinter` |
 | **To freeze a Spell** | Turned on the tree: hold your light on a Spell of the tree's while it gathers. | counter (code only), interrupt | `counter` |
 | **Cold light** | A small light nobody lit. Freezes Friends it touches. | wisp (code only), ghost | `wisp` |
-| **Stand by the tree** / **turn on the tree** | The choice in Midwinter. | good/evil path, betray | `stance` |
+| **Stand by the tree** / **turn on the tree** | Which side you are on in the last fight. Decided by his hand. | good/evil path, betray | `stance` |
 | **The last strike** | Turned on the tree, your light rests on the trunk until it falls. Move it away, and it stops. | finisher | `last` |
 | **Letting go** | The end of Spring: you move your light away from Uggla. | quick-time event | `goodbye`, `letGo` |
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open doors in the hill, scorched leaves, frost. | corruption, scar, effect | — |
 | **Ending** | One of three ways the game can end: **Spring**, **The Long Summer**, **The Long Winter**. | outcome, conclusion | — |
-| **Midsummer** *(working name)* | The Spell through the great lens, once, in the last fight. It wins, and it burns the tree. | nuke, ultimate | — |
+| **The fire** | What comes down through the great lens into your light, once, in the last fight. It wants to go to the tree. | Midsummer (as a Spell), nuke | `fire`, `lightLens` |
+| **His hand** | The moment before the last fight when the Winter King holds out his hand and your light glides to him. | the choice, choice card | `reach`, `stance` |
+| **The pull** | What draws your light towards his hand, or the fire towards the tree. Felt, never shown. | corruption meter | `sim/pull.ts` |
+| **A talk** | What the Winter King asks after a night in the fog, and what you answer. | dialogue tree | `talks.ts` |
+| **Wintry / burning / steady light** | Who the Little Light has become by its earlier choices. Never named in the game. | good/evil, corrupted, alignment | `temper` |
 | **Gift** | Small, real help from the Winter King, offered again and again: **One More Night**, **Nobody Is Gone** and **Nothing Runs Out**. Each makes your light a little paler. | bribe, buff | `gifts`, `GIFT` |
 
 ## Rounds and combat

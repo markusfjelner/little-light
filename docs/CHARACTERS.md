@@ -63,7 +63,7 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
 - **Why (decided):** every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
   came home; she has his hammer.
 - **Early Winter (built):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
-  If you fed the fire she stands beside you in Midwinter, with Midsummer.
+  If you fed the fire she stands beside you in Midwinter, and it is she who lights the great lens.
 
 ## Tova (decided, built)
 The Forge-master's young daughter. Lights the lamp by the tree, names the hedgehogs, asks the questions nobody else asks, sleeps in her

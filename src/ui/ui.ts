@@ -10,6 +10,7 @@ import { CAMP, campLevel } from '../data/ironworks';
 import { ENEMIES } from '../data/enemies';
 import { owlSvg, portraitSvg } from '../render/art';
 import { endingSvg } from '../render/endings';
+import { fireSize } from '../data/talks';
 import { ENDINGS } from '../data/midwinter';
 import { FOLK, LASTING, PACT } from '../data/deals';
 import { bookPages, SECTIONS } from './book';
@@ -57,7 +58,6 @@ export interface Handlers {
   toggleSound: () => void;
   onSkill: () => void;
   cast: (index: number) => void;
-  midsummer: () => void;
   onCut: () => void;
   castLasting: (id: LastingId) => void;
   giveBack: (id: FolkId) => void;
@@ -204,6 +204,13 @@ export class UI {
     setTimeout(() => el.remove(), 2600 + text.split(' ').length * 280);
   }
 
+  /** Somebody asks, and you answer. What you can say depends on who you have become. */
+  ask(q: { who: string; art: string; text: string }, replies: string[], pick: (i: number) => void) {
+    root().insertAdjacentHTML('beforeend', `<div class="ask" data-ask><div class="speech"><div class="speaker"><div class="other">${portraitSvg(q.art, 2)}</div></div><div class="bubble"><div class="who">${esc(q.who)}</div><p>${esc(q.text)}</p></div></div>
+      <div class="replies">${replies.map((r, i) => `<button class="reply" data-reply="${i}">${esc(r)}</button>`).join('')}</div></div>`);
+    root().querySelectorAll<HTMLElement>('[data-reply]').forEach((el) => el.addEventListener('click', () => { sfx.click(); root().querySelector('[data-ask]')?.remove(); pick(Number(el.dataset.reply)); }));
+  }
+
   /** Somebody talks while your finger is busy: nothing to tap, and it goes on by itself. */
   caption(l: Said | null, hint = false) {
     root().querySelector('.caption')?.remove();
@@ -218,12 +225,13 @@ export class UI {
     root().innerHTML = `<div class="finalpic ${id}">${endingSvg(id)}</div>`;
     setTimeout(() => this.owl(lines, done, (i) => sfx.chord(i)), id === 'summer' ? 2600 : 3400);
   }
-  ended(id: EndingId, count: number, n: { rounds: number; falls: number }, h: { back: () => void; stay?: () => void; title: () => void }) {
+  ended(id: EndingId, count: number, n: { rounds: number; falls: number; led: string[] }, h: { back: () => void; fight?: () => void; stay?: () => void; title: () => void }) {
     const e = ENDINGS[id];
     root().innerHTML = `<div class="finalpic ${id}">${endingSvg(id)}</div><div class="endcard"><div class="k">The Little Light and the Guardian Tree</div><h1>${esc(e.title)}</h1><p>${esc(e.sub)}</p>
+      <div class="led">${n.led.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
       <small>${plural(n.rounds, 'Round', 'Rounds')} · the tree fell ${plural(n.falls, 'time', 'times')} · Ending ${count} of 3</small>
-      <div class="endbtns">${h.stay ? '<button class="btn" data-a="stay">Stay a while under the tree</button>' : ''}<button class="btn ${h.stay ? 'ghost' : ''}" data-a="backto">Go back to the choice</button><button class="link" data-a="totitle">To the title</button></div></div>`;
-    on('stay', () => { sfx.click(); h.stay?.(); }); on('backto', () => { sfx.click(); h.back(); }); on('totitle', () => { sfx.click(); h.title(); });
+      <div class="endbtns">${h.stay ? '<button class="btn" data-a="stay">Stay a while under the tree</button>' : ''}<button class="btn ${h.stay ? 'ghost' : ''}" data-a="backto">Go back to his hand</button>${h.fight ? '<button class="btn ghost" data-a="backfight">Go back to the fire</button>' : ''}<button class="link" data-a="totitle">To the title</button></div></div>`;
+    on('stay', () => { sfx.click(); h.stay?.(); }); on('backto', () => { sfx.click(); h.back(); }); on('backfight', () => { sfx.click(); h.fight?.(); }); on('totitle', () => { sfx.click(); h.title(); });
   }
 
   // ── Battle HUD ──
@@ -239,14 +247,6 @@ export class UI {
       <div class="bosshint" data-h="hint"></div>
     </div><div class="amberbar">${[0, 1, 2].map((i) => `<button class="amber empty" data-cast="${i}"><span></span></button>`).join('')}</div>
     <div class="shardbar" data-h="shards" hidden>${'<i></i>'.repeat(RACE.perAmber)}</div><div class="lastbar" data-h="lasting"></div>`;
-    if (p.chapter === 'midwinter' && p.stance === 'stand' && p.fire === 'fed') {
-      root().insertAdjacentHTML('beforeend', '<button class="midsummer" data-h="mid" hidden aria-label="Midsummer"><i></i><b>☀</b><span>Hold for Midsummer</span></button>');
-      // Held, not tapped: nobody burns a tree by mistake.
-      const el = root().querySelector<HTMLElement>('.midsummer')!; let t = 0;
-      const stop = () => { clearTimeout(t); el.classList.remove('held'); };
-      el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); el.classList.add('held'); t = window.setTimeout(() => { el.remove(); this.h.midsummer(); }, 1500); });
-      for (const k of ['pointerup', 'pointerleave', 'pointercancel']) el.addEventListener(k, stop);
-    }
     this.lastKey = '';
     root().querySelectorAll<HTMLElement>('[data-h]').forEach((el) => (this.hudEls[el.dataset.h!] = el));
     on('pause', () => this.pauseMenu());
@@ -268,10 +268,9 @@ export class UI {
     (e.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
     e.time.textContent = clock(b.time);
     if (b.boss) { e.boss.classList.add('on'); e.bossname.textContent = b.boss.def.name; e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
-    const stance = b.cfg.stance, hint = b.chapter.midwinter && !stance ? `Memories ${Math.min(MEMORIES, this.p().memories + b.stats.memories)} of ${MEMORIES}` : stance === 'turned' ? (b.last !== null ? 'Your light on the trunk' : b.counter ? 'A Spell! Freeze it with your light' : 'Freeze its friends, and hurry the snow along') : b.boss ? b.bossHint() : '';
+    const stance = b.cfg.stance, hint = b.chapter.midwinter && !stance ? `Memories ${Math.min(MEMORIES, this.p().memories + b.stats.memories)} of ${MEMORIES}` : stance === 'turned' ? (b.last !== null ? 'Your light on the trunk' : b.counter ? 'A Spell! Freeze it with your light' : 'Freeze its friends, and hurry the snow along') : b.fire ? { burning: '', half: 'The fire is moving you', small: 'Carry the fire out into the snow' }[fireSize(b.fire.pull)] : b.boss && b.burningT <= 0 ? b.bossHint() : '';
     if (e.hint.textContent !== hint) e.hint.textContent = hint;
     e.hint.classList.toggle('on', !!hint);
-    if (e.mid) e.mid.hidden = !b.boss || b.stats.bossKilled || b.burningT > 0;
     this.hudExtras(b);
     const key = b.amber.join(',');
     if (key !== this.amberKey) {

@@ -1,5 +1,6 @@
 import { SKILLS, skillById, type Deed, type SkillDef } from '../data/skills';
 import { WINTER } from '../data/winter';
+import { heat, type Answer } from './temper';
 import { QUESTS, AMBER, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, type RoundStats } from '../data/quests';
 import { CHAPTERS } from '../data/chapters';
 import { LOGS, milestoneText } from '../data/logs';
@@ -49,7 +50,8 @@ export interface Profile {
   stills: number; // Rounds the Winter King stopped before the tree could fall
   memories: number; // Midwinter: how many of the five you have found
   foundOwn: number; // -1, or how many you had found when he told you the rest himself
-  stance: Stance; // and what you did then
+  talks: Answer[]; // what you answered the Winter King after the nights in the fog
+  stance: Stance; // where your light ended up when he held out his hand
   tries: number; // Rounds you have led the snow against the tree
   finale: '' | EndingId; // the last fight is won, and the Ending has not been told yet
   endings: EndingId[]; // every Ending you have seen; the last one is where this story stands
@@ -63,7 +65,7 @@ export function newProfile(): Profile {
     v: SAVE_V, rings: 0, digUnlocked: false, amberBank: 0, shards: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, deeds: {}, quests: {},
     chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, chapterRounds: {}, bestTimes: {}, seen: ['v13'], sound: true,
     road: 'none', roadRound: 0, blue: '', frostUses: 0, folk: {}, folkHeld: null,
-    fire: '', fireRound: 0, branch: false, gifts: [], giftAsked: [], cutNow: false, cuts: 0, stills: 0, memories: 0, foundOwn: -1, stance: '', tries: 0, finale: '', endings: [], giftRound: 0, fell: false,
+    fire: '', fireRound: 0, branch: false, gifts: [], giftAsked: [], cutNow: false, cuts: 0, stills: 0, memories: 0, foundOwn: -1, talks: [], stance: '', tries: 0, finale: '', endings: [], giftRound: 0, fell: false,
   };
 }
 
@@ -255,7 +257,7 @@ export function compileConfig(p: Profile): RunConfig {
     memories: mid && !stance ? Math.min(2, MEMORIES - p.memories) : 0,
     recall: 3.6,
     stance,
-    midsummer: stance === 'stand' && fed,
+    heat: stance === 'stand' ? heat(p) : 0,
     tries: p.tries,
     fog: !!currentChapter(p).fog,
     folk: folkThisRound(p),
@@ -357,6 +359,7 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   if (s.reachedBoss) markSeen(p, 'boss:' + p.chapter);
   if (s.folkMet) markSeen(p, 'met:' + s.folkMet);
   if (s.angryMet) markSeen(p, 'angry:' + s.angryMet);
+  if (s.amberCast.gold && p.stance !== 'turned') p.deeds.sunbeams = (p.deeds.sunbeams ?? 0) + s.amberCast.gold;
   if (s.helped.length) markSeen(p, 'helped');
   if (s.folkAmber) p.folkHeld = s.folkAmber;
   for (const k of s.amberFound) if (!p.amberKnown.includes(k)) { p.amberKnown.push(k); sum.newAmber.push(k); }
@@ -468,11 +471,20 @@ export const offerDue = (p: Profile) => p.chapter === 'midwinter' && !p.stance &
 /** An Ending has been told, and this story rests there until you go back to the choice. */
 export const ended = (p: Profile) => p.chapter === 'midwinter' && !!p.stance && !p.finale && !!p.endings.length && p.chaptersWon.includes('midwinter');
 export function tellEnding(p: Profile) { if (p.finale) { p.endings = [...p.endings.filter((e) => e !== p.finale), p.finale]; p.finale = ''; } }
-/** Back to the night when you had to choose. Everything you learned stays. */
-export function backToChoice(p: Profile) {
-  p.chapter = 'midwinter'; p.stance = ''; p.finale = ''; p.tries = 0;
+/** Talks before he holds out his hand: one after each of the first nights, and the last when you know all of it. */
+export const talkDue = (p: Profile): 1 | 2 | 3 | null => {
+  if (p.chapter !== 'midwinter' || p.stance) return null;
+  if (offerDue(p)) return seen(p, 'talk:3') ? null : 3;
+  const n = p.chapterRounds.midwinter ?? 0;
+  return n >= 1 && !seen(p, 'talk:1') ? 1 : n >= 2 && !seen(p, 'talk:2') ? 2 : null;
+};
+/** Back to his hand, or to the last fight on the side where you stood. Everything you learned stays. */
+export function goBack(p: Profile, to: 'hand' | 'fight') {
+  p.chapter = 'midwinter'; p.finale = ''; p.tries = 0;
   p.chaptersWon = p.chaptersWon.filter((c) => c !== 'midwinter');
   delete p.quests.king; delete p.quests.turn;
+  if (to === 'fight') return;
+  p.stance = ''; p.talks = p.talks.slice(0, 2); p.seen = p.seen.filter((s) => s !== 'talk:3');
 }
 
 /** Dev: a story that has just won Early Winter; or further: 'stand' and 'turned' have every memory, and have chosen. */
@@ -485,7 +497,7 @@ export function devMidwinter(road: 'iron' | 'natural', folk: 'rest' | 'kept', fi
   p.gifts = folk === 'kept' ? ['night'] : [];
   p.seen.push('boss:earlyWinter', 'cough', 'names', 'voice', 'truth', 'later', 'mother');
   for (const q of QUESTS) if (q.chapter === 'earlyWinter') p.quests[q.id] = { progress: q.goal, done: true };
-  if (stance !== 'search') { travel(p, 'midwinter'); p.memories = MEMORIES; p.seen.push('told:5', 'offered', 'midwinter'); p.stance = stance; p.chapterRounds.midwinter = 3; p.quests.search = { progress: 5, done: true }; }
+  if (stance !== 'search') { travel(p, 'midwinter'); p.memories = MEMORIES; p.seen.push('told:5', 'talk:1', 'talk:2', 'talk:3', 'midwinter'); p.stance = stance; p.chapterRounds.midwinter = 3; p.quests.search = { progress: 5, done: true }; }
   return p;
 }
 

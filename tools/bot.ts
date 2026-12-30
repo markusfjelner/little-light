@@ -3,7 +3,7 @@
 // Run: npx tsx tools/bot.ts [players] [skill 0..1]
 //   ROAD=iron|natural   the Pact (default iron)       BLUE=took|buried   the blue Amber (default buried)
 //   FIRE=fed|refused   the great fire               GIFTS=yes|no       the Winter King
-//   STANCE=stand|turned the last choice (default stand)   LENS=1 use Midsummer   ONLY=... Chapters
+//   STANCE=stand|turned the last choice (default stand)   LENS=1 let the fire into the tree   ONLY=... Chapters
 //   FOLK=rest|kept      the Sleepless (default rest)  V=1  one line per Round   MAX=40  give up after this many Rounds
 import { Battle, GATE_POS, LAMP_POS, WORLD, dist } from '../src/sim/battle';
 import { chapterById } from '../src/data/chapters';
@@ -33,6 +33,10 @@ function play(p: Profile, seed: number) {
   let think = 0;
   const T = (e: { x: number; y: number }) => dist(e.x, e.y, WORLD.cx, WORLD.cy);
   while (!b.outcome && b.time < 420) {
+    if (b.fire) { // carry it out, or let it be (LENS=1)
+      const d = T(b.light) || 1; b.held = !process.env.LENS;
+      b.setTarget(WORLD.cx + ((b.light.x - WORLD.cx) / d) * 420, WORLD.cy + ((b.light.y - WORLD.cy) / d) * 420); b.update(1 / 30); b.events.length = 0; continue;
+    }
     think -= 1 / 30;
     if (think <= 0) {
       think = 0.2 + (1 - skill) * 0.5;

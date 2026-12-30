@@ -96,30 +96,15 @@ export const NIGHT = {
     tova('Down again. Up again. Somebody has to say it.'),
   ] as Line[],
 
-  offer: [
-    king('So now you know. She never told you, because she thought that it would hurt.'),
-    king('I was angry with her for fifty years. After that I was only cold.'),
-    king('I held on to the night, and that was my mistake. It is the tree that turns the Year. As long as it stands, it takes them, one after the other. It is going to take her.'),
-    king('End the tree, and the Year stops. She opens her eyes, and nobody ever has to close theirs again.'),
-    king('I cannot do it. I have tried, you have seen me try. It has to be its own light.'),
-    tova('Are you talking to him again? ...If the Year stops, will I still be eight?'),
-    king('For ever.'),
-    tova('But I was going to be nine.'),
-  ] as Line[],
-  choice: {
-    kicker: 'You choose once. There is no way back tonight.', title: 'One more night', says: 'She would wake up. You would never have to say goodbye.',
-    stand: { label: 'Stand by the tree', sub: 'The Year goes on. Uggla will not be with you much longer.', who: 'Tova', voice: 'I was going to be nine.' },
-    turned: { label: 'End the tree', sub: 'The Year stops, tonight and for good. Uggla lives. You lead the snow against the tree yourself.', who: 'The Winter King', voice: 'Nobody will ever be lost again.' },
-  },
   stand: (o: { fed: boolean; iron: boolean }): Line[] => [
-    king('I see.'),
     king('Then I am coming in to fetch her myself. I lived in the one that it grew from. The branches creak in the same places.'),
     told('For the first time in a hundred years, the frost gate opens from the inside.', 'frostgate'),
     ...(o.fed ? [
-      forge('The snow took my fire. It did not take my glass. The biggest one I ever ground is up on the hill, and I have one ember. Say the word, once, and it will be midsummer in the middle of the night.'),
+      forge('The snow took my fire. It did not take my glass. The biggest one I ever ground is up on the hill, and I have one ember. If it goes badly down here, I am lighting it.'),
       forge('It will end this. I do not know what else it will end.'),
     ] : [
       forge(o.iron ? 'Has anybody tried hitting him with a hammer? No? Good.' : 'You said no to me twice, and both times you were a pain in the neck. Move over. I am standing here tonight.'),
+      forge('And I have one glass left, up on the hill, if it goes badly. It is only a glass.'),
       vide('The watch is at its post, all of it. He kept us a hundred years. We should like a word with him.'),
     ]),
     tova('I am staying too. Somebody has to hold the lamp.'),
@@ -166,7 +151,7 @@ export const NIGHT = {
   king: {
     spawn: ['voice', 'I am only here to take her home.'], call: ['voice', 'Get up, little ones.'],
     phase1: ['forgemaster', 'The crown is off! There is a light under it!'], phase2: ['tova0', 'He is sitting on the tree! He will not let go!'],
-    beaten: ['tova0', 'Look. He is so small.'], midsummer: ['forgemaster', 'NOW! Everybody down!'],
+    beaten: ['tova0', 'Look. He is so small.'], midsummer: ['forgemaster', 'It has caught! The whole tree! ...Little light?'],
   } as Record<string, [string, string]>,
   /** On the road against the tree, Uggla helps it. By how much of the tree is left. */
   against: [

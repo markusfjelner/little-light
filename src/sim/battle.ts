@@ -10,6 +10,7 @@ import { LASTING } from '../data/deals';
 import { DAMAGE_MATRIX, type AmberKind, type ChapterDef, type DamageType, type EnemyDef, type FolkId, type GiftId, type LastingId, type RunConfig, type UnitKind } from '../data/types';
 import type { RoundStats } from '../data/quests';
 import { amberFor } from '../meta/profile';
+import { pullStep } from './pull';
 
 export const PERSP = 0.72;
 export const WORLD = { w: 720, h: 1778, cx: 360, cy: 972, treeR: 50 };
@@ -92,6 +93,8 @@ export const FOGNIGHT = { more: 1.35, worse: 26, from: 35, topsy: 18, topsyEvery
 export const KING = { stillEvery: 9, stillReach: 270, windup: 1.5, still: 2.4, orbit: 215, orbitSpeed: 150, pulse: 1.15, pulseR: 62, bite: 0.014, cover: 0.3, loose: 0.3, shows: 3.2, showEvery: 7, showHold: 1.1, shaken: 2.4, drain: 0.007 };
 /** The great lens: one Spell, once, and what it costs. */
 export const MIDSUMMER = 3.4;
+/** The fire comes down through your light: where it starts from the tree, how far out it goes out, and when it comes. */
+export const FIRE = { from: 185, out: 325, trunk: 74, comes: 5, low: 0.24, caught: 1.1, wait: 1.6, boil: 0.1, ice: 3 };
 /** Turned on the tree: how long the night lasts, when the tree stops defending itself, and the last strike. */
 export const TURNED = { night: 240, stops: 0.08, strike: 17, light: 0.45, trunk: 0.013, lead: 1.6, spell: 12, back: 11, windup: 3, counter: 0.7, crack: 0.035, chill: 3, ice: 5.5, stands: [0.68, 0.36], heals: 0.1, digEvery: 13 };
 /** What the Amber does in your light, on that road. */
@@ -191,7 +194,7 @@ export type BattleEvent =
   | { t: 'countered'; x: number; y: number; kind: AmberKind } | { t: 'gather'; x: number; y: number; kind: AmberKind } | { t: 'hail'; x: number; y: number } | { t: 'breath'; x: number; y: number; r: number } | { t: 'stands' } | { t: 'winter'; kind: AmberKind } | { t: 'unitIced'; x: number; y: number } | { t: 'loop'; pts: { x: number; y: number }[]; n: number } | { t: 'heavy'; x: number; y: number } | { t: 'pounce'; x: number; y: number } | { t: 'roll'; x: number; y: number }
   | { t: 'stone'; x: number; y: number } | { t: 'honey'; x: number; y: number } | { t: 'iceTree' } | { t: 'phase'; boss: string; phase: number }
   | { t: 'memory'; x: number; y: number } | { t: 'memoryUp'; x: number; y: number } | { t: 'melt'; x: number; y: number; big: boolean } | { t: 'still'; x: number; y: number; r: number } | { t: 'kingWinds'; x: number; y: number }
-  | { t: 'kingPulse'; x: number; y: number } | { t: 'shown'; x: number; y: number } | { t: 'midsummer' } | { t: 'lastStrike' } | { t: 'unitHome'; x: number; y: number; kind: UnitKind }
+  | { t: 'kingPulse'; x: number; y: number } | { t: 'shown'; x: number; y: number } | { t: 'midsummer' } | { t: 'fire' } | { t: 'fireOut'; x: number; y: number } | { t: 'lastStrike' } | { t: 'unitHome'; x: number; y: number; kind: UnitKind }
   | { t: 'rot' } | { t: 'rotBurnt' } | { t: 'motes' } | { t: 'moteDrunk'; x: number; y: number }
   | { t: 'lasting'; id: LastingId; x: number; y: number } | { t: 'feast' }
   | { t: 'lullaby'; x: number; y: number } | { t: 'lure'; x: number; y: number }
@@ -291,6 +294,9 @@ export class Battle {
   private showT = 3;
   /** The great lens: seconds until everything has burned, once you have used it. */
   burningT = 0;
+  /** The fire is in your light, and it wants to go into the tree. Everything else holds its breath. */
+  fire: { t: number; pull: number } | null = null;
+  private fireDone = false; private lastPhaseT = 0;
   /** Turned on the tree: it has stopped defending itself, and the last strike is yours. */
   last: number | null = null;
   /** Is a finger on the light? (Only the last strike asks.) */
@@ -305,7 +311,7 @@ export class Battle {
   private topsyT = FOGNIGHT.topsy; private topsies = 0;
   boss: Enemy | null = null;
   stats: RoundStats = {
-    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, lamps: 0, amberLost: 0, amberDropped: 0, amberAway: 0, shards: 0, shardsLost: 0, shardsLeft: 0, astray: 0, woken: 0, helped: [], thawed: 0, kindled: 0, hearthsOut: 0, warmed: 0, woodGiven: 0, allLit: 0, freed: 0, raised: 0, giftsUsed: {}, memories: 0, iced: 0, countered: 0, shown: 0, loops: 0, heavy: 0, midsummer: false, folkMet: null, angryMet: null, folkAmber: null, lasting: {}, amberUsed: 0, amberFound: [],
+    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, lamps: 0, amberLost: 0, amberDropped: 0, amberAway: 0, shards: 0, shardsLost: 0, shardsLeft: 0, astray: 0, woken: 0, helped: [], thawed: 0, kindled: 0, hearthsOut: 0, warmed: 0, woodGiven: 0, allLit: 0, freed: 0, raised: 0, giftsUsed: {}, memories: 0, iced: 0, countered: 0, shown: 0, loops: 0, heavy: 0, midsummer: false, fireOut: false, folkMet: null, angryMet: null, folkAmber: null, lasting: {}, amberUsed: 0, amberFound: [],
     amberCast: {}, amberHit: {}, digsSeen: 0, lightNearTree: 0,
     rings: 0, reachedBoss: false, bossKilled: false,
   };
@@ -359,6 +365,7 @@ export class Battle {
   update(dt: number) {
     if (this.outcome) return;
     dt = Math.min(dt, 0.05);
+    if (this.fire) { this.carry(this.fire, dt); return; }
     this.time += dt;
     this.spawn(dt);
     this.moveLight(dt);
@@ -685,7 +692,7 @@ export class Battle {
 
   castAmber(index: number) {
     const kind = this.amber[index];
-    if (!kind || this.outcome) return;
+    if (!kind || this.outcome || this.fire) return;
     if (this.cfg.gifts.includes('spells') && !this.spellBack) this.giveSpellBack(); else this.amber.splice(index, 1);
     this.stats.amberUsed++;
     this.stats.amberCast[kind] = (this.stats.amberCast[kind] ?? 0) + 1;
@@ -735,7 +742,7 @@ export class Battle {
   /** A lasting Spell: once a Round, or (the blue Amber) again after a while. */
   castLasting(id: LastingId) {
     const sp = this.lasting.find((l) => l.id === id);
-    if (!sp || sp.cd > 0 || this.outcome) return;
+    if (!sp || sp.cd > 0 || this.outcome || this.fire) return;
     sp.cd = LASTING[id].again ?? Infinity;
     if (this.cfg.gifts.includes('spells') && !this.spellBack) { sp.cd = 1.5; this.giveSpellBack(); }
     this.stats.lasting[id] = (this.stats.lasting[id] ?? 0) + 1;
@@ -1532,6 +1539,11 @@ export class Battle {
       return;
     }
     if (this.cfg.stance === 'turned') { this.turned(dt); return; }
+    if (this.boss && !this.boss.dead && !this.fireDone) {
+      // When it looks worst, the Forge-master lights the great lens.
+      if (this.boss.phase === 2) this.lastPhaseT += dt;
+      if (this.lastPhaseT > FIRE.comes || (this.boss.phase > 0 && this.tree.hp < this.tree.max * FIRE.low)) this.lightLens();
+    }
     if (!this.cfg.stance) {
       // The tree is about to fall? Then he says stop. He does not want it to fall like that. Not by them.
       if (this.tree.hp <= this.tree.max * FOGNIGHT.stop || this.time > FOGNIGHT.latest) { this.tree.hp = Math.max(this.tree.hp, this.tree.max * 0.01); this.finish('still'); return; }
@@ -1613,11 +1625,35 @@ export class Battle {
     this.memories = this.memories.filter((m) => m.progress < 1);
   }
 
-  /** The great lens on the hill. Once, and there is no taking it back. */
-  castMidsummer() {
-    if (!this.cfg.midsummer || !this.boss || this.outcome || this.burningT > 0 || this.stats.bossKilled) return;
-    this.burningT = MIDSUMMER; this.stats.midsummer = true; this.axes = [];
-    this.events.push({ t: 'midsummer' });
+  /** The great lens on the hill: the fire comes down into your light. The more of it there is in you already, the harder it pulls. */
+  lightLens() {
+    if (this.fireDone || this.outcome || this.stats.bossKilled) return;
+    this.fireDone = true;
+    this.fire = { t: -FIRE.caught, pull: Math.min(1, this.cfg.heat + 0.03 * (this.stats.amberCast.gold ?? 0)) };
+    this.axes = []; this.stopT = 0;
+    this.events.push({ t: 'fire' });
+  }
+  /** You carry it, and it drags you towards the tree. Out in the snow it goes out; at the trunk, everything burns. */
+  private carry(f: { t: number; pull: number }, dt: number) {
+    const l = this.light, cx = WORLD.cx, cy = WORLD.cy;
+    f.t += dt;
+    const d = dist(l.x, l.y, cx, cy) || 1;
+    if (f.t < 0) {
+      // The beam finds you, and lifts you to a place not far from the trunk.
+      const nx = d < 20 ? 0 : (l.x - cx) / d, ny = d < 20 ? 1 : (l.y - cy) / d, k = Math.min(1, dt * 5);
+      l.x += (cx + nx * FIRE.from - l.x) * k; l.y += (cy + ny * FIRE.from - l.y) * k; l.tx = l.x; l.ty = l.y;
+      return;
+    }
+    pullStep(l, { x: cx, y: cy }, f.pull, f.t, this.held, dt);
+    l.x = clamp(l.x, 20, WORLD.w - 20); l.y = clamp(l.y, 420, WORLD.h - 200);
+    const now = dist(l.x, l.y, cx, cy);
+    if (now <= FIRE.trunk) { this.fire = null; this.burningT = MIDSUMMER; this.stats.midsummer = true; this.events.push({ t: 'midsummer' }); return; }
+    if (now < FIRE.out) return;
+    this.fire = null; this.stats.fireOut = true; l.tx = l.x; l.ty = l.y;
+    this.events.push({ t: 'fireOut', x: l.x, y: l.y });
+    // The snow boils, and even he has to let go for a moment.
+    for (const e of this.enemies) if (!e.dead && !e.def.boss) e.iceT = Math.max(e.iceT, FIRE.ice);
+    if (this.boss && !this.boss.dead) { this.boss.hp = Math.max(1, this.boss.hp - this.boss.maxHp * FIRE.boil); if (this.boss.phase === 2) { this.boss.state = 'shaken'; this.boss.stateT = FIRE.ice; } }
   }
 
   /** You lead the snow, and the tree defends itself with everything you ever gave it. */

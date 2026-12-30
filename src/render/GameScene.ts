@@ -2,7 +2,8 @@
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
 import { WINTER_AMBER } from '../data/quests';
-import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, HEARTH, HEARTHS, TREE_HEARTH, VIDE, VILLAGE, SUNBEAMS, ENGINE, KING, dist } from '../sim/battle';
+import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, HEARTH, HEARTHS, TREE_HEARTH, VIDE, VILLAGE, SUNBEAMS, ENGINE, KING, FIRE, dist } from '../sim/battle';
+import { PULL, pullAt, pullStep } from '../sim/pull';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind, FolkId, LastingId } from '../data/types';
 import { LASTING } from '../data/deals';
@@ -33,6 +34,10 @@ export interface BudView {
 /** The village, up by the edge of the wood: five houses. */
 const HOUSES = [[256, 190], [306, 206], [352, 186], [402, 208], [450, 190]];
 /** The last evening: Glim beside her on the branch, and your light. */
+/** His hand: your light goes to it by itself, and you can pull against it. `tick` hears every frame how it goes. */
+export interface Reach { pull: number; pale: number; lamps: string[]; tick: (o: { t: number; held: boolean; home: number; lamp: string | null }, dt: number) => void; done: (side: 'home' | 'hand') => void }
+interface Reaching extends Reach { x: number; y: number; tx: number; ty: number; t: number; over: boolean; objs: Phaser.GameObjects.Image[]; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; king: Phaser.GameObjects.Image; standing: { id: string; x: number; y: number }[] }
+const REACH = { from: { x: 290, y: 786 }, hand: { x: 206, y: 930 }, king: { x: 104, y: 1032 }, home: { x: WORLD.cx + 24, y: BASE_Y - 336 }, near: 66, taken: 46, lamps: [[300, 752], [432, 756], [246, 700], [488, 742]] };
 interface Goodbye { glim: Phaser.GameObjects.Image; halo: Phaser.GameObjects.Image; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; x: number; y: number; tx: number; ty: number; tick: (near: boolean, dt: number) => void; over: boolean; k: number }
 const GROVE = { zoom: 1.7, home: 666, top: 520, bottom: 905 };
 
@@ -123,7 +128,8 @@ export class GameScene extends Phaser.Scene {
   private stoneImgs: Phaser.GameObjects.Image[] = [];
   private memoryImgs = new Map<number, Phaser.GameObjects.Image>();
   private bye: Goodbye | null = null;
-  onKing: ((what: 'phase1' | 'phase2' | 'midsummer') => void) | null = null;
+  private hand2: Reaching | null = null;
+  onKing: ((what: 'phase1' | 'phase2' | 'midsummer' | 'fire' | 'fireOut') => void) | null = null;
   onLast: (() => void) | null = null;
   private get snowy() { return !!(this.chapter?.winter || this.chapter?.midwinter); }
 
@@ -510,7 +516,8 @@ export class GameScene extends Phaser.Scene {
 
   // ── Input: grab the light and drag it ──
   private pointerDown(p: Phaser.Input.Pointer) {
-    if (this.bye) { if (Math.hypot(p.worldX - this.bye.x, p.worldY - this.bye.y) < 95) { this.dragging = true; this.dragPointer = p.id; this.dragOffset = { x: this.bye.x - p.worldX, y: this.bye.y - p.worldY }; } return; }
+    const h = this.bye ?? this.hand2;
+    if (h) { if (Math.hypot(p.worldX - h.x, p.worldY - h.y) < 100) { this.dragging = true; this.dragPointer = p.id; this.dragOffset = { x: h.x - p.worldX, y: h.y - p.worldY }; h.tx = h.x; h.ty = h.y; } return; }
     if (this.grove && !this.battle) { this.groveDrag = { y: p.y, scroll: this.cameras.main.scrollY, moved: false }; return; }
     const b = this.battle; if (!b || this.paused || b.outcome) return;
     const gx = p.worldX, gy = p.worldY / PERSP;
@@ -523,7 +530,7 @@ export class GameScene extends Phaser.Scene {
   private pointerUp(p: Phaser.Input.Pointer) {
     if (p.id === this.dragPointer) this.dragging = false;
     const g = this.groveDrag; this.groveDrag = null;
-    if (this.bye || !g || g.moved || !this.grove) return;
+    if (this.bye || this.hand2 || !g || g.moved || !this.grove) return;
     let best: BudView | null = null, bd = 42;
     for (const b of this.budViews) { const d = Math.hypot(b.x - p.worldX, b.y - p.worldY); if (d < bd) { bd = d; best = b; } }
     this.onBud?.(best ? best.id : null);
@@ -540,7 +547,8 @@ export class GameScene extends Phaser.Scene {
       }
       return;
     }
-    if (this.bye) { if (this.dragging && p.id === this.dragPointer) { this.bye.tx = p.worldX + this.dragOffset.x; this.bye.ty = p.worldY + this.dragOffset.y; } return; }
+    const h = this.bye ?? this.hand2;
+    if (h) { if (this.dragging && p.id === this.dragPointer) { h.tx = p.worldX + this.dragOffset.x; h.ty = p.worldY + this.dragOffset.y; } return; }
     if (!this.dragging || !this.battle || !p.isDown || p.id !== this.dragPointer) return;
     this.battle.setTarget(p.worldX + this.dragOffset.x, p.worldY / PERSP + this.dragOffset.y);
   }
@@ -567,6 +575,7 @@ export class GameScene extends Phaser.Scene {
       if (lvl >= 3) this.fx.steam.emitParticleAt(cx - 49, cy - 120, 2);
     }
     if (this.bye) { this.syncGoodbye(this.bye, dt); return; }
+    if (this.hand2) { this.syncReach(this.hand2, dt); return; }
     const b = this.battle;
     if (b) b.held = this.dragging;
     if (!b) { this.trunk.clearTint(); this.crownFade = 1; this.tintCrown(); this.trunk.x = this.crown.x = this.snowcap.x = WORLD.cx; this.blink(dt, 'face_happy'); return; }
@@ -588,6 +597,7 @@ export class GameScene extends Phaser.Scene {
     if (b.chapter.midwinter) this.syncNight(b);
     this.drawBars(b);
     this.syncTree(b, dt);
+    if (b.fire) { const k = Math.max(0, Math.min(1, 1 - (dist(b.light.x, b.light.y, WORLD.cx, WORLD.cy) - FIRE.trunk) / (FIRE.out - FIRE.trunk))); this.crown.setTint(Phaser.Display.Color.GetColor(255, Math.round(226 - 90 * k), Math.round(170 - 130 * k))); }
     this.syncSky(b);
     this.onHud?.(b);
     if (b.outcome && this.endTimer < 0) {
@@ -642,7 +652,7 @@ export class GameScene extends Phaser.Scene {
     if (b.chapter.id === 'frostmarsh') { r *= 0.94; g *= 0.97; }
     if (b.chapter.autumn) { g *= 0.96; bl *= 0.9; }
     if (b.chapter.winter) { r *= 0.93; g *= 0.97; bl = Math.min(255, bl * 1.06); }
-    if (b.chapter.midwinter) [r, g, bl] = b.burningT > 0 ? [255, 255, 255] : b.boss ? [178, 190, 236] : b.cfg.stance === 'turned' ? [156, 168, 218] : [184, 197, 232];
+    if (b.chapter.midwinter) [r, g, bl] = b.burningT > 0 ? [255, 255, 255] : b.fire ? [255, 226, 176] : b.boss ? [178, 190, 236] : b.cfg.stance === 'turned' ? [156, 168, 218] : [184, 197, 232];
     else if (b.boss) { [r, g, bl] = b.chapter.winter ? [186, 198, 238] : b.chapter.id === 'frostmarsh' ? [214, 222, 246] : [250, 205, 180]; }
     this.sky.setFillStyle(Phaser.Display.Color.GetColor(Math.round(r), Math.round(g), Math.round(bl)), 1);
     this.setSun(p);
@@ -1095,11 +1105,100 @@ export class GameScene extends Phaser.Scene {
       if (b.last < 1 && dist(l.x, l.y, WORLD.cx, WORLD.cy) < 105) { sfx.strike(); if (Math.random() < 0.25) this.fx.leaves.emitParticleAt(WORLD.cx + (Math.random() - 0.5) * 200, BASE_Y - 200, 1); this.shake = Math.max(this.shake, 0.3); }
       this.onLast?.();
     }
+    if (b.fire) this.drawFire(b, bc, t);
     if (b.burningT > 0) {
       const f = 1 - b.burningT / 3.4;
       bc.fillStyle(0xfff0b0, 0.3 + 0.7 * f).fillRect(0, 0, 720, 1280);
       if (Math.random() < 0.8) this.fx.sparks.emitParticleAt(Math.random() * 720, 300 + Math.random() * 800, 4);
     }
+  }
+
+  // ── His hand ──
+  reach(o: Reach) {
+    this.clearBattle(); this.grove = false; this.setBuds([]); this.dragging = false; this.groveDrag = null;
+    this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
+    const { x, y } = REACH.from, objs: Phaser.GameObjects.Image[] = [], add = (i: Phaser.GameObjects.Image) => { objs.push(i); return i; };
+    add(this.add.image(REACH.hand.x, REACH.hand.y, 'glow').setScale(2.6).setAlpha(0.45).setTint(0xbfe0ff).setBlendMode(Phaser.BlendModes.ADD).setDepth(1040));
+    const king = add(this.add.image(REACH.king.x, REACH.king.y, 'king0').setOrigin(0.5, 1).setScale(ART_SCALE * 1.5).setDepth(1035).setAlpha(0));
+    this.tweens.add({ targets: king, alpha: 1, duration: 1100 });
+    const standing = o.lamps.slice(0, 4).map((id, i) => ({ id, x: REACH.lamps[i][0], y: REACH.lamps[i][1] }));
+    for (const s of standing) {
+      add(this.add.image(s.x, s.y, s.id + '0').setOrigin(0.5, 1).setScale(ART_SCALE * 0.95).setDepth(s.y));
+      add(this.add.image(s.x + 14, s.y - 30, 'glow').setScale(1.1).setAlpha(0.75).setTint(0xffc96a).setBlendMode(Phaser.BlendModes.ADD).setDepth(s.y + 1));
+    }
+    const glow = add(this.add.image(x, y, 'glow').setScale(1.9).setAlpha(0.65).setBlendMode(Phaser.BlendModes.ADD).setDepth(5320));
+    const me = add(this.add.image(x, y, 'lightling').setScale(ART_SCALE * 1.05).setDepth(5330));
+    this.hand2 = { ...o, x, y, tx: x, ty: y, t: -1.6, over: false, objs, me, glow, king, standing };
+    this.snow.timeScale = 0.4;
+    this.cameras.main.pan(288, 690, 1400, 'Sine.easeInOut', true); this.cameras.main.zoomTo(1.35, 1400, 'Sine.easeInOut', true);
+  }
+  private syncReach(h: Reaching, dt: number) {
+    const now = this.time.now / 1000, g = this.vines, H = REACH.hand, O = REACH.home;
+    g.clear();
+    h.t += dt;
+    const lamp = h.standing.find((s) => Math.hypot(h.x - s.x, h.y - (s.y - 30)) < PULL.lampR)?.id ?? null, held = this.dragging;
+    if (!h.over && h.t > 0) {
+      pullStep(h, H, h.pull, h.t, held, dt, lamp ? PULL.lamp : 1);
+      h.x = Phaser.Math.Clamp(h.x, 60, 560); h.y = Phaser.Math.Clamp(h.y, 330, 1000);
+      const dh = Math.hypot(h.x - H.x, h.y - H.y), dO = Math.hypot(h.x - O.x, h.y - O.y);
+      h.tick({ t: h.t, held, home: 1 - Math.min(1, dO / Math.hypot(REACH.from.x - O.x, REACH.from.y - O.y)), lamp }, dt);
+      const side = dh < REACH.taken ? 'hand' : dO < REACH.near ? 'home' : null;
+      if (side) {
+        h.over = true; this.dragging = false;
+        const to = side === 'hand' ? H : { x: O.x - 40, y: O.y + 34 };
+        this.tweens.add({ targets: h, x: to.x, y: to.y, duration: 700, ease: 'Sine.easeOut' });
+        if (side === 'hand') { sfx.frost(); this.cameras.main.flash(1200, 205, 226, 255); this.fx.steam.emitParticleAt(H.x, H.y, 24); } else { sfx.chord(3); this.fx.sparkle.explode(18); this.tweens.add({ targets: h.king, alpha: 0, duration: 1600 }); }
+        this.time.delayedCall(1700, () => { this.endReach(); h.done(side); });
+      }
+    }
+    // What pulls: threads of frost from his hand, tighter when it pulls harder.
+    const p = h.t > 0 && !h.over ? pullAt(h.pull, h.t) / PULL.grip : 0;
+    if (p > 0) for (let i = 0; i < 2 + Math.round(5 * h.pull); i++) {
+      const a = now * 1.3 + i * 1.9, w = 26 * (1 - 0.6 * p), mx = (h.x + H.x) / 2 + Math.cos(a) * w, my = (h.y + H.y) / 2 + Math.sin(a) * w;
+      g.lineStyle(2 + 3 * p, 0xdcefff, 0.4 + 0.55 * p).beginPath().moveTo(H.x, H.y);
+      for (let k = 1; k <= 8; k++) { const u = k / 8, v = 1 - u; g.lineTo(v * v * H.x + 2 * v * u * mx + u * u * h.x, v * v * H.y + 2 * v * u * my + u * u * h.y); }
+      g.strokePath();
+    }
+    // The hand itself.
+    const ka = h.king.alpha, reach = 4 * Math.sin(now * 1.4);
+    const arm = this.beacons.clear(), sx = 118, sy0 = 936, hx = H.x + reach, hy = H.y + 6;
+    arm.fillStyle(0x24446e, ka).fillTriangle(sx, sy0 - 13, sx, sy0 + 29, hx - 8, hy + 15).fillTriangle(sx, sy0 - 13, hx - 8, hy + 15, hx - 8, hy - 12);
+    arm.fillStyle(0x9cc9f2, ka).fillTriangle(sx, sy0 - 9, sx, sy0 + 23, hx - 11, hy + 11).fillTriangle(sx, sy0 - 9, hx - 11, hy + 11, hx - 11, hy - 8);
+    for (const [r, c] of [[1, 0x24446e], [0, 0xe8f5ff]] as const) { arm.fillStyle(c, ka).fillCircle(hx, hy, 9 + 3 * r); for (const [ox, oy] of [[11, -7], [14, 0], [11, 7], [1, -12]]) arm.fillCircle(hx + ox, hy + oy, 4 + 3 * r); }
+    if (!h.over && held) { // the finger, and how far ahead of the light it is
+      const d = Math.hypot(h.tx - h.x, h.ty - h.y);
+      if (d > 16) g.lineStyle(5, 0xffd46a, Math.min(0.85, d / 120)).lineBetween(h.x, h.y, h.tx, h.ty).fillStyle(0xffe9a8, 0.6).fillCircle(h.tx, h.ty, 11);
+    }
+    const cold = Math.max(h.pale * 0.6, Math.min(1, Math.max(0, 1 - Math.hypot(h.x - H.x, h.y - H.y) / 260))), mix = (a: number, z: number) => Math.round(a + (z - a) * cold), jx = held && p > 0.5 ? (Math.random() - 0.5) * 5 * p : 0;
+    h.glow.setPosition(h.x, h.y).setTint(Phaser.Display.Color.GetColor(mix(255, 190), mix(214, 224), mix(130, 255))).setScale(1.8 + 0.12 * Math.sin(now * 2.4));
+    h.me.setPosition(h.x + jx, h.y).setRotation(Math.sin(now * 1.6) * 0.06).setTint(Phaser.Display.Color.GetColor(mix(255, 200), mix(255, 226), 255));
+    h.king.setTexture(Math.sin(now * 1.1) > 0 ? 'king0' : 'king1');
+    if (Math.random() < 0.3 + p) this.fx.steam.emitParticleAt(H.x + (Math.random() - 0.5) * 70, H.y + (Math.random() - 0.5) * 60, 1);
+    this.blink(dt, 'face_calm');
+  }
+  private endReach() {
+    const h = this.hand2; if (!h) return;
+    for (const o of h.objs) { this.tweens.killTweensOf(o); o.destroy(); }
+    this.tweens.killTweensOf(h); this.hand2 = null; this.vines.clear(); this.beacons.clear(); this.snow.timeScale = 1; this.cameras.main.resetFX();
+  }
+
+  /** The fire is in your light. */
+  private drawFire(b: Battle, bc: Phaser.GameObjects.Graphics, t: number) {
+    const f = b.fire!, l = b.light, x = l.x, y = sy(l.y), near = Math.max(0, Math.min(1, 1 - (dist(l.x, l.y, WORLD.cx, WORLD.cy) - FIRE.trunk) / (FIRE.out - FIRE.trunk)));
+    // The beam from the hill.
+    bc.fillStyle(0xfff0b0, 0.3 + 0.1 * Math.sin(t * 17)).fillTriangle(500, 120, x - 46, y, x + 46, y);
+    bc.fillStyle(0xffffff, 0.45).fillTriangle(500, 120, x - 16, y, x + 16, y);
+    // It wants to go to the trunk.
+    const p = f.t > 0 ? pullAt(f.pull, f.t) / PULL.grip : 0.2, dx = WORLD.cx - x, dy = BASE_Y - y;
+    for (let i = 0; i < 3 + Math.round(6 * f.pull); i++) {
+      const u = (t * (0.7 + p) + i * 0.23) % 1, w = Math.sin(t * 5 + i * 2) * 26 * (1 - u);
+      bc.fillStyle(i % 2 ? 0xffa21e : 0xffe07a, 0.9 * (1 - u)).fillCircle(x + dx * u * 0.75 - (dy / 200) * w, y + dy * u * 0.75 + (dx / 200) * w, 15 * (1 - u) + 4);
+    }
+    bc.lineStyle(9, 0xff7a1a, 0.75).strokeEllipse(x, y, 118 + 8 * Math.sin(t * 13), 92 + 6 * Math.sin(t * 13));
+    if (this.dragging) { const d = Math.hypot(l.tx - l.x, l.ty - l.y); if (d > 16) bc.lineStyle(5, 0xffffff, Math.min(0.9, d / 120)).lineBetween(x, y, l.tx, sy(l.ty)); }
+    for (let i = 0; i < 2; i++) this.fx.sparks.emitParticleAt(x + (Math.random() - 0.5) * 70, y + (Math.random() - 0.5) * 40, 1);
+    if (Math.random() < near) this.fx.steam.emitParticleAt(WORLD.cx + (Math.random() - 0.5) * 220, BASE_Y - 120 - Math.random() * 160, 1);
+    if (p > 0.5) this.shake = Math.max(this.shake, 0.25 * p);
   }
 
   // ── Letting go ──
@@ -1376,6 +1475,8 @@ export class GameScene extends Phaser.Scene {
         case 'still': this.burst(ev.x, sy(ev.y), ev.r, 0xbfe0ff); this.burst(ev.x, sy(ev.y), ev.r * 0.7, 0xffffff); this.snow.timeScale = 0; this.time.delayedCall(2300, () => { if (this.battle === b && !b.outcome) this.snow.timeScale = 1; }); sfx.stop(); break;
         case 'kingPulse': this.burst(ev.x, sy(ev.y), KING.pulseR * 1.3, 0x9cc8ff); this.fx.leaves.emitParticleAt(WORLD.cx, BASE_Y - 160, 2); sfx.frost(); break;
         case 'shown': this.burst(ev.x, sy(ev.y), 240, 0xffd46a); this.cameras.main.flash(260, 255, 240, 205); this.fx.stars.emitParticleAt(WORLD.cx, BASE_Y - 60, 30); sfx.memory(); break;
+        case 'fire': this.cameras.main.flash(700, 255, 236, 180); sfx.midsummer(); this.dragging = false; this.onKing?.('fire'); break;
+        case 'fireOut': this.fx.steam.emitParticleAt(ev.x, sy(ev.y), 70); this.burst(ev.x, sy(ev.y), 330, 0xffffff); this.shake = 1; sfx.stop(); this.onKing?.('fireOut'); break;
         case 'midsummer': this.cameras.main.flash(900, 255, 246, 205); this.cameras.main.shake(3200, 0.007); sfx.midsummer(); this.shout('Midsummer', 0xffd45a); this.onKing?.('midsummer'); break;
         case 'lastStrike': this.shout('It has stopped', 0xcfe4ff); this.snow.timeScale = 0.2; break;
         case 'unitHome': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 6); if (ev.kind !== 'sapling' && ev.kind !== 'engine') this.runner(ev.kind, ev.x, ev.y, false); sfx.unitDie(); break;

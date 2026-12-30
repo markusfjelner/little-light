@@ -147,7 +147,7 @@ export interface RunConfig {
   memories: number; // Midwinter: how many are out in the fog this Round
   recall: number; // seconds to take hold of one
   stance: Stance;
-  midsummer: boolean; // the great lens is lit: one Spell, once
+  heat: number; // standing by the tree: how hard the fire will pull at your light (0..1)
   tries: number; // how often you have led the snow against the tree
   machine: boolean; // the Jarl brings the Forge-master's war machine
   fog: boolean;
