@@ -3,20 +3,22 @@ import './ui/style.css';
 import { GameScene } from './render/GameScene';
 import { UI, type Said } from './ui/ui';
 import { Battle } from './sim/battle';
-import { setSound, unlockAudio } from './render/sfx';
+import { setSound, sfx, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
 import { AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
 import { BLUE_AMBER, FIFTH_BED, FORGE_VISIT, FOLK, LASTING, PACT, REBELLION_FAILS, folkById } from './data/deals';
 import { ENEMIES } from './data/enemies';
-import { WINTER, nth } from './data/winter';
+import { WINTER, nth, type Line } from './data/winter';
+import { NIGHT, OWLET, endingLines } from './data/midwinter';
 import { activeSlot, autostartNext, setActiveSlot, snapshots, takeAutostart, takeSnapshot, writeSlot } from './meta/slots';
 import {
+  backToChoice, devMidwinter, ended, offerDue, tellEnding,
   answerGift, applyRound, chooseBlue, chooseFire, deed, devWinter, fireDue, giftDue, keptAll, winterRounds, winterWon, chooseFolk, choosePact, compileConfig, currentChapter, currentQuest, devAutumn, giveBack, greyness, level, loadProfile, markSeen, newProfile, pactDue, rebellionFails, resetProfile, saveProfile, seen, travel,
   type Profile,
 } from './meta/profile';
-import type { FolkId, GiftId } from './data/types';
+import type { EndingId, FolkId, GiftId, Stance } from './data/types';
 
 let profile: Profile = loadProfile();
 setSound(profile.sound);
@@ -31,20 +33,24 @@ new Phaser.Game({
 let lastPick: unknown;
 /** One at random, but not the same one twice in a row. */
 const pick = <T>(a: T[]): T => { const b = a.filter((x) => x !== lastPick), x = (b.length ? b : a)[Math.floor(Math.random() * (b.length || a.length))]; lastPick = x; return x; };
+/** Spring came, and you stayed: there is a very small owl in the tree. */
+const owlet = () => profile.chapter !== 'midwinter' && profile.stance === 'stand' && profile.endings[profile.endings.length - 1] === 'spring';
 const groveLook = () => ({ burrow: level(profile, 'burrow') > 0, hive: profile.road !== 'iron' && (level(profile, 'hive') > 0 || profile.rounds >= 3) });
 /** The Grove as your choices have left it: the camp, iron on the tree, doors closed in the hill, a greyer Uggla. */
 function showMarks() {
   const iron = profile.road === 'iron';
   scene.setCamp(profile.chapter === 'grove' ? campLevel(profile.logsAway) : iron ? 3 : 0);
   scene.setMarks({
-    band: iron ? level(profile, 'ironBand') : 0, camp: iron ? level(profile, 'rebelcamp') : 0, fire: profile.chaptersWon.includes('autumn'), fed: profile.fire === 'fed', asleep: winterWon(profile),
+    band: iron ? level(profile, 'ironBand') : 0, camp: iron ? level(profile, 'rebelcamp') : 0, fire: profile.chaptersWon.includes('autumn'), fed: profile.fire === 'fed', asleep: winterWon(profile) && profile.stance !== 'turned', owlet: owlet(),
     dark: profile.fire === 'refused' ? Math.min(4, 1 + Math.floor((winterRounds(profile) - profile.fireRound) / 2)) : profile.fire === 'fed' ? 0 : 1, grey: greyness(profile), frost: profile.frostUses + 4 * profile.gifts.length,
     rest: (Object.keys(profile.folk) as FolkId[]).filter((id) => profile.folk[id] === 'rest'), empty: profile.chaptersWon.includes('autumn'),
   });
 }
 
 // ── Scenes on the Tree screen ──
-const say = (lines: Said[]) => new Promise<void>((r) => ui.owl(lines, r));
+const say = (lines: Said[]) => new Promise<void>((r) => ui.owl(owlet() ? [{ who: 'Somebody small', art: 'owlet', text: pick(OWLET) }] : lines, r));
+/** A remark during a Round. */
+const remark = (text: string, art = '') => { if (owlet()) { if (!art) ui.say(pick(OWLET), 'owlet'); return; } ui.say(!art && profile.chapter === 'earlyWinter' && profile.fire === 'fed' && Math.random() < 0.35 ? pick(WINTER.sleepy) + text : text, art); };
 /** Lines in quotes are said by somebody else; the rest by Uggla. */
 const by = (who: string, art: string, lines: string[]): Said[] => lines.map((t) => (t.startsWith('"') ? { who, art, text: t.replace(/^"|"$/g, '') } : t));
 const folkArt = (id: FolkId) => id + '0';
@@ -78,6 +84,7 @@ async function scenes() {
     ui.grove();
     return; // enough for one night: the next task waits for tomorrow
   }
+  if (profile.chapter === 'midwinter') { await nightScenes(); ui.grove(); return; }
   if (profile.chapter === 'earlyWinter' && (await winterScenes())) return;
   if (!profile.chaptersWon.includes(profile.chapter)) await giveTask();
   ui.grove();
@@ -115,14 +122,91 @@ async function winterScenes(): Promise<boolean> {
     return true;
   }
   if (n >= 1 && once('names')) { await say(WINTER.names); return false; }
-  if (n >= 2 && profile.fell && once('voice')) { await say(WINTER.voice(nth(deed(profile, 'falls')))); ui.grove(); return true; }
+  if (n >= 1 && profile.fell && once('voice')) { await say(WINTER.voice(nth(deed(profile, 'falls')))); ui.grove(); return true; }
+  const g = giftDue(profile);
+  if (g && !truthDue()) { await gift(g); return true; }
   if (!profile.fire) return false;
   const since = n - profile.fireRound;
   if (truthDue() && once('truth')) { await say(WINTER.truth); ui.grove(); return true; }
-  const g = giftDue(profile);
-  if (g) { await gift(g); return true; }
   if (since >= 2 && once('later')) { await say(WINTER.later[profile.fire]); ui.grove(); return true; }
   return false;
+}
+
+// ── Midwinter ──
+/** What you found in the fog, told one memory at a time; and when you know all of it, what he asks. */
+async function nightScenes() {
+  const first = [0, 1, 2, 3, 4].find((k) => k < profile.memories && !seen(profile, `told:${k + 1}`));
+  if (first !== undefined) for (let k = first; k < profile.memories; k++) {
+    markSeen(profile, `told:${k + 1}`); saveProfile(profile);
+    sfx.memory();
+    await say(NIGHT.memories[k]);
+    if (NIGHT.afterMemory[k + 1]) await say(NIGHT.afterMemory[k + 1]);
+  }
+  if (!offerDue(profile)) return;
+  scene.stopSnow(true);
+  if (!seen(profile, 'offered')) { await say(NIGHT.offer); markSeen(profile, 'offered'); saveProfile(profile); }
+  const C = NIGHT.choice;
+  const c = await new Promise<string>((r) => ui.choice({ kicker: C.kicker, title: C.title, art: 'owl_sleep', scale: 1.15, says: C.says, options: [
+    { id: 'stand', label: C.stand.label, sub: C.stand.sub, voices: [{ who: C.stand.who, text: C.stand.voice }] }, { id: 'turned', label: C.turned.label, sub: C.turned.sub, voices: [{ who: C.turned.who, text: C.turned.voice }] },
+  ] }, r));
+  profile.stance = c as Stance; profile.tries = 0; saveProfile(profile);
+  scene.stopSnow(false); scene.showGrove(groveLook());
+  if (c === 'stand') await say(NIGHT.stand({ fed: profile.fire === 'fed', iron: profile.road === 'iron' }));
+  else { await say(NIGHT.turned.slice(0, 2)); refresh(); scene.puff(); await say(NIGHT.turned.slice(2)); }
+  refresh();
+}
+
+/** The last fight is won. What is left is not a fight. */
+async function finale() {
+  const id = profile.finale as EndingId;
+  ui.clear();
+  if (id === 'spring') {
+    scene.showGrove(groveLook()); showMarks();
+    await say(NIGHT.broken);
+    await letGo();
+  }
+  const f = Object.values(profile.folk), n = (k: string) => f.filter((v) => v === k).length;
+  await new Promise<void>((r) => ui.ending(id, endingLines(id, { fed: profile.fire === 'fed', iron: profile.road === 'iron', rest: n('rest'), kept: n('kept'), burnt: n('burnt'), gifts: profile.gifts.length, cuts: profile.cuts }), r));
+  tellEnding(profile); saveProfile(profile);
+  showEnded();
+}
+
+/** Uggla talks for as long as you hold your light beside his. Then it is up to you. */
+function letGo() {
+  const lines = NIGHT.goodbye({ n: deed(profile, 'falls'), fed: profile.fire === 'fed', rest: Object.values(profile.folk).includes('rest'), gifts: profile.gifts.length, cuts: profile.cuts, iron: profile.road === 'iron' });
+  let i = -1, t = 0, away = 0, shown: Line | null = null, idle = 0;
+  const put = (l: Line | null, hint = false) => { if (l !== shown) { shown = l; ui.caption(l, hint); } };
+  const long = (l: Line) => 1.7 + (typeof l === 'string' ? l : l.text).split(' ').length * 0.34;
+  const hint: Line = { who: '', art: '', text: NIGHT.hold }, notYet: Line = NIGHT.notYet;
+  put(hint, true);
+  return new Promise<void>((done) => scene.goodbye((near, dt) => {
+    if (near) {
+      away = 0; t += dt;
+      if (i < 0) { if (t > 1.4) { i = 0; t = 0; scene.wake(true); sfx.hoot(); put(lines[0]); } return; }
+      if (i < lines.length) {
+        put(lines[i]);
+        if (t > long(lines[i])) { t = 0; if (++i < lines.length) { put(lines[i]); sfx.chord(i); } else { put(null); idle = 6; } }
+        return;
+      }
+      // Nothing more happens for as long as you hold on. She does not mind.
+      if ((idle -= dt) < 0) { idle = 11; const l = pick<Line>(NIGHT.waiting); put(l); setTimeout(() => { if (shown === l) put(null); }, 5000); }
+      return;
+    }
+    away += dt;
+    if (i >= NIGHT.letGoAt && !scene.holding) {
+      if (away > 1.7) { ui.caption(NIGHT.let); setTimeout(() => ui.caption(null), 3200); sfx.win(); scene.letGo(done); }
+    } else if (away > 0.5) { t = 0; if (away > 3 || i < 0) put(hint, true); else put(notYet); }
+  }));
+}
+
+/** Where this story stands, once an Ending has been told. */
+function showEnded() {
+  const id = profile.endings[profile.endings.length - 1];
+  ui.ended(id, profile.endings.length, { rounds: profile.rounds, falls: deed(profile, 'falls') }, {
+    back: () => { backToChoice(profile); saveProfile(profile); ui.clear(); scene.setChapter(currentChapter(profile)); toGrove(); void scenes(); },
+    stay: id === 'spring' ? () => { profile.chapter = 'grove'; saveProfile(profile); ui.clear(); scene.setChapter(currentChapter(profile)); toGrove(); void say(['Hoo?']); } : undefined,
+    title: () => { ui.clear(); ui.title(); },
+  });
 }
 
 /** Uggla tells you that she has been old once before. */
@@ -201,6 +285,7 @@ const ui = new UI(() => profile, {
     if (action === 'boss' && b && !b.boss) b.time = Math.max(b.time, currentChapter(profile).bossAt - 1);
     if (action === 'autumn') { writeSlot('test', JSON.stringify(devAutumn(arg as 'iron'))); setActiveSlot('test'); autostartNext(); location.reload(); }
     if (action === 'winter') { const [road, folk] = (arg ?? '').split(' '); writeSlot('test', JSON.stringify(devWinter(road as 'iron', folk as 'rest'))); setActiveSlot('test'); autostartNext(); location.reload(); }
+    if (action === 'mid') { const [road, folk, fire, stance, fin] = (arg ?? '').split(' '); const p = devMidwinter(road as 'iron', folk as 'rest', fire as 'fed', stance as 'stand'); if (fin) { p.finale = fin as EndingId; p.chaptersWon.push('midwinter'); } writeSlot('test', JSON.stringify(p)); setActiveSlot('test'); autostartNext(); location.reload(); }
     if (action === 'speed') scene.speed = scene.speed === 1 ? 2 : 1;
     if (action === 'rings') { profile.rings += 500; saveProfile(profile); if (!b) ui.grove(); }
     if (action === 'amber') { profile.amberBank += 5; saveProfile(profile); if (!b) ui.grove(); }
@@ -223,6 +308,8 @@ const ui = new UI(() => profile, {
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
   onSkill: () => { scene.setLook(groveLook()); showMarks(); },
   cast: (i) => scene.battle?.castAmber(i),
+  midsummer: () => scene.battle?.castMidsummer(),
+  onCut: () => { ui.say(profile.cuts === 1 ? 'You cut it? ...You? No, no. I am sure that you had a reason.' : pick(['Another one. Well. It is your tree, too.', 'It does not say anything. It never does.']), profile.chapter === 'midwinter' ? 'tova0' : ''); },
   castLasting: (id) => scene.battle?.castLasting(id),
   giveBack: (id) => {
     giveBack(profile, id);
@@ -237,7 +324,7 @@ const ui = new UI(() => profile, {
     saveProfile(profile);
     scene.setChapter(currentChapter(profile));
     toGrove();
-    void (async () => { if (first) await say(id === 'earlyWinter' ? WINTER.arrive(profile.road) : STORY.arrive[id] ?? []); else await giveTask(); ui.grove(); })();
+    void (async () => { if (ended(profile)) { showEnded(); return; } if (first) await say(id === 'midwinter' ? NIGHT.arrive : id === 'earlyWinter' ? WINTER.arrive(profile.road) : STORY.arrive[id] ?? []); else if (id === 'midwinter') await nightScenes(); else await giveTask(); ui.grove(); })();
   },
 });
 ui.pausedHook = (on) => (scene.paused = on);
@@ -248,6 +335,8 @@ function begin() {
   scene.setChapter(currentChapter(profile));
   showMarks();
   if (profile.rounds === 0) { ui.clear(); ui.owl(STORY.intro, startRound); } // round 1 starts straight away
+  else if (profile.finale) void finale(); // you closed the game in the middle of it
+  else if (ended(profile)) { scene.showGrove(groveLook()); showEnded(); }
   else { toGrove(); void scenes(); }
 }
 
@@ -263,47 +352,61 @@ function startRound() {
   saveProfile(profile);
   scene.startBattle(b);
   ui.hud();
+  against = 0; lastSaid = 0;
   // A lasting Spell you have not tried: Uggla points at the button.
   const untried = b.lasting.find((l) => !seen(profile, 'cast:' + l.id));
-  if (untried) setTimeout(() => { if (scene.battle === b && !b.outcome) ui.say(`${LASTING[untried.id].name} is ready. It is there, on the right.`); }, 6000);
+  if (untried) setTimeout(() => { if (scene.battle === b && !b.outcome) remark(`${LASTING[untried.id].name} is ready. It is there, on the right.`); }, 6000);
   // The Jarl, early: you hear him from the camp long before you meet him.
   if (profile.chapter === 'grove' && profile.rounds === 1) setTimeout(() => { if (scene.battle === b && !b.outcome) ui.say('Bring it down! Every last branch!', 'ironJarl0'); }, 5000);
 }
 
-const tovaWatches = () => profile.chapter === 'earlyWinter' && (profile.fire === 'fed' || winterWon(profile));
-
-scene.onHud = (b) => ui.updateHud(b);
+scene.onHud = (b) => {
+  ui.updateHud(b);
+  if (b.cfg.stance === 'turned' && b.last === null && against < NIGHT.against.length && b.time > 3 && b.tree.hp / b.tree.max < NIGHT.against[against][0]) ui.say(NIGHT.against[against++][1]);
+};
 scene.onBud = (id) => ui.select(id);
 scene.onFirst = (enemy) => {
-  // When Uggla is too tired (or asleep), Tova looks out for things.
-  const line = STORY.first[enemy];
-  if (line && !seen(profile, 'first:' + enemy)) { markSeen(profile, 'first:' + enemy); ui.say(line, tovaWatches() ? 'tova0' : ''); }
+  // In Midwinter somebody else has to say it.
+  const night = profile.chapter === 'midwinter', key = (night ? 'night:' : 'first:') + enemy, line = night ? NIGHT.first[enemy] : STORY.first[enemy];
+  if (!line || seen(profile, key)) return;
+  if (night && profile.stance === 'turned' && enemy !== 'owlScreech') return;
+  markSeen(profile, key);
+  if (typeof line === 'string') remark(line); else ui.say(line[1], line[0]);
 };
 scene.onFolk = (id, what) => {
   const f = folkById(id), name = f.name;
-  if (what === 'comes') ui.say(seen(profile, 'met:' + id) ? `${name} is out again tonight.` : f.arrives);
-  else if (what === 'angry') ui.say(seen(profile, 'angry:' + id) ? `${name} is back for that summer.` : f.back);
-  else if (what === 'helps') ui.say(`${name}! Out of bed, for us!`);
-  else ui.say(`You have it! ${name} will wait in the hill for your answer.`);
+  if (what === 'comes') remark(seen(profile, 'met:' + id) ? `${name} is out again tonight.` : f.arrives);
+  else if (what === 'angry') remark(seen(profile, 'angry:' + id) ? `${name} is back for that summer.` : f.back);
+  else if (what === 'helps') remark(`${name}! Out of bed, for us!`);
+  else remark(`You have it! ${name} will wait in the hill for your answer.`);
 };
 scene.onBoss = (k) => {
   const boss = currentChapter(profile).boss;
-  ui.say(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : boss === 'hild' ? 'She is sitting down. Oh, at last. She is sitting down.' : boss === 'vide' ? 'He is thawing. Listen... he is saying their names.' : 'Down! Hoo-hoo!', tovaWatches() ? 'tova0' : '');
+  if (boss === 'king') { const l = NIGHT.king[k]; if (l) ui.say(l[1], l[0]); return; }
+  remark(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : boss === 'hild' ? 'She is sitting down. Oh, at last. She is sitting down.' : boss === 'vide' ? 'He is thawing. Listen... he is saying their names.' : 'Down! Hoo-hoo!');
+};
+scene.onKing = (what) => { const l = NIGHT.king[what]; ui.say(l[1], l[0]); };
+// On the road against the tree, Uggla talks to it. And then to you.
+let against = 0, lastSaid = 0;
+scene.onLast = () => {
+  const b = scene.battle; if (!b || b.last === null) return;
+  while (lastSaid < NIGHT.last.length && b.last >= NIGHT.last[lastSaid][0]) { const l = NIGHT.last[lastSaid++][1]; setTimeout(() => ui.say(l), lastSaid === 2 ? 4200 : 0); }
 };
 scene.onDig = (kind, isNew) => {
-  if (!kind) ui.say('Your amber slots are full: rings instead.');
-  else if (isNew && !profile.amberKnown.length) ui.say(STORY.amberFirst);
-  else if (isNew) ui.say(`${STORY.amberNew} ${AMBER[kind].name}!`);
-  else ui.say(`${AMBER[kind].name} amber!`);
+  if (!kind) remark('Your amber slots are full: rings instead.');
+  else if (isNew && !profile.amberKnown.length) remark(STORY.amberFirst);
+  else if (isNew) remark(`${STORY.amberNew} ${AMBER[kind].name}!`);
+  else remark(`${AMBER[kind].name} amber!`);
 };
 
 scene.onEnd = (b) => {
-  const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber);
+  const sum = applyRound(profile, b.stats, b.outcome === 'win', b.amber, b.outcome === 'still');
   showMarks();
   logRound(profile, sum, b.boss ? b.boss.phase : null, profile.bought);
   profile.bought = [];
   saveProfile(profile);
   takeSnapshot({ slot: activeSlot(), round: profile.rounds, chapter: profile.chapter, time: Math.round(b.stats.time), won: sum.won, data: JSON.stringify(profile) });
+  if (profile.chapter === 'midwinter') { afterNight(sum, b.outcome === 'still'); return; }
   // What Uggla needs to say: never more than three lines at a time. What does not fit is in her Book, or waits for next time.
   const lines: { text: string; weight: number; key?: string }[] = [];
   const add = (weight: number, text: string, key?: string) => { if (text && !(key && seen(profile, key))) lines.push({ text, weight, key }); };
@@ -338,6 +441,17 @@ scene.onEnd = (b) => {
     void (async () => { await say(talk); scene.regrowTree(); ui.grove(); await scenes(); })();
   }, startRound);
 };
+
+function afterNight(sum: ReturnType<typeof applyRound>, still: boolean) {
+  if (sum.won) { void finale(); return; }
+  const turned = profile.stance === 'turned', told = sum.stats.memories > 0;
+  const talk: Said[] = turned ? NIGHT.almost[Math.min(profile.tries, NIGHT.almost.length) - 1] ?? [] : told ? [] : [pick<Said>(profile.stance ? NIGHT.fell : NIGHT.nothing)];
+  ui.results(sum, false, () => {
+    scene.showGrove(groveLook(), still || turned);
+    ui.grove();
+    void (async () => { await say(talk); if (!still && !turned) scene.regrowTree(); ui.grove(); await scenes(); })();
+  }, startRound, still ? NIGHT.still : turned ? { title: 'Morning almost came', sub: 'The tree is still standing.' } : undefined);
+}
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && scene.battle && !scene.battle.outcome) ui.pauseMenu();

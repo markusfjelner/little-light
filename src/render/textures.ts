@@ -178,6 +178,22 @@ export function makeTextures(scene: Phaser.Scene) {
       c.fillStyle = '#fbfdfd'; c.beginPath(); c.ellipse(x, y - s * 0.22, s * 0.9, s * 0.4, 0, 0, Math.PI * 2); c.fill();
     }
   });
+  // Midwinter: deep snow, blue in the dark, and somebody's old ring of footprints round the tree.
+  make(scene, 'ground_midwinter', 720, 1280, (c) => {
+    const r = seeded(41), W = 720, H = 1280;
+    const g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#b4c6de'); g.addColorStop(0.5, '#d2deec'); g.addColorStop(1, '#bccde2');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 120; i++) {
+      const x = r() * W, y = r() * H, rx = 40 + r() * 110;
+      c.fillStyle = r() < 0.5 ? 'rgba(138,164,200,0.2)' : 'rgba(250,253,255,0.4)';
+      c.beginPath(); c.ellipse(x, y, rx, rx * 0.4, 0, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = 'rgba(246,236,206,0.5)'; c.beginPath(); c.ellipse(360, 704, 210, 138, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(190,176,146,0.4)'; c.beginPath(); c.ellipse(360, 706, 120, 78, 0, 0, Math.PI * 2); c.fill();
+    for (let i = 0; i < 64; i++) { const a = (i / 64) * Math.PI * 2, d = 245 + (i % 2 ? 9 : -9); c.fillStyle = 'rgba(92,118,156,0.32)'; c.beginPath(); c.ellipse(360 + Math.cos(a) * d, 702 + Math.sin(a) * d * 0.72, 5, 3, a + 1.57, 0, Math.PI * 2); c.fill(); }
+    for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,0.9)'; c.fillRect(r() * W, r() * H, 2, 2); }
+  });
   // A cross-section of the soil under the tree, shown between rounds for the root buds.
   make(scene, 'soil', 560, 400, (c) => {
     const r = seeded(17), W = 560, H = 400;

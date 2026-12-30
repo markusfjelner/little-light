@@ -37,8 +37,8 @@ export interface SkillDef {
   gate?: { deed: Deed; count: number }; // opens when you have done this, all told
   fire?: Fire; // only if you answered the Forge-master this way in Early Winter
   chapter?: string; // hidden until this chapter has been reached
-  chapterOn?: Partial<Record<Road, string>>; // the same, but only on that road
-  grows?: boolean; // gains 2 more levels in every new chapter you reach
+  onlyIn?: string; // no use anywhere else: hidden outside this Chapter
+  grows?: boolean; // gains 3 more levels in every new chapter you reach
   currency?: 'amber' | 'logs'; // amber: paid from the Amber store (the big skills); logs: the Iron branch, or Old Wood
   road?: Road; // only on this road (see PACT in deals.ts)
   free?: boolean; // level 1 comes with the Pact
@@ -76,7 +76,7 @@ export const SKILLS: SkillDef[] = [
     id: 'wider', name: 'Wider Glow', icon: '◎', branch: 'light', maxLevel: 3, grows: true, cost: grow(24, 2.1), spot: [322, 518], parent: { skill: 'brighter', level: 1 },
     desc: 'A bigger light.',
     show: (c) => [['Size', n(c.light.radius)]],
-    apply: (c, l) => { c.light.radius *= 1 + 0.13 * l; },
+    apply: (c, l) => { c.light.radius *= 1 + 0.16 * l; },
   },
   {
     id: 'swift', name: 'Swift Light', icon: '➶', branch: 'light', maxLevel: 3, cost: grow(22, 2.1), spot: [302, 450], parent: { skill: 'wider', level: 1 },
@@ -85,10 +85,16 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.light.speed *= 1 + 0.25 * l; },
   },
   {
-    id: 'gather', name: 'Gathering Light', icon: '☀', branch: 'light', maxLevel: 3, grows: true, cost: grow(34, 2.0), spot: [222, 462], parent: { skill: 'quick', level: 1 },
-    desc: 'The light gathers strength as it travels. After a long way, the next pulse hits much harder.',
-    show: (c) => [['After a long way', c.light.gather ? `${n(c.light.damage * (1 + c.light.gather))} damage` : 'no more than usual']],
-    apply: (c, l) => { c.light.gather = 0.5 + 0.4 * l; },
+    id: 'gather', name: 'Gathering Light', icon: '☀', branch: 'light', maxLevel: 3, cost: grow(34, 2.4), spot: [222, 462], parent: { skill: 'quick', level: 1 },
+    desc: 'The light gathers strength as it travels. After a long way, the next pulse hits much harder. At level 3 that pulse also reaches wider.',
+    show: (c) => [['After a long way', c.light.gather ? `${n(c.light.damage * (1 + c.light.gather))} damage` : 'no more than usual'], ['Such a pulse', c.light.gatherWide ? 'reaches wider' : 'is as wide as your light']],
+    apply: (c, l) => { c.light.gather = [0, 1.2, 2.2, 3.2][l]; c.light.gatherWide = l >= 3 ? 0.45 : 0; },
+  },
+  {
+    id: 'steady', name: 'Steady Light', icon: '⊚', branch: 'light', maxLevel: 3, cost: grow(110, 2.0), spot: [173, 432], parent: { skill: 'gather', level: 1 }, chapter: 'autumn',
+    desc: 'Rest your light in one place, and it grows stronger by the second. Not in the shade under the tree.',
+    show: (c) => [['After two seconds of rest', c.light.steady ? `${n(c.light.damage * (1 + c.light.steady))} damage` : 'no more than usual']],
+    apply: (c, l) => { c.light.steady = 0.3 + 0.3 * l; },
   },
   {
     id: 'pull', name: 'Moth Pull', icon: '⊙', branch: 'light', maxLevel: 1, cost: () => 320, spot: [262, 398], parent: { skill: 'wider', level: 3 },
@@ -110,9 +116,15 @@ export const SKILLS: SkillDef[] = [
   },
   {
     id: 'trail', name: 'Sun Trail', icon: '〰', branch: 'light', maxLevel: 3, cost: grow(50, 2.0), spot: [330, 378], parent: { skill: 'swift', level: 1 },
-    desc: 'The light leaves a shining trail. An enemy stepping into it is hit as by the light.',
+    desc: 'The light leaves a shining ribbon. It is as wide as your light, beats as often, and shines brighter the more light you have gathered.',
     show: (c) => [['Trail lasts', c.light.trail ? s(c.light.trail) : 'none']],
     apply: (c, l) => { c.light.trail = 1 + l; },
+  },
+  {
+    id: 'loop', name: 'Daisy Chain', icon: '✾', branch: 'light', maxLevel: 3, cost: grow(170, 2.1), spot: [256, 338], parent: { skill: 'trail', level: 2 }, chapter: 'autumn',
+    desc: 'Draw a whole circle with your trail, and everything inside it flares up at once.',
+    show: (c) => [['Inside the circle', c.light.loop ? `${n(c.light.damage * c.light.loop)} damage` : 'nothing happens']],
+    apply: (c, l) => { c.light.loop = 2 + 1.5 * l; },
   },
   // ── Friends: the right of the crown ──
   {
@@ -122,7 +134,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.hedgehog.start += 1; },
   },
   {
-    id: 'family', name: 'Big Family', icon: '♥', branch: 'friends', maxLevel: 3, grows: true, cost: grow(30, 2.0), spot: [400, 522], parent: { skill: 'hedgehogs', level: 1 },
+    id: 'family', name: 'Big Family', icon: '♥', branch: 'friends', maxLevel: 3, cost: grow(30, 2.2), spot: [400, 522], parent: { skill: 'hedgehogs', level: 1 },
     desc: 'More hedgehogs every round.',
     show: (c) => [['Hedgehogs', String(c.hedgehog.start)]],
     apply: (c, l) => { c.hedgehog.start += l; },
@@ -133,6 +145,18 @@ export const SKILLS: SkillDef[] = [
     desc: 'Harder hedgehog bites.',
     show: (c) => [['Bite', n(c.hedgehog.damage)]],
     apply: (c, l) => { c.hedgehog.damage *= 1 + 0.5 * l; },
+  },
+  {
+    id: 'stout', name: 'Fat for Winter', icon: '●', branch: 'friends', maxLevel: 2, grows: true, cost: grow(70, 1.9), spot: [541, 478], parent: { skill: 'quills', level: 2 }, chapter: 'autumn',
+    desc: 'They have been eating. Rounder hedgehogs, and much harder to hurt.',
+    show: (c) => [['A hedgehog can take', n(c.hedgehog.hp)]],
+    apply: (c, l) => { c.hedgehog.hp *= 1 + 0.6 * l; },
+  },
+  {
+    id: 'roll', name: 'Rolling Hedgehogs', icon: '↻', branch: 'friends', maxLevel: 2, currency: 'amber', cost: (l) => 1 + 2 * l, ringCost: (l) => 120 * l, spot: [541, 419], parent: { skill: 'stout', level: 1 }, chapter: 'autumn',
+    desc: 'A hedgehog curls up and rolls straight through the crowd, hurting everyone on its way.',
+    show: (c) => [['Each one rolls every', c.hedgehog.roll ? s(c.hedgehog.roll) : 'never']],
+    apply: (c, l) => { c.hedgehog.roll = l === 1 ? 8 : 5.5; },
   },
   {
     id: 'burrow', name: 'The Old Burrow', icon: '◖', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 3, ringCost: () => 50, spot: [396, 452], parent: { skill: 'family', level: 1 },
@@ -154,16 +178,22 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.wake = l === 1 ? 0.5 : 1; },
   },
   {
-    id: 'hive', name: 'Beehive', icon: '🐝', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 0, spot: [478, 468], road: 'natural', free: true,
-    desc: 'The bees build a real hive. They fly anywhere and chase fast enemies. After a few stings they rest in the hive. Armour is too hard for them.',
+    id: 'hive', name: 'Beehive', icon: '🐝', branch: 'friends', maxLevel: 1, currency: 'amber', cost: () => 1, ringCost: () => 40, spot: [478, 468], road: 'natural', needs: 'dig',
+    desc: 'Your bee gets a real hive, and company. Bees fly anywhere and chase fast enemies. After a few stings they rest. Armour is too hard for them.',
     show: (c) => [['Bees', String(c.bees.count)]],
-    apply: (c) => { c.bees.count = 3; },
+    apply: (c) => { c.bees.count = 2; },
   },
   {
-    id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, grows: true, cost: grow(60, 2.0), spot: [502, 398], parent: { skill: 'hive', level: 1 }, road: 'natural',
-    desc: 'One more bee, and sharper stings.',
+    id: 'swarm', name: 'Bigger Swarm', icon: '❋', branch: 'friends', maxLevel: 3, cost: grow(45, 2.2), spot: [502, 398], parent: { skill: 'hive', level: 1 }, road: 'natural',
+    desc: 'One more bee, and much sharper stings.',
     show: (c) => [['Bees', String(c.bees.count)], ['Sting', n(c.bees.damage)]],
-    apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.2 * l; },
+    apply: (c, l) => { c.bees.count += l; c.bees.damage *= 1 + 0.6 * l; },
+  },
+  {
+    id: 'honey', name: 'Honey', icon: '⬡', branch: 'friends', maxLevel: 3, cost: grow(120, 2.0), spot: [541, 362], parent: { skill: 'swarm', level: 1 }, road: 'natural', chapter: 'autumn',
+    desc: 'Every bee that flies home to rest leaves a little honey in the bark. The tree heals.',
+    show: (c) => [['A bee coming home heals', c.bees.honey ? n(c.tree.maxHp * c.bees.honey) : 'nothing']],
+    apply: (c, l) => { c.bees.honey = 0.004 + 0.004 * l; },
   },
   {
     id: 'queen', name: 'The Queen', icon: '♛', branch: 'friends', maxLevel: 1, cost: () => 220, spot: [478, 330], parent: { skill: 'swarm', level: 3 }, road: 'natural',
@@ -172,10 +202,10 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.bees.queen = true; },
   },
   {
-    id: 'fox', name: 'Fox Den', icon: '🦊', branch: 'friends', maxLevel: 2, currency: 'amber', cost: (l) => (l === 1 ? 4 : 6), ringCost: (l) => (l === 1 ? 80 : 160), spot: [538, 612],
-    parent: { skill: 'hedgehogs', level: 1 }, gate: { deed: 'foreman', count: 4 }, chapterOn: { iron: 'autumn' },
-    desc: 'Foxes run far out. They hunt whoever carries something away, and fetch Shards. Hurt, they run back to their den to heal.',
-    show: (c) => [['Foxes', String(c.fox.count)]],
+    id: 'fox', name: 'Fox Den', icon: '🦊', branch: 'friends', maxLevel: 2, currency: 'amber', cost: (l) => (l === 1 ? 2 : 4), ringCost: (l) => (l === 1 ? 80 : 160), spot: [538, 612],
+    parent: { skill: 'hedgehogs', level: 1 }, gate: { deed: 'foreman', count: 4 }, road: 'natural',
+    desc: 'Foxes hunt far out, where nobody else goes: first whoever throws, then whoever carries something away. They pounce, and frost cracks under them. They fetch Shards, too.',
+    show: (c) => [['Foxes', String(c.fox.count)], ['A pounce', n(c.hedgehog.damage * 4.5)]],
     apply: (c, l) => { c.fox.count = l; },
   },
   // ── The crown's top: opened in Autumn (Warm Light, Lantern Light); the rest waits for the Winter Court ──
@@ -186,47 +216,72 @@ export const SKILLS: SkillDef[] = [
     apply: (c) => { c.warmAllies = true; },
   },
   {
-    id: 'pierce', name: 'Piercing Rays', icon: '⟡', branch: 'winter', maxLevel: 2, cost: grow(90, 2.0), spot: [286, 184], parent: { skill: 'warmth', level: 1 }, chapter: 'midwinter',
-    desc: 'Light gets past helmets.',
-    show: (c) => [['Light through helmets', ['none', 'a third', 'two thirds'][Math.round(c.light.pierce * 3)] ?? 'none']],
-    apply: (c, l) => { c.light.pierce = l / 3; },
+    id: 'coats', name: 'Winter Coats', icon: '⌂', branch: 'winter', maxLevel: 2, cost: grow(200, 2.0), spot: [382, 344], parent: { skill: 'warmth', level: 1 }, chapter: 'autumn',
+    desc: 'Everybody gets one. The cold does not slow your friends, and they can bite through frost, if not as hard.',
+    show: (c) => [['A bite through frost', c.coats ? `${Math.round(c.coats * 100)}%` : 'only clinks']],
+    apply: (c, l) => { c.coats = 0.3 * l; },
   },
+  // ── Midwinter: searching the fog ──
   {
-    id: 'lantern', name: 'Lantern Light', icon: '☼', branch: 'winter', maxLevel: 2, cost: grow(70, 2.0), spot: [434, 244], parent: { skill: 'warmth', level: 1 }, chapter: 'midwinter',
+    id: 'lantern', name: 'Lantern Light', icon: '☼', branch: 'winter', maxLevel: 3, cost: grow(420, 1.8), spot: [212, 284], chapter: 'midwinter', onlyIn: 'midwinter',
     desc: 'Your light shows more through the fog.',
     show: (c) => [['Sees through fog', n(c.light.radius * c.light.reveal)]],
-    apply: (c, l) => { c.light.reveal += 0.8 * l; },
+    apply: (c, l) => { c.light.reveal += 0.7 * l; },
+  },
+  {
+    id: 'recall', name: 'Long Memory', icon: '❝', branch: 'winter', maxLevel: 2, cost: grow(500, 1.8), spot: [190, 232], parent: { skill: 'lantern', level: 1 }, chapter: 'midwinter', onlyIn: 'midwinter',
+    desc: 'A memory opens sooner under your light.',
+    show: (c) => [['A memory takes', s(c.recall)]],
+    apply: (c, l) => { c.recall *= 1 - 0.28 * l; },
   },
   // ── Early Winter: the hearths ──
   {
-    id: 'kindling', name: 'Quick Kindling', icon: '♦', branch: 'winter', maxLevel: 3, cost: grow(180, 1.9), spot: [286, 262], chapter: 'earlyWinter',
+    id: 'kindling', name: 'Quick Kindling', icon: '♦', branch: 'winter', maxLevel: 3, cost: grow(180, 1.9), spot: [286, 262], chapter: 'earlyWinter', onlyIn: 'earlyWinter',
     desc: 'A cold hearth catches sooner under your light.',
     show: (c) => [['A hearth catches in', s(c.hearth.kindle)]],
     apply: (c, l) => { c.hearth.kindle /= 1 + 0.35 * l; },
   },
   {
-    id: 'embers', name: 'Deep Embers', icon: '♨', branch: 'winter', maxLevel: 3, cost: grow(220, 1.9), spot: [246, 222], parent: { skill: 'kindling', level: 1 }, chapter: 'earlyWinter',
+    id: 'embers', name: 'Deep Embers', icon: '♨', branch: 'winter', maxLevel: 3, cost: grow(220, 1.9), spot: [246, 222], parent: { skill: 'kindling', level: 1 }, chapter: 'earlyWinter', onlyIn: 'earlyWinter',
     desc: 'The hearths burn longer before they have to be lit again.',
     show: (c) => [['A hearth burns for', s(c.hearth.burn)]],
     apply: (c, l) => { c.hearth.burn *= 1 + 0.25 * l; },
   },
   {
-    id: 'wide', name: 'A Wider Circle', icon: '◌', branch: 'winter', maxLevel: 2, cost: grow(320, 2.0), spot: [322, 214], parent: { skill: 'kindling', level: 1 }, chapter: 'earlyWinter',
+    id: 'wide', name: 'A Wider Circle', icon: '◌', branch: 'winter', maxLevel: 2, cost: grow(320, 2.0), spot: [322, 214], parent: { skill: 'kindling', level: 1 }, chapter: 'earlyWinter', onlyIn: 'earlyWinter',
     desc: 'The warmth of a hearth reaches further, and heals your friends faster.',
     show: (c) => [['Warmth reaches', n(c.hearth.reach)], ['Heals a friend', `${n(c.hearth.heal * 100)}% a second`]],
     apply: (c, l) => { c.hearth.reach *= 1 + 0.18 * l; c.hearth.heal *= 1 + 0.5 * l; },
   },
   {
-    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(260, 2.0), spot: [434, 262], chapter: 'earlyWinter',
+    id: 'axeGuard', name: 'Bark Shield', icon: '⛉', branch: 'winter', maxLevel: 2, cost: grow(260, 2.0), spot: [434, 262], chapter: 'earlyWinter', onlyIn: 'earlyWinter',
     desc: 'The bark thickens. Ice that is thrown at the tree breaks against it.',
     show: (c) => [['Thrown ice does', `${Math.round((1 - c.tree.axeGuard) * 100)}%`]],
     apply: (c, l) => { c.tree.axeGuard = 0.3 * l; },
   },
   {
-    id: 'wildfire', name: 'Wildfire', icon: '🔥', branch: 'winter', maxLevel: 3, cost: grow(300, 1.9), spot: [400, 214], fire: 'fed', chapter: 'earlyWinter',
+    id: 'hearth3', name: 'A Third Hearth', icon: '⌘', branch: 'winter', maxLevel: 1, currency: 'logs', cost: () => 9, spot: [500, 222], chapter: 'earlyWinter', onlyIn: 'earlyWinter',
+    desc: 'One more fire, south of the tree. It pushes the cold further back, and heals your friends there. It is also one more to look after.',
+    show: (c) => [['Hearths', String(c.hearths)]],
+    apply: (c) => { if (c.hearths) c.hearths = 3; },
+  },
+  {
+    id: 'woodpile', name: 'Woodpile', icon: '≡', branch: 'winter', maxLevel: 3, currency: 'logs', cost: (l) => 3 + 3 * l, spot: [532, 274], parent: { skill: 'hearth3', level: 1 }, chapter: 'earlyWinter', onlyIn: 'earlyWinter',
+    desc: 'Dry wood by the hearths. They start the Round with a full fire, and when one goes out it catches again by itself.',
+    show: (c) => [['Catches by itself', c.hearth.pile ? `${c.hearth.pile} time${c.hearth.pile > 1 ? 's' : ''} a Round` : 'never']],
+    apply: (c, l) => { c.hearth.pile = l; },
+  },
+  {
+    id: 'sunfire', name: 'Sunburn', icon: '☀', branch: 'winter', maxLevel: 1, currency: 'logs', cost: () => 6, amberCost: 2, spot: [400, 214], fire: 'fed', chapter: 'earlyWinter',
+    desc: 'A spark from the great fire, in your own light. Whoever it touches may go on burning.',
+    show: (c) => [['Your light sets fire', c.light.sunburnChance ? `${Math.round(c.light.sunburnChance * 100)}% of the time` : 'never']],
+    apply: (c) => { c.light.sunburnChance = 0.3; c.light.sunburnSpread = 0.1; },
+  },
+  {
+    id: 'wildfire', name: 'Wildfire', icon: '🔥', branch: 'winter', maxLevel: 3, cost: grow(300, 1.9), spot: [450, 206], parent: { skill: 'sunfire', level: 1 }, fire: 'fed', chapter: 'earlyWinter',
     desc: 'Sunburn catches more often, and jumps from one enemy to the next.',
     show: (c) => [['Your light sets fire', `${Math.round(c.light.sunburnChance * 100)}% of the time`], ['Fire jumps', `${Math.round(c.light.sunburnSpread * 100)}%`]],
-    apply: (c, l) => { c.light.sunburnChance += 0.1 * l; c.light.sunburnSpread += 0.2 * l; },
+    apply: (c, l) => { c.light.sunburnChance += 0.08 * l; c.light.sunburnSpread += 0.2 * l; },
   },
   {
     id: 'heartwood', name: 'Heartwood', icon: '❤', branch: 'winter', maxLevel: 3, cost: grow(300, 1.9), spot: [400, 214], fire: 'refused', chapter: 'earlyWinter',
@@ -273,7 +328,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.tree.band = 1 - Math.pow(0.87, l); },
   },
   {
-    id: 'rebelcamp', name: 'Rebels at the Roots', icon: '⚑', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', grows: true, cost: (l) => logs(5)(l + 1), spot: [270, 702],
+    id: 'rebelcamp', name: 'Rebels at the Roots', icon: '⚑', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', cost: (l) => logs(5)(l + 1), spot: [270, 702],
     parent: { skill: 'ironBand', level: 1 }, gate: { deed: 'lamps', count: 1 },
     desc: 'Some of her people sleep under the tree, and are there from the start of every round.',
     show: (c) => [['Rebels from the start', String(c.guards)]],
@@ -285,6 +340,13 @@ export const SKILLS: SkillDef[] = [
     desc: 'She forges at night. Her people hit harder, and stand longer.',
     show: (c) => [['A hammer blow', n(c.rebel.damage)], ['A rebel stands', n(c.rebel.hp)]],
     apply: (c, l) => { c.rebel.damage *= 1 + 0.4 * l; c.rebel.hp *= 1 + 0.25 * l; },
+  },
+  {
+    id: 'engine', name: 'The Old Machine', icon: '⚙', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', chapter: 'autumn', cost: (l) => 6 + 6 * l, spot: [178, 754],
+    parent: { skill: 'hammers', level: 1 },
+    desc: 'The war machine the Jarl wanted, facing the other way. It throws at whoever stands furthest out, and frost cracks where the stone lands.',
+    show: (c) => [['Throws every', c.engine ? s(9 - 1.5 * c.engine) : 'never'], ['A stone does', n(c.rebel.damage * (4 + 2 * c.engine))]],
+    apply: (c, l) => { c.engine = l; },
   },
   {
     id: 'lens', name: 'The Lens', icon: '◉', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 8, amberCost: 1, spot: [190, 598], knows: 'gold',
@@ -311,7 +373,14 @@ export const SKILLS: SkillDef[] = [
     id: 'oldwood', name: 'Old Wood', icon: '❧', branch: 'wood', maxLevel: 4, currency: 'logs', road: 'natural', free: true, grows: true, cost: logs(6), spot: [222, 652],
     desc: 'The tree remembers its own wood. It grows stronger, and every Log you save heals it at once.',
     show: (c) => [['Tree health', n(c.tree.maxHp)], ['A saved Log heals', n(c.tree.woodHeal)]],
-    apply: (c, l) => { c.tree.maxHp *= 1 + 0.08 * l; c.tree.woodHeal = 3 + 2 * l; },
+    apply: (c, l) => { c.tree.maxHp *= 1.22 + 0.06 * l; c.tree.woodHeal = 3 + 2 * l; },
+  },
+  {
+    id: 'saplings', name: 'Saplings', icon: '♧', branch: 'wood', maxLevel: 3, currency: 'logs', road: 'natural', chapter: 'autumn', cost: (l) => 6 + 5 * l, spot: [200, 712],
+    parent: { skill: 'oldwood', level: 2 },
+    desc: 'Small trees round the big one. No woodcutter can walk past one. Felled, they come up again.',
+    show: (c) => [['Saplings', String(c.saplings)]],
+    apply: (c, l) => { c.saplings = l + 1; },
   },
   {
     id: 'grasp', name: 'Grasping Roots', icon: '⟁', branch: 'wood', maxLevel: 3, currency: 'logs', road: 'natural', cost: (l) => logs(8)(l + 1), spot: [262, 700],

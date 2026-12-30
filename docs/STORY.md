@@ -125,9 +125,10 @@ lost" means: neither living nor dead. Only Spring lets them rest for good.
 The village is freezing and moves in under the tree. **Tova** lights the lamp, gives the hedgehogs names and asks you things. Then she
 starts to cough. *"You ask us to wait for spring. Not all of us have until spring."*
 
-**What the light does here: it warms.** Two **hearths** burn round the tree, and a third from halfway through the Chapter. Hold your light on
-one to light it; it burns down again. Where a hearth burns the **cold** stays away, Friends heal and frozen men thaw. Without them the cold
-creeps in from the edges: Friends slow down in it, and men you have thawed freeze again.
+**What the light does here: it warms.** Two **hearths** burn round the tree, and you can build a third with Logs. Hold your light on
+one to light it; it burns down again. Where a hearth burns the **cold** stays away, Friends heal and frozen men thaw. Let one go out, and
+**ice creeps from it to the tree**: when it gets there the tree freezes and loses health until the hearth burns again. It takes much longer to
+light a dead hearth than to look after a living one.
 
 **Who comes.** The Winter King's **frozen men** are the crowd. **Snuffers** are quick and go for the hearths. **Frost throwers** stand further
 out than the hedgehogs go (a handful of them already come late in Autumn). **Villagers** come only for firewood: scarf, lantern, sled. Neither
@@ -140,8 +141,8 @@ comes for it.
 | | Feed the fire | Keep the tree whole |
 |---|---|---|
 | Who pays | those whose summers you kept: they burn, and the Spells with them. If you gave everything back: a living branch, and a weaker tree | the village: windows go dark, more villagers come for wood |
-| You gain | the hearths burn much longer, the village fights at your side, Sunburn | you keep your Spells, the tree is much stronger and is a hearth itself, down in its roots |
-| You lose | Uggla's warnings: she is too tired, and Tova shouts instead | the other hearths burn out faster |
+| You gain | the hearths burn much longer, the village fights at your side, and Sunburn can be learned (Logs and Amber) | you keep your Spells, the tree is much stronger and is a hearth itself, down in its roots |
+| You lose | Uggla is only half awake | the other hearths burn out faster |
 | Uggla | gets worse: she lives on frozen time | stays well, and screeches once every Round |
 | Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody |
 | In Midwinter | the great lens is lit: Midsummer, and the Forge-master beside you | a stronger tree |
@@ -149,7 +150,7 @@ comes for it.
 *The hardest scene:* Halvar's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother.
 You see the summer one last time as it burns.
 
-**The Winter King's gifts.** He speaks to you after a Fall, gently, and counts right: *"That was the 23rd time it fell. Did she tell you
+**The Winter King's gifts.** He speaks to you after your first Fall, gently, and offers again after the next ones, and counts right: *"That was the 23rd time it fell. Did she tell you
 that you can stop?"* His idea is that nothing should be lost, and each gift does exactly that:
 
 - **One More Night:** once a Round, when the tree is about to fall, everything stops, and it gets a third of its strength back.
@@ -157,42 +158,55 @@ that you can stop?"* His idea is that nothing should be lost, and each gift does
 - **Nothing Runs Out:** the first Spell you use each Round comes back.
 
 **The price** for each: your light turns paler, thaws more slowly, and hearths are slower to light and quicker to burn out. Those you laid to
-rest begin to stir. *Direction:* the gifts stop working if you face him in Midwinter. No hidden meter decides an Ending.
+rest begin to stir. The gifts stop working if you face him in Midwinter. No hidden meter decides an Ending.
 
 **The Boss: Captain Vide.** He led the village watch. One terrible winter his men were freezing to death, and he begged the Winter King for
-help. He got it. Not one of them has died in a hundred years, and not one has come home. *First Phase:* a wall of men with **ice shields**, which
-protect everyone close until light or a hearth has melted them. *Second:* he raises **the fallen**, unless you hold your light on them first.
-*Third:* he puts out every hearth, and strikes the tree in the dark. Beaten, he thaws, and calls his men by name.
+help. He got it. Not one of them has died in a hundred years, and not one has come home. *First Phase:* a turning ring of men with **ice shields**; nothing gets in until light or a hearth
+has melted them. *Second:* he raises **the fallen**, and they come running, unless you hold your light on them first. *Third:* he puts out every
+light, the Grove goes dark, and he freezes over: nothing hurts him until hearths burn again. Beaten, he thaws, and calls his men by name.
 
 **The end: death comes, and nobody fights her.** It goes quiet. Mother Rime walks through the snow. Uggla: *"You are late."* She says goodbye:
 *"Little light. If he ever asks you, say—"* The snow stops in mid-air. *"One more night. I can do that for you."* Uggla is saved, and does not wake.
 
-## IV. Midwinter: the longest night (decided in outline)
+## IV. Midwinter: the longest night (decided, built)
 
-**First half, the same for everyone.** Uggla's speech bubble is empty, and then the Winter King speaks in it. In **fog** you **search** for
-memories of that night, until you know who he was and what she did. He offers to wake her if you end the tree. **You choose once,
-and there is no way back.** The choice must say plainly what it means.
+**Uggla does not wake.** Her bubble says *"..."*, and then *"Good evening."* It is not her voice. The Winter King asks you to forgive him: nobody
+was using it. The watch has gone home, so he makes his own men out of **snow**. *"Somebody has built snowmen. They are all looking at us."*
 
-**Stand by the tree.** He comes to the tree, because it was once his home, and to fetch Uggla. With each Phase he loses some of his frost,
-until he is a small light, just like you. He places himself over her to keep her alive. You hold your light there too, and she wakes.
-She says sorry to him for the snow, talks about what you have been through together, and asks you both to let go. **The last thing the game
-asks is that you lift your finger from the screen.** There is no timer: as long as you hold on, she lives and the night goes on.
+**What the light does here: it searches.** Fog lies over the Grove. Somewhere out in it a **memory** glimmers, and the gold on your rim points to
+it. There are five, up to three in a Round, and while you look the tree is alone. If it still stands when he comes, he holds up his hand and
+the night stands still. After the Round you are told what you found:
 
-**Midsummer.** If you fed the fire you have one more Spell in that fight, once. The Forge-master: *"It will end this. I don't know what else it
-will end."* You can win without it, but it is there when the tree is about to fall.
+1. An owl and a light play with acorns. He cheats. She calls him Glim.
+2. She has fallen off her branch, and says that she meant to.
+3. *"Only one more night."* She eats a whole breakfast in the dark.
+4. *"Let go now, Glim." "Then you die." "Yes. That is how it works." "No."*
+5. *"Come out and look at the snow with me."* The gate closes behind him. She plants an acorn, and says that she is sorry.
 
-**Turn on the tree.** He wakes her, as he promised, and for a moment everything is good. Then you lead the frozen men, and the tree defends
-itself with everything you bought. Uggla's bubble now helps the tree: *"Hedgehogs, to the left! He always comes from the left."* As it
-weakens she talks to you instead: *"I'm not angry, little light. I just want to go to bed."* With a little left, the defence stops. **You must
-hold your light on the trunk yourself.** If you lift your finger, nothing happens: the game waits. You always make the last strike.
+**What he asks.** End the tree, and the Year stops. She wakes, and nobody is ever lost again. Tova: *"Will I still be eight?" "For ever." "But I was
+going to be nine."* **You choose once**, and the card says plainly what each answer means.
 
-## The three Endings (decided)
+**Stand by the tree.** The gifts stop working. *First Phase, the crown:* he walks to the tree, and with a ring you can see coming he holds everything
+in it still, your light too. *Second, a light like you:* the crown breaks, and he circles the tree and beats with cold, unless your light is on top of
+his. *Third, he will not let go:* he settles on the tree. Memories glimmer in the snow: show him one, and he remembers, and everything stops for a while.
 
-- **Spring: you let go.** Morning comes and the Year turns. Mother Rime, who can wait, walks with Uggla. Later a tiny owl tumbles
-  out of a nest, and now it is you who says: *"Hoo! Wake up, little one."*
-- **The Long Summer: you burn everything to win.** Midsummer burns the Winter King, the tree and Uggla. No night, nothing new grows.
-- **The Long Winter: you save her at any cost.** The Year stops. Uggla lives, unharmed, turns her back and never speaks to you again.
-  *"There. Now nobody is lost."*
+**Midsummer.** If you fed the fire, the great lens is lit: one Spell, once, held down and not tapped. It wins the fight at once.
+
+**Letting go.** Beaten, he is a small light who sits down beside her and holds on. You hold yours there too, and she wakes. She talks for as long as you
+hold: about the snow, about how many times you fell, about what you chose. Then: *"You have to let go. Both of you."* **The last thing the game asks is
+that you lift your finger from the screen.** There is no timer. As long as you hold on, she sits there.
+
+**Turn on the tree.** He wakes her, as he promised, and for a moment everything is good. Then you lead the snow. Your light drives the tree's Friends
+home and hurries the snowmen along, and the tree defends itself with everything you bought. The buds do not open to you any more. Uggla helps it:
+*"Hedgehogs, to the left! He always comes from the left!"* When little is left, the defence stops. **You must hold your light on the trunk yourself.**
+If you lift your finger, nothing happens.
+
+## The three Endings (decided, built)
+
+- **Spring: you let go.** Mother Rime walks off with Uggla. Glim goes up with the morning. What became of the others depends on what you chose. In May a
+  tiny owl falls out of a nest, and now it is you who says: *"Hoo! Wake up, little one."* You can stay under the tree with it.
+- **The Long Summer: you burned everything to win.** The Winter King is gone, and so are the tree and Uggla. It does not get dark, and nothing new grows.
+- **The Long Winter: you saved her.** The Year stops. Uggla lives, and sits with her back to you. *"There. Now nobody is lost."*
 
 **Let go or hold on:** Spring only ends when you let go, the Long Winter only when you hold on.
 **There is no fourth way.** No Ending both saves Uggla and lets the Year turn. After an Ending you can go back to the choice.
@@ -208,6 +222,4 @@ hold your light on the trunk yourself.** If you lift your finger, nothing happen
 
 ## Open questions
 
-- Exactly what you search for in the fog.
-- What it feels like when his gifts stop working in the last fight.
 - Names: Glim, Captain Vide, Mother Rime, Tova, Midsummer are working names.

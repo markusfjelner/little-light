@@ -19,7 +19,7 @@ export const PACT = {
   no: {
     label: 'Stay as you are', road: 'natural' as Road,
     she: '"Then I do it with the people I have."',
-    uggla: 'The tree grows its own bark, if it gets its own wood back. And the bees have already started on a hive.',
+    uggla: 'The tree grows its own bark, if it gets its own wood back. And that bee has been asking about a hive.',
   },
   after: {
     iron: [

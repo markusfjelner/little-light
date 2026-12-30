@@ -25,13 +25,13 @@ export const ENEMIES: Record<string, EnemyDef> = {
   },
   machine: {
     id: 'machine', name: 'The war machine', cls: 'armored', thrower: 250,
-    hp: 360, speed: 26, radius: 30, damage: 13, attackInterval: 3.4, rings: 12, vsHedgehog: 1,
+    hp: 290, speed: 26, radius: 30, damage: 11, attackInterval: 3.4, rings: 12, vsHedgehog: 1,
   },
 
   // ── Chapter II: Autumn. The Ironworks' men come back covered in frost; one of Winter's men digs. ──
   digger: {
     id: 'digger', name: 'Frost digger', cls: 'common', digger: true,
-    hp: 26, speed: 74, radius: 14, damage: 3, attackInterval: 1.2, rings: 1.6, vsHedgehog: 1,
+    hp: 26, speed: 88, radius: 14, damage: 3, attackInterval: 1.2, rings: 1.6, vsHedgehog: 1,
   },
   // The Sleepless: four people, not a crowd. Nobody can hurt them, unless you kept what is theirs and they come for it.
   halvar: {
@@ -71,10 +71,24 @@ export const ENEMIES: Record<string, EnemyDef> = {
   },
   vide: {
     id: 'vide', name: 'Captain Vide', cls: 'common', boss: true,
-    hp: 2300, speed: 33, radius: 30, damage: 10, attackInterval: 1.7, rings: 0, vsHedgehog: 1.5,
+    hp: 2300, speed: 33, radius: 30, damage: 9, attackInterval: 1.7, rings: 0, vsHedgehog: 1.5,
   },
 
-  // ── Retired ──
+  // ── Chapter IV: Midwinter. The watch has gone home, so the Winter King makes his own men, out of snow. ──
+  snowman: {
+    id: 'snowman', name: 'Snowman', cls: 'common', snow: true,
+    hp: 20, speed: 62, radius: 15, damage: 4, attackInterval: 1.1, rings: 1, vsHedgehog: 1.3,
+  },
+  giant: {
+    id: 'giant', name: 'Big snowman', cls: 'common', snow: true, breaks: 'snowman',
+    hp: 105, speed: 34, radius: 26, damage: 11, attackInterval: 1.5, rings: 3, vsHedgehog: 1.5,
+  },
+  king: {
+    id: 'king', name: 'The Winter King', cls: 'common', boss: true,
+    hp: 2300, speed: 32, radius: 30, damage: 9, attackInterval: 1.8, rings: 0, vsHedgehog: 1.5,
+  },
+
+  // ── Retired (the wisps came back in Midwinter) ──
   helmet: {
     id: 'helmet', name: 'Helmet-wearer', cls: 'helmet',
     hp: 46, speed: 52, radius: 16, damage: 5, attackInterval: 1.0, rings: 1.4, vsHedgehog: 1.2,

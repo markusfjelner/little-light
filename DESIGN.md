@@ -273,3 +273,26 @@ The story and what everything does is in [docs/STORY.md](docs/STORY.md); this is
 - **Dev menu:** two shortcuts start Chapter III, one on each road.
 - **Balance** (bot, 12 players a path, median Rounds in Early Winter): iron 12 if you gave everything back and
   refused the fire, 11 if you kept everything, fed it and took the gifts; natural 9 (gave back, fed) and 9 (kept, refused, gifts).
+
+## v13: the playtest of all three Chapters, and the longest night
+
+What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is what changed in play, and why.
+
+- **Fewer, tougher enemies** in Chapters II and III (about a third fewer at a time), and fewer Friends: Big Family, Bigger Swarm and Rebels at the Roots
+  stop at level 3. It was hard to see what was going on.
+- **Skills that end sooner or changed road are paid back** on load (`migrate`). Skills that only matter in one Chapter show only there (`onlyIn`).
+- **The light** starts smaller (44, was 52). **Gathering Light** needs a long way (640, was 260), has three levels, and the last makes the pulse wider.
+  **Sun Trail** is one ribbon: as wide as your light, beats with your pulse, burns if you have Sunburn, brighter where you had gathered light.
+- **New buds:** Steady Light, Daisy Chain, Fat for Winter, Rolling Hedgehogs, Winter Coats, Honey (natural), Saplings (natural, Logs), the Old Machine (iron,
+  Logs), A Third Hearth and Woodpile (Logs), Sunburn (Logs and Amber, only if you fed the fire), Lantern Light and Long Memory (Midwinter).
+- **Bees:** one wild bee; the Beehive costs Amber and gives a second. **Foxes** only on the natural road: they go for throwers first, pounce, and crack frost.
+- **Logs:** a Carrier picks up a second Log on the way home (`HEAVY`), you can cut a branch yourself (`cutBranch`), and the log crew comes in Early Winter too.
+- **The digging race:** spots often open two at a time, far apart, a digger is already on his way to each, and they dig faster as you do (`theirDig`).
+- **Hearths:** `ICE` instead of a vague cold bite. A dead one takes 3 seconds to light and starts low.
+- **Captain Vide** has stronger Phases, and every Phase of the last two Bosses says what it asks of you (`bossHint`).
+- **Gifts** come from the second Fall in Early Winter on, before the great fire too.
+- **Uggla stays the guide** when she is tired. Tova is a child.
+- **Midwinter** is `stance` '' (searching), 'stand' or 'turned' in one Chapter. A Round can also end as 'still'. The words are in `data/midwinter.ts`, the
+  paintings in `render/endings.ts`, letting go in `goodbye` (GameScene) and `letGo` (main.ts). `finale` is saved, so closing the game loses nothing.
+- **Balance** (bot, 12 players a path, median Rounds): Late Summer 11 iron and 14 natural, Autumn 6 to 14, Early Winter 4 to 14, Midwinter 5 to 6 including two Rounds of searching.
+- **Dev menu:** shortcuts to Chapter IV, both last fights, the road against the tree, and letting go.

@@ -834,6 +834,81 @@ function treeCrownWinter(): Art {
   return art('crown_winter', c.w, c.h, c.svg.replace(/#[0-9a-fA-F]{6}/g, (h) => map[h.toLowerCase()] ?? h));
 }
 
+// ── Midwinter ──
+/** A snowman somebody has rolled in the night. Coal eyes, twig arms, and always turned towards the tree. */
+function snowman(f: number): Art {
+  const a = f ? 2.5 : -2.5;
+  return art(`snowman${f}`, 52, 66, `
+    <g transform="rotate(${a} 26 60)">
+    <circle cx="26" cy="48" r="15" fill="#e6f0f8" stroke="#46627e" stroke-width="1.8"/><circle cx="21" cy="43" r="8" fill="#ffffff"/>
+    <path d="M14 32 L3 ${24 + a} M6 ${26 + a} l-3 -5 M38 32 L49 ${22 - a} M46 ${24 - a} l4 -3" stroke="#5a4634" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="26" cy="29" r="11" fill="#eef5fb" stroke="#46627e" stroke-width="1.8"/><circle cx="22" cy="26" r="5.5" fill="#ffffff"/>
+    <circle cx="26" cy="14" r="8.6" fill="#f6fafd" stroke="#46627e" stroke-width="1.8"/>
+    <path d="M17 8 Q26 -2 35 8 Z" fill="#5f86ae" stroke="#46627e" stroke-width="1.6"/>
+    <circle cx="25" cy="12.500" r="1.500" fill="#1e2c3c"/><circle cx="31" cy="12.500" r="1.500" fill="#1e2c3c"/><path d="M28.500 15 l8 2 l-8 1.600 z" fill="#e88a3a" stroke="#46627e" stroke-width=".8"/>
+    <circle cx="28" cy="27" r="1.400" fill="#1e2c3c"/><circle cx="28" cy="33" r="1.400" fill="#1e2c3c"/></g>
+  `);
+}
+function giant(f: number): Art {
+  const a = f ? 2 : -2;
+  return art(`giant${f}`, 92, 112, `
+    <g transform="rotate(${a} 46 106)">
+    <circle cx="46" cy="82" r="27" fill="#d8e6f2" stroke="#46627e" stroke-width="2.4"/><circle cx="37" cy="73" r="15" fill="#f2f8fd"/>
+    <path d="M24 54 L4 ${36 + a} M9 ${41 + a} l-7 -3 M8 ${40 + a} l0 -9 M68 54 L88 ${34 - a} M83 ${39 - a} l7 -2 M84 ${38 - a} l0 -9" stroke="#4e3c2c" stroke-width="4.200" stroke-linecap="round"/>
+    <circle cx="46" cy="50" r="20" fill="#e4eef7" stroke="#46627e" stroke-width="2.4"/><circle cx="39" cy="44" r="10" fill="#fafdff"/>
+    <circle cx="46" cy="24" r="15" fill="#f0f6fb" stroke="#46627e" stroke-width="2.4"/>
+    <path d="M30 18 L34 4 L40 13 L46 0 L52 13 L59 4 L62 18 Q46 11 30 18 Z" fill="#a8d6f4" stroke="#46627e" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M38 19 l8 3 M58 19 l-8 3" stroke="#1e2c3c" stroke-width="2.400" stroke-linecap="round"/><circle cx="44" cy="24.500" r="2.300" fill="#1e2c3c"/><circle cx="54" cy="24.500" r="2.300" fill="#1e2c3c"/><path d="M50 27 l14 4 l-14 2.600 z" fill="#e88a3a" stroke="#46627e" stroke-width="1"/>
+    <circle cx="50" cy="46" r="2.200" fill="#1e2c3c"/><circle cx="50" cy="56" r="2.200" fill="#1e2c3c"/></g>
+  `);
+}
+/** The Winter King: a tall, thin cloak of ice and snow, a crown, and a light where the face should be. */
+function winterKing(f: number): Art {
+  const a = f ? 3 : -3;
+  return art(`king${f}`, 116, 152, `
+    <ellipse cx="58" cy="52" rx="42" ry="46" fill="#bfe0fa" opacity=".22"/>
+    <path d="M58 42 Q34 54 28 92 Q24 122 ${12 + a} 146 Q30 140 38 149 Q48 141 58 149 Q68 141 78 149 Q86 140 ${104 - a} 146 Q92 122 88 92 Q82 54 58 42 Z" fill="#6f95c0" stroke="#24405e" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M58 48 Q44 66 42 100 Q40 126 46 143 Q58 137 70 143 Q76 126 74 100 Q72 66 58 48 Z" fill="#cfe6f8" stroke="#24405e" stroke-width="1.8"/>
+    <path d="M34 82 Q30 112 24 134 M82 82 Q86 112 92 134 M52 78 Q50 108 52 134 M64 78 Q66 108 64 134" stroke="#f2faff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M30 66 Q58 50 86 66 Q90 74 84 78 Q58 64 32 78 Q26 74 30 66 Z" fill="#f8fcff" stroke="#24405e" stroke-width="1.8"/>
+    <circle cx="58" cy="40" r="17" fill="#dff1ff" stroke="#24405e" stroke-width="2"/><circle cx="58" cy="40" r="11" fill="#ffffff"/>
+    <ellipse cx="54" cy="39.500" rx="1.800" ry="2.800" fill="#2e4e74"/><ellipse cx="63" cy="39.500" rx="1.800" ry="2.800" fill="#2e4e74"/><path d="M55 46 q3.500 -1.800 7 0" stroke="#2e4e74" stroke-width="1.400" fill="none" stroke-linecap="round"/>
+    <path d="M38 31 L34 6 L45 20 L50 1 L58 18 L66 1 L71 20 L82 6 L78 31 Q58 22 38 31 Z" fill="#a4d8fa" stroke="#24405e" stroke-width="2" stroke-linejoin="round"/><path d="M42 27 L40 16 M58 23 V13 M74 27 L76 16" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  `);
+}
+/** Glim without the crown: a small light, with some frost left on him. And you. And a memory. */
+const small = (key: string, outer: string, mid: string, core: string, eye: string, more = ''): Art => art(key, 80, 90, `
+    <circle cx="40" cy="46" r="38" fill="${outer}" opacity=".25"/><circle cx="40" cy="46" r="28" fill="${mid}" opacity=".5"/><circle cx="40" cy="46" r="18" fill="${core}"/><circle cx="40" cy="46" r="11" fill="#ffffff"/>
+    <ellipse cx="36" cy="45" rx="1.900" ry="2.700" fill="${eye}"/><ellipse cx="44.500" cy="45" rx="1.900" ry="2.700" fill="${eye}"/><path d="M36.500 51 q3.700 3 7.400 0" stroke="${eye}" stroke-width="1.500" fill="none" stroke-linecap="round"/>${more}`);
+const memory = (): Art => art('memory', 80, 90, `
+    <circle cx="40" cy="46" r="38" fill="#ffcf6a" opacity=".22"/><circle cx="40" cy="46" r="27" fill="#ffdf94" opacity=".55"/><circle cx="40" cy="46" r="19" fill="#fff2cc" stroke="#c98a2a" stroke-width="2"/>
+    <path d="M26 54 Q34 46 41 51 T56 47" stroke="#8a5a30" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M33 47 q-3 -7 3 -8 q6 1 3 9 z" fill="#a87a4e" stroke="#3a2a1e" stroke-width="1"/><circle cx="48" cy="41" r="3.600" fill="#ffffff" stroke="#e8b040" stroke-width="1.200"/>
+    <path d="M14 20 l2 4 l4 2 l-4 2 l-2 4 l-2 -4 l-4 -2 l4 -2 z M64 66 l1.500 3 l3 1.500 l-3 1.500 l-1.500 3 l-1.500 -3 l-3 -1.500 l3 -1.500 z M66 16 l1.500 3 l3 1.500 l-3 1.500 l-1.500 3 l-1.500 -3 l-3 -1.500 l3 -1.500 z" fill="#fff6d0"/>`);
+/** Uggla, seen from behind. */
+const owlBack = (): Art => art('owl_back', 80, 90, `
+    <ellipse cx="40" cy="86" rx="18" ry="3" fill="#000" opacity="0.15"/><path d="M18 40 Q14 70 26 84 L54 84 Q66 70 62 40 Z" fill="#8f6540" ${sw}/>
+    <path d="M14 46 Q8 62 20 78 Q30 66 28 48 Z M66 46 Q72 62 60 78 Q50 66 52 48 Z" fill="#7e5636" ${sw}/><path d="M34 80 L36 89 H44 L46 80 Z" fill="#6e4a2e" ${sw}/>
+    <circle cx="40" cy="30" r="22" fill="#a07146" ${sw}/><path d="M20 16 L16 2 L28 12 Z M60 16 L64 2 L52 12 Z" fill="#7e5636" ${sw}/>
+    <path d="M28 26 q4 4 8 0 M42 22 q4 4 8 0 M34 38 q4 4 8 0 M33 54 q4 4 8 0 M42 62 q4 4 7 0 M34 70 q4 4 7 0" stroke="#7a5232" stroke-width="1.700" fill="none" stroke-linecap="round"/>`);
+/** A very small owl, very surprised. */
+const owlet = (): Art => art('owlet', 80, 90, `
+    <ellipse cx="40" cy="86" rx="17" ry="3" fill="#000" opacity=".15"/><path d="M20 58 Q18 84 40 86 Q62 84 60 58 Z" fill="#cdb492" ${sw}/><path d="M28 64 q3 4 6 0 M37 66 q3 4 6 0 M46 64 q3 4 6 0 M32 74 q3 4 6 0 M42 74 q3 4 6 0" stroke="#a88a64" stroke-width="1.400" fill="none"/>
+    <path d="M18 60 q-9 -2 -8 8 q6 4 10 0 z M62 60 q9 -2 8 8 q-6 4 -10 0 z" fill="#b89a74" ${sw}/><circle cx="40" cy="42" r="23" fill="#dcc6a6" ${sw}/><path d="M22 26 l-3 -7 l8 3 M58 26 l3 -7 l-8 3 M36 19 l2 -7 l3 5 l4 -5 l0 7" fill="#dcc6a6" ${sw}/>
+    <circle cx="30" cy="42" r="11.500" fill="#fff8e8" ${sw}/><circle cx="50" cy="42" r="11.500" fill="#fff8e8" ${sw}/><circle cx="30" cy="42" r="8" fill="#f2a93a"/><circle cx="50" cy="42" r="8" fill="#f2a93a"/><circle cx="31" cy="42" r="4.800" fill="${O}"/><circle cx="51" cy="42" r="4.800" fill="${O}"/><circle cx="33" cy="39.500" r="1.800" fill="#fff"/><circle cx="53" cy="39.500" r="1.800" fill="#fff"/>
+    <path d="M37 50 L40 56 L43 50 Z" fill="#e0a040" ${sw}/>`);
+const sunrise = (): Art => art('sunrise', 80, 90, `<circle cx="40" cy="50" r="38" fill="#ffd98a" opacity=".5"/><path d="M40 8 V18 M12 22 L20 30 M68 22 L60 30 M4 50 H12 M76 50 H68" stroke="#f2b040" stroke-width="4" stroke-linecap="round"/><path d="M18 58 A22 22 0 0 1 62 58 Z" fill="#fff0b0" ${sw}/><path d="M6 58 Q24 50 40 58 T74 58 V74 Q40 82 6 74 Z" fill="#e8efe6" ${sw}/>`);
+const lens = (): Art => art('lens', 80, 90, `<circle cx="40" cy="38" r="36" fill="#ffe28a" opacity=".45"/><path d="M28 86 L36 58 M52 86 L44 58 M30 78 H50" stroke="#7a5a34" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="38" r="23" fill="#fff8d8" stroke="#7a5a34" stroke-width="5"/><circle cx="40" cy="38" r="23" fill="none" ${sw}/><path d="M28 32 Q32 24 41 22" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="40" cy="38" r="9" fill="#ffffff"/>`);
+const flame = (f: number): Art => art(`flame${f}`, 30, 40, f ? `<path d="M15 38 Q3 34 6 22 Q9 24 10 19 Q10 9 17 3 Q17 12 22 16 Q28 23 25 31 Q22 38 15 38 Z" fill="#ff8a2a" opacity=".92"/><path d="M15 38 Q8 35 10 28 Q13 29 14 23 Q21 28 20 33 Q19 38 15 38 Z" fill="#ffe27a"/>` : `<path d="M15 38 Q4 35 5 25 Q6 18 11 14 Q12 18 14 17 Q15 9 21 5 Q20 12 24 18 Q27 25 24 32 Q21 38 15 38 Z" fill="#ff7a22" opacity=".92"/><path d="M15 38 Q9 36 11 30 Q12 26 16 23 Q17 27 20 30 Q20 37 15 38 Z" fill="#ffd45a"/>`);
+/** A small tree with a very determined face. */
+const sapling = (f: number): Art => art(`sapling${f}`, 54, 70, `
+    <path d="M23 66 Q25 52 24 42 L31 42 Q30 54 33 66 Z" fill="#8a6644" ${sw}/><path d="M16 67 Q28 61 40 67" stroke="#6a4c30" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g transform="rotate(${f ? 2.5 : -2.5} 27 46)"><circle cx="17" cy="32" r="12" fill="#5a9a6a" ${sw}/><circle cx="38" cy="32" r="12" fill="#5a9a6a" ${sw}/><circle cx="27" cy="19" r="15" fill="#74bb80" ${sw}/><circle cx="22" cy="14" r="7" fill="#96d29c"/><path d="M27 4 q2 -6 8 -5 q-1 6 -8 5 z" fill="#b6e08a" ${sw}/>
+    <circle cx="23" cy="26" r="1.700" fill="${O}"/><circle cx="33" cy="26" r="1.700" fill="${O}"/><path d="M20 22 l5 1.600 M36 22 l-5 1.600 M25 32 q3 -2 6 0" stroke="${O}" stroke-width="1.400" fill="none" stroke-linecap="round"/></g>`);
+
+/** The drawing itself, without its frame: for pictures made of several. */
+let bodies: Record<string, string> | null = null;
+export const artBody = (key: string) => (bodies ??= Object.fromEntries(allArt().map((x) => [x.key, x.svg])))[key] ?? '';
+
 export function allArt(): Art[] {
   return [
     woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
@@ -843,6 +918,8 @@ export function allArt(): Art[] {
     pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(),
     hild(0), hild(1), logger(0), logger(1), rebelTent(), rebel(0), rebel(1), machine(0), machine(1), ironBall(), signalLamp(false), signalLamp(true), digger(0), digger(1), rime(),
     halvar(0), halvar(1), signe(0), signe(1), lykt(0), lykt(1), mound('open'), mound('rest'), mound('empty'), frostGate(), rot(),
+    snowman(0), snowman(1), giant(0), giant(1), winterKing(0), winterKing(1), memory(), owlBack(), owlet(), sunrise(), lens(), flame(0), flame(1), sapling(0), sapling(1),
+    small('glim', '#8fbce8', '#b4d8f6', '#e2f2ff', '#3a5a7c', '<path d="M20 30 l5 -8 l4 6 l6 -9 l5 8 l6 -8 l5 8 l5 -6 l4 9" stroke="#c8e6fb" stroke-width="2.500" fill="none" stroke-linejoin="round" opacity=".9"/>'), small('lightling', '#ffd46a', '#ffe7a0', '#fff6d4', '#5a3a1a'),
     ...Object.keys(PIECE).map(amberItem), ...['gold', 'green', 'white'].map(shard),
     // Uggla asleep, with Tova's scarf round her.
     { key: 'owl_sleep', w: 80, h: 90, svg: owlSvg(80, 5).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + `<circle cx="31" cy="30" r="9.6" fill="#d6d0c4"/><circle cx="49" cy="30" r="9.6" fill="#d6d0c4"/><path d="M23 31 q8 6 16 0 M41 31 q8 6 16 0" stroke="${O}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M37 38 L40 45 L43 38 Z" fill="#e0a040" ${sw}/><path d="M18 48 Q40 60 62 48 L61 55 Q40 67 19 55 Z" fill="#ffc83a" ${sw}/><path d="M48 56 l5 16 l7 -3 l-6 -15 z" fill="#ffc83a" ${sw}/>` },

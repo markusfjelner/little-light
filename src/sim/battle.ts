@@ -29,7 +29,16 @@ export const TIME_RINGS = { before: 0.6, after: 0.2, fall: 8 }; // and every fal
 /** Bees tire: after a few stings they fly home and rest. */
 export const BEES = { stings: 6, rest: 4 };
 /** Foxes hit and run: hurt, they run back to their Den by the tree and lick their wounds. */
-export const FOX = { hp: 50, flee: 0.4, heal: 12 };
+export const FOX = { hp: 50, flee: 0.35, heal: 0.25, leap: 170, leapT: 0.32, cd: 2.6, bite: 1.6, pounce: 4.5, hold: 1.2 };
+/** Rolling Hedgehogs, Saplings, and the Old Machine. */
+export const ROLL = { near: 60, far: 210, speed: 430, lasts: 0.55, hits: 2.2 };
+export const SAPLING = { hp: 34, ring: 168, calls: 135, regrow: 22 };
+export const ENGINE = { x: WORLD.cx + 118, y: WORLD.cy - 26, reach: 78, flight: 1.0 };
+/** A Carrier who has come this share of the way home has picked up a second Log on the way. */
+export const HEAVY = 0.42;
+/** Daisy Chain and Steady Light. */
+export const CHAIN = { cd: 2.2, least: 5200 };
+export const STEADY = { after: 0.4, full: 2, away: 190 };
 
 
 export const BOSS = { guard: 0.45, swing: 0.8, stuck: 2.0, stuckMul: 1.6, pull: 0.5, dodgeCd: 4, call: 2, stagger: 2.4, moveCd: 7 };
@@ -44,7 +53,7 @@ export const DIG = { first: 6, every: 15, lasts: 25, maxOpen: 2 };
 /** The hill with the five beds: the Sleepless' Home, along the bottom edge of the Grove. */
 export const BEDS_POS = { x: WORLD.cx, y: WORLD.h - 150 };
 /** Frost diggers (seconds to dig), and Shards (seconds to pick one up). */
-export const RACE = { dig: 2.4, carrySpeed: 0.92, shards: 3, lasts: 14, reach: 170, perAmber: 3, pickup: 0.5, pair: 0.45, frost: 1.7 };
+export const RACE = { twoSpots: 0.5, dig: 2.4, carrySpeed: 0.92, shards: 3, lasts: 14, reach: 170, perAmber: 3, pickup: 0.5, pair: 0.45, frost: 1.7 };
 /** The log crew comes at regular intervals, and takes one Log each. */
 export const CREW = { first: 42, every: 34, count: 2, stamina: 3.4, tired: 0.45 };
 /** The Sleepless: when they walk, how long their red Amber glows, and how long it takes to dig. */
@@ -66,14 +75,23 @@ export const ROOT = { reach: 280, hp: 30, lasts: 12 };
 
 /** Early Winter. Hearths (ground positions; the third is built halfway through the Chapter), and what they do. */
 export const HEARTHS = [{ x: 142, y: 812 }, { x: 590, y: 1096 }, { x: 214, y: 1330 }];
-export const HEARTH = { start: 0.75, feed: 7, melt: 0.35, wood: 16, snuff: 6, ball: 4, low: 0.28 };
+export const HEARTH = { start: 0.75, feed: 13, melt: 0.35, wood: 16, snuff: 6, ball: 4, low: 0.28, caught: 0.45, pile: 0.5 };
+/** A dead hearth: ice creeps from it towards the tree. When it gets there, the tree loses health until the hearth burns again. */
+export const ICE = { grows: 7, melts: 1.6, bite: 0.0065 };
 /** The cold creeps in from the edges: how far from the tree it stops, with no hearth lit and for each one that is. */
-export const COLD = { from: 640, base: 130, each: 165, speed: 15, slow: 0.6, refrost: 0.08, after: 4, bite: 0.007, biteAt: 175 };
+export const COLD = { from: 640, base: 130, each: 165, speed: 22, slow: 0.5, refrost: 0.12, after: 3 };
 export const TREE_HEARTH = { reach: 205, heal: 0.05 };
 /** Villagers: hold your light on one and he goes home warm; leave him, and he takes a Log to a hearth. */
 export const VILLAGE = { first: 20, everyFed: 25, everyRefused: 17, warm: 1.0, cost: 0.035, rings: 5 };
 /** Captain Vide: the wall of ice shields, raising the fallen, and putting out the hearths. */
-export const VIDE = { shieldReach: 100, wall: 4, wallEvery: 13, raiseEvery: 9, snuffEvery: 17, windup: 1.4, fallen: 14, free: 0.22, most: 16 };
+export const VIDE = { shieldReach: 104, wall: 5, wallEvery: 11, raiseEvery: 8, snuffEvery: 17, windup: 1.4, fallen: 14, free: 0.22, most: 16, least: 5, rush: 5, takes: [0.12, 0.6, 1.1, 1.4], darkBlow: 1.7 };
+/** Midwinter: memories in the fog, and the Winter King. */
+export const MEMORY = { first: 7, next: 6, near: 300, far: 520, atOnce: 1 };
+export const KING = { stillEvery: 9, stillReach: 270, windup: 1.5, still: 2.4, orbit: 215, orbitSpeed: 150, pulse: 1.15, pulseR: 62, bite: 0.014, cover: 0.3, loose: 0.3, shows: 3.2, showEvery: 7, showHold: 1.1, shaken: 2.4, drain: 0.007 };
+/** The great lens: one Spell, once, and what it costs. */
+export const MIDSUMMER = 3.4;
+/** Turned on the tree: how long the night lasts, when the tree stops defending itself, and the last strike. */
+export const TURNED = { night: 165, stops: 0.08, strike: 8, light: 0.5, trunk: 0.05, lead: 1.55, spell: 13, back: 11 };
 export const GIFT = { night: 0.3, ice: 3.5, friends: 8 };
 export const MILITIA = { hp: 60, damage: 7, every: 22 };
 
@@ -87,7 +105,7 @@ export function rng(seed: number) {
   };
 }
 
-export type BossState = 'walk' | 'guard' | 'dash' | 'swing' | 'stuck' | 'pull' | 'stagger' | 'cast' | 'crows' | 'windup' | 'sing';
+export type BossState = 'walk' | 'orbit' | 'shaken' | 'guard' | 'dash' | 'swing' | 'stuck' | 'pull' | 'stagger' | 'cast' | 'crows' | 'windup' | 'sing';
 
 export interface Enemy {
   id: number; def: EnemyDef; x: number; y: number; hp: number; maxHp: number;
@@ -95,7 +113,7 @@ export interface Enemy {
   attackT: number; attacking: 'tree' | 'throw' | number | null;
   dir: number; flash: number; dead: boolean; fleeing: boolean; curve: number; walk: number;
   litT: number; jumpCd: number; dashT: number; dashX: number; dashY: number;
-  chops: number; carrying: boolean; // a Carrier walks home with a Log
+  chops: number; carrying: boolean; heavy: boolean; // a Carrier walks home with a Log, or with two
   rootHp: number; rootT: number; // trapped by green amber until the roots are chopped or wither
   inTrail: boolean; trailCd: number; spreadT: number;
   frost: number; frostMax: number; // covered in frost: only light gets through, until it has thawed
@@ -109,6 +127,7 @@ export interface Enemy {
   amber: AmberKind | null; digT: number; // a frost digger carrying Amber north, and how long he has dug
   amberOf: FolkId | null; // the Amber he carries is one of the Sleepless' last summers
   calm: boolean; // one of the Sleepless, or a villager: neither friend nor foe, and nobody can hurt them
+  rush: number; // raised by the Captain: he runs for a while
   thawT: number; // how long since he thawed: a while before the cold takes him again
   shield: number; shieldMax: number; // a shield of ice
   warmT: number; mood: 'wood' | 'chop' | 'hearth' | 'home'; goal: number; // a villager: how warm, what he is up to, which hearth
@@ -124,6 +143,7 @@ export interface Unit {
   stings: number; restT: number; // bees: stings since the last rest, and how long they rest
   healing: boolean; // a fox back at its Den
   lureT: number; lureBy: number; // following Master Lykt
+  leapT: number; leapCd: number; lx: number; ly: number; rollHits: number[]; // a fox pouncing, a hedgehog rolling
   downT: number; cold: boolean; // the Winter King's gift: fallen, and getting up again covered in frost
   lifeT: number; // a rebel from the lamp: how long he stays (0: for good)
 }
@@ -131,10 +151,12 @@ export interface DroppedLog { id: number; x: number; y: number; progress: number
 export interface Shard { id: number; x: number; y: number; vx: number; vy: number; kind: AmberKind; t: number; progress: number }
 export interface Mote { id: number; x: number; y: number } // Amber on its way to Hild's cup
 export interface Lamp { progress: number; t: number }
-export interface Hearth { id: number; x: number; y: number; burn: number; kindle: number }
+export interface Hearth { id: number; x: number; y: number; burn: number; kindle: number; ice: number; pile: number }
 export interface Fallen { id: number; x: number; y: number; t: number; enemy: string; free: number }
 export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone'; folk?: FolkId }
-export interface TrailPatch { x: number; y: number; t: number }
+export interface TrailPatch { x: number; y: number; t: number; hot: number; mirror: boolean; cut: boolean }
+export interface Memory { id: number; n: number; x: number; y: number; progress: number }
+export interface Stone { x0: number; y0: number; x: number; y: number; tx: number; ty: number; t: number }
 export interface Beam { x: number; y: number; t: number; tickT: number; land: number }
 /** Sunbeams (gold amber): one beam a second falls on the biggest group, and burns there for a few pulses. */
 /** Each beam is a copy of the Little Light: same size, same damage, same pulse, same Sunburn. */
@@ -162,6 +184,10 @@ export type BattleEvent =
   | { t: 'hearth'; what: 'lit' | 'out' | 'fed'; x: number; y: number } | { t: 'villager'; what: 'warm' | 'chop' | 'home'; x: number; y: number }
   | { t: 'ball'; x: number; y: number } | { t: 'shieldMelt'; x: number; y: number } | { t: 'fallen'; x: number; y: number } | { t: 'freed'; x: number; y: number } | { t: 'raise'; x: number; y: number; n: number }
   | { t: 'snuffAll'; x: number; y: number } | { t: 'videWinds'; what: 'raise' | 'snuff' } | { t: 'gift'; id: GiftId; x: number; y: number } | { t: 'owlScreech' } | { t: 'unitUp'; x: number; y: number }
+  | { t: 'loop'; pts: { x: number; y: number }[]; n: number } | { t: 'heavy'; x: number; y: number } | { t: 'pounce'; x: number; y: number } | { t: 'roll'; x: number; y: number }
+  | { t: 'stone'; x: number; y: number } | { t: 'honey'; x: number; y: number } | { t: 'iceTree' } | { t: 'phase'; boss: string; phase: number }
+  | { t: 'memory'; x: number; y: number } | { t: 'memoryUp'; x: number; y: number } | { t: 'melt'; x: number; y: number; big: boolean } | { t: 'still'; x: number; y: number; r: number } | { t: 'kingWinds'; x: number; y: number }
+  | { t: 'kingPulse'; x: number; y: number } | { t: 'shown'; x: number; y: number } | { t: 'midsummer' } | { t: 'lastStrike' } | { t: 'unitHome'; x: number; y: number; kind: UnitKind }
   | { t: 'rot' } | { t: 'rotBurnt' } | { t: 'motes' } | { t: 'moteDrunk'; x: number; y: number }
   | { t: 'lasting'; id: LastingId; x: number; y: number } | { t: 'feast' }
   | { t: 'lullaby'; x: number; y: number } | { t: 'lure'; x: number; y: number }
@@ -242,10 +268,33 @@ export class Battle {
   crows: Crow[] = [];
   amber: AmberKind[];
   events: BattleEvent[] = [];
-  outcome: null | 'win' | 'loss' = null;
+  outcome: null | 'win' | 'loss' | 'still' = null;
+  /** The Old Machine's stones in the air. */
+  stones: Stone[] = [];
+  private engineT = 4;
+  private saplingT = 0;
+  /** Steady Light: how long the light has rested. */
+  restT = 0;
+  private chainCd = 0;
+  /** Captain Vide's last Phase: how dark it is. */
+  dark = 0;
+  /** Midwinter: what lies out in the fog. */
+  memories: Memory[] = [];
+  private memoryT = MEMORY.first;
+  private memorySeen = 0;
+  /** The Winter King holds your light still. */
+  stopT = 0;
+  private showT = 3;
+  /** The great lens: seconds until everything has burned, once you have used it. */
+  burningT = 0;
+  /** Turned on the tree: it has stopped defending itself, and the last strike is yours. */
+  last: number | null = null;
+  /** Is a finger on the light? (Only the last strike asks.) */
+  held = false;
+  private treeSpellT = 9;
   boss: Enemy | null = null;
   stats: RoundStats = {
-    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, lamps: 0, amberLost: 0, amberDropped: 0, amberAway: 0, shards: 0, shardsLost: 0, shardsLeft: 0, astray: 0, woken: 0, helped: [], thawed: 0, kindled: 0, hearthsOut: 0, warmed: 0, woodGiven: 0, allLit: 0, freed: 0, raised: 0, giftsUsed: {}, folkMet: null, angryMet: null, folkAmber: null, lasting: {}, amberUsed: 0, amberFound: [],
+    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, lamps: 0, amberLost: 0, amberDropped: 0, amberAway: 0, shards: 0, shardsLost: 0, shardsLeft: 0, astray: 0, woken: 0, helped: [], thawed: 0, kindled: 0, hearthsOut: 0, warmed: 0, woodGiven: 0, allLit: 0, freed: 0, raised: 0, giftsUsed: {}, memories: 0, shown: 0, loops: 0, heavy: 0, midsummer: false, folkMet: null, angryMet: null, folkAmber: null, lasting: {}, amberUsed: 0, amberFound: [],
     amberCast: {}, amberHit: {}, digsSeen: 0, lightNearTree: 0,
     rings: 0, reachedBoss: false, bossKilled: false,
   };
@@ -268,16 +317,18 @@ export class Battle {
     this.amber = [...cfg.amber];
     this.shardCount = cfg.shards;
     this.lasting = cfg.lasting.map((id) => ({ id, cd: 0 }));
-    this.tree = { hp: cfg.tree.maxHp, max: cfg.tree.maxHp };
+    this.tree = { hp: cfg.tree.maxHp * cfg.startHp, max: cfg.tree.maxHp };
     this.light = { x: WORLD.cx, y: WORLD.cy - 260, tx: WORLD.cx, ty: WORLD.cy - 260, tickT: 0, trailT: 0 };
     this.streamAcc = chapter.streams.map(() => 0);
     for (let i = 0; i < cfg.hedgehog.start; i++) this.spawnUnit('hedgehog', WORLD.cx + Math.cos(i * 2.1) * 80, WORLD.cy + Math.sin(i * 2.1) * 80, false);
     for (let i = 0; i < cfg.guards; i++) this.spawnUnit('rebel', WORLD.cx - 130 + i * 40, WORLD.cy + 110, false);
     for (let i = 0; i < cfg.fox.count; i++) this.spawnUnit('fox', FOX_DEN.x + (i ? 30 : -30), FOX_DEN.y, false);
     for (let i = 0; i < cfg.bees.count; i++) this.spawnUnit('bee', HIVE_POS.x, HIVE_POS.y, false);
+    for (let i = 0; i < cfg.saplings; i++) this.plant(i);
+    if (cfg.engine) this.spawnUnit('engine', ENGINE.x, ENGINE.y, false);
     if (chapter.winter) {
       this.coldR = COLD.from;
-      for (let i = 0; i < cfg.hearths; i++) this.hearths.push({ id: i, ...HEARTHS[i], burn: cfg.hearth.burn * HEARTH.start, kindle: 0 });
+      for (let i = 0; i < cfg.hearths; i++) this.hearths.push({ id: i, ...HEARTHS[i], burn: cfg.hearth.burn * (cfg.hearth.pile ? 1 : HEARTH.start), kindle: 0, ice: 0, pile: i === 0 ? cfg.hearth.pile : 0 });
       for (let i = 0; i < cfg.militia; i++) this.spawnUnit('militia', WORLD.cx + 100 + i * 30, WORLD.cy + 90, false);
     }
     if (cfg.bees.queen) this.spawnUnit('bee', HIVE_POS.x, HIVE_POS.y, false, true);
@@ -309,6 +360,8 @@ export class Battle {
     this.updateLamp(dt);
     this.updateWalk();
     this.updateHild(dt);
+    this.updateEngine(dt);
+    if (this.chapter.midwinter) this.updateMidwinter(dt);
     if (this.chapter.winter) this.updateWinter(dt);
     this.updateCrows(dt);
     this.updateDigs(dt);
@@ -319,11 +372,10 @@ export class Battle {
     if (this.hushT > 0) this.hushT -= dt;
     // The fog comes at dusk.
     // It thins when the Boss comes, so you can see what she does.
-    const thick = this.boss ? 0.45 : 1;
-    if (this.cfg.fog && this.time > 60) this.fogNow += clamp(thick - this.fogNow, -dt / 4, dt / 12);
-    if (this.fogNow > 0.3) this.note('fog');
+    const thick = this.boss || this.cfg.stance === 'turned' ? 0 : this.cfg.stance === 'stand' ? 0.5 : 1;
+    if (this.cfg.fog) this.fogNow += clamp(thick - this.fogNow, -dt / 4, dt / 4);
     if (dist(this.light.x, this.light.y, WORLD.cx, WORLD.cy) < 220) this.stats.lightNearTree += dt;
-    if (this.cfg.tree.regen && this.tree.hp < this.tree.max) {
+    if (this.cfg.tree.regen && this.tree.hp < this.tree.max && this.last === null && !this.iced()) {
       const h = Math.min(this.tree.max - this.tree.hp, this.cfg.tree.regen * dt);
       this.tree.hp += h; this.stats.treeHealed += h;
     }
@@ -343,13 +395,14 @@ export class Battle {
       this.axes = [];
       this.events.push({ t: 'gift', id: 'night', x: WORLD.cx, y: WORLD.cy }); this.note('giftNight');
     }
+    if (this.cfg.stance === 'turned') return; // see updateMidwinter
     if (this.tree.hp <= 0) { this.tree.hp = 0; this.finish('loss'); }
     else if (this.stats.bossKilled && (this.winT += dt) > 2.5) this.finish('win');
   }
 
   retreat() { if (!this.outcome) this.finish('loss'); }
 
-  private finish(o: 'win' | 'loss') {
+  private finish(o: 'win' | 'loss' | 'still') {
     this.outcome = o;
     this.stats.time = Math.round(this.time * 10) / 10;
     const bossAt = Math.min(this.time, this.chapter.bossAt);
@@ -381,13 +434,13 @@ export class Battle {
     if (glow === 'white') def = { ...def, hp: def.hp * 1.6 };
     // Enemies come from every side; the Sleepless out of the hill.
     const p = x !== undefined ? { x, y: y! } : base.folk ? { x: BEDS_POS.x + (this.rand() - 0.5) * 160, y: BEDS_POS.y } : this.edgePoint();
-    const frost = this.chapter.frosted && !base.folk && !base.villager && !base.shield && !(base.boss && this.chapter.winter) ? def.hp * this.chapter.frosted * (base.digger ? RACE.frost : 1) : 0;
+    const frost = this.chapter.frosted && !base.folk && !base.villager && !base.shield && !base.snow && !base.floats && !(base.boss && this.chapter.winter) ? def.hp * this.chapter.frosted * (base.digger ? RACE.frost : 1) : 0;
     const e: Enemy = {
       id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
-      chops: 0, carrying: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
-      frost, frostMax: frost, glow, amber: null, digT: 0, amberOf: null, calm: !!base.villager, thawT: 0,
+      chops: 0, carrying: false, heavy: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
+      frost, frostMax: frost, glow, amber: null, digT: 0, amberOf: null, calm: !!base.villager, thawT: 0, rush: 0,
       shield: (base.shield ?? 0) * (sc?.hp ?? 1), shieldMax: (base.shield ?? 0) * (sc?.hp ?? 1), warmT: 0, mood: 'wood', goal: 0,
       shard: null, iceT: 0, kx: 0, ky: 0, kT: 0, lureT: 0, lureBy: 0, seek: null, waits: false, windT: 0, powerCd: 3, used: false, helper: false,
       state: 'walk', stateT: 0, callT: 8, calling: 0, calls: 0, phase: 0, splitCd: 2, move: null, moveCd: 3, homeX: 0, homeY: 0,
@@ -413,8 +466,8 @@ export class Battle {
     if (!this.boss) {
       ch.streams.forEach((s, i) => {
         if (this.time < s.from) return;
-        const more = s.enemy === 'woodcutter' ? 1 + CAMP.more * this.cfg.camp : 1;
-        this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * more * dt;
+        const more = s.enemy === 'woodcutter' ? 1 + CAMP.more * this.cfg.camp : this.cfg.stance === 'turned' ? 1.05 + 0.3 * this.cfg.tries : 1;
+        this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * more * (ch.midwinter && !this.cfg.stance ? 1.4 : 1) * dt;
         const pack = s.pack ?? 1;
         while (this.streamAcc[i] >= pack) {
           this.streamAcc[i] -= pack;
@@ -426,8 +479,8 @@ export class Battle {
         }
       });
       // The log crew: regular as clockwork, so there is always wood to win back.
-      if (!ch.winter && (this.crewT -= dt) <= 0) {
-        this.crewT = CREW.every;
+      if (!ch.midwinter && (this.crewT -= dt) <= 0) {
+        this.crewT = CREW.every * (ch.winter ? 1.3 : 1);
         const a = this.edgePoint();
         for (let i = 0; i < CREW.count; i++) this.pending.push({ at: this.time + i * 0.5, enemy: 'logger', x: a.x + i * 34, y: a.y + i * 20 });
       }
@@ -436,7 +489,8 @@ export class Battle {
       const q = this.pending[i];
       if (q.at <= this.time) { this.pending.splice(i, 1); this.spawnEnemy(q.enemy, q.x, q.y, q.glow ?? null); }
     }
-    if (!this.boss && this.time >= ch.bossAt) {
+    if (ch.midwinter && !this.cfg.stance && this.time >= ch.bossAt) { this.finish('still'); return; } // he has seen enough for one night
+    if (!this.boss && this.time >= ch.bossAt && this.cfg.stance !== 'turned') {
       this.stats.reachedBoss = true;
       this.boss = ch.boss === 'hild' ? this.spawnEnemy(ch.boss, BEDS_POS.x, BEDS_POS.y - 20) : this.spawnEnemy(ch.boss, WORLD.cx, 240);
       // The road you took comes to the Boss fight: her rebels, or the machine he took from her.
@@ -446,7 +500,7 @@ export class Battle {
     }
     if (this.cfg.burrow) {
       this.burrowT -= dt;
-      if (this.burrowT <= 0) {
+      if (this.burrowT <= 0 && this.last === null) {
         this.burrowT = this.cfg.burrow;
         const n = this.rand() < this.cfg.twins ? 2 : 1, room = 3 + n - this.units.filter((u) => u.fromBurrow).length;
         for (let i = 0; i < Math.min(n, room); i++) this.spawnUnit('hedgehog', BURROW_POS.x + i * 16, BURROW_POS.y, true);
@@ -455,42 +509,52 @@ export class Battle {
   }
 
   private spawnUnit(kind: UnitKind, x: number, y: number, fromBurrow: boolean, queen = false) {
-    const hp = kind === 'bee' ? 1 : kind === 'fox' ? FOX.hp : kind === 'rebel' ? this.cfg.rebel.hp : kind === 'militia' ? MILITIA.hp * (this.chapter.scale?.damage ?? 1) * 1.15 : this.cfg.hedgehog.hp;
+    const sc = this.chapter.scale?.damage ?? 1;
+    const hp = kind === 'bee' ? 1 : kind === 'fox' ? FOX.hp * Math.sqrt(sc) * sc ** 0.3 : kind === 'sapling' ? SAPLING.hp * sc * (1 + 0.3 * this.cfg.saplings) : kind === 'engine' ? 1 : kind === 'rebel' ? this.cfg.rebel.hp * sc ** 0.5 : kind === 'militia' ? MILITIA.hp * (this.chapter.scale?.damage ?? 1) * 1.15 : this.cfg.hedgehog.hp;
     this.units.push({
       id: this.nextId++, kind, x: x + (this.rand() - 0.5) * 20, y: y + (this.rand() - 0.5) * 20, hp, maxHp: hp, target: null, attackT: 0,
       dir: 1, flash: 0, dead: false, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
-      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false, lureT: 0, lureBy: 0, downT: 0, cold: false, lifeT: 0,
+      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false, lureT: 0, lureBy: 0, leapT: 0, leapCd: 1 + this.rand() * 3, lx: 0, ly: 0, rollHits: [], downT: 0, cold: false, lifeT: 0,
     });
     this.events.push({ t: 'unitSpawn', x, y, kind });
     return this.units[this.units.length - 1];
+  }
+
+  /** A sapling, somewhere on the ring round the tree. */
+  private plant(i: number) {
+    const a = -0.6 + (i / this.cfg.saplings) * Math.PI * 2;
+    const u = this.spawnUnit('sapling', WORLD.cx, WORLD.cy, false);
+    u.x = WORLD.cx + Math.cos(a) * SAPLING.ring; u.y = WORLD.cy + Math.sin(a) * SAPLING.ring; u.spot = i;
   }
 
   // ── The light ──
   private moveLight(dt: number) {
     const l = this.light, c = this.cfg.light;
     const dx = l.tx - l.x, dy = l.ty - l.y, d = Math.hypot(dx, dy), step = c.speed * dt;
-    if (c.gather) this.gathered = Math.min(1, this.gathered + Math.min(d, step) / 260);
+    if (this.stopT > 0) { this.stopT -= dt; return; } // the Winter King holds it still
+    if (c.gather) this.gathered = Math.min(1, this.gathered + Math.min(d, step) / 640);
+    this.restT = d < 14 && dist(l.x, l.y, WORLD.cx, WORLD.cy) > STEADY.away ? this.restT + dt : 0;
+    if (this.chainCd > 0) this.chainCd -= dt;
     if (d <= step) { l.x = l.tx; l.y = l.ty; } else { l.x += (dx / d) * step; l.y += (dy / d) * step; }
     if (c.trail > 0) {
       for (const p of this.trail) p.t -= dt;
       this.trail = this.trail.filter((p) => p.t > 0);
       l.trailT -= dt;
-      const last = this.trail[this.trail.length - 1];
-      if (l.trailT <= 0 && (!last || dist(last.x, last.y, l.x, l.y) > c.radius * 0.5)) { l.trailT = 0.06; this.trail.push({ x: l.x, y: l.y, t: c.trail }); }
+      let last: TrailPatch | undefined;
+      for (let i = this.trail.length - 1; i >= 0; i--) if (!this.trail[i].mirror) { last = this.trail[i]; break; }
+      if (l.trailT <= 0 && (!last || dist(last.x, last.y, l.x, l.y) > c.radius * 0.35)) { l.trailT = 0.03; this.trail.push({ x: l.x, y: l.y, t: c.trail, hot: c.gather ? this.gathered : 0, mirror: false, cut: !last || dist(last.x, last.y, l.x, l.y) > c.radius * 2.5 }); if (c.loop) this.chain(); }
       // Mirror Light leaves a trail of its own.
       if (c.mirror > 0) {
         const m = this.mirrorPos(), lm = this.mirrorTrailAt;
-        if (!lm || dist(lm.x, lm.y, m.x, m.y) > c.radius * c.mirror * 0.5) { this.mirrorTrailAt = m; this.trail.push({ x: m.x, y: m.y, t: c.trail }); }
+        if (!lm || dist(lm.x, lm.y, m.x, m.y) > c.radius * c.mirror * 0.5) { this.mirrorTrailAt = m; this.trail.push({ x: m.x, y: m.y, t: c.trail, hot: 0, mirror: true, cut: !lm || dist(lm.x, lm.y, m.x, m.y) > c.radius * 2.5 }); }
       }
-      // An enemy stepping into the trail (or back into it) is hit as by the light.
-      const tr = c.radius * 0.8;
-      for (const e of this.enemies) {
-        if (e.dead || e.fleeing) continue;
-        e.trailCd -= dt;
-        let inside = false;
-        for (const p of this.trail) if (Math.abs(p.x - e.x) < tr && dist(p.x, p.y, e.x, e.y) < tr + e.def.radius * 0.5) { inside = true; break; }
-        if (inside && !e.inTrail && e.trailCd <= 0) { e.trailCd = 1.5; this.lightHit(e, c.damage * 0.45, 'trail'); }
-        e.inTrail = inside;
+      // Whoever stands in the trail is hit in time with your pulse: as wide as your light, and harder where you had gathered light.
+      const tr = c.radius * 0.72;
+      if (this.cfg.stance !== 'turned') for (const e of this.enemies) {
+        if (e.dead || e.fleeing || (e.trailCd -= dt) > 0) continue;
+        let hot = -1;
+        for (const p of this.trail) if (Math.abs(p.x - e.x) < tr && p.hot > hot && dist(p.x, p.y, e.x, e.y) < tr + e.def.radius * 0.5) hot = p.hot;
+        if (hot >= 0) { e.trailCd = Math.max(0.45, c.interval * 1.9); this.lightHit(e, c.damage * 0.22 * (1 + c.gather * hot * 0.5), 'trail'); }
       }
     }
     if (c.pull > 0) {
@@ -500,6 +564,37 @@ export class Battle {
         if (dd < c.radius * 1.8 && dd > 6) { e.x += ((l.x - e.x) / dd) * c.pull * dt; e.y += ((l.y - e.y) / dd) * c.pull * dt; }
       }
     }
+  }
+
+  /** Daisy Chain: has the trail just crossed itself? Then everything inside the circle flares up. */
+  private chain() {
+    if (this.chainCd > 0) return;
+    const own = this.trail.filter((p) => !p.mirror), n = own.length;
+    if (n < 8 || own[n - 1].cut) return;
+    const a = own[n - 2], z = own[n - 1], near = this.cfg.light.radius * 0.5;
+    for (let i = n - 7; i > 0; i--) {
+      if (own[i + 1].cut) return; // the ribbon was broken there
+      const p = own[i], q = own[i + 1];
+      if (!crosses(a, z, p, q) && dist(p.x, p.y, z.x, z.y) > near) continue;
+      const pts = own.slice(i, n).map((o) => ({ x: o.x, y: o.y }));
+      let area = 0;
+      pts.forEach((o, k) => { const w = pts[(k + 1) % pts.length]; area += o.x * w.y - w.x * o.y; });
+      if (Math.abs(area) / 2 < CHAIN.least) continue;
+      this.chainCd = CHAIN.cd; this.stats.loops++;
+      let hit = 0;
+      for (const e of [...this.enemies]) if (!e.dead && !e.fleeing && !e.calm && inside(e, pts)) { this.lightHit(e, this.cfg.light.damage * this.cfg.light.loop, 'loop'); hit++; }
+      for (const o of this.trail) if (!o.mirror) o.t = Math.min(o.t, 0.25);
+      this.events.push({ t: 'loop', pts, n: hit });
+      return;
+    }
+  }
+
+  /** Turned on the tree: your light drives its Friends home. */
+  private zapFriends(x: number, y: number, r: number, dmg: number) {
+    let n = 0;
+    for (const u of this.units) if (!u.dead && dist(u.x, u.y, x, y) < r + 8) { u.hp -= dmg * TURNED.light * (u.kind === 'bee' ? 0.05 : u.kind === 'engine' ? 0.02 : 1); u.flash = 0.1; n++; if (u.hp <= 0) { u.dead = true; this.events.push({ t: 'unitHome', x: u.x, y: u.y, kind: u.kind }); } }
+    if (dist(x, y, WORLD.cx, WORLD.cy) < r + 20) { this.hurtTree(dmg * TURNED.trunk, 'light'); n++; }
+    return n;
   }
 
   /** Light hits everything inside a circle (the light itself, the sister light, sunbeams). */
@@ -529,10 +624,12 @@ export class Battle {
     if (l.tickT > 0 || this.hushT > 0) return;
     l.tickT += c.interval;
     this.events.push({ t: 'tick', x: l.x, y: l.y });
+    if (this.cfg.stance === 'turned') { if (this.last === null) this.zapFriends(l.x, l.y, c.radius, c.damage); return; }
     // Gathering Light: the pulse carries what the light gathered on its way, and spends it on whoever it hits.
+    const rest = c.steady * clamp((this.restT - STEADY.after) / (STEADY.full - STEADY.after), 0, 1);
     const before = this.stats.damageBy.light ?? 0;
-    const hit = this.zap(l.x, l.y, c.radius, c.damage * (1 + c.gather * this.gathered), 'light');
-    if (hit) { if (c.gather > 0 && this.gathered > 0.6) this.events.push({ t: 'gathered', x: l.x, y: l.y }); this.gathered = 0; }
+    const hit = this.zap(l.x, l.y, c.radius * (this.gathered >= 1 ? 1 + c.gatherWide : 1), c.damage * (1 + c.gather * this.gathered ** 2 + rest), 'light');
+    if (hit) { if (c.gather > 0 && this.gathered > 0.8) this.events.push({ t: 'gathered', x: l.x, y: l.y }); this.gathered = 0; }
     if (this.tableT > 0) {
       // The Long Table: what your light takes from them, it gives to the tree, and to every Friend sitting in it.
       const got = Math.min(this.tree.max - this.tree.hp, this.tree.max * LAST.tableMax, ((this.stats.damageBy.light ?? 0) - before) * LAST.tableTree);
@@ -656,7 +753,8 @@ export class Battle {
     if (e.def.id === 'ironJarl') return e.state === 'stuck' ? BOSS.stuckMul : e.state === 'guard' ? 0.2 : 1;
     if (e.def.id === 'hild') return e.state === 'sing' ? 2 : 1;
     // Captain Vide has been cold for a hundred years. Warmth is what he cannot stand against.
-    if (e.def.id === 'vide') return e.windT > 0 ? 1.6 : e.phase >= 2 ? 0.55 + 0.3 * this.litHearths() : 1;
+    if (e.def.id === 'vide') return e.phase >= 2 ? VIDE.takes[Math.min(3, this.litHearths())] : e.windT > 0 ? 1.4 : 1;
+    if (e.def.id === 'king') return e.state === 'shaken' ? KING.shaken : e.phase === 0 ? 1 : dist(e.x, e.y, this.light.x, this.light.y) < this.cfg.light.radius + 26 ? 1 : e.phase === 1 ? KING.cover : KING.loose;
     return e.state === 'crows' ? 1.5 : 1;
   }
 
@@ -682,8 +780,10 @@ export class Battle {
     }
     if (e.frost > 0) {
       // Frost: only light gets through. Friends' bites and iron just clink.
-      if (type !== 'light') { if (this.rand() < 0.3) this.events.push({ t: 'clink', x: e.x, y: e.y }); return; }
-      const melt = amount * this.cfg.light.melt * this.lightMul(e, source) * (e.slowT > 0 ? 1.5 : 1);
+      // With Winter Coats on they bite through it, if not as hard.
+      const bite = type !== 'light' && this.cfg.coats > 0 && source !== 'barbs';
+      if (type !== 'light' && !bite) { if (this.rand() < 0.3) this.events.push({ t: 'clink', x: e.x, y: e.y }); return; }
+      const melt = (bite ? amount * this.cfg.coats : amount * this.cfg.light.melt * this.lightMul(e, source)) * (e.slowT > 0 ? 1.5 : 1);
       this.stats.damageBy[source] = (this.stats.damageBy[source] ?? 0) + Math.min(melt, e.frost);
       e.flash = 0.06;
       if (melt >= e.frost) this.thaw(e); else e.frost -= melt;
@@ -701,7 +801,8 @@ export class Battle {
       if (e.hp - dealt <= floor) {
         dealt = e.hp - floor;
         e.hp = floor;
-        e.phase++;
+        e.phase++; e.powerCd = 1; e.used = false; e.windT = 0;
+        this.events.push({ t: 'phase', boss: e.def.id, phase: e.phase });
         e.state = 'stagger'; e.stateT = BOSS.stagger; e.calling = 0;
         this.crows = [];
         this.events.push({ t: 'bossStagger', x: e.x, y: e.y });
@@ -727,6 +828,7 @@ export class Battle {
     if (e.carrying) {
       // Scared off, he drops the Log. The Light can pick it up.
       this.drops.push({ id: this.nextId++, x: e.x, y: e.y, progress: 0, t: LOG.lasts });
+      if (e.heavy) { this.drops.push({ id: this.nextId++, x: e.x + 34, y: e.y + 12, progress: 0, t: LOG.lasts }); this.stats.heavy++; }
       this.events.push({ t: 'logDrop', x: e.x, y: e.y });
     }
     if (e.amber) {
@@ -737,16 +839,17 @@ export class Battle {
       this.note('amberDrop');
     }
     if (e.shard) this.shards.push({ id: this.nextId++, x: e.x, y: e.y, vx: 0, vy: 0, kind: e.shard, t: RACE.lasts, progress: 0 });
-    e.carrying = false; e.amber = null; e.amberOf = null; e.shard = null; e.chops = 0;
+    e.carrying = false; e.heavy = false; e.amber = null; e.amberOf = null; e.shard = null; e.chops = 0;
   }
 
   private kill(e: Enemy, source: string) {
     e.dead = true;
     this.dropAll(e);
+    if (e.def.breaks) for (let i = 0; i < 3; i++) this.pending.push({ at: this.time + 0.25 + i * 0.1, enemy: e.def.breaks, x: e.x + (i - 1) * 34, y: e.y + (i === 1 ? 18 : 0) });
     if (e.digT > 0) {
       // Driven off while he dug: the spot stays half open, so you are done sooner.
       const d = this.digs.find((o) => o.state === 'open' && dist(o.x, o.y, e.x, e.y) < 30);
-      if (d) d.progress = Math.max(d.progress, Math.min(0.8, e.digT / RACE.dig) * this.digNeeds(d));
+      if (d) d.progress = Math.max(d.progress, Math.min(0.8, e.digT / this.theirDig()) * this.digNeeds(d));
     }
     if (this.boss?.def.id === 'vide' && !this.boss.dead && this.boss.phase >= 1 && ['woodcutter', 'foreman', 'thrower'].includes(e.def.id) && this.fallen.length < VIDE.most && this.isCold(e.x, e.y)) {
       // On frozen ground he lies where he fell, and the Captain can raise him again. Warm him first.
@@ -757,12 +860,12 @@ export class Battle {
     s.kills[e.def.id] = (s.kills[e.def.id] ?? 0) + 1;
     s.killsBy[source] = (s.killsBy[source] ?? 0) + 1;
     s.rings += e.def.rings;
-    this.events.push({ t: 'die', x: e.x, y: e.y, enemy: e.def.id, boss: !!e.def.boss });
+    this.events.push(e.def.snow ? { t: 'melt', x: e.x, y: e.y, big: !!e.def.breaks } : { t: 'die', x: e.x, y: e.y, enemy: e.def.id, boss: !!e.def.boss });
     if (e.def.boss) {
       s.bossKilled = true;
       this.crows = [];
       this.events.push({ t: 'bossBeaten' });
-      this.pending = []; this.fallen = [];
+      this.pending = []; this.fallen = []; this.memories = []; this.dark = 0;
       for (const o of this.enemies) if (!o.dead && !o.calm) { o.fleeing = true; o.sunT = 0; }
     }
   }
@@ -784,6 +887,10 @@ export class Battle {
         if ((u.downT -= dt) <= 0) { u.hp = u.maxHp * 0.7; u.cold = true; this.events.push({ t: 'unitUp', x: u.x, y: u.y }); }
         continue;
       }
+      if (u.kind === 'sapling' || u.kind === 'engine') { u.kT = u.stunT = u.freezeT = 0; continue; }
+      if (this.last !== null) continue; // nobody defends the tree any more
+      u.leapCd -= dt;
+      if (u.leapT > 0) { this.leaping(u, dt); continue; }
       if (u.stunT > 0) { u.stunT -= dt; continue; }
       if (u.freezeT > 0) { u.freezeT -= dt; continue; }
       if (u.lifeT > 0 && (u.lifeT -= dt) <= 0) { u.dead = true; this.events.push({ t: 'unitDie', x: u.x, y: u.y }); continue; }
@@ -795,13 +902,14 @@ export class Battle {
         u.lureT = 0;
       }
       // Friends are slow on frozen ground, unless the frost is in them already.
-      const d = !u.cold && this.isCold(u.x, u.y) ? dt * COLD.slow : dt;
+      const d = !u.cold && !this.cfg.coats && this.isCold(u.x, u.y) ? dt * COLD.slow : dt;
       if (u.kind === 'bee') this.bee(u, d); else if (u.kind === 'fox') this.fox(u, d); else if (u.kind === 'rebel' || u.kind === 'militia') this.rebel(u, d); else this.hedgehog(u, d);
     }
     // Keep friends apart, so you can see how many there are.
     const us = this.units;
     for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
       const a = us[i], b = us[j];
+      if (a.kind === 'sapling' || b.kind === 'sapling' || a.kind === 'engine' || b.kind === 'engine') continue;
       if ((a.kind === 'bee') !== (b.kind === 'bee')) continue;
       const min = a.kind === 'bee' ? 16 : 26, dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy;
       if (d2 >= min * min || d2 === 0) continue;
@@ -822,7 +930,34 @@ export class Battle {
     }
   }
 
+  /** In the air, or rolling: a fox lands on whoever it jumped at; a hedgehog hurts everyone on its way. */
+  private leaping(u: Unit, dt: number) {
+    u.leapT -= dt;
+    u.x = clamp(u.x + u.lx * dt, 20, WORLD.w - 20); u.y = clamp(u.y + u.ly * dt, 260, WORLD.h - 40);
+    if (u.kind === 'hedgehog') {
+      for (const e of this.enemies) if (!e.dead && !e.fleeing && !e.calm && !e.def.floats && !u.rollHits.includes(e.id) && dist(e.x, e.y, u.x, u.y) < e.def.radius + 18) { u.rollHits.push(e.id); this.damage(e, this.cfg.hedgehog.damage * ROLL.hits, 'crush', 'roll'); }
+      return;
+    }
+    if (u.leapT > 0) return;
+    const e = this.enemies.find((o) => o.id === u.target && !o.dead && !o.fleeing);
+    if (!e || dist(e.x, e.y, u.x, u.y) > 60) return;
+    if (e.frost > 0) this.thaw(e); // the ice cracks under it
+    if (!e.def.boss) e.holdT = Math.max(e.holdT, FOX.hold);
+    this.events.push({ t: 'pounce', x: e.x, y: e.y });
+    this.damage(e, this.cfg.hedgehog.damage * FOX.pounce, 'cut', 'fox');
+  }
+
   private hedgehog(u: Unit, dt: number) {
+    if (this.cfg.hedgehog.roll && u.leapCd <= 0) {
+      // A crowd in front of it: curl up, and through.
+      const at = this.enemies.find((e) => this.fair(e) && !e.def.boss && dist(e.x, e.y, WORLD.cx, WORLD.cy) < 250 && dist(e.x, e.y, u.x, u.y) > ROLL.near && dist(e.x, e.y, u.x, u.y) < ROLL.far && this.enemies.some((o) => o !== e && !o.dead && dist(o.x, o.y, e.x, e.y) < 60));
+      if (at) {
+        const d = dist(at.x, at.y, u.x, u.y);
+        u.lx = ((at.x - u.x) / d) * ROLL.speed; u.ly = ((at.y - u.y) / d) * ROLL.speed; u.leapT = ROLL.lasts; u.leapCd = this.cfg.hedgehog.roll; u.rollHits = []; u.dir = u.lx > 0 ? 1 : -1;
+        this.events.push({ t: 'roll', x: u.x, y: u.y });
+        return;
+      }
+    }
     const s = this.cfg.hedgehog, l = this.light, guard = 240;
     let tgt = this.liveTarget(u);
     if (!tgt || dist(tgt.x, tgt.y, WORLD.cx, WORLD.cy) > guard + 40) {
@@ -846,7 +981,7 @@ export class Battle {
     if (u.healing) {
       u.target = null;
       if (dist(u.x, u.y, FOX_DEN.x, FOX_DEN.y) > 16) this.step(u, FOX_DEN.x, FOX_DEN.y, 210, dt);
-      else { u.hp = Math.min(u.maxHp, u.hp + FOX.heal * dt); if (u.hp >= u.maxHp) u.healing = false; }
+      else { u.hp = Math.min(u.maxHp, u.hp + u.maxHp * FOX.heal * dt); if (u.hp >= u.maxHp) u.healing = false; }
       return;
     }
     // A Shard close by? The fox fetches it.
@@ -857,20 +992,26 @@ export class Battle {
     if (!tgt) {
       let best = Infinity;
       for (const e of this.enemies) {
-        if (!this.fair(e) || e.def.boss) continue;
-        const score = dist(e.x, e.y, u.x, u.y) - (e.def.thrower ? 300 : 0) - (e.amber ? 900 : e.shard ? 800 : e.carrying ? 700 : e.def.digger ? 400 : 0) - (e.def.cls === 'helmet' ? 150 : 0);
+        // Frost does not worry a fox: it cracks when it lands. Heavy Logs it leaves to you, if you want to wait for them.
+        if (e.dead || e.fleeing || e.calm || e.def.floats || e.def.boss) continue;
+        const others = this.units.some((o) => o !== u && o.kind === 'fox' && o.target === e.id);
+        const score = dist(e.x, e.y, u.x, u.y) - (e.def.thrower ? 1200 : e.def.snuffer ? 700 : 0) - (e.amber ? 1000 : e.shard ? 800 : e.def.digger ? 600 : 0) + (others ? 400 : 0);
         if (score < best) { best = score; tgt = e; }
       }
       u.target = tgt ? tgt.id : null;
     }
-    if (tgt) this.melee(u, tgt, 190, 0.6, this.cfg.fox.damage, 'cut', 'fox', dt);
+    if (tgt && u.leapCd <= 0 && dist(tgt.x, tgt.y, u.x, u.y) < FOX.leap) {
+      u.leapT = FOX.leapT; u.leapCd = FOX.cd; u.lx = (tgt.x - u.x) / FOX.leapT; u.ly = (tgt.y - u.y) / FOX.leapT; u.dir = u.lx > 0 ? 1 : -1;
+      return;
+    }
+    if (tgt) this.melee(u, tgt, 215, 0.6, this.cfg.hedgehog.damage * FOX.bite, 'cut', 'fox', dt);
     else this.step(u, WORLD.cx + Math.cos(u.spot) * 120, WORLD.cy + Math.sin(u.spot) * 120, 100, dt);
   }
 
   /** A rebel: one of the Forge-master's people. Goes for the nearest enemy around the tree with a hammer. */
   private rebel(u: Unit, dt: number) {
     let tgt = this.liveTarget(u);
-    if (!tgt || tgt.frost > 0) {
+    if (!tgt || (tgt.frost > 0 && !this.cfg.coats)) {
       tgt = undefined; let best = Infinity;
       for (const e of this.enemies) {
         if (!this.fair(e) || dist(e.x, e.y, WORLD.cx, WORLD.cy) > REBEL.reach) continue;
@@ -879,12 +1020,12 @@ export class Battle {
       }
       u.target = tgt ? tgt.id : null;
     }
-    if (tgt) this.melee(u, tgt, 100, 0.8, u.kind === 'militia' ? MILITIA.damage * (this.chapter.scale?.damage ?? 1) * 1.15 : this.cfg.rebel.damage, 'crush', u.kind, dt);
+    if (tgt) this.melee(u, tgt, 100, 0.8, u.kind === 'militia' ? MILITIA.damage * (this.chapter.scale?.damage ?? 1) * 1.15 : this.cfg.rebel.damage * (this.chapter.scale?.hp ?? 1) ** 0.35, 'crush', u.kind, dt);
     else this.step(u, WORLD.cx + Math.cos(u.spot) * 110, WORLD.cy + Math.sin(u.spot) * 110, 80, dt);
   }
 
   /** Someone a Friend on the ground can go for: thawed, awake, not one of the Sleepless going home. */
-  private fair(e: Enemy) { return !e.dead && !e.fleeing && !e.calm && !e.def.floats && e.frost <= 0; }
+  private fair(e: Enemy) { return !e.dead && !e.fleeing && !e.calm && !e.def.floats && (e.frost <= 0 || this.cfg.coats > 0); }
 
   private bee(u: Unit, dt: number) {
     const b = this.cfg.bees;
@@ -892,7 +1033,14 @@ export class Battle {
     if (u.restT > 0) {
       u.target = null;
       if (dist(u.x, u.y, HIVE_POS.x, HIVE_POS.y) > 12) this.step(u, HIVE_POS.x, HIVE_POS.y, 200, dt);
-      else u.restT -= dt;
+      else {
+        if (b.honey && u.stings < 0) {
+          const h = Math.min(this.tree.max - this.tree.hp, this.tree.max * b.honey);
+          u.stings = 0;
+          if (h > 0) { this.tree.hp += h; this.stats.treeHealed += h; this.events.push({ t: 'honey', x: u.x, y: u.y }); }
+        }
+        u.restT -= dt;
+      }
       return;
     }
     let tgt = this.liveTarget(u);
@@ -912,7 +1060,7 @@ export class Battle {
         u.attackT = 0.45;
         // The queen's sting goes through armour.
         if (u.queen) this.damage(tgt, b.damage * 3, 'crush', 'queen');
-        else { this.damage(tgt, b.damage, 'sting', 'bee'); if (++u.stings >= BEES.stings) { u.stings = 0; u.restT = BEES.rest; } }
+        else { this.damage(tgt, b.damage, 'sting', 'bee'); if (++u.stings >= BEES.stings) { u.stings = b.honey ? -1 : 0; u.restT = BEES.rest; } }
       }
     } else {
       const home = HIVE_POS;
@@ -931,8 +1079,9 @@ export class Battle {
   }
 
   private hurtUnit(u: Unit, amount: number) {
+    if (u.kind === 'engine') return;
     u.hp -= amount; u.flash = 0.12;
-    if (u.hp <= 0 && !u.dead && u.downT <= 0 && this.cfg.gifts.includes('friends') && u.lifeT <= 0) {
+    if (u.hp <= 0 && !u.dead && u.downT <= 0 && this.cfg.gifts.includes('friends') && u.lifeT <= 0 && u.kind !== 'sapling') {
       u.downT = GIFT.friends; u.target = null; this.stats.giftsUsed.friends = (this.stats.giftsUsed.friends ?? 0) + 1;
       this.events.push({ t: 'gift', id: 'friends', x: u.x, y: u.y }); this.note('giftFriends');
       return;
@@ -941,7 +1090,7 @@ export class Battle {
   }
 
   private freezeUnit(u: Unit, dur: number) {
-    if (u.kind === 'bee' || (this.cfg.warmAllies && u.warm)) return;
+    if (u.kind === 'bee' || u.kind === 'sapling' || u.kind === 'engine' || (this.cfg.warmAllies && u.warm)) return;
     if (u.freezeT <= 0) this.events.push({ t: 'freeze', x: u.x, y: u.y });
     u.freezeT = Math.max(u.freezeT, dur);
   }
@@ -955,7 +1104,7 @@ export class Battle {
   }
 
   /** Walking speed, with frostbite and Shards counted in. */
-  private pace(e: Enemy) { return e.def.speed * (e.slowT > 0 ? 0.4 : 1) * (e.glow === 'gold' ? 1.5 : 1); }
+  private pace(e: Enemy) { return e.def.speed * (this.cfg.stance === 'turned' && dist(e.x, e.y, this.light.x, this.light.y) < this.cfg.light.radius * 2 ? TURNED.lead : 1) * (e.slowT > 0 ? 0.4 : 1) * (e.glow === 'gold' ? 1.5 : 1) * (e.rush > 0 ? 1.7 : 1); }
 
   private updateEnemies(dt: number) {
     const cx = WORLD.cx, cy = WORLD.cy, l = this.light, c = this.cfg.light;
@@ -965,6 +1114,7 @@ export class Battle {
       e.flash = Math.max(0, e.flash - dt);
       e.jumpCd -= dt;
       if (e.slowT > 0) e.slowT -= dt;
+      if (e.rush > 0) e.rush -= dt;
       if (this.chapter.winter) { this.chill(e, dt); if (e.dead) continue; }
       if (e.sunT > 0) {
         e.sunT -= dt;
@@ -974,6 +1124,7 @@ export class Battle {
       }
       if (e.kT > 0) { e.kT -= dt; e.x = clamp(e.x + e.kx * dt, 10, WORLD.w - 10); e.y = clamp(e.y + e.ky * dt, 240, WORLD.h - 20); e.attacking = null; continue; }
       if (e.iceT > 0) { e.iceT -= dt; e.attacking = null; continue; }
+      if (this.last !== null || this.burningT > 0) { e.attacking = null; continue; }
       if (e.rootHp > 0) {
         e.rootT -= dt; e.attacking = null;
         // Iron Thorns: the roots bite whoever they hold.
@@ -1017,15 +1168,19 @@ export class Battle {
         const home = this.chapter.frosted ? GATE_POS : CAMP_POS;
         e.attacking = null;
         this.step(e, home.x, home.y, this.pace(e) * LOG.carrySpeed * (1 - this.cfg.tree.grasp), dt);
+        if (!e.heavy && dist(e.x, e.y, WORLD.cx, WORLD.cy) > WORLD.treeR + HEAVY * dist(home.x, home.y, WORLD.cx, WORLD.cy)) {
+          // He has picked up what the others dropped on the way: two Logs, if you dare to wait for him.
+          e.heavy = true; this.events.push({ t: 'heavy', x: e.x, y: e.y }); this.note('heavy');
+        }
         if (dist(e.x, e.y, home.x, home.y) < 30) {
           e.dead = true;
-          this.stats.logsAway++;
+          this.stats.logsAway += e.heavy ? 2 : 1;
           this.events.push({ t: 'logAway', x: e.x, y: e.y });
           this.note('logAway');
         }
         continue;
       }
-      if (e.def.boss) { if (e.def.id === 'ironJarl') this.jarl(e, dt); else if (e.def.id === 'hild') this.hild(e, dt); else if (e.def.id === 'vide') this.vide(e, dt); else this.hag(e, dt); continue; }
+      if (e.def.boss) { if (e.def.id === 'ironJarl') this.jarl(e, dt); else if (e.def.id === 'hild') this.hild(e, dt); else if (e.def.id === 'vide') this.vide(e, dt); else if (e.def.id === 'king') this.king(e, dt); else this.hag(e, dt); continue; }
       if (e.def.digger && this.digger(e, dt)) continue;
       if (e.def.snuffer && this.snuffer(e, dt)) continue;
       if (e.def.shield && this.march(e, dt)) continue;
@@ -1047,6 +1202,11 @@ export class Battle {
       // Frost wisps freeze any friend they touch.
       if (e.def.freezes) for (const u of this.units) if (!u.dead && dist(u.x, u.y, e.x, e.y) < e.def.radius + 14) this.freezeUnit(u, 3);
       const blocker = e.def.floats ? undefined : this.blocker(e);
+      // A sapling close by? No woodcutter can walk past a small tree.
+      if (!blocker && this.cfg.saplings && !e.def.thrower && !e.def.floats && !e.def.snuffer) {
+        const s = this.units.find((u) => u.kind === 'sapling' && !u.dead && dist(u.x, u.y, e.x, e.y) < SAPLING.calls && dist(e.x, e.y, WORLD.cx, WORLD.cy) > SAPLING.ring - 40);
+        if (s) { e.attacking = null; this.step(e, s.x, s.y, this.pace(e), dt); continue; }
+      }
       const dTree = dist(e.x, e.y, cx, cy);
       // A trapped friend nearby? Chop the roots and free them first.
       if (!blocker && trapped.length && !e.def.floats && !e.def.thrower) {
@@ -1081,7 +1241,7 @@ export class Battle {
           if (e.attacking === 'tree') {
             this.hitTree(e, e.def.damage);
             const crew = e.def.id === 'logger';
-            if ((crew || e.def.id === 'woodcutter' || e.def.id === 'foreman') && ++e.chops >= (crew ? 1 : LOG.chops) && !this.outcome) {
+            if (!this.chapter.midwinter && (crew || e.def.id === 'woodcutter' || e.def.id === 'foreman') && ++e.chops >= (crew ? 1 : LOG.chops) && !this.outcome) {
               if (crew) e.hp = Math.min(e.hp, e.maxHp * CREW.tired); // that Log is heavy
               // He cuts a Log out of the tree and turns for home.
               this.hitTree(e, LOG.cost);
@@ -1120,10 +1280,11 @@ export class Battle {
     return undefined;
   }
 
+  /** Harm that no Iron Band can help against: cold, ice, light. */
+  private hurtTree(d: number, from: string) { this.tree.hp -= d; this.stats.treeDamage[from] = (this.stats.treeDamage[from] ?? 0) + d; }
   private hitTree(e: Enemy | null, dmg: number, from = e?.def.id ?? '?') {
-    dmg *= 1 - this.cfg.tree.band; // the Iron Band takes part of every blow
-    this.tree.hp -= dmg;
-    this.stats.treeDamage[from] = (this.stats.treeDamage[from] ?? 0) + dmg;
+    dmg *= (1 - this.cfg.tree.band) * (this.cfg.stance === 'turned' ? 0.28 : 1); // the Iron Band takes part of every blow
+    this.hurtTree(dmg, from);
     this.events.push({ t: 'treeHit', boss: !!e?.def.boss });
   }
 
@@ -1154,10 +1315,15 @@ export class Battle {
     return !this.warmAt(x, y) && dist(x, y, this.light.x, this.light.y) > this.cfg.light.radius;
   }
 
+  /** Has the ice from a dead hearth reached the tree? */
+  iced() { return this.hearths.some((h) => h.ice >= 1); }
+
   private cool(h: Hearth, by: number) {
     h.burn -= by;
     if (h.burn > 0) return;
     h.burn = 0; h.kindle = 0; this.stats.hearthsOut++;
+    const dry = this.hearths[0].pile;
+    if (dry > 0 && this.dark <= 0) { this.hearths[0].pile--; h.burn = this.cfg.hearth.burn * HEARTH.pile; this.events.push({ t: 'hearth', what: 'fed', x: h.x, y: h.y }); this.note('pile'); return; }
     this.events.push({ t: 'hearth', what: 'out', x: h.x, y: h.y }); this.note('hearthOut');
   }
   private kindle(h: Hearth, burn: number) {
@@ -1174,18 +1340,23 @@ export class Battle {
         if (near) h.burn = Math.min(H.burn, h.burn + HEARTH.feed * dt);
         else this.cool(h, dt);
         if (h.burn > 0 && h.burn < H.burn * HEARTH.low) this.note('hearthLow');
-      } else if (near) { if ((h.kindle += dt) >= H.kindle) this.kindle(h, H.burn); } else h.kindle = Math.max(0, h.kindle - dt * 0.5);
+      } else if (near) { if ((h.kindle += dt) >= H.kindle) this.kindle(h, H.burn * HEARTH.caught); } else h.kindle = Math.max(0, h.kindle - dt * 0.5);
+    }
+    // Ice creeps from a dead hearth to the tree. When it gets there, the tree freezes.
+    for (const h of this.hearths) {
+      const was = h.ice;
+      h.ice = clamp(h.ice + (h.burn > 0 ? -dt / ICE.melts : dt / ICE.grows), 0, 1);
+      if (h.ice < 1 || this.stats.bossKilled) continue;
+      if (was < 1) { this.events.push({ t: 'iceTree' }); this.note('iceTree'); }
+      this.hurtTree(this.tree.max * ICE.bite * (this.cfg.treeHearth ? 0.5 : 1) * dt, 'cold'); // a tree that is warm inside holds it back
     }
     if (this.hearths.length && this.litHearths() === this.hearths.length) this.stats.allLit += dt;
+    // Captain Vide's darkness: it lifts when two hearths burn.
+    if (this.dark > 0 && this.dark < 1) this.dark = Math.max(0, this.dark - dt / 1.2); else if (this.dark >= 1 && this.litHearths() >= Math.min(2, this.hearths.length)) this.dark = 0.99;
     // The cold creeps in, or gives way.
     const to = COLD.base + COLD.each * this.litHearths() + (this.cfg.treeHearth ? 90 : 0) + (this.cfg.fire === 'fed' ? 60 : 0);
     this.coldR += clamp(to - this.coldR, -COLD.speed * dt, COLD.speed * 2.2 * dt);
     if (this.coldR < 330) this.note('cold');
-    if (this.coldR < COLD.biteAt && !this.stats.bossKilled) {
-      const d = this.tree.max * COLD.bite * dt;
-      this.tree.hp -= d; this.stats.treeDamage.cold = (this.stats.treeDamage.cold ?? 0) + d;
-      this.note('coldTree');
-    }
     // Friends warm themselves.
     for (const u of this.units) if (!u.dead && u.downT <= 0 && u.kind !== 'bee' && u.hp < u.maxHp && this.warmAt(u.x, u.y)) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * H.heal * dt);
     // Villagers, two by two.
@@ -1280,12 +1451,164 @@ export class Battle {
   /** The shield bearers walk in front of their Captain, side by side. */
   private march(e: Enemy, dt: number): boolean {
     const b = this.boss;
-    if (!b || b.dead || b.def.id !== 'vide' || dist(b.x, b.y, WORLD.cx, WORLD.cy) < 125) return false;
-    const a = Math.atan2(WORLD.cy - b.y, WORLD.cx - b.x), side = (e.id % 4) - 1.5;
-    const x = b.x + Math.cos(a) * 62 - Math.sin(a) * side * 48, y = b.y + Math.sin(a) * 62 + Math.cos(a) * side * 48;
+    if (!b || b.dead || b.def.id !== 'vide') return false;
+    // All round him, and turning: there is no way in.
+    const a = this.time * 0.55 + (e.goal / VIDE.wall) * Math.PI * 2, x = b.x + Math.cos(a) * 74, y = b.y + Math.sin(a) * 74;
     e.attacking = null;
-    this.step(e, x, y, 95, dt);
+    this.step(e, x, y, 120, dt);
     return true;
+  }
+
+  // ── The Old Machine, and saplings ──
+  private updateEngine(dt: number) {
+    if (this.cfg.saplings && (this.saplingT += dt) >= SAPLING.regrow) {
+      this.saplingT = 0;
+      for (let i = 0; i < this.cfg.saplings; i++) if (!this.units.some((u) => u.kind === 'sapling' && u.spot === i && !u.dead)) { this.plant(i); break; }
+    }
+    for (const s of this.stones) {
+      s.t += dt; const k = Math.min(1, s.t / ENGINE.flight);
+      s.x = s.x0 + (s.tx - s.x0) * k; s.y = s.y0 + (s.ty - s.y0) * k;
+      if (k < 1) continue;
+      this.events.push({ t: 'stone', x: s.tx, y: s.ty });
+      for (const e of [...this.enemies]) if (!e.dead && !e.fleeing && !e.calm && dist(e.x, e.y, s.tx, s.ty) < ENGINE.reach + e.def.radius * 0.5) {
+        if (e.frost > 0) this.thaw(e);
+        if (!e.def.boss) e.holdT = Math.max(e.holdT, 0.8);
+        this.damage(e, this.cfg.rebel.damage * (4 + 2 * this.cfg.engine), 'crush', 'engine');
+      }
+    }
+    this.stones = this.stones.filter((s) => s.t < ENGINE.flight);
+    if (!this.cfg.engine || this.last !== null || !this.units.some((u) => u.kind === 'engine')) return;
+    if ((this.engineT -= dt) > 0) return;
+    const far = this.enemies.filter((e) => !e.dead && !e.fleeing && !e.calm && !e.def.floats && dist(e.x, e.y, WORLD.cx, WORLD.cy) > 150 && e.x > 0 && e.x < WORLD.w);
+    if (!far.length) { this.engineT = 0.5; return; }
+    const at = far.find((e) => e.def.thrower) ?? far.reduce((m, e) => (dist(e.x, e.y, WORLD.cx, WORLD.cy) > dist(m.x, m.y, WORLD.cx, WORLD.cy) ? e : m));
+    this.engineT = 9 - 1.5 * this.cfg.engine;
+    this.stones.push({ x0: ENGINE.x, y0: ENGINE.y, x: ENGINE.x, y: ENGINE.y, tx: at.x, ty: at.y, t: 0 });
+  }
+
+  // ── Midwinter ──
+  private updateMidwinter(dt: number) {
+    if (this.burningT > 0) {
+      // Midsummer. It wins, and it burns.
+      if ((this.burningT -= dt) <= 0) { this.stats.bossKilled = true; this.tree.hp = 0.01; this.finish('win'); }
+      return;
+    }
+    if (this.cfg.stance === 'turned') { this.turned(dt); return; }
+    if (!this.cfg.stance) {
+      if (this.memories.length < MEMORY.atOnce && this.memorySeen < this.cfg.memories && (this.memoryT -= dt) <= 0) {
+        this.memoryT = MEMORY.next;
+        const l = this.light;
+        let x = 0, y = 0;
+        // Out in the fog, and never where you already are.
+        for (let i = 0; i < 12; i++) { const a = this.rand() * 6.283, r = MEMORY.near + this.rand() * (MEMORY.far - MEMORY.near); x = clamp(WORLD.cx + Math.cos(a) * r, 70, WORLD.w - 70); y = clamp(WORLD.cy + Math.sin(a) * r, 480, WORLD.h - 260); if (dist(x, y, l.x, l.y) > 330) break; }
+        this.memories.push({ id: this.nextId++, n: this.memorySeen++, x, y, progress: 0 });
+        this.events.push({ t: 'memory', x, y }); this.note('memory');
+      }
+      for (const m of this.memories) {
+        if (dist(m.x, m.y, this.light.x, this.light.y) < this.cfg.light.radius * 0.95) m.progress += dt / this.cfg.recall; else m.progress = Math.max(0, m.progress - dt * 0.12);
+        if (m.progress >= 1) { this.stats.memories++; this.stats.rings += 40; this.events.push({ t: 'memoryUp', x: m.x, y: m.y }); this.note('memoryUp'); }
+      }
+      this.memories = this.memories.filter((m) => m.progress < 1);
+    }
+  }
+
+  /** The Winter King. First the crown: he walks, and holds everything still. Then a light, like you: he circles the tree, and only your
+   *  own light stops his. Last he settles over the tree, and will not let go, until you show him what he has forgotten. */
+  private king(b: Enemy, dt: number) {
+    if (this.bossCommon(b, dt)) { b.windT = 0; return; }
+    const cx = WORLD.cx, cy = WORLD.cy, l = this.light;
+    b.powerCd -= dt;
+    const over = dist(b.x, b.y, l.x, l.y) < this.cfg.light.radius + 26;
+    if (b.phase === 0) {
+      if (b.windT > 0) {
+        b.attacking = null;
+        if ((b.windT -= dt) > 0) return;
+        // Everything within reach stops: your Friends, his own snow, and your light.
+        this.events.push({ t: 'still', x: b.x, y: b.y, r: KING.stillReach }); this.note('still');
+        for (const u of this.units) if (dist(u.x, u.y, b.x, b.y) < KING.stillReach) this.freezeUnit(u, KING.still + 1);
+        if (dist(l.x, l.y, b.x, b.y) < KING.stillReach) { this.stopT = KING.still; this.hushT = KING.still; l.tx = l.x; l.ty = l.y; }
+        return;
+      }
+      if (b.powerCd <= 0) { b.powerCd = KING.stillEvery; b.windT = KING.windup; this.events.push({ t: 'kingWinds', x: b.x, y: b.y }); return; }
+      if (dist(b.x, b.y, cx, cy) <= WORLD.treeR + b.def.radius + 6) {
+        b.state = 'cast'; b.dir = cx >= b.x ? 1 : -1;
+        if ((b.attackT -= dt) <= 0) { b.attackT = b.def.attackInterval; this.hitTree(b, b.def.damage); }
+      } else { b.state = 'walk'; if (b.calling <= 0) this.step(b, cx, cy, b.def.speed, dt); }
+      return;
+    }
+    if (b.phase === 1) {
+      b.state = 'orbit';
+      // Round the tree he goes, and turns on his heel now and then. Slower while your light is on him.
+      if (b.powerCd <= 0) { b.powerCd = 3 + this.rand() * 3; b.dashX = b.dashX > 0 ? -1 : 1; }
+      const a = Math.atan2(b.y - cy, b.x - cx) + (b.dashX || 1) * 0.5, r = KING.orbit + Math.sin(this.time * 0.9) * 60;
+      this.step(b, cx + Math.cos(a) * r, cy + Math.sin(a) * r, KING.orbitSpeed * (over ? 0.62 : 1), dt);
+      if ((b.attackT -= dt) <= 0) {
+        b.attackT = KING.pulse;
+        if (!over) { this.hurtTree(this.tree.max * KING.bite, 'king'); this.events.push({ t: 'kingPulse', x: b.x, y: b.y }); this.note('kingLight'); for (const u of this.units) if (dist(u.x, u.y, b.x, b.y) < KING.pulseR) this.freezeUnit(u, 1.5); }
+      }
+      return;
+    }
+    // Last Phase.
+    if (b.state === 'shaken') { if (b.stateT <= 0) b.state = 'cast'; return; }
+    b.state = 'cast';
+    if (dist(b.x, b.y, cx, cy - 34) > 6) this.step(b, cx, cy - 34, 130, dt);
+    else this.hurtTree(this.tree.max * KING.drain * dt * (over ? 0.6 : 1), 'king');
+    if (!this.memories.length && (this.showT -= dt) <= 0) {
+      this.showT = KING.showEvery - KING.shows;
+      const a = this.rand() * 6.283, r = 230 + this.rand() * 120;
+      this.memories.push({ id: this.nextId++, n: 5 + this.stats.shown, x: clamp(cx + Math.cos(a) * r, 80, WORLD.w - 80), y: clamp(cy + Math.sin(a) * r, 520, WORLD.h - 300), progress: 0 });
+      this.events.push({ t: 'memory', x: cx, y: cy }); this.note('showHim');
+    }
+    for (const m of this.memories) {
+      if (dist(m.x, m.y, l.x, l.y) < this.cfg.light.radius) m.progress += dt / KING.showHold; else m.progress = Math.max(0, m.progress - dt * 0.2);
+      if (m.progress < 1) continue;
+      this.stats.shown++; b.state = 'shaken'; b.stateT = KING.shows;
+      for (const e of this.enemies) if (!e.def.boss && !e.dead) e.iceT = Math.max(e.iceT, KING.shows);
+      this.events.push({ t: 'shown', x: m.x, y: m.y });
+    }
+    this.memories = this.memories.filter((m) => m.progress < 1);
+  }
+
+  /** The great lens on the hill. Once, and there is no taking it back. */
+  castMidsummer() {
+    if (!this.cfg.midsummer || !this.boss || this.outcome || this.burningT > 0 || this.stats.bossKilled) return;
+    this.burningT = MIDSUMMER; this.stats.midsummer = true; this.axes = [];
+    this.events.push({ t: 'midsummer' });
+  }
+
+  /** You lead the snow, and the tree defends itself with everything you ever gave it. */
+  private turned(dt: number) {
+    const floor = this.tree.max * TURNED.stops;
+    if (this.last !== null) {
+      // Nobody defends it any more. If you let go, nothing happens at all.
+      if (this.held && dist(this.light.x, this.light.y, WORLD.cx, WORLD.cy) < 105) this.last += dt / TURNED.strike;
+      this.tree.hp = Math.max(0.01, floor * (1 - this.last));
+      if (this.last >= 1) { this.stats.bossKilled = true; this.finish('win'); }
+      return;
+    }
+    if (this.tree.hp <= floor) {
+      this.tree.hp = floor; this.last = 0; this.pending = []; this.beams = []; this.beamsLeft = 0; this.stones = []; this.axes = [];
+      this.events.push({ t: 'lastStrike' });
+      return;
+    }
+    if (this.time >= TURNED.night) { this.finish('loss'); return; } // morning almost came
+    // More hedgehogs. There are always more hedgehogs.
+    if ((this.memoryT -= dt) <= 0) { this.memoryT = TURNED.back; if (this.units.filter((u) => u.kind === 'hedgehog').length < this.cfg.hedgehog.start + 2) this.spawnUnit('hedgehog', BURROW_POS.x, BURROW_POS.y, true); }
+    // Your own Spells, from the other side.
+    if ((this.treeSpellT -= dt) <= 0) {
+      this.treeSpellT = TURNED.spell;
+      if (this.treeSpells++ % 2) { this.amber = ['green']; this.castAmber(0); this.amber = []; } else { this.beamsLeft = SUNBEAMS.beams; this.beamT = 0; }
+    }
+  }
+  private treeSpells = 0;
+
+  /** What a Phase of a Boss asks of you, in a few words. */
+  bossHint(): string {
+    const b = this.boss;
+    if (!b || b.dead) return '';
+    if (b.def.id === 'vide') return b.phase === 0 ? (this.enemies.some((e) => e.shield > 0) ? 'Melt the shields' : 'The wall is down') : b.phase === 1 ? 'Warm the men in the snow, or he raises them' : this.litHearths() ? (this.litHearths() >= Math.min(2, this.hearths.length) ? 'He is thawing' : 'Light another hearth') : 'Too cold to hurt. Light the hearths';
+    if (b.def.id === 'king') return b.phase === 0 ? (b.windT > 0 ? 'Get out of the circle' : 'He holds everything still') : b.phase === 1 ? 'Keep your light on his' : b.state === 'shaken' ? 'He remembers' : this.memories.length ? 'Show him the memory' : 'He will not let go';
+    return '';
   }
 
   /** Captain Vide. First a wall of ice shields; then he raises the men who fell in the snow; then he puts out the hearths. */
@@ -1296,11 +1619,12 @@ export class Battle {
       b.attacking = null;
       if ((b.windT -= dt) > 0) return;
       if (b.phase >= 2 && b.used) {
+        this.dark = 1;
         for (const h of this.hearths) if (h.burn > 0) this.cool(h, h.burn);
         this.events.push({ t: 'snuffAll', x: b.x, y: b.y }); this.note('snuffAll');
       } else {
         let n = 0;
-        for (const f of this.fallen) { f.t = 0; this.spawnEnemy(f.enemy, f.x, f.y); n++; }
+        for (const f of this.fallen) { f.t = 0; const e = this.spawnEnemy(f.enemy, f.x, f.y); e.scareT = 0; e.dashX = 0; e.rush = VIDE.rush; n++; }
         this.fallen = []; this.stats.raised += n;
         this.events.push({ t: 'raise', x: b.x, y: b.y, n });
         if (n) this.note('raise');
@@ -1310,8 +1634,13 @@ export class Battle {
     b.powerCd -= dt; b.splitCd -= dt;
     if (b.phase === 0 && b.splitCd <= 0 && !this.enemies.some((e) => e.def.shield && !e.dead)) {
       b.splitCd = VIDE.wallEvery;
-      for (let i = 0; i < VIDE.wall; i++) this.spawnEnemy('shieldman', b.x + (i - 1.5) * 50, b.y + 20);
+      for (let i = 0; i < VIDE.wall; i++) this.spawnEnemy('shieldman', b.x + Math.cos((i / VIDE.wall) * 6.283) * 60, b.y + Math.sin((i / VIDE.wall) * 6.283) * 60).goal = i;
       this.note('shields');
+    }
+    if (b.phase === 1 && b.powerCd <= 0 && !this.fallen.length) {
+      // Nobody has fallen? There are always some, under the snow from last time.
+      for (let i = 0; i < VIDE.least; i++) { const a = this.rand() * 6.283, r = 190 + this.rand() * 170; this.fallen.push({ id: this.nextId++, x: clamp(WORLD.cx + Math.cos(a) * r, 60, WORLD.w - 60), y: clamp(WORLD.cy + Math.sin(a) * r, 460, WORLD.h - 200), t: VIDE.fallen, enemy: 'woodcutter', free: 0 }); }
+      this.note('fallen'); b.powerCd = 4.5;
     }
     if (b.phase >= 1 && b.powerCd <= 0 && (b.phase >= 2 || this.fallen.length > 0)) {
       // In the last Phase he takes turns: the hearths, then the fallen.
@@ -1322,8 +1651,8 @@ export class Battle {
     }
     if (dist(b.x, b.y, cx, cy) <= WORLD.treeR + b.def.radius + 6) {
       b.state = 'cast'; b.dir = cx >= b.x ? 1 : -1;
-      if ((b.attackT -= dt) <= 0) { b.attackT = b.def.attackInterval; this.hitTree(b, b.def.damage); }
-    } else { b.state = 'walk'; if (b.calling <= 0) this.step(b, cx, cy, b.def.speed * (1 + 0.1 * b.phase), dt); }
+      if ((b.attackT -= dt) <= 0) { b.attackT = b.def.attackInterval; this.hitTree(b, b.def.damage * (this.dark >= 1 ? VIDE.darkBlow : 1)); }
+    } else { b.state = 'walk'; if (b.calling <= 0) this.step(b, cx, cy, b.def.speed * (1 + 0.1 * b.phase + (this.dark >= 1 ? 0.6 : 0)), dt); }
   }
 
   private separate() {
@@ -1367,6 +1696,7 @@ export class Battle {
       if (b.stateT <= 0) { b.state = 'walk'; b.calling = BOSS.call; b.callT = this.chapter.plan.every; this.events.push({ t: 'bossCall' }); }
       return true;
     }
+    if (b.state === 'shaken') return false;
     b.callT -= dt;
     if (b.callT <= 0 && b.calling <= 0 && b.state !== 'stuck') { b.callT = this.chapter.plan.every; b.calling = BOSS.call; this.events.push({ t: 'bossCall' }); }
     // Big moves against friends crowding the boss. Never while he is stuck: that is your moment.
@@ -1447,6 +1777,8 @@ export class Battle {
 
   /** A frost digger goes for an open Dig spot. If he is done first, he runs north with the big piece and three Shards
    *  scatter. Returns true if it acted. */
+  /** They have seen how fast you dig, and brought better spades. */
+  private theirDig() { return RACE.dig / (1 + 0.3 * (2.2 / this.cfg.digTime - 1)); }
   private digger(e: Enemy, dt: number): boolean {
     if (e.amber) {
       e.attacking = null;
@@ -1465,7 +1797,7 @@ export class Battle {
     e.attacking = null;
     if (dist(spot.x, spot.y, e.x, e.y) > 18) { this.step(e, spot.x, spot.y, this.pace(e), dt); e.digT = 0; return true; }
     e.digT += dt;
-    if (e.digT < RACE.dig * (spot.folk ? 2.2 : 1)) return true;
+    if (e.digT < this.theirDig() * (spot.folk ? 2.2 : 1)) return true;
     e.digT = 0; spot.state = 'gone';
     if (spot.folk) {
       // They took somebody's last summer. He carries it off, and its owner goes home without it.
@@ -1612,7 +1944,7 @@ export class Battle {
 
   /** A Friend is led away or sung to sleep, unless Warm Light holds on to it. */
   private astray(u: Unit) {
-    if (u.dead || u.kind === 'bee' || (this.cfg.warmAllies && u.warm)) return false;
+    if (u.dead || u.kind === 'bee' || u.kind === 'sapling' || u.kind === 'engine' || (this.cfg.warmAllies && u.warm)) return false;
     this.stats.astray++; this.note('astray');
     u.target = null;
     return true;
@@ -1832,12 +2164,16 @@ export class Battle {
       const open = this.digs.filter((d) => d.state === 'open').length;
       const chance = this.cfg.digChance + (this.chapter.digBonus ?? 0);
       if (open < DIG.maxOpen && (sure || this.rand() < (this.time < DIG.first + 1 ? Math.max(0.6, chance) : chance))) {
-        const a = this.rand() * Math.PI * 2, r = sure ? 210 : 240 + this.rand() * 160;
-        this.digs.push({
-          id: this.nextId++, x: clamp(WORLD.cx + Math.cos(a) * r, 80, WORLD.w - 80), y: clamp(WORLD.cy + Math.sin(a) * r, 330, WORLD.h - 160),
-          progress: 0, appearAt: this.time, expireAt: this.time + DIG.lasts, state: 'waiting',
-        });
-        this.stats.digsSeen++;
+        const a0 = this.rand() * Math.PI * 2, race = !!this.chapter.autumn;
+        // In Autumn two spots often open at once, far apart, and somebody is already on his way to each of them.
+        const two = race && open === 0 && this.rand() < RACE.twoSpots ? 2 : 1;
+        for (let i = 0; i < two; i++) {
+          const a = a0 + i * (1.9 + this.rand() * 0.9), r = sure ? 210 : (race ? 290 : 240) + this.rand() * 160;
+          const d: DigSpot = { id: this.nextId++, x: clamp(WORLD.cx + Math.cos(a) * r, 80, WORLD.w - 80), y: clamp(WORLD.cy + Math.sin(a) * r, 330, WORLD.h - 160), progress: 0, appearAt: this.time, expireAt: this.time + DIG.lasts, state: 'waiting' };
+          this.digs.push(d);
+          this.stats.digsSeen++;
+          if (race && !sure && !this.enemies.some((e) => e.def.digger && !e.fleeing && !e.amber && dist(e.x, e.y, d.x, d.y) < 260)) this.pending.push({ at: this.time + 0.4 + this.rand() * 1.2, enemy: 'digger', x: d.x < WORLD.cx ? -20 : WORLD.w + 20, y: d.y + (this.rand() - 0.5) * 120 });
+        }
       }
     }
     for (const s of this.digs) {
@@ -1876,6 +2212,9 @@ export class Battle {
   }
 }
 
+type P = { x: number; y: number };
+const crosses = (a: P, b: P, c: P, d: P) => { const s = (p: P, q: P, r: P) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0; };
+function inside(p: P, pts: P[]) { let n = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) n = !n; } return n; }
 export const dist = (x1: number, y1: number, x2: number, y2: number) => Math.hypot(x2 - x1, y2 - y1);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 function segDist(px: number, py: number, ax: number, ay: number, bx: number, by: number) {

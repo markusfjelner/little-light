@@ -17,13 +17,13 @@ stands, the Year turns. It changes with the Seasons, which is why it can keep th
 speak, but its face shows how it is: smiling, tired, afraid. Faction Marks grow on it: iron bands,
 withered leaves, scorch, frost.
 
-## Uggla (decided in outline, details direction)
+## Uggla (decided, built)
 An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
 - **What she hides:** the Light before you, Glim, was her best friend. He stopped the Year to keep her
   alive. To end the Long Winter she tricked him out of the tree and had him shut out behind the
   frost gate. She planted the tree of today, and has lived on his stolen time ever since.
 - **What she knows:** if the Year turns freely again, her own time runs out. She helps you anyway. She
-  does not want to be saved: she has had a hundred years too many. *(When she tells you: open.)*
+  does not want to be saved: she has had a hundred years too many. She tells you half of it in Early Winter, and the rest while you hold her there.
 - **Her idea gone too far:** the truth would only hurt you.
 - **What she lets slip:** nearly calls you by another name; knew Grandmother Hild (*"Do not let her see me"*); changes the subject
   when someone mentions snow.
@@ -32,7 +32,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
 - **How it ends for her:** you let go, and she walks off with Mother Rime. Or she burns with the tree. Or she lives for ever in the
   snow, beside a Light she never speaks to again.
 
-## The Winter King, once Glim (decided in outline, details direction; Glim is a working name)
+## The Winter King, once Glim (decided, built; Glim is a working name)
 The old tree's Light, before you: warm, curious, a little reckless. Uggla was dying, so he held
 back the Year one night at a time, and would not let go when the world froze around them. She lured
 him out: *"She asked me out to see the snow. What has she asked of you?"* Alone behind the frost gate
@@ -67,14 +67,14 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
 
 ## Tova (decided, built)
 The Forge-master's young daughter. Lights the lamp by the tree, names the hedgehogs, asks the questions nobody else asks, sleeps in her
-coat. If the fire makes Uggla too tired to warn you, Tova does the shouting. The player must like her before she starts to cough. She does not die on any road.
+coat. She is a child, not a guide: Uggla does the teaching, however sleepy she gets. The player must like her before she starts to cough. She does not die on any road.
 
 ## Captain Vide (decided, built; working name)
 Led the village watch, and begged the Winter King to save his freezing men. *His idea gone too far: I have never lost a man.* Boss of Early
 Winter. Shows that the Winter King's help is real, and what it costs.
 Freed, he calls the roll, and every man answers.
 
-## Mother Rime (decided, scene built; working name)
+## Mother Rime (decided, built; working name)
 Death, and the real winter that belongs to the Year. Calm, tired, a little dry, never cruel. She always comes, and she can wait. On the
 tree's side. Shut out a hundred years ago, so she is late for Uggla. **Never fought.** Ends Early Winter, and walks with Uggla in Spring.
 

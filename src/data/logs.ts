@@ -44,6 +44,18 @@ export const LOGS: LogDef[] = [
     { count: 8, rings: 60 },
     { count: 24, page: 'The night watch. Four and four, side by side. They walked like that past my tree every night, and one of them always waved.' },
   ] },
+  { enemy: 'snowman', name: 'Snowmen', about: 'Rolled in the night, and always turned towards the tree. There is nobody inside.', milestones: [
+    { count: 40, rings: 120 },
+    { count: 150, page: 'He gave them all hats. Did you notice that? He did not have to give them hats.' },
+  ] },
+  { enemy: 'giant', name: 'Big snowmen', about: 'Too big to melt in one go. It falls into three small ones, and they are cross.', milestones: [
+    { count: 6, rings: 120 },
+    { count: 20, amber: 2 },
+  ] },
+  { enemy: 'wisp', name: 'Cold lights', about: 'Small lights that nobody lit. Friends freeze when they come close. Only your light can do anything about them.', milestones: [
+    { count: 10, rings: 120 },
+    { count: 30, page: 'He made them the first winter, so that he should have somebody to talk to. They never answered.' },
+  ] },
   { enemy: 'helmet', name: 'Helmet-wearers', about: 'Light slides off the helmet.', milestones: [
     { count: 10, rings: 20 },
     { count: 50, page: 'These hats come from the same forge as the foremen\'s armour. Someone is selling iron to the cold.' },

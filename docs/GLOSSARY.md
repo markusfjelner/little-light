@@ -42,7 +42,7 @@ built or renamed in code.
 | **Grandmother Hild** | The fourth of the Sleepless, and Boss of Autumn. Nobody leaves the table until everyone is home. | Barrow Queen (old), queen (that is a bee), witch | `hild` |
 | **Iron Band** | Iron the Forge-master puts round the trunk: every blow bites less. | upgrade (as the object) | `ironBand` |
 | **Forged Spell** | A Spell the Forge-master has worked on, for Logs and Amber: Sunbeams through **the Lens**, the Root Trap with **Iron Thorns**, the Screech through **the Horn**. | upgraded spell, enchanted | `forged` |
-| **The Lens** | Ground out of Amber for the Sunbeams. In Early Winter the same idea, much bigger, lights the great fire. | mirror, glass | `lens` |
+| **The Lens** | Ground out of Amber for the Sunbeams. Midsummer comes through a much bigger one, up on the hill. | mirror, glass | `lens` |
 | **The hill** | The low hill along the bottom edge of the Grove, with five doors and a **bed** behind each: four for the Sleepless, and the small **fifth bed**, lined with feathers, that was made up for Uggla. | barrow (old), crypt, tomb, grave | `MOUNDS`, `BEDS_POS` |
 | **Frost digger** | One of Winter's men with a spade. Fast, thick with Frost, often two at a time. Goes for Dig spots and carries the Amber north. | thief | `digger` |
 | **Log crew** | Two men in green who come at regular intervals, take one Log each and carry it home. Tough on the way in, tired on the way out. | loggers (code only), woodcutters | `logger`, `CREW` |
@@ -58,6 +58,13 @@ built or renamed in code.
 | **War machine** | The iron catapult the Jarl took from the Forge-master. Only on the natural road. | tank, siege engine | `machine` |
 | **Rebels** | The Forge-master's people. Friends, on the iron road. | traitors, militia | unit `rebel` |
 | **Blue Amber** | What the Winter King gave the Iron Jarl. Taken, it is the lasting Spell Frostbite; every use makes your glow paler. | — | `blue`, `frostUses` |
+| **Glim** *(working name)* | The Winter King's name when he was the old tree's light, and again when the crown is gone. | the first light | `'glim'` |
+| **Memory** | One of five evenings Uggla has dropped in the fog. Hold your light on it. In the last fight you show them to the Winter King. | clue, fragment, flashback | `memories`, `MEMORY` |
+| **Snowman**, **big snowman** | What the Winter King makes when his men have gone home. Nobody is inside. A big one falls into three. | golem, minion | `snowman`, `giant` |
+| **Cold light** | A small light nobody lit. Freezes Friends it touches. | wisp (code only), ghost | `wisp` |
+| **Stand by the tree** / **turn on the tree** | The choice in Midwinter. | good/evil path, betray | `stance` |
+| **The last strike** | Turned on the tree, you hold your light on the trunk until it falls. It never happens by itself. | finisher | `last` |
+| **Letting go** | The end of Spring: you lift your finger. | quick-time event | `goodbye`, `letGo` |
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open doors in the hill, scorched leaves, frost. | corruption, scar, effect | — |
 | **Ending** | One of three ways the game can end: **Spring**, **The Long Summer**, **The Long Winter**. | outcome, conclusion | — |
 | **Midsummer** *(working name)* | The Spell through the great lens, once, in the last fight. It wins, and it burns the tree. | nuke, ultimate | — |
@@ -71,7 +78,7 @@ built or renamed in code.
 | **Falls** | The Guardian Tree is cut down. It always grows back. | dies, game over, lose (in UI text) | `outcome: 'loss'` |
 | **Drive off** | What happens to an enemy that is beaten: it runs away. Nobody dies. | kill, defeat (for normal enemies), destroy | `kills` (code only) |
 | **Enemy** | Anyone attacking the Guardian Tree. | mob, creep, monster | `Enemy` |
-| **Friend** | A creature fighting for the Guardian Tree: hedgehogs, bees, the queen, foxes. | ally, unit, minion, pet | `Unit` |
+| **Friend** | A creature fighting for the Guardian Tree: hedgehogs, bees, the queen, foxes (on the natural road). | ally, unit, minion, pet | `Unit` |
 | **Boss** | The leader who arrives at sunset: the Iron Jarl, Grandmother Hild. | miniboss, champion | `boss` |
 | **Phase** | A third of a Boss's health. The Boss Staggers between Phases. | stage | `phase` |
 | **Stagger** | The Boss reeling when a Phase ends. | stun (stun is for Friends) | `'stagger'` |
@@ -87,6 +94,13 @@ built or renamed in code.
 | **Frost** | Ice on an enemy. Only light gets through; Friends cannot bite until your light has **thawed** him. | shield, armour, frozen (that is a Friend) | `frost`, `frosted` |
 | **Hearth** | A fire by the tree in Early Winter. Hold your light on it to **light** it; it burns down again. Keeps the cold away, heals Friends, thaws frozen men. | campfire, brazier, tower | `hearths`, `HEARTH` |
 | **The cold** | Winter creeping in over the Grove from the edges. Friends are slow in it, and thawed men freeze again. | fog, storm, aura | `coldR`, `COLD` |
+| **Ice** (from a hearth) | Creeps from a dead hearth to the tree. When it gets there the tree loses health until the hearth burns. | frost line | `ice`, `ICE` |
+| **Daisy Chain** | Closing a circle with your trail: everything inside flares up. | loop (code only), lasso | `loop`, `chain` |
+| **Steady Light** | The light grows stronger while it rests in one place, away from the tree. | focus, charge | `steady` |
+| **Pounce** | A fox jumping on somebody far out. Frost cracks under it. | dash, leap attack | `pounce` |
+| **Sapling** | A small tree by the big one, on the natural road. Woodcutters stop for it. | decoy, wall, turret | `sapling` |
+| **The Old Machine** | The Forge-master's war machine, turned round to help the tree. | catapult, turret | `engine` |
+| **Boss hint** | The few words under a Boss's health that say what the Phase asks of you. | tooltip, tutorial | `bossHint` |
 | **Snuffer** | A small, quick frozen man with a bucket of snow. Goes for the hearths. | imp, runner | `snuffer` |
 | **Frost thrower** | A frozen man who throws snowballs from further out than the hedgehogs go. | archer, ranged unit | `thrower` |
 | **Ice shield** | What Captain Vide's shield bearers carry. Protects everyone close until light or a hearth has melted it. | barrier, armour | `shield` |
@@ -110,6 +124,8 @@ built or renamed in code.
 | **Lasting Spell** | A Spell that is ready every Round: Frostbite, and the last summers you kept. | ultimate, ability | `lasting`, `LASTING` |
 | **Log** | A piece of the Guardian Tree's own wood. Cut out by a woodcutter or foreman, dropped when its Carrier is driven off, picked up by holding the Light over it. Kept between Rounds (🪵). The Ironworks will want it. | wood (as currency), timber, lumber | `logsHeld`, `drops`, `LOG` |
 | **Carrier** | A woodcutter or foreman walking home to the camp with a Log. Slower, does not fight. | thief, hauler | `carrying` |
+| **Two Logs** | A Carrier who is nearly halfway home has picked up another Log. Wait for it, if you dare. | heavy (code only), bonus | `heavy` |
+| **Cut a branch yourself** | Logs at once, and the tree starts the next Round a third weaker. | sacrifice, loan | `cutBranch` |
 | **Logs got home** | Logs a Carrier brought to the camp. They make the camp grow. | stolen logs, lost logs | `logsAway` |
 | **Uggla's Book** | The 📖 index: one night long ago, people, Spells and Amber, who comes for the tree. New pages have a dot. Milestones for enemies driven off give a few rings, Book pages or, rarely, Amber. | hunting log, log, journal, bestiary | `book.ts`, `LOGS` |
 

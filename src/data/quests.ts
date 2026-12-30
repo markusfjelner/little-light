@@ -1,4 +1,4 @@
-import type { AmberKind, Fire, FolkId, GiftId, LastingId, Road } from './types';
+import type { AmberKind, Fire, FolkId, GiftId, LastingId, Road, Stance } from './types';
 
 /** What a battle reports back. */
 export interface RoundStats {
@@ -30,6 +30,11 @@ export interface RoundStats {
   freed: number; // men in the snow you warmed before the Captain could raise them
   raised: number;
   giftsUsed: Partial<Record<GiftId, number>>;
+  memories: number; // Midwinter: memories you got hold of
+  shown: number; // memories you showed the Winter King
+  loops: number; // circles you closed with your trail
+  heavy: number; // Carriers with two Logs you caught
+  midsummer: boolean;
   folkMet: FolkId | null; // who came out of the hill this Round
   angryMet: FolkId | null; // who came to get back what you kept
   folkAmber: FolkId | null; // whose last summer you dug up
@@ -56,6 +61,7 @@ export interface QuestDef {
   mode: 'round' | 'total'; // best in one round, or added up over rounds
   track: (s: RoundStats) => number;
   fire?: Fire; // only if you answered the Forge-master this way
+  stance?: Stance; // only while you stand here in Midwinter
   skill?: string; // only once you have this skill
   reward: { text: string; rings?: number; unlock?: 'dig' | 'twins' };
   owlGive: string;
@@ -122,7 +128,7 @@ export const QUESTS: QuestDef[] = [
 
   // ── Autumn ──
   {
-    chapter: 'autumn', id: 'thaw25', name: 'Cold hands', desc: 'Thaw 25 frozen men in one round.', goal: 25, mode: 'round',
+    chapter: 'autumn', id: 'thaw25', name: 'Cold hands', desc: 'Thaw 15 frozen men in one round.', goal: 15, mode: 'round',
     track: (s) => s.thawed,
     reward: { text: '+50 rings', rings: 50 },
     owlGive: 'Our friends cannot bite through ice. Warm them first, and then they will run like anybody else.',
@@ -143,7 +149,7 @@ export const QUESTS: QuestDef[] = [
     owlDone: '',
   },
   {
-    chapter: 'autumn', id: 'pairs', skill: 'burrow', name: 'A full burrow', desc: 'Let your hedgehogs drive off 60 in all.', goal: 60, mode: 'total',
+    chapter: 'autumn', id: 'pairs', skill: 'burrow', name: 'A full burrow', desc: 'Let your hedgehogs drive off 50 in all.', goal: 50, mode: 'total',
     track: (s) => s.killsBy.hedgehog ?? 0,
     reward: { text: 'Sometimes two hedgehogs come out of the burrow at once', unlock: 'twins', rings: 30 },
     owlGive: 'I heard small voices in the burrow last night. A good many small voices.',
@@ -168,7 +174,7 @@ export const QUESTS: QuestDef[] = [
     chapter: 'earlyWinter', id: 'kindle3', name: 'Keep them burning', desc: 'Light hearths that have gone out: 3 in all.', goal: 3, mode: 'total',
     track: (s) => s.kindled,
     reward: { text: '+120 rings', rings: 120 },
-    owlGive: 'The village sleeps around those hearths. If one goes out, hold your light on it until it catches.',
+    owlGive: 'If a hearth goes out, ice creeps from it all the way to our tree, and then the tree freezes. Hold your light on it until it catches. Better still, never let it go out.',
     owlDone: 'Did you hear them? Somebody clapped. Nobody has clapped for a fire since I was young.',
   },
   {
@@ -205,6 +211,22 @@ export const QUESTS: QuestDef[] = [
     reward: { text: 'The watch goes home' },
     owlGive: 'He is not cruel, little light. He made a promise to his men, and somebody helped him keep it.',
     owlDone: '',
+  },
+  // ── Midwinter: nobody hands out tasks any more. These only say what you are doing. ──
+  {
+    chapter: 'midwinter', id: 'search', name: 'What happened that night', desc: 'Look for memories in the fog, and hold your light on them.', goal: 5, mode: 'total', stance: '',
+    track: (s) => s.memories,
+    reward: { text: 'Now you know' }, owlGive: '', owlDone: '',
+  },
+  {
+    chapter: 'midwinter', id: 'king', name: 'The longest night', desc: 'Stand by the tree. He is coming.', goal: 1, mode: 'total', stance: 'stand',
+    track: (s) => (s.bossKilled ? 1 : 0),
+    reward: { text: '' }, owlGive: '', owlDone: '',
+  },
+  {
+    chapter: 'midwinter', id: 'turn', name: 'For Uggla', desc: 'Lead the snow against the tree.', goal: 1, mode: 'total', stance: 'turned',
+    track: (s) => (s.bossKilled ? 1 : 0),
+    reward: { text: '' }, owlGive: '', owlDone: '',
   },
 ];
 

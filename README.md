@@ -17,6 +17,6 @@ npm run bot      # headless balance check: how long the tree stands, round by ro
 ```
 
 Browser checks (after `npm run build`, needs Chrome), screenshots go to `shots/`:
-`node tools/story.mjs iron|natural rest|kept fed|refused yes|no [winter]` plays the whole story in a browser (15 minutes or more; `winter` starts at Chapter III, pictures in `shots/`), `node tools/saves.mjs` checks saves, interrupted choices and the shortcuts to Chapters II and III, `node tools/looks.mjs` stages every special moment of a Round and takes a picture of it, and `node tools/touch.mjs` checks real taps and drags.
+`node tools/story.mjs iron|natural rest|kept fed|refused yes|no [all|winter|mid] [stand|summer|turned]` plays the whole story to an Ending in a browser (20 minutes or more; `winter` and `mid` start at Chapters III and IV, pictures in `shots/`), `node tools/saves.mjs` checks saves, interrupted choices and the shortcuts to Chapters II and III, `node tools/looks.mjs` stages every special moment of a Round and takes a picture of it, and `node tools/touch.mjs` checks real taps and drags.
 
 Phaser 4 skills for coding agents ship in `node_modules/phaser/skills/`.

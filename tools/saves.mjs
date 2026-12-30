@@ -47,6 +47,12 @@ for (const arg of ['iron rest', 'natural kept']) {
   await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await owls(); await page.tap('[data-a="start"]'); await page.waitForTimeout(1500);
   console.log('v11 save,', arg, await page.evaluate(() => { const b = window.__game.scene.battle; return JSON.stringify({ chapter: b.chapter.id, hearths: b.hearths.length, gifts: window.__game.profile.gifts, spells: b.lasting.map((l) => l.id) }); }));
 }
+// A finished v12 story: skills that end sooner or belong to the other road are paid back, and Chapter IV can begin.
+await set({ 'little-light-dev': '1' });
+await page.evaluate(() => window.__game.ui.h.dev('mid', 'iron kept fed search')); await page.waitForTimeout(2500); await owls();
+await page.evaluate(() => { const p = JSON.parse(JSON.stringify(window.__game.profile)); Object.assign(p.skills, { family: 9, gather: 9, fox: 2, wildfire: 1, rebelcamp: 6 }); delete p.skills.sunfire; p.seen = p.seen.filter((k) => k !== 'v13'); p.rings = 0; p.logsHeld = 0; p.amberBank = 0; for (const k of ['cutNow', 'cuts', 'stills', 'memories', 'stance', 'tries', 'finale', 'endings']) delete p[k]; localStorage.setItem('little-light-slot-test', JSON.stringify(p)); });
+await page.reload(); await page.waitForTimeout(1800); await page.tap('[data-a="go"]'); await page.waitForTimeout(1500); await owls();
+console.log('v12 save:', await page.evaluate(() => { const p = window.__game.profile, s = p.skills; return JSON.stringify({ family: s.family, gather: s.gather, fox: s.fox, rebelcamp: s.rebelcamp, sunfire: s.sunfire, hearth3: s.hearth3, rings: p.rings, logs: p.logsHeld, amber: p.amberBank, next: !!document.querySelector('[data-a="next"]') }); }));
 // Closing the game in the middle of a choice.
 await page.evaluate(() => { const g = window.__game; g.profile.folkHeld = 'halvar'; localStorage.setItem('little-light-slot-test', JSON.stringify(g.profile)); });
 await page.reload(); await page.waitForTimeout(1800); await page.tap('[data-a="go"]'); await page.waitForTimeout(1800);

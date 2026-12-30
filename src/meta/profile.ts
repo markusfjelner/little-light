@@ -5,7 +5,7 @@ import { CHAPTERS } from '../data/chapters';
 import { LOGS, milestoneText } from '../data/logs';
 import { campLevel } from '../data/ironworks';
 import { activeSlot, archiveSlot, clearSlot, readSlot, writeSlot } from './slots';
-import type { AmberKind, Fire, FolkId, GiftId, LastingId, Road, RunConfig } from '../data/types';
+import type { AmberKind, Fire, FolkId, GiftId, EndingId, LastingId, Road, RunConfig, Stance } from '../data/types';
 
 /** The version of a save. Older stories do not fit the new one: they are put aside and the slot starts over. */
 export const SAVE_V = 5;
@@ -44,6 +44,14 @@ export interface Profile {
   branch: boolean; // the tree gave up a living branch for it
   gifts: GiftId[]; // what you have accepted from the Winter King
   giftAsked: GiftId[]; // every time he has offered, in order
+  cutNow: boolean; // you cut a branch yourself: the tree starts the next Round weaker
+  cuts: number;
+  stills: number; // Rounds the Winter King stopped before the tree could fall
+  memories: number; // Midwinter: how many of the five you have found
+  stance: Stance; // and what you did then
+  tries: number; // Rounds you have led the snow against the tree
+  finale: '' | EndingId; // the last fight is won, and the Ending has not been told yet
+  endings: EndingId[]; // every Ending you have seen; the last one is where this story stands
   giftRound: number; // the Round of Early Winter when he last did
   fell: boolean; // the tree fell in the last Round
   folkHeld: FolkId | null; // you hold their last summer and have not decided yet
@@ -52,9 +60,9 @@ export interface Profile {
 export function newProfile(): Profile {
   return {
     v: SAVE_V, rings: 0, digUnlocked: false, amberBank: 0, shards: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, deeds: {}, quests: {},
-    chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, chapterRounds: {}, bestTimes: {}, seen: [], sound: true,
+    chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, chapterRounds: {}, bestTimes: {}, seen: ['v13'], sound: true,
     road: 'none', roadRound: 0, blue: '', frostUses: 0, folk: {}, folkHeld: null,
-    fire: '', fireRound: 0, branch: false, gifts: [], giftAsked: [], giftRound: 0, fell: false,
+    fire: '', fireRound: 0, branch: false, gifts: [], giftAsked: [], cutNow: false, cuts: 0, stills: 0, memories: 0, stance: '', tries: 0, finale: '', endings: [], giftRound: 0, fell: false,
   };
 }
 
@@ -93,6 +101,20 @@ export function migrate(p: Profile) {
     else p.rings += 100 * p.skills[id];
     delete p.skills[id];
   }
+  // A skill that now ends sooner, or belongs to the other road: what you paid for it comes back.
+  for (const s of SKILLS) {
+    const most = s.road && p.road !== 'none' && s.road !== p.road ? 0 : maxLevel(p, s);
+    for (let l = level(p, s.id); l > most; l--) {
+      if (s.currency === 'logs') p.logsHeld += s.cost(l); else if (s.currency === 'amber') { p.amberBank += s.cost(l); p.rings += s.ringCost?.(l) ?? 0; } else p.rings += Math.min(s.cost(l), s.cost(1) * 2 ** (l - 1)); // at the old price
+      if (l === 1) delete p.skills[s.id]; else p.skills[s.id] = l - 1;
+    }
+  }
+  if (!seen(p, 'v13')) {
+    // What used to come by itself in Early Winter is a bud now. Whoever already had it keeps it.
+    markSeen(p, 'v13');
+    if (p.fire === 'fed') p.skills.sunfire = 1;
+    if ((p.chapterRounds.earlyWinter ?? 0) >= 4) p.skills.hearth3 = 1;
+  }
   // Warm Light opens when you have seen why you need it; whoever has it has seen it.
   if (p.skills.warmth) p.deeds.astray = Math.max(1, p.deeds.astray ?? 0);
 }
@@ -110,7 +132,7 @@ export const maxLevel = (p: Profile, s: SkillDef) => s.maxLevel + (s.grows ? 3 *
 /** How far you have come with a deed, over the whole story. */
 export function deed(p: Profile, d: Deed): number {
   if (d === 'digs') return p.digsTotal;
-  if (d === 'falls') return p.rounds - p.chaptersWon.length;
+  if (d === 'falls') return p.rounds - p.chaptersWon.length - p.stills;
   return Math.floor(p.deeds[d] ?? p.log[d] ?? 0);
 }
 
@@ -119,8 +141,9 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
   // The other road's skills never show. A closed Branch stays closed.
   if (s.road && p.road !== s.road) return 'hidden';
   if (s.fire && p.fire !== s.fire) return 'hidden';
-  const ch = s.chapterOn?.[p.road] ?? s.chapter;
+  const ch = s.chapter;
   if (ch && !p.visited.includes(ch)) return 'hidden';
+  if (s.onlyIn && s.onlyIn !== p.chapter) return 'hidden';
   if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
   if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
   if (s.needs === 'dig' && !p.digUnlocked) return 'hidden';
@@ -130,8 +153,8 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
 }
 /** Could this skill open on the road you are on, once its parent grows? (Only then is its closed bud shown.) */
 export function onYourRoad(p: Profile, s: SkillDef) {
-  const ch = s.chapterOn?.[p.road] ?? s.chapter;
-  return (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch));
+  const ch = s.chapter;
+  return (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch)) && (!s.onlyIn || s.onlyIn === p.chapter);
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
 /** What the next level costs: Amber skills cost Amber and Growth Rings; Iron skills cost Logs. */
@@ -159,7 +182,7 @@ export function buySkill(p: Profile, id: string) {
 // ── Tasks: one at a time ──
 export function currentQuest(p: Profile): QuestDef | undefined {
   if (p.rounds < 1) return undefined;
-  return QUESTS.find((q) => q.chapter === p.chapter && !p.quests[q.id]?.done && (!q.road || q.road === p.road) && (!q.skill || level(p, q.skill) > 0) && (!q.fire || q.fire === p.fire));
+  return QUESTS.find((q) => q.chapter === p.chapter && !p.quests[q.id]?.done && (!q.road || q.road === p.road) && (!q.skill || level(p, q.skill) > 0) && (!q.fire || q.fire === p.fire) && (q.stance === undefined || q.stance === p.stance));
 }
 
 /** The config as it would be with one skill at another level (for "before → after"). */
@@ -191,17 +214,19 @@ export const rebels = (p: Profile) => (p.road === 'iron' ? Math.min(7, 2 + (p.de
 
 export function compileConfig(p: Profile): RunConfig {
   const grove = p.chapter === 'grove', winter = p.chapter === 'earlyWinter', fed = p.fire === 'fed', refused = p.fire === 'refused';
+  const mid = p.chapter === 'midwinter', stance = mid ? p.stance : '', turned = stance === 'turned';
   const cfg: RunConfig = {
-    light: { radius: 52, damage: 6, interval: 0.58, speed: 470, sunburnChance: 0, sunburnDps: 0, sunburnSpread: 0, gather: 0, trail: 0, pull: 0, mirror: 0, mirrorDig: false, pierce: 0, melt: 1, reveal: 2.2 },
+    light: { radius: 44, damage: 6, interval: 0.58, speed: 470, sunburnChance: 0, sunburnDps: 0, sunburnSpread: 0, gather: 0, gatherWide: 0, steady: 0, loop: 0, trail: 0, pull: 0, mirror: 0, mirrorDig: false, pierce: 0, melt: 1, reveal: 2.2 },
     tree: { maxHp: 80, regen: 0, bramble: 0, axeGuard: 0, band: 0, woodHeal: 0, grasp: 0 },
-    hedgehog: { start: 0, hp: 44, damage: 7, interval: 0.7, speed: 85 },
+    hedgehog: { start: 0, hp: 44, damage: 7, interval: 0.7, speed: 85, roll: 0 },
+    coats: 0, saplings: 0, engine: 0, startHp: p.cutNow ? 0.65 : 1,
     burrow: 0,
     twins: p.quests.pairs?.done ? 0.35 : 0,
     wake: 0,
     rebel: { damage: 8, hp: 70 },
     forged: { lens: false, barbs: false, horn: false },
     // One wild bee moves in after the third Round, so that everyone has met the bees before the Forge-master comes.
-    bees: { count: p.rounds >= 3 && p.road !== 'iron' ? 1 : 0, damage: 3, queen: false },
+    bees: { count: p.rounds >= 3 && p.road !== 'iron' ? 1 : 0, damage: 3, queen: false, honey: 0 },
     fox: { count: 0, damage: 9 },
     warmAllies: false,
     digTime: 2.2,
@@ -214,32 +239,39 @@ export function compileConfig(p: Profile): RunConfig {
     rebels: grove ? rebels(p) : 0,
     guards: grove ? 0 : Math.ceil(rebels(p) / 3),
     machine: grove && p.road === 'natural',
-    hearths: winter ? (winterRounds(p) >= 4 ? 3 : 2) : 0,
+    hearths: winter ? 2 : 0,
     // Fed: the village keeps its hearths going. Refused: they have less to burn. Every gift makes them slower to light.
-    hearth: { burn: 40 * (fed ? 1.5 : refused ? 0.8 : 1) * Math.pow(0.88, p.gifts.length), kindle: 1.5 * (1 + 0.3 * p.gifts.length), reach: 140, heal: 0.03 },
+    hearth: { burn: 40 * (fed ? 1.5 : refused ? 0.8 : 1) * Math.pow(0.88, p.gifts.length), kindle: 3 * (1 + 0.25 * p.gifts.length), reach: 140, heal: 0.03, pile: 0 },
     fire: p.fire,
     treeHearth: winter && refused,
-    owlHelps: refused && !winterWon(p),
-    militia: winter && fed ? 4 : 0,
-    gifts: [...p.gifts],
+    owlHelps: turned || (refused && winter && !winterWon(p)),
+    militia: (winter || mid) && fed ? 3 : 0,
+    // Face him, and he takes back what he gave.
+    gifts: stance ? [] : [...p.gifts],
+    memories: mid && !stance ? Math.min(3, MEMORIES - p.memories) : 0,
+    recall: 2.6,
+    stance,
+    midsummer: stance === 'stand' && fed,
+    tries: p.tries,
     fog: !!currentChapter(p).fog,
     folk: folkThisRound(p),
     angry: angryThisRound(p),
     folkKept: keptFrom(p),
     folkRest: (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === 'rest'),
-    lasting: lastingSpells(p),
+    lasting: turned ? [] : lastingSpells(p),
     amber: [],
   };
-  if (fed) { cfg.light.sunburnChance = 0.38; cfg.light.sunburnSpread = 0.2; if (p.branch) cfg.tree.maxHp *= 0.94; }
+  if (fed && p.branch) cfg.tree.maxHp *= 0.94;
   // What you gave back keeps your light warm; what the Winter King gives makes it colder.
-  if (winter) cfg.light.damage *= 1 + 0.13 * Object.values(p.folk).filter((v) => v === 'rest').length;
+  if (winter || mid) cfg.light.damage *= 1 + (mid ? 0.06 : 0.13) * Object.values(p.folk).filter((v) => v === 'rest').length;
   if (p.visited.includes('earlyWinter')) cfg.light.melt = Math.max(0.5, 1 + 0.5 * Object.values(p.folk).filter((v) => v === 'rest').length - 0.15 * p.gifts.length);
-  if (refused) cfg.tree.maxHp *= 1.22;
+  if (refused) cfg.tree.maxHp *= 1.3;
   for (const s of SKILLS) {
     // A skill of the other road does nothing (the bees leave the iron tree).
     if ((s.road && s.road !== p.road) || (s.fire && s.fire !== p.fire)) continue;
     const l = level(p, s.id); if (l > 0) s.apply(cfg, l);
   }
+  if (turned) { cfg.digChance = 0; cfg.digSure = false; }
   cfg.light.sunburnDps = cfg.light.damage * 0.85;
   return cfg;
 }
@@ -295,12 +327,17 @@ function already(p: Profile, q: QuestDef, s: RoundStats): number {
   return 0;
 }
 
-export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[]): RoundSummary {
+export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: AmberKind[], still = false): RoundSummary {
   const sum: RoundSummary = { won, stats: s, rings: s.rings, newBest: false, questsDone: [], logs: [], opened: [], newAmber: [], chapterWon: false, banked: 0, campGrew: false };
   const closedBefore = gated(p);
   const firstRound = p.rounds < 1;
   p.rounds++;
-  p.fell = !won;
+  p.fell = !won && !still;
+  if (still) p.stills++;
+  p.cutNow = false;
+  p.memories = Math.min(MEMORIES, p.memories + s.memories);
+  if (p.chapter === 'midwinter' && p.stance === 'turned') p.tries++;
+  if (won && p.chapter === 'midwinter') p.finale = p.stance === 'turned' ? 'winter' : s.midsummer ? 'summer' : 'spring';
   p.chapterRounds[p.chapter] = (p.chapterRounds[p.chapter] ?? 0) + 1;
   const best = bestTime(p);
   if (s.time > best + 0.5 && best > 0) sum.newBest = true;
@@ -398,11 +435,10 @@ export function chooseFire(p: Profile, f: 'fed' | 'refused') {
   for (const id of kept) p.folk[id] = 'burnt';
   p.branch = !kept.length;
 }
-/** The Winter King offers after a fall, at most every other Round: first what you have not heard, then once more what you turned down. */
+/** The Winter King offers after a Fall, once he has spoken to you: first what you have not heard, then once more what you turned down. */
 export function giftDue(p: Profile): GiftId | null {
-  if (p.chapter !== 'earlyWinter' || !p.fire || !p.fell || winterWon(p)) return null;
-  const n = winterRounds(p);
-  if (n < p.fireRound + 1 || n < p.giftRound + 2) return null;
+  if (p.chapter !== 'earlyWinter' || !p.fell || winterWon(p) || !seen(p, 'voice')) return null;
+  if (winterRounds(p) < p.giftRound + 1) return null;
   const asked = (g: GiftId) => p.giftAsked.filter((x) => x === g).length;
   return (Object.keys(WINTER.gifts) as GiftId[]).filter((g) => !p.gifts.includes(g) && asked(g) < 2).sort((a, b) => asked(a) - asked(b))[0] ?? null;
 }
@@ -411,10 +447,44 @@ export function answerGift(p: Profile, g: GiftId, yes: boolean) {
   if (yes && !p.gifts.includes(g)) p.gifts.push(g);
 }
 
+// ── A branch of your own ──
+/** The Forge-master, or the tree itself, wants Logs, and you have none. There is always one more branch. */
+export const CUT = { logs: 4 };
+export const canCut = (p: Profile) => p.road !== 'none' && !p.cutNow && p.stance !== 'turned';
+export function cutBranch(p: Profile) { if (!canCut(p)) return false; p.cutNow = true; p.cuts++; p.logsHeld += CUT.logs; return true; }
+
+// ── Midwinter ──
+export const MEMORIES = 5;
+/** All five memories found, and he has asked. */
+export const offerDue = (p: Profile) => p.chapter === 'midwinter' && !p.stance && p.memories >= MEMORIES;
+/** An Ending has been told, and this story rests there until you go back to the choice. */
+export const ended = (p: Profile) => p.chapter === 'midwinter' && !!p.stance && !p.finale && !!p.endings.length && p.chaptersWon.includes('midwinter');
+export function tellEnding(p: Profile) { if (p.finale) { p.endings = [...p.endings.filter((e) => e !== p.finale), p.finale]; p.finale = ''; } }
+/** Back to the night when you had to choose. Everything you learned stays. */
+export function backToChoice(p: Profile) {
+  p.chapter = 'midwinter'; p.stance = ''; p.finale = ''; p.tries = 0;
+  p.chaptersWon = p.chaptersWon.filter((c) => c !== 'midwinter');
+  delete p.quests.king; delete p.quests.turn;
+}
+
+/** Dev: a story that has just won Early Winter; or further: 'stand' and 'turned' have every memory, and have chosen. */
+export function devMidwinter(road: 'iron' | 'natural', folk: 'rest' | 'kept', fire: 'fed' | 'refused', stance: Stance | 'search' = 'search'): Profile {
+  const p = devWinter(road, folk);
+  Object.assign(p.skills, { brighter: 9, roots: 9, quick: 7, wider: 5, gather: 3, quills: 7, keen: 3, coats: 1, stout: 2, steady: 2, loop: 1, kindling: 1, ...(road === 'iron' ? { ironBand: 7, rebelcamp: 3, hammers: 3, engine: 2 } : { oldwood: 6, saplings: 2, swarm: 3, honey: 2 }), ...(fire === 'fed' ? { sunfire: 1, wildfire: 2 } : { heartwood: 2 }) });
+  Object.assign(p, { rings: 3200, logsHeld: 12, amberBank: 4, rounds: 32, chapter: 'earlyWinter', chaptersWon: ['grove', 'autumn', 'earlyWinter'], visited: ['grove', 'autumn', 'earlyWinter'], chapterRounds: { grove: 11, autumn: 10, earlyWinter: 11 } });
+  p.chapter = 'earlyWinter';
+  chooseFire(p, fire); p.fireRound = 3;
+  p.gifts = folk === 'kept' ? ['night'] : [];
+  p.seen.push('boss:earlyWinter', 'cough', 'names', 'voice', 'truth', 'later', 'mother');
+  for (const q of QUESTS) if (q.chapter === 'earlyWinter') p.quests[q.id] = { progress: q.goal, done: true };
+  if (stance !== 'search') { travel(p, 'midwinter'); p.memories = MEMORIES; p.seen.push('told:5', 'offered', 'midwinter'); p.stance = stance; p.chapterRounds.midwinter = 3; p.quests.search = { progress: 5, done: true }; }
+  return p;
+}
+
 /** Dev: a story that has just won Autumn: Early Winter is next. */
 export function devWinter(road: 'iron' | 'natural', folk: 'rest' | 'kept'): Profile {
   const p = devAutumn(road);
-  Object.assign(p.skills, { brighter: 6, roots: 6, quick: 5, wider: 4, gather: 4, family: 3, quills: 4, keen: 3, trail: 2, regrow: 3, burrow: 1, mirror: 1, warmth: 1, fox: 1, ...(road === 'iron' ? { ironBand: 6, rebelcamp: 2, hammers: 2, lens: 1 } : { hive: 1, swarm: 4, queen: 1, oldwood: 4 }) });
+  Object.assign(p.skills, { brighter: 6, roots: 6, quick: 5, wider: 4, gather: 4, family: 3, quills: 4, keen: 3, trail: 2, regrow: 3, burrow: 1, mirror: 1, warmth: 1, ...(road === 'iron' ? { ironBand: 6, rebelcamp: 2, hammers: 2, lens: 1 } : { hive: 1, swarm: 3, queen: 1, oldwood: 4, fox: 1 }) });
   Object.assign(p, { rings: 900, logsHeld: 14, amberBank: 2, digsTotal: 36, chapter: 'autumn', chaptersWon: ['grove', 'autumn'], visited: ['grove', 'autumn'], rounds: 21, chapterRounds: { grove: 11, autumn: 10 }, frostUses: 6 });
   for (const id of ['halvar', 'signe', 'lykt', 'hild'] as const) { p.folk[id] = folk; p.seen.push('met:' + id, 'cast:' + id); }
   p.seen.push('boss:autumn', 'forgeVisit', 'cast:frost', 'said:warm'); p.deeds.astray = 3;

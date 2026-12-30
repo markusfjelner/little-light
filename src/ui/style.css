@@ -313,3 +313,34 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 
 /* Four chips and two buttons on one row, on a narrow phone too. */
 .top { flex-wrap: nowrap; gap: 5px; } .top .chip { padding-left: 8px; padding-right: 8px; font-size: 14px; white-space: nowrap; }
+
+/* v13: Midwinter, Boss hints, captions, and the Endings */
+.health.iced { border-color: #4a8ac0; box-shadow: 0 0 0 3px rgba(150,210,255,0.75); }
+.health.iced i { background: linear-gradient(#bfe6ff, #5aa4dc); }
+.bosshint { display: none; margin: 6px auto 0; width: fit-content; max-width: 100%; padding: 4px 13px; border-radius: 14px; background: rgba(40,30,20,0.72); color: #fff3cf; font-family: var(--serif); font-size: 15px; text-align: center; }
+.bosshint.on { display: block; }
+.midsummer { pointer-events: auto; position: absolute; left: 30px; bottom: calc(108px + env(safe-area-inset-bottom)); width: 82px; height: 82px; border-radius: 50%; border: 4px solid #7a4a10; background: radial-gradient(#fffbe0, #ffd45a 60%, #f2a02a); box-shadow: 0 0 26px 8px rgba(255,210,90,0.75); font-size: 36px; color: #7a4a10; overflow: visible; touch-action: none; user-select: none; -webkit-user-select: none; animation: pulse 1.6s ease-in-out infinite; }
+.midsummer[hidden] { display: none; }
+.midsummer b { position: relative; font-weight: 400; pointer-events: none; }
+.midsummer span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 6px); white-space: nowrap; font-size: 12px; font-weight: 700; color: #fff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.midsummer i { position: absolute; inset: 0; border-radius: 50%; background: #fff; transform: scale(0); pointer-events: none; }
+.midsummer.held { animation: none; } .midsummer.held i { transform: scale(1); transition: transform 1.5s linear; }
+.cut { display: block; width: 100%; margin-top: 9px; padding: 8px 12px; border: 2px dashed #a0522d; border-radius: 12px; background: #fbeedd; color: var(--ink); text-align: left; font: inherit; }
+.cut b { display: block; color: #8a3a1a; } .cut span { font-size: 13px; opacity: 0.85; }
+.caption { position: absolute; left: 12px; right: 12px; bottom: calc(30px + env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 6px; pointer-events: none; animation: fade .7s ease; }
+.caption .capart { flex: none; width: 74px; display: flex; justify-content: center; } .caption .capart svg { max-width: 74px; max-height: 88px; }
+.caption .bubble { flex: 1; } .caption .bubble p { margin: 2px 0; }
+.caption.hint { justify-content: center; bottom: calc(60px + env(safe-area-inset-bottom)); } .caption.hint span { padding: 8px 18px; border-radius: 18px; background: rgba(30,40,66,0.66); color: #fff6da; font-family: var(--serif); font-size: 18px; }
+.finalpic { position: absolute; inset: 0; background: #fff8e2; animation: fade 2.6s ease; } .finalpic > svg { width: 100%; height: 100%; display: block; }
+.finalpic.winter { background: #cfe0f2; }
+.finalpic ~ .owl { background: linear-gradient(transparent 55%, rgba(30,22,14,0.35)); }
+.finalpic .risen { animation: risen 9s ease-out both; } @keyframes risen { from { transform: translateY(120px); } }
+.finalpic .walk { animation: walkoff 60s linear both; } @keyframes walkoff { to { transform: translate(34px, -16px) scale(0.94); opacity: 0.85; } }
+.finalpic .risinglight { animation: rising 40s ease-out both; } @keyframes rising { from { transform: translateY(150px); } to { transform: translateY(-90px); opacity: 0.4; } }
+.finalpic .blaze { transform-origin: 195px 170px; animation: blaze 5s ease-in-out infinite; } @keyframes blaze { 50% { transform: scale(1.05); } }
+.endcard { position: absolute; left: 0; right: 0; bottom: 0; padding: 110px 22px calc(26px + env(safe-area-inset-bottom)); text-align: center; color: #fffaf0; background: linear-gradient(transparent, rgba(24,18,14,0.82) 46%); animation: fade 1.8s ease; pointer-events: auto; }
+.endcard h1 { font-family: var(--serif); font-size: 46px; margin: 4px 0 2px; text-shadow: 0 2px 12px rgba(0,0,0,0.5); } .endcard p { font-family: var(--serif); font-size: 20px; font-style: italic; margin: 0 0 10px; }
+.endcard .k { color: #ffe9b8; } .endcard small { opacity: 0.9; } .endcard .link { color: #ffeccb; }
+.endbtns { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+.hud:has(.bosshint.on) ~ .say { margin-top: 34px; }
+.taskart { flex: none; width: 40px; display: flex; justify-content: center; }

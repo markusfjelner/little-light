@@ -1,6 +1,6 @@
 export type DamageType = 'light' | 'cut' | 'crush' | 'sting';
 export type EnemyClass = 'common' | 'swarm' | 'armored' | 'helmet' | 'spirit';
-export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'rebel' | 'militia';
+export type UnitKind = 'hedgehog' | 'bee' | 'fox' | 'rebel' | 'militia' | 'sapling' | 'engine';
 export type AmberKind = 'gold' | 'green' | 'white';
 /** Which way Late Summer went: the Forge-master's iron, or the tree's own wood. */
 export type Road = 'none' | 'iron' | 'natural';
@@ -10,6 +10,9 @@ export type FolkId = 'halvar' | 'signe' | 'lykt' | 'hild';
 export type Fire = '' | 'fed' | 'refused';
 /** What the Winter King offers. Nothing should be lost: not the tree, not a Friend, not a Spell. */
 export type GiftId = 'night' | 'friends' | 'spells';
+/** Midwinter: still searching the fog, standing by the tree, or turned on it. */
+export type Stance = '' | 'stand' | 'turned';
+export type EndingId = 'spring' | 'summer' | 'winter';
 /** Spells that are ready every Round: the blue Amber, and a last summer you kept. */
 export type LastingId = 'frost' | FolkId;
 
@@ -41,6 +44,8 @@ export interface EnemyDef {
   villager?: boolean; // comes for firewood: never fights, and nobody can hurt them
   snuffer?: boolean; // goes for the hearths
   shield?: number; // carries a shield of ice this strong: everyone close to it is safe behind it
+  breaks?: string; // falls apart into three of these
+  snow?: boolean; // made of snow: it does not run, it falls to pieces
   digger?: boolean; // goes for Dig spots, carries the Amber to the frost gate
 }
 
@@ -81,6 +86,7 @@ export interface ChapterDef {
   digBonus?: number; // Dig spots turn up more often here
   autumn?: boolean; // autumn colours: orange crown, falling leaves
   winter?: boolean; // snow: hearths, creeping cold, and villagers who come for firewood
+  midwinter?: boolean; // the longest night: fog from the start, and the Winter King's own snow
   /** Later chapters make everything tougher, since the skill tree carries over. */
   scale?: { hp: number; damage: number; rings: number };
 }
@@ -90,6 +96,9 @@ export interface RunConfig {
     radius: number; damage: number; interval: number; speed: number;
     sunburnChance: number; sunburnDps: number; sunburnSpread: number; // Sunburn waits for the great fire (Chapter III)
     gather: number; // Gathering Light: how much harder a pulse hits after a long way travelled
+    gatherWide: number; // how much wider a full pulse is
+    steady: number; // Steady Light: how much harder it hits after resting in one place, away from the tree
+    loop: number; // Daisy Chain: a closed trail flares up, this many pulses strong (0 = it does not)
     trail: number; pull: number;
     mirrorDig: boolean; // Twin Hands: the mirror light digs and picks things up too
     mirror: number; // size of the mirror light across the tree, as a share of yours (0 = none)
@@ -104,13 +113,17 @@ export interface RunConfig {
     woodHeal: number; // Old Wood: what the tree gets back from every Log you save
     grasp: number; // Grasping Roots: how much slower Carriers walk
   };
-  hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number };
+  hedgehog: { start: number; hp: number; damage: number; interval: number; speed: number; roll: number }; // roll: seconds between rolls (0 = never)
+  coats: number; // Winter Coats: how much of a bite gets through frost (0 = none)
+  saplings: number;
+  engine: number; // the Old Machine by the tree: how good it is (0 = none)
+  startHp: number; // you cut a branch yourself: the tree starts the Round weaker
   burrow: number; // seconds between hedgehogs from the burrow (0 = closed)
   twins: number; // chance that two come out at once
   wake: number; // chance that digging wakes a hedgehog
   rebel: { damage: number; hp: number };
   forged: { lens: boolean; barbs: boolean; horn: boolean }; // Spells the Forge-master has worked on
-  bees: { count: number; damage: number; queen: boolean };
+  bees: { count: number; damage: number; queen: boolean; honey: number }; // honey: what the tree gets back each time a bee comes home
   fox: { count: number; damage: number };
   warmAllies: boolean; // Friends in your light cannot be lured, lulled or frozen
   digTime: number;
@@ -123,12 +136,17 @@ export interface RunConfig {
   rebels: number; // rebels who come to the Boss fight
   guards: number; // rebels who are with the tree from the start of the Round
   hearths: number; // Early Winter: how many hearths stand around the tree
-  hearth: { burn: number; kindle: number; reach: number; heal: number };
+  hearth: { burn: number; kindle: number; reach: number; heal: number; pile: number }; // pile: hearths that light themselves again, once each
   fire: Fire;
   treeHearth: boolean; // refused the great fire: the tree itself is a hearth
   owlHelps: boolean; // Uggla is awake enough to screech by herself, once a Round
   militia: number; // villagers who fight beside you, because their houses are warm
   gifts: GiftId[];
+  memories: number; // Midwinter: how many are out in the fog this Round
+  recall: number; // seconds to take hold of one
+  stance: Stance;
+  midsummer: boolean; // the great lens is lit: one Spell, once
+  tries: number; // how often you have led the snow against the tree
   machine: boolean; // the Jarl brings the Forge-master's war machine
   fog: boolean;
   folk: FolkId | null; // which of the Sleepless walks this Round

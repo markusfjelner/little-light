@@ -4,7 +4,8 @@ import { LOGS, milestoneText } from '../data/logs';
 import { AMBER } from '../data/quests';
 import { FOLK, LASTING } from '../data/deals';
 import { WINTER } from '../data/winter';
-import { lastingSpells, level, seen, type Profile } from '../meta/profile';
+import { ENDINGS } from '../data/midwinter';
+import { MEMORIES, lastingSpells, level, seen, type Profile } from '../meta/profile';
 
 export interface Page {
   id: string; key: string; // the key changes when the page has something new on it
@@ -43,6 +44,8 @@ export function bookPages(p: Profile): Page[] {
         : f.id === 'hild' ? 'When she sings, she stands still. If there is rot on the trunk, hold your light there and burn it off.' : 'Neither friend nor foe, and nobody can hurt them. The ground over the red glow is frozen. Only your light can open it.',
     ] });
   }
+  if (p.memories) out.push({ id: 'memories', key: `page:memories:${p.memories}`, section: 'night', icon: '', art: 'memory', title: 'What she dropped in the fog', sub: `${p.memories} of ${MEMORIES} memories`, text: ['An owl and a light were best friends. He cheated at acorns.', 'She was old, and one autumn she fell off her branch.', 'He held on to the night, so that she would not die. Only one more, he said. She ate a whole breakfast.', 'She asked him to let go. He said no, for a hundred years\' worth of nights.', 'She asked him out to look at the snow, and had the gate closed behind him. Then she planted an acorn.'].slice(0, p.memories) });
+  if (p.endings.length) out.push({ id: 'endings', key: `page:endings:${p.endings.length}`, section: 'night', icon: '☼', title: 'How it ends', sub: `${p.endings.length} of 3 Endings`, text: p.endings.map((e) => `${ENDINGS[e].title}. ${ENDINGS[e].short}`) });
   // Spells.
   for (const k of p.amberKnown) {
     const [id, more] = FORGED[k], forged = level(p, id) > 0;

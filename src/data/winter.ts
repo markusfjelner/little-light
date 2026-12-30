@@ -65,8 +65,7 @@ export const WINTER = {
   branch: [told('The tree does not make a sound. That is the worst of it.')] as Line[],
   afterFed: [
     tova('It is so WARM! Look! I can feel my toes! All of them!'),
-    'Lovely. Lovely. Wake me if... you will wake me, will you not?',
-    tova('Uggla is very tired. I will help you look out for things. I am good at shouting.'),
+    'Lovely. Lovely. I will just rest my eyes a bit. I can keep a lookout with my eyes shut. I have done it for years.',
   ] as Line[],
   afterRefused: [
     forge('I understand you. I do. I only cannot forgive it yet.'),
@@ -98,7 +97,7 @@ export const WINTER = {
     night: {
       name: 'One More Night', icon: '☾', text: 'Once every Round, when the tree is about to fall, everything stops, and it gets a third of its strength back.',
       offer: (f: Fire) => [
-        f === 'fed' ? king('She is worse, is she not? It is the fire. Warmth takes her, a little at a time. I never could bear to watch it.') : king('Another window went dark tonight. You did that for the tree. I am not saying it was wrong. I am saying it must be heavy.'),
+        f === '' ? king('Down again. I saw it. And tomorrow you will get up and do it all over, and she will tell you that this is how trees grow.') : f === 'fed' ? king('She is worse, is she not? It is the fire. Warmth takes her, a little at a time. I never could bear to watch it.') : king('Another window went dark tonight. You did that for the tree. I am not saying it was wrong. I am saying it must be heavy.'),
         king('Let me give you one thing. When the tree is about to fall, I will hold the night still. Only for a moment. Only until you have your breath back.'),
       ],
       noticed: ['There is frost on the bark this morning. On the inside.'],
@@ -147,7 +146,7 @@ export const WINTER = {
     told('The old woman is gone. Uggla is breathing. She does not wake.', 'owl_sleep'),
     tova('Is she sleeping? ...I will put my scarf on her.'),
   ] as Line[],
-  next: [told('Chapter IV is not ready yet. Until then you can go back to any Chapter, or begin again and choose differently.', 'owl_sleep')] as Line[],
+  next: [told('Outside, somebody has begun to roll a very large snowball.', 'owl_sleep')] as Line[],
 
   /** Uggla sleeps. Tova keeps you company. */
   asleep: [tova('She is still asleep. I have told her everything that happened. I think she liked the part with the soup.'), tova('Shh. Down again, up again. That is what she would say.')] as Line[],
@@ -155,6 +154,8 @@ export const WINTER = {
     '': ['Down again. Up again. The roots do not mind the snow.', 'Another ring. A thin one. Winter rings always are.', 'Somebody has made soup. Be brave.'],
     refused: ['Down again. Up again. And still warm, down in the roots.', 'The Jarl has made soup. Be brave.', 'They slept through it, down there. Can you believe it? Children sleep through anything.'],
   } as Record<string, string[]>,
+  /** She is too warm to be quite awake. Now and then you can hear it. */
+  sleepy: ['Hm? What? ', '...Yes. Yes, I saw it. ', 'I was not asleep. '],
   lossFed: [tova('It fell on nobody! I checked.'), tova('Uggla said "down again, up again" in her sleep. I think that was for you.'), tova('The Jarl has made soup. You are lucky that you do not eat.')] as Line[],
 };
 
