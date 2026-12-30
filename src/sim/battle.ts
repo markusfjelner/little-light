@@ -66,7 +66,7 @@ export const HILD = { sleep: 3, lullabyReach: 320, rotEvery: 12, rotMax: 4, rotS
 /** Lasting Spells. */
 export const LAST = { hammerReach: 190, hammer: 70, still: 5, lamp: 6, ice: 2.2, iceBoss: 0.8, table: 10, tableTree: 0.3, tableFriend: 0.12, tableMax: 0.03 };
 /** The Forge-master's work on your Spells. */
-export const FORGED = { lens: 1.5, barbs: 0.06, horn: 1.8 };
+export const FORGED = { lens: 1.5, burns: 4, barbs: 0.06, horn: 1.8 };
 export const REBEL = { reach: 430 };
 export const FOX_DEN = { x: WORLD.cx + 40, y: WORLD.cy + 130 };
 /** The Jarl catches his breath while he blows his horn: health back, but never past the top of his Phase. */
@@ -86,12 +86,16 @@ export const VILLAGE = { first: 20, everyFed: 25, everyRefused: 17, warm: 1.0, c
 /** Captain Vide: the wall of ice shields, raising the fallen, and putting out the hearths. */
 export const VIDE = { shieldReach: 104, wall: 5, wallEvery: 11, raiseEvery: 8, snuffEvery: 17, windup: 1.4, fallen: 14, free: 0.22, most: 16, least: 5, rush: 5, takes: [0.12, 0.6, 1.1, 1.4], darkBlow: 1.7 };
 /** Midwinter: memories in the fog, and the Winter King. */
-export const MEMORY = { first: 7, next: 6, near: 300, far: 520, atOnce: 1 };
+export const MEMORY = { first: 8, next: 13, near: 320, far: 540, atOnce: 1 };
+/** The nights in the fog. They only end one way: worse and worse, until the tree is about to fall and he says stop. */
+export const FOGNIGHT = { more: 1.35, worse: 26, from: 35, topsy: 18, topsyEvery: 17, sooner: 1.6, least: 6, stop: 0.04, breath: 4.6, frozen: 3.4, latest: 150 };
 export const KING = { stillEvery: 9, stillReach: 270, windup: 1.5, still: 2.4, orbit: 215, orbitSpeed: 150, pulse: 1.15, pulseR: 62, bite: 0.014, cover: 0.3, loose: 0.3, shows: 3.2, showEvery: 7, showHold: 1.1, shaken: 2.4, drain: 0.007 };
 /** The great lens: one Spell, once, and what it costs. */
 export const MIDSUMMER = 3.4;
 /** Turned on the tree: how long the night lasts, when the tree stops defending itself, and the last strike. */
-export const TURNED = { night: 165, stops: 0.08, strike: 8, light: 0.5, trunk: 0.05, lead: 1.55, spell: 13, back: 11 };
+export const TURNED = { night: 240, stops: 0.08, strike: 17, light: 0.45, trunk: 0.013, lead: 1.6, spell: 12, back: 11, windup: 3, counter: 0.7, crack: 0.035, chill: 3, ice: 5.5, stands: [0.68, 0.36], heals: 0.1, digEvery: 13 };
+/** What the Amber does in your light, on that road. */
+export const WINTER_SPELL = { hail: 5, hailEvery: 0.55, hailR: 92, hailTree: 0.012, ice: 6.5, wind: 6 };
 export const GIFT = { night: 0.3, ice: 3.5, friends: 8 };
 export const MILITIA = { hp: 60, damage: 7, every: 22 };
 
@@ -138,7 +142,7 @@ export interface Enemy {
 }
 export interface Unit {
   id: number; kind: UnitKind; x: number; y: number; hp: number; maxHp: number; target: number | null;
-  attackT: number; dir: number; flash: number; dead: boolean; fromBurrow: boolean; spot: number; walk: number; warm: boolean; freezeT: number;
+  attackT: number; dir: number; flash: number; dead: boolean; fromBurrow: boolean; spot: number; walk: number; warm: boolean; freezeT: number; chill: number;
   stunT: number; kx: number; ky: number; kT: number; queen: boolean;
   stings: number; restT: number; // bees: stings since the last rest, and how long they rest
   healing: boolean; // a fox back at its Den
@@ -184,7 +188,7 @@ export type BattleEvent =
   | { t: 'hearth'; what: 'lit' | 'out' | 'fed'; x: number; y: number } | { t: 'villager'; what: 'warm' | 'chop' | 'home'; x: number; y: number }
   | { t: 'ball'; x: number; y: number } | { t: 'shieldMelt'; x: number; y: number } | { t: 'fallen'; x: number; y: number } | { t: 'freed'; x: number; y: number } | { t: 'raise'; x: number; y: number; n: number }
   | { t: 'snuffAll'; x: number; y: number } | { t: 'videWinds'; what: 'raise' | 'snuff' } | { t: 'gift'; id: GiftId; x: number; y: number } | { t: 'owlScreech' } | { t: 'unitUp'; x: number; y: number }
-  | { t: 'loop'; pts: { x: number; y: number }[]; n: number } | { t: 'heavy'; x: number; y: number } | { t: 'pounce'; x: number; y: number } | { t: 'roll'; x: number; y: number }
+  | { t: 'countered'; x: number; y: number; kind: AmberKind } | { t: 'gather'; x: number; y: number; kind: AmberKind } | { t: 'hail'; x: number; y: number } | { t: 'breath'; x: number; y: number; r: number } | { t: 'stands' } | { t: 'winter'; kind: AmberKind } | { t: 'unitIced'; x: number; y: number } | { t: 'loop'; pts: { x: number; y: number }[]; n: number } | { t: 'heavy'; x: number; y: number } | { t: 'pounce'; x: number; y: number } | { t: 'roll'; x: number; y: number }
   | { t: 'stone'; x: number; y: number } | { t: 'honey'; x: number; y: number } | { t: 'iceTree' } | { t: 'phase'; boss: string; phase: number }
   | { t: 'memory'; x: number; y: number } | { t: 'memoryUp'; x: number; y: number } | { t: 'melt'; x: number; y: number; big: boolean } | { t: 'still'; x: number; y: number; r: number } | { t: 'kingWinds'; x: number; y: number }
   | { t: 'kingPulse'; x: number; y: number } | { t: 'shown'; x: number; y: number } | { t: 'midsummer' } | { t: 'lastStrike' } | { t: 'unitHome'; x: number; y: number; kind: UnitKind }
@@ -292,9 +296,16 @@ export class Battle {
   /** Is a finger on the light? (Only the last strike asks.) */
   held = false;
   private treeSpellT = 9;
+  /** A Spell the tree is about to cast. Hold your light on it, and it freezes before it is ready. */
+  counter: { kind: 'gold' | 'green'; x: number; y: number; r: number; t: number; progress: number } | null = null;
+  private stood = 0;
+  private hail = 0; private hailT = 0;
+  /** The North Wind: the snow runs, and the Friends are blown off their feet. */
+  windT = 0;
+  private topsyT = FOGNIGHT.topsy; private topsies = 0;
   boss: Enemy | null = null;
   stats: RoundStats = {
-    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, lamps: 0, amberLost: 0, amberDropped: 0, amberAway: 0, shards: 0, shardsLost: 0, shardsLeft: 0, astray: 0, woken: 0, helped: [], thawed: 0, kindled: 0, hearthsOut: 0, warmed: 0, woodGiven: 0, allLit: 0, freed: 0, raised: 0, giftsUsed: {}, memories: 0, shown: 0, loops: 0, heavy: 0, midsummer: false, folkMet: null, angryMet: null, folkAmber: null, lasting: {}, amberUsed: 0, amberFound: [],
+    time: 0, kills: {}, killsBy: {}, treeDamage: {}, damageBy: {}, treeHealed: 0, digs: 0, logsPicked: 0, logsAway: 0, lamps: 0, amberLost: 0, amberDropped: 0, amberAway: 0, shards: 0, shardsLost: 0, shardsLeft: 0, astray: 0, woken: 0, helped: [], thawed: 0, kindled: 0, hearthsOut: 0, warmed: 0, woodGiven: 0, allLit: 0, freed: 0, raised: 0, giftsUsed: {}, memories: 0, iced: 0, countered: 0, shown: 0, loops: 0, heavy: 0, midsummer: false, folkMet: null, angryMet: null, folkAmber: null, lasting: {}, amberUsed: 0, amberFound: [],
     amberCast: {}, amberHit: {}, digsSeen: 0, lightNearTree: 0,
     rings: 0, reachedBoss: false, bossKilled: false,
   };
@@ -395,7 +406,7 @@ export class Battle {
       this.axes = [];
       this.events.push({ t: 'gift', id: 'night', x: WORLD.cx, y: WORLD.cy }); this.note('giftNight');
     }
-    if (this.cfg.stance === 'turned') return; // see updateMidwinter
+    if (this.cfg.stance === 'turned' || (this.chapter.midwinter && !this.cfg.stance)) return; // see updateMidwinter
     if (this.tree.hp <= 0) { this.tree.hp = 0; this.finish('loss'); }
     else if (this.stats.bossKilled && (this.winT += dt) > 2.5) this.finish('win');
   }
@@ -467,7 +478,7 @@ export class Battle {
       ch.streams.forEach((s, i) => {
         if (this.time < s.from) return;
         const more = s.enemy === 'woodcutter' ? 1 + CAMP.more * this.cfg.camp : this.cfg.stance === 'turned' ? 1.05 + 0.3 * this.cfg.tries : 1;
-        this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * more * (ch.midwinter && !this.cfg.stance ? 1.4 : 1) * dt;
+        this.streamAcc[i] += Math.min(s.max, s.perSecond + s.growth * (this.time - s.from)) * more * (ch.midwinter && !this.cfg.stance ? FOGNIGHT.more * (1 + Math.max(0, this.time - FOGNIGHT.from) / FOGNIGHT.worse) : 1) * dt;
         const pack = s.pack ?? 1;
         while (this.streamAcc[i] >= pack) {
           this.streamAcc[i] -= pack;
@@ -489,8 +500,7 @@ export class Battle {
       const q = this.pending[i];
       if (q.at <= this.time) { this.pending.splice(i, 1); this.spawnEnemy(q.enemy, q.x, q.y, q.glow ?? null); }
     }
-    if (ch.midwinter && !this.cfg.stance && this.time >= ch.bossAt) { this.finish('still'); return; } // he has seen enough for one night
-    if (!this.boss && this.time >= ch.bossAt && this.cfg.stance !== 'turned') {
+    if (!this.boss && this.time >= ch.bossAt && !(ch.midwinter && this.cfg.stance !== 'stand')) {
       this.stats.reachedBoss = true;
       this.boss = ch.boss === 'hild' ? this.spawnEnemy(ch.boss, BEDS_POS.x, BEDS_POS.y - 20) : this.spawnEnemy(ch.boss, WORLD.cx, 240);
       // The road you took comes to the Boss fight: her rebels, or the machine he took from her.
@@ -513,7 +523,7 @@ export class Battle {
     const hp = kind === 'bee' ? 1 : kind === 'fox' ? FOX.hp * Math.sqrt(sc) * sc ** 0.3 : kind === 'sapling' ? SAPLING.hp * sc * (1 + 0.3 * this.cfg.saplings) : kind === 'engine' ? 1 : kind === 'rebel' ? this.cfg.rebel.hp * sc ** 0.5 : kind === 'militia' ? MILITIA.hp * (this.chapter.scale?.damage ?? 1) * 1.15 : this.cfg.hedgehog.hp;
     this.units.push({
       id: this.nextId++, kind, x: x + (this.rand() - 0.5) * 20, y: y + (this.rand() - 0.5) * 20, hp, maxHp: hp, target: null, attackT: 0,
-      dir: 1, flash: 0, dead: false, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
+      dir: 1, flash: 0, dead: false, chill: 0, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
       stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false, lureT: 0, lureBy: 0, leapT: 0, leapCd: 1 + this.rand() * 3, lx: 0, ly: 0, rollHits: [], downT: 0, cold: false, lifeT: 0,
     });
     this.events.push({ t: 'unitSpawn', x, y, kind });
@@ -592,7 +602,10 @@ export class Battle {
   /** Turned on the tree: your light drives its Friends home. */
   private zapFriends(x: number, y: number, r: number, dmg: number) {
     let n = 0;
-    for (const u of this.units) if (!u.dead && dist(u.x, u.y, x, y) < r + 8) { u.hp -= dmg * TURNED.light * (u.kind === 'bee' ? 0.05 : u.kind === 'engine' ? 0.02 : 1); u.flash = 0.1; n++; if (u.hp <= 0) { u.dead = true; this.events.push({ t: 'unitHome', x: u.x, y: u.y, kind: u.kind }); } }
+    for (const u of this.units) if (!u.dead && dist(u.x, u.y, x, y) < r + 8) { u.hp -= dmg * TURNED.light * (u.kind === 'bee' ? 0.05 : u.kind === 'engine' ? 0.02 : 1); u.flash = 0.1; n++;
+      // Your light is cold now. A few pulses, and they freeze where they stand.
+      if (u.kind !== 'sapling' && u.kind !== 'engine' && u.freezeT <= 0 && ++u.chill >= TURNED.chill) { u.chill = 0; u.freezeT = TURNED.ice; u.leapT = 0; this.stats.iced++; this.events.push({ t: 'unitIced', x: u.x, y: u.y }); }
+      if (u.hp <= 0) { u.dead = true; this.events.push({ t: 'unitHome', x: u.x, y: u.y, kind: u.kind }); } }
     if (dist(x, y, WORLD.cx, WORLD.cy) < r + 20) { this.hurtTree(dmg * TURNED.trunk, 'light'); n++; }
     return n;
   }
@@ -660,13 +673,15 @@ export class Battle {
       if ((b.tickT -= dt) <= 0) {
         b.tickT = this.cfg.light.interval;
         this.zap(b.x, b.y, this.beamR(), this.cfg.light.damage, 'sunbeams');
+        // A better glass gathers more: whoever stands in it goes on burning.
+        if (this.cfg.forged.lens >= 2) for (const e of this.enemies) if (!e.dead && !e.fleeing && !e.calm && dist(e.x, e.y, b.x, b.y) < this.beamR()) this.sunburn(e, this.cfg.light.sunburnDps, FORGED.burns);
       }
     }
     this.beams = this.beams.filter((b) => b.t > 0);
   }
 
   /** How wide a sunbeam is: as your light, or wider through the Forge-master's lens. */
-  beamR() { return this.cfg.light.radius * (this.cfg.forged.lens ? FORGED.lens : 1); }
+  beamR() { return this.cfg.light.radius * (this.cfg.forged.lens ? FORGED.lens + 0.15 * (this.cfg.forged.lens - 1) : 1); }
 
   castAmber(index: number) {
     const kind = this.amber[index];
@@ -674,6 +689,21 @@ export class Battle {
     if (this.cfg.gifts.includes('spells') && !this.spellBack) this.giveSpellBack(); else this.amber.splice(index, 1);
     this.stats.amberUsed++;
     this.stats.amberCast[kind] = (this.stats.amberCast[kind] ?? 0) + 1;
+    if (this.cfg.stance === 'turned') { this.castWinter(kind); return; }
+    this.amberSpell(kind);
+  }
+
+  /** In your light, on that road, the Amber answers with winter. */
+  private castWinter(kind: AmberKind) {
+    this.events.push({ t: 'winter', kind });
+    const near = this.units.filter((u) => !u.dead && u.kind !== 'sapling' && u.kind !== 'engine');
+    if (kind === 'gold') { this.hail += WINTER_SPELL.hail; this.hailT = 0; }
+    if (kind === 'green') for (const u of near) { u.freezeT = Math.max(u.freezeT, WINTER_SPELL.ice); u.leapT = 0; }
+    if (kind === 'white') { this.windT = WINTER_SPELL.wind; for (const u of near) if (u.kind !== 'bee') { const d = dist(u.x, u.y, WORLD.cx, WORLD.cy) || 1; u.kx = ((u.x - WORLD.cx) / d) * 320; u.ky = ((u.y - WORLD.cy) / d) * 320; u.kT = 0.5; u.stunT = 2.5; } }
+    this.stats.amberHit[kind] = (this.stats.amberHit[kind] ?? 0) + near.length;
+  }
+
+  private amberSpell(kind: AmberKind) {
     const l = this.light, r = this.cfg.light.radius * 2.6, cx = WORLD.cx, cy = WORLD.cy;
     const at = kind === 'green' ? { x: cx, y: cy, r: ROOT.reach } : { x: l.x, y: l.y, r: kind === 'white' ? 2000 : r };
     this.events.push({ t: 'amber', kind, ...at });
@@ -681,7 +711,7 @@ export class Battle {
     const left = this.enemies.filter((e) => !e.dead && !e.fleeing && !e.calm);
     if (kind === 'gold') {
       // Sunbeams: one a second, each on the biggest group at that moment (see updateBeams).
-      this.beamsLeft += SUNBEAMS.beams; this.beamT = 0;
+      this.beamsLeft += SUNBEAMS.beams + (this.cfg.forged.lens >= 3 ? 3 : 0); this.beamT = 0;
     } else {
       for (const e of left) {
         if (kind === 'green' && dist(e.x, e.y, cx, cy) < ROOT.reach + e.def.radius) {
@@ -792,6 +822,7 @@ export class Battle {
     if (e.glow === 'green') amount *= 0.55; // bark for a shield
     let m = type === 'light' ? (source === 'sunburn' ? this.heatMul(e) : this.lightMul(e, source)) : DAMAGE_MATRIX[type][e.def.cls];
     if (e.slowT > 0) m *= 1.5; // frostbitten
+    if (e.def.numb && type !== 'light') m *= e.def.numb;
     if (e.def.boss) m *= this.bossTakes(e);
     let dealt = amount * m;
     if (dealt <= 0) return;
@@ -1104,7 +1135,7 @@ export class Battle {
   }
 
   /** Walking speed, with frostbite and Shards counted in. */
-  private pace(e: Enemy) { return e.def.speed * (this.cfg.stance === 'turned' && dist(e.x, e.y, this.light.x, this.light.y) < this.cfg.light.radius * 2 ? TURNED.lead : 1) * (e.slowT > 0 ? 0.4 : 1) * (e.glow === 'gold' ? 1.5 : 1) * (e.rush > 0 ? 1.7 : 1); }
+  private pace(e: Enemy) { return e.def.speed * (this.cfg.stance === 'turned' && (this.windT > 0 || dist(e.x, e.y, this.light.x, this.light.y) < this.cfg.light.radius * 2) ? TURNED.lead * (this.windT > 0 ? 1.3 : 1) : 1) * (e.slowT > 0 ? 0.4 : 1) * (e.glow === 'gold' ? 1.5 : 1) * (e.rush > 0 ? 1.7 : 1); }
 
   private updateEnemies(dt: number) {
     const cx = WORLD.cx, cy = WORLD.cy, l = this.light, c = this.cfg.light;
@@ -1200,6 +1231,13 @@ export class Battle {
         }
       }
       // Frost wisps freeze any friend they touch.
+      if (e.def.chills && (e.powerCd -= dt) <= 0) {
+        e.powerCd = FOGNIGHT.breath;
+        if (this.units.some((u) => !u.dead && u.kind !== 'bee' && dist(u.x, u.y, e.x, e.y) < e.def.chills!)) {
+          this.events.push({ t: 'breath', x: e.x, y: e.y, r: e.def.chills });
+          for (const u of this.units) if (dist(u.x, u.y, e.x, e.y) < e.def.chills) this.freezeUnit(u, FOGNIGHT.frozen);
+        }
+      }
       if (e.def.freezes) for (const u of this.units) if (!u.dead && dist(u.x, u.y, e.x, e.y) < e.def.radius + 14) this.freezeUnit(u, 3);
       const blocker = e.def.floats ? undefined : this.blocker(e);
       // A sapling close by? No woodcutter can walk past a small tree.
@@ -1283,7 +1321,7 @@ export class Battle {
   /** Harm that no Iron Band can help against: cold, ice, light. */
   private hurtTree(d: number, from: string) { this.tree.hp -= d; this.stats.treeDamage[from] = (this.stats.treeDamage[from] ?? 0) + d; }
   private hitTree(e: Enemy | null, dmg: number, from = e?.def.id ?? '?') {
-    dmg *= (1 - this.cfg.tree.band) * (this.cfg.stance === 'turned' ? 0.28 : 1); // the Iron Band takes part of every blow
+    dmg *= (1 - this.cfg.tree.band) * (this.cfg.stance === 'turned' ? 0.025 : 1); // the Iron Band takes part of every blow
     this.hurtTree(dmg, from);
     this.events.push({ t: 'treeHit', boss: !!e?.def.boss });
   }
@@ -1495,6 +1533,12 @@ export class Battle {
     }
     if (this.cfg.stance === 'turned') { this.turned(dt); return; }
     if (!this.cfg.stance) {
+      // The tree is about to fall? Then he says stop. He does not want it to fall like that. Not by them.
+      if (this.tree.hp <= this.tree.max * FOGNIGHT.stop || this.time > FOGNIGHT.latest) { this.tree.hp = Math.max(this.tree.hp, this.tree.max * 0.01); this.finish('still'); return; }
+      if ((this.topsyT -= dt) <= 0) {
+        this.topsyT = Math.max(FOGNIGHT.least, FOGNIGHT.topsyEvery - FOGNIGHT.sooner * this.topsies++);
+        this.spawnEnemy('topsy');
+      }
       if (this.memories.length < MEMORY.atOnce && this.memorySeen < this.cfg.memories && (this.memoryT -= dt) <= 0) {
         this.memoryT = MEMORY.next;
         const l = this.light;
@@ -1580,24 +1624,52 @@ export class Battle {
   private turned(dt: number) {
     const floor = this.tree.max * TURNED.stops;
     if (this.last !== null) {
-      // Nobody defends it any more. If you let go, nothing happens at all.
-      if (this.held && dist(this.light.x, this.light.y, WORLD.cx, WORLD.cy) < 105) this.last += dt / TURNED.strike;
+      // Nobody defends it any more. It takes as long as it takes, and if you move your light away, it stops.
+      if (dist(this.light.x, this.light.y, WORLD.cx, WORLD.cy) < 105) this.last += dt / TURNED.strike;
       this.tree.hp = Math.max(0.01, floor * (1 - this.last));
       if (this.last >= 1) { this.stats.bossKilled = true; this.finish('win'); }
       return;
     }
     if (this.tree.hp <= floor) {
-      this.tree.hp = floor; this.last = 0; this.pending = []; this.beams = []; this.beamsLeft = 0; this.stones = []; this.axes = [];
+      this.tree.hp = floor; this.last = 0; this.pending = []; this.beams = []; this.beamsLeft = 0; this.stones = []; this.axes = []; this.counter = null; this.hail = 0; this.digs = [];
       this.events.push({ t: 'lastStrike' });
       return;
     }
     if (this.time >= TURNED.night) { this.finish('loss'); return; } // morning almost came
     // More hedgehogs. There are always more hedgehogs.
     if ((this.memoryT -= dt) <= 0) { this.memoryT = TURNED.back; if (this.units.filter((u) => u.kind === 'hedgehog').length < this.cfg.hedgehog.start + 2) this.spawnUnit('hedgehog', BURROW_POS.x, BURROW_POS.y, true); }
-    // Your own Spells, from the other side.
-    if ((this.treeSpellT -= dt) <= 0) {
+    if (this.windT > 0) this.windT -= dt;
+    // Twice it gathers itself: everybody comes back out, and it grows a little.
+    if (this.stood < TURNED.stands.length && this.tree.hp < this.tree.max * TURNED.stands[this.stood]) {
+      this.stood++;
+      this.tree.hp += this.tree.max * TURNED.heals;
+      const c = this.cfg, have = (k: UnitKind) => this.units.filter((u) => u.kind === k && !u.dead).length;
+      for (const [k, n] of [['hedgehog', c.hedgehog.start], ['fox', c.fox.count], ['rebel', c.guards], ['militia', c.militia]] as [UnitKind, number][]) for (let i = have(k); i < n; i++) this.spawnUnit(k, BURROW_POS.x + (this.rand() - 0.5) * 60, BURROW_POS.y + (this.rand() - 0.5) * 30, k === 'hedgehog');
+      for (const u of this.units) { u.freezeT = 0; u.chill = 0; }
+      for (const e of this.enemies) if (!e.dead && dist(e.x, e.y, WORLD.cx, WORLD.cy) < 190) { const d = dist(e.x, e.y, WORLD.cx, WORLD.cy) || 1; e.x += ((e.x - WORLD.cx) / d) * 90; e.y += ((e.y - WORLD.cy) / d) * 90; e.holdT = 1.6; }
+      this.events.push({ t: 'stands' }); this.note('stands' + this.stood);
+    }
+    // Hail, on the thickest crowd of Friends, and on the tree.
+    if (this.hail > 0 && (this.hailT -= dt) <= 0) {
+      this.hailT = WINTER_SPELL.hailEvery; this.hail--;
+      const us = this.units.filter((u) => !u.dead && u.kind !== 'bee');
+      const at = us.length ? us[Math.floor(this.rand() * us.length)] : { x: WORLD.cx, y: WORLD.cy };
+      for (const u of us) if (dist(u.x, u.y, at.x, at.y) < WINTER_SPELL.hailR) { u.hp -= u.maxHp * 0.5; u.flash = 0.1; u.stunT = Math.max(u.stunT, 0.8); if (u.hp <= 0) { u.dead = true; this.events.push({ t: 'unitHome', x: u.x, y: u.y, kind: u.kind }); } }
+      this.hurtTree(this.tree.max * WINTER_SPELL.hailTree, 'hail');
+      this.events.push({ t: 'hail', x: at.x, y: at.y });
+    }
+    // Your own Spells, from the other side. You can see them gather, and you know them: put your light on them, and they freeze.
+    const k = this.counter;
+    if (k) {
+      if (dist(this.light.x, this.light.y, k.x, k.y) < k.r) k.progress += dt / TURNED.counter; else k.progress = Math.max(0, k.progress - dt * 0.4);
+      if (k.progress >= 1) { this.counter = null; this.stats.countered++; this.hurtTree(this.tree.max * TURNED.crack, 'light'); this.events.push({ t: 'countered', x: k.x, y: k.y, kind: k.kind }); this.note('countered'); }
+      else if ((k.t -= dt) <= 0) { this.counter = null; if (k.kind === 'green') this.amberSpell('green'); else { this.beamsLeft = SUNBEAMS.beams; this.beamT = 0; } }
+    } else if ((this.treeSpellT -= dt) <= 0) {
       this.treeSpellT = TURNED.spell;
-      if (this.treeSpells++ % 2) { this.amber = ['green']; this.castAmber(0); this.amber = []; } else { this.beamsLeft = SUNBEAMS.beams; this.beamT = 0; }
+      const kind = this.treeSpells++ % 2 ? 'green' : 'gold', side = this.rand() < 0.5 ? -1 : 1;
+      // Sunbeams gather above the crown, on one side or the other; the Root Trap at the foot of the trunk.
+      this.counter = { kind, x: WORLD.cx + (kind === 'gold' ? side * 175 : side * 40), y: WORLD.cy + (kind === 'gold' ? -215 : 70), r: this.cfg.light.radius + 26, t: TURNED.windup, progress: 0 };
+      this.events.push({ t: 'gather', x: this.counter.x, y: this.counter.y, kind }); this.note('gather');
     }
   }
   private treeSpells = 0;
@@ -2158,8 +2230,9 @@ export class Battle {
   private updateDigs(dt: number) {
     const l = this.light;
     // Glowing spots turn up by chance, now and then.
-    if (this.cfg.digChance > 0 && !this.boss && (this.digT -= dt) <= 0) {
-      this.digT = DIG.every;
+    const cold = this.cfg.stance === 'turned';
+    if (this.cfg.digChance > 0 && !this.boss && this.last === null && (this.digT -= dt) <= 0) {
+      this.digT = cold ? TURNED.digEvery : DIG.every;
       const sure = this.cfg.digSure && this.time < DIG.first + 1;
       const open = this.digs.filter((d) => d.state === 'open').length;
       const chance = this.cfg.digChance + (this.chapter.digBonus ?? 0);

@@ -55,6 +55,8 @@ await page.evaluate(() => window.__game.ui.h.dev('mid', 'iron kept fed search'))
 await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await tapOwls(); await page.waitForTimeout(500); await page.screenshot({ path: 'shots/n-tree.png' });
 const nb = "const b = window.__game.scene.battle; ";
 await stage('n-fog', 5200, nb + "b.time = 20; b.fogNow = 1; b.memoryT = 0; b.setTarget(480, 1200); for (let i = 0; i < 6; i++) b.spawnEnemy('snowman', 200 + i * 70, 760 + (i % 2) * 60); b.spawnEnemy('giant', 560, 1150); b.spawnEnemy('wisp', 420, 1240)");
+await stage('n-topsy', 900, nb + "b.time = 20; b.fogNow = 0.5; b.setTarget(360, 1180); const e = b.spawnEnemy('topsy', 400, 1130); e.powerCd = 0.3; b.spawnEnemy('topsy', 250, 1050)");
+await stage('n-camp', 900, nb + "b.fogNow = 0; b.cfg.fog = false; b.setTarget(360, 1180)");
 await stage('n-found', 2600, nb + "b.time = 20; b.fogNow = 1; b.memoryT = 0; setTimeout(() => { const m = b.memories[0]; b.light.x = m.x - 20; b.light.y = m.y; b.setTarget(m.x, m.y); }, 700)");
 await page.evaluate(() => window.__game.ui.h.dev('mid', 'iron kept fed stand')); await page.waitForTimeout(2600); await tapOwls();
 const kg = nb + "b.time = 104.9; setTimeout(() => { const k = b.boss; b.tree.hp = b.tree.max; ";
@@ -64,6 +66,8 @@ await stage('n-king3', 1900, kg + "k.x = 360; k.y = 940; k.phase = 2; b.showT = 
 await stage('n-midsummer', 2900, kg + "b.castMidsummer(); }, 900)");
 await page.evaluate(() => window.__game.ui.h.dev('mid', 'natural rest refused turned')); await page.waitForTimeout(2600); await tapOwls(); await page.screenshot({ path: 'shots/n-turned-tree.png' });
 await stage('n-turned', 2500, nb + "for (let i = 0; i < 12; i++) b.spawnEnemy('snowman', 200 + (i % 6) * 60, 700 + Math.floor(i / 6) * 60); b.setTarget(300, 900)");
+await stage('n-counter', 1300, nb + "for (let i = 0; i < 8; i++) b.spawnEnemy('snowman', 240 + (i % 4) * 60, 1180 + Math.floor(i / 4) * 60); b.treeSpellT = 0; b.amber = ['gold', 'green', 'white']; setTimeout(() => b.counter && b.setTarget(b.counter.x, b.counter.y), 500)");
+await stage('n-blackice', 700, nb + "for (let i = 0; i < 8; i++) b.spawnEnemy('snowman', 240 + (i % 4) * 60, 1180 + Math.floor(i / 4) * 60); b.amber = ['green', 'gold']; b.setTarget(420, 1000); setTimeout(() => { b.castAmber(0); b.castAmber(0); }, 150)");
 await stage('n-last', 2300, nb + "for (let i = 0; i < 9; i++) b.spawnEnemy('snowman', 240 + (i % 5) * 60, 860 + Math.floor(i / 5) * 260); b.tree.hp = 1; b.last = 0.4; b.setTarget(360, 990)");
 for (const [id, w] of [['spring', 1], ['summer', 1], ['winter', 1]]) { await page.evaluate((id) => { window.__game.ui.ending(id, ['...'], () => {}); }, id); await page.waitForTimeout(6000); await page.screenshot({ path: `shots/n-end-${id}.png` }); }
 await page.evaluate(() => window.__game.ui.ended('spring', 1, { rounds: 41, falls: 37 }, { back() {}, stay() {}, title() {} })); await page.waitForTimeout(2200); await page.screenshot({ path: 'shots/n-card.png' });

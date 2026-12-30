@@ -1,6 +1,7 @@
 // Draws the battle and the calm grove between rounds, in a storybook 3/4 view.
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
+import { WINTER_AMBER } from '../data/quests';
 import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, HEARTH, HEARTHS, TREE_HEARTH, VIDE, VILLAGE, SUNBEAMS, ENGINE, KING, dist } from '../sim/battle';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind, FolkId, LastingId } from '../data/types';
@@ -196,6 +197,7 @@ export class GameScene extends Phaser.Scene {
       glow: this.add.image(h.x, sy(h.y) - 14, 'glow').setScale(3.4, 2.5).setDepth(-470).setTint(0xffa040).setBlendMode(Phaser.BlendModes.ADD).setVisible(false),
       fire: this.add.image(h.x, sy(h.y) + 14, 'hearth0').setOrigin(0.5, 0.9).setScale(ART_SCALE * 1.35).setDepth(sy(h.y)).setVisible(false),
     }));
+    this.drifts = HEARTHS.slice(0, 2).map((h) => this.add.image(h.x, sy(h.y), 'drift').setOrigin(0.5, 0.85).setScale(ART_SCALE * 1.3).setDepth(sy(h.y) - 6).setVisible(false));
     this.houses = HOUSES.map(([x, y]) => this.add.image(x, y, 'house1').setOrigin(0.5, 0.95).setScale(ART_SCALE * 1.05).setDepth(y).setVisible(false));
     this.tova = this.add.image(WORLD.cx + 172, BASE_Y + 14, 'tova0').setOrigin(0.5, 0.96).setScale(ART_SCALE * 1.05).setDepth(BASE_Y + 14).setVisible(false);
     if (this.textures.exists('cold')) this.textures.remove('cold');
@@ -250,9 +252,14 @@ export class GameScene extends Phaser.Scene {
   speed = 1;
   /** Show the Ironworks camp at its current size. */
   setCamp(level: number, gone = false) {
-    this.campLevel = level;
-    this.camp?.setTexture('camp' + level).setVisible(!gone);
+    this.campLevel = level; this.campGone = gone;
+    // In Midwinter the camp lies under a heap of snow, and so do the hearths.
+    const buried = !!this.chapter?.midwinter;
+    this.camp?.setTexture(buried ? 'camp_snow' : 'camp' + level).setVisible(buried || !gone);
+    this.drifts.forEach((d) => d.setVisible(buried && !!this.battle));
   }
+  private campGone = false;
+  private drifts: Phaser.GameObjects.Image[] = [];
 
   /** What your choices have left on the Grove: iron on the tree, doors closed in the hill, a greyer Uggla, a paler light. */
   setMarks(o: GroveMarks) {
@@ -276,6 +283,7 @@ export class GameScene extends Phaser.Scene {
     // Between Rounds the hearths are out of view: the buds need the room.
     if (!this.battle) this.hearthImgs.forEach((h) => { h.fire.setVisible(false); h.glow.setVisible(false); });
     this.cold?.setVisible(!!this.chapter?.winter && !!this.battle);
+    this.setCamp(this.campLevel, this.campGone);
   }
   private tintCrown() {
     if (!this.crown) return;
@@ -289,7 +297,7 @@ export class GameScene extends Phaser.Scene {
     const m = this.marks, o = this.look, x = this.trunk.x;
     m.band.forEach((b, i) => b.setVisible(standing && o.band > i).setX(x));
     m.camp.setVisible(o.camp > 0);
-    m.fire.setVisible(o.fire).setScale(o.fed ? 3.2 : 1.5, o.fed ? 2.2 : 1.1).setAlpha(0.75 + 0.2 * Math.sin(this.time.now / 230) + 0.05 * Math.sin(this.time.now / 70));
+    m.fire.setVisible(o.fire && !this.chapter?.midwinter).setScale(o.fed ? 3.2 : 1.5, o.fed ? 2.2 : 1.1).setAlpha(0.75 + 0.2 * Math.sin(this.time.now / 230) + 0.05 * Math.sin(this.time.now / 70));
     this.rots.forEach((r, i) => r.setVisible(standing && !!this.battle && this.battle.rot > i));
   }
 
@@ -459,7 +467,7 @@ export class GameScene extends Phaser.Scene {
     this.paused = false; this.endTimer = -1; this.ended = false; this.acc = 0;
     this.burrow.setVisible(b.cfg.burrow > 0);
     this.hive.setVisible(b.cfg.bees.count > 0);
-    this.fog.setVisible(b.cfg.fog && !b.chapter.midwinter).setAlpha(0).setTint(b.chapter.autumn ? 0xf2ead8 : 0xffffff);
+    this.drifts.forEach((d) => d.setVisible(!!b.chapter.midwinter)); this.fog.setVisible(b.cfg.fog && !b.chapter.midwinter).setAlpha(0).setTint(b.chapter.autumn ? 0xf2ead8 : 0xffffff);
     this.cameras.main.pan(WORLD.cx, 640, 500, 'Sine.easeInOut', true);
     this.cameras.main.zoomTo(1, 500, 'Sine.easeInOut', true);
     this.showLight(true);
@@ -552,7 +560,7 @@ export class GameScene extends Phaser.Scene {
     this.crown.rotation = Math.sin(t * 0.7) * 0.006;
     this.hive.rotation = Math.sin(t * 1.3) * 0.04;
     // Smoke from the camp: the campfire, and the chimney once it is the works.
-    if ((this.campSmoke -= dt) <= 0) {
+    if (!this.chapter?.midwinter && (this.campSmoke -= dt) <= 0) {
       this.campSmoke = 0.35;
       const lvl = this.campLevel, cx = this.camp.x, cy = this.camp.y;
       this.fx.steam.emitParticleAt(cx + 1, cy - 30, 1);
@@ -981,7 +989,7 @@ export class GameScene extends Phaser.Scene {
         bc.lineStyle(5, rim, 0.85 * pulse).strokeEllipse(x, gy, 70, 70 * PERSP);
       }
       let s = this.digSprites.get(d.id);
-      if (!s) { s = this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * (d.folk ? 1.9 : 1.4)).setDepth(-490).setVisible(false); if (d.folk) s.setTint(0xff8a5a); this.digSprites.set(d.id, s); }
+      if (!s) { s = this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * (d.folk ? 1.9 : 1.4)).setDepth(-490).setVisible(false); if (d.folk) s.setTint(0xff8a5a); else if (b.cfg.stance === 'turned') s.setTint(0x8cc4ff); this.digSprites.set(d.id, s); }
       const open = d.state === 'open';
       s.setVisible(open);
       if (!open) continue;
@@ -1068,13 +1076,23 @@ export class GameScene extends Phaser.Scene {
     }
     for (const [id, img] of this.memoryImgs) if (!live.has(id)) { img.destroy(); this.memoryImgs.delete(id); }
     if (b.stopT > 0) { const x = l.x, y = sy(l.y); this.ground.fillStyle(0x9fd0ff, 0.5).fillEllipse(x, y, 2 * R, 2 * R * PERSP); this.ground.lineStyle(7, 0xe8f6ff, 1).strokeEllipse(x, y, 2 * R, 2 * R * PERSP); }
+    if (b.counter) {
+      // A Spell, gathering: you have as long as the outer ring takes to close.
+      const k = b.counter, y = sy(k.y), col = k.kind === 'gold' ? 0xffc83a : 0x58c06a, f = Math.max(0, k.t / 3);
+      bc.fillStyle(col, 0.26 + 0.1 * Math.sin(t * 9)).fillEllipse(k.x, y, 2 * k.r, 2 * k.r * PERSP);
+      bc.lineStyle(6, 0xffffff, 0.95).strokeEllipse(k.x, y, 2 * k.r, 2 * k.r * PERSP);
+      bc.lineStyle(7, col, 1).strokeEllipse(k.x, y, 2 * k.r * (1 + 0.9 * f), 2 * k.r * (1 + 0.9 * f) * PERSP);
+      if (k.progress > 0) { bc.lineStyle(11, 0x7cc4ff, 1).beginPath(); bc.arc(k.x, y, k.r * 0.6, -Math.PI / 2, -Math.PI / 2 + k.progress * Math.PI * 2).strokePath(); }
+      (k.kind === 'gold' ? this.fx.stars : this.fx.leaves).emitParticleAt(k.x + (Math.random() - 0.5) * k.r, y + (Math.random() - 0.5) * k.r * 0.6, 1);
+    }
+    if (b.windT > 0) for (let i = 0; i < 2; i++) { const x = Math.random() * 720, y = 300 + Math.random() * 800; bc.lineStyle(3, 0xffffff, 0.5).lineBetween(x, y, x + 90, y + 18); }
     if (b.last !== null) {
       // The last strike: only you, and the trunk.
       const p = 0.6 + 0.4 * Math.sin(t * 2.4);
       bc.lineStyle(5, 0xcfe4ff, 0.5 * p).strokeEllipse(WORLD.cx, BASE_Y, 200, 200 * PERSP);
       bc.lineStyle(13, 0x24344e, 0.6).strokeCircle(WORLD.cx, BASE_Y - 60, 62);
       if (b.last > 0) { bc.lineStyle(10, 0xd8ecff, 1).beginPath(); bc.arc(WORLD.cx, BASE_Y - 60, 62, -Math.PI / 2, -Math.PI / 2 + b.last * Math.PI * 2).strokePath(); }
-      if (b.held && b.last < 1 && dist(l.x, l.y, WORLD.cx, WORLD.cy) < 105) { sfx.strike(); if (Math.random() < 0.25) this.fx.leaves.emitParticleAt(WORLD.cx + (Math.random() - 0.5) * 200, BASE_Y - 200, 1); this.shake = Math.max(this.shake, 0.3); }
+      if (b.last < 1 && dist(l.x, l.y, WORLD.cx, WORLD.cy) < 105) { sfx.strike(); if (Math.random() < 0.25) this.fx.leaves.emitParticleAt(WORLD.cx + (Math.random() - 0.5) * 200, BASE_Y - 200, 1); this.shake = Math.max(this.shake, 0.3); }
       this.onLast?.();
     }
     if (b.burningT > 0) {
@@ -1085,7 +1103,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   // ── Letting go ──
-  /** The last evening. Glim sits beside Uggla; you hold your light there, and she talks. `tick` hears, every frame, whether you do. */
+  /** The last evening. Glim sits beside Uggla; you put your light there, and she talks. `tick` hears, every frame, whether it is there. */
   goodbye(tick: Goodbye['tick']) {
     this.clearBattle(); this.grove = false; this.setBuds([]); this.felled = false; this.regrowTree();
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
@@ -1103,8 +1121,6 @@ export class GameScene extends Phaser.Scene {
     this.snow.timeScale = 0.35;
     this.cameras.main.pan(WORLD.cx + 26, BASE_Y - 242, 1400, 'Sine.easeInOut', true); this.cameras.main.zoomTo(2.35, 1400, 'Sine.easeInOut', true);
   }
-  /** Is there a finger on the light? */
-  get holding() { return this.dragging; }
   /** Uggla opens her eyes, or closes them. */
   wake(on: boolean) { this.owl.setTexture(on ? 'owl5' : 'owl_sleep'); if (on) this.fx.sparkle.explode(16); }
   private syncGoodbye(g: Goodbye, dt: number) {
@@ -1112,7 +1128,7 @@ export class GameScene extends Phaser.Scene {
     if (!g.over) {
       const k = Math.min(1, dt * 9);
       g.x += (g.tx - g.x) * k; g.y += (g.ty - g.y) * k;
-      const near = this.dragging && Math.hypot(g.x - g.glim.x, g.y - g.glim.y) < 78;
+      const near = Math.hypot(g.x - g.glim.x, g.y - g.glim.y) < 78; // it stays where you put it
       g.k += ((near ? 1 : 0) - g.k) * Math.min(1, dt * 1.6);
       this.vines.clear();
       if (!near) { const p = 0.5 + 0.5 * Math.sin(t * 3); this.vines.lineStyle(3, 0xffe9a8, 0.35 + 0.5 * p).strokeCircle(g.glim.x, g.glim.y, 34 + 4 * p); }
@@ -1127,7 +1143,7 @@ export class GameScene extends Phaser.Scene {
     g.glow.setPosition(g.x, g.y).setScale(1.4 + 0.6 * g.k + 0.08 * Math.sin(t * 2.4)); g.me.setPosition(g.x, g.y).setRotation(Math.sin(t * 1.6) * 0.06);
     this.blink(dt, 'face_calm');
   }
-  /** You have lifted your finger. The lights rise, and it gets light. */
+  /** You have moved your light away. The lights rise, and it gets light. */
   letGo(done: () => void) {
     const g = this.bye; if (!g || g.over) return;
     g.over = true; this.vines.clear(); this.dragging = false;
@@ -1332,6 +1348,17 @@ export class GameScene extends Phaser.Scene {
           if (ev.n > 2) this.word(cx, cy - 20, `✾ ${ev.n}`, '#fff3b0');
           break;
         }
+        case 'gather': sfx.memory(); this.word(ev.x, sy(ev.y) - 60, ev.kind === 'gold' ? 'Sunbeams' : 'Root Trap', '#fff3b0'); break;
+        case 'countered': this.burst(ev.x, sy(ev.y), 120, 0xbfe4ff); this.fx.steam.emitParticleAt(ev.x, sy(ev.y), 30); this.shout('Frozen!', 0xcfe8ff); this.cameras.main.shake(220, 0.007); sfx.shatter(); break;
+        case 'unitIced': this.burst(ev.x, sy(ev.y), 34, 0xbfe4ff); sfx.frost(); break;
+        case 'hail': {
+          const o = this.add.image(ev.x + 60, sy(ev.y) - 420, 'iceball').setScale(ART_SCALE * 3).setDepth(5490);
+          this.tweens.add({ targets: o, x: ev.x, y: sy(ev.y), duration: 240, ease: 'Quad.easeIn', onComplete: () => { o.destroy(); this.burst(ev.x, sy(ev.y), 92, 0xcfe8ff); this.fx.steam.emitParticleAt(ev.x, sy(ev.y), 14); this.cameras.main.shake(110, 0.005); } });
+          sfx.stone(); break;
+        }
+        case 'breath': this.burst(ev.x, sy(ev.y), ev.r, 0xbfe4ff); this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 30, 22); sfx.frost(); break;
+        case 'stands': this.shout('It rises again', 0xd6ffb8); this.fx.leaves.emitParticleAt(WORLD.cx, BASE_Y - 160, 40); this.burst(WORLD.cx, BASE_Y, 230, 0xb6e88a); this.cameras.main.shake(420, 0.007); sfx.amber(); break;
+        case 'winter': this.shout(WINTER_AMBER[ev.kind].name, 0xcfe8ff); this.cameras.main.flash(260, 205, 228, 255); sfx.shatter(); break;
         case 'heavy': this.word(ev.x, sy(ev.y) - 70, '+1 Log', '#ffe08a'); break;
         case 'pounce': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 12); this.fx.stars.emitParticleAt(ev.x, sy(ev.y) - 20, 6); this.burst(ev.x, sy(ev.y), 46, 0xffb060); sfx.pounce(); break;
         case 'roll': this.fx.dust.emitParticleAt(ev.x, sy(ev.y), 6); sfx.pounce(); break;

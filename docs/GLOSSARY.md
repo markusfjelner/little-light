@@ -61,10 +61,14 @@ built or renamed in code.
 | **Glim** *(working name)* | The Winter King's name when he was the old tree's light, and again when the crown is gone. | the first light | `'glim'` |
 | **Memory** | One of five evenings Uggla has dropped in the fog. Hold your light on it. In the last fight you show them to the Winter King. | clue, fragment, flashback | `memories`, `MEMORY` |
 | **Snowman**, **big snowman** | What the Winter King makes when his men have gone home. Nobody is inside. A big one falls into three. | golem, minion | `snowman`, `giant` |
+| **Upside-down snowman** | The worst of them. Freezes every Friend near it when it breathes out, and Friends' bites hardly hurt it. | mini-boss | `topsy` |
+| **The night stands still** | How a night in the fog ends: the tree is about to fall, and the Winter King says stop. | defeat, time-out | outcome `still` |
+| **Winter Spells** | What Amber does once you have turned on the tree: **Hail**, **Black Ice**, **North Wind**. | dark amber | `WINTER_AMBER`, `castWinter` |
+| **To freeze a Spell** | Turned on the tree: hold your light on a Spell of the tree's while it gathers. | counter (code only), interrupt | `counter` |
 | **Cold light** | A small light nobody lit. Freezes Friends it touches. | wisp (code only), ghost | `wisp` |
 | **Stand by the tree** / **turn on the tree** | The choice in Midwinter. | good/evil path, betray | `stance` |
-| **The last strike** | Turned on the tree, you hold your light on the trunk until it falls. It never happens by itself. | finisher | `last` |
-| **Letting go** | The end of Spring: you lift your finger. | quick-time event | `goodbye`, `letGo` |
+| **The last strike** | Turned on the tree, your light rests on the trunk until it falls. Move it away, and it stops. | finisher | `last` |
+| **Letting go** | The end of Spring: you move your light away from Uggla. | quick-time event | `goodbye`, `letGo` |
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open doors in the hill, scorched leaves, frost. | corruption, scar, effect | — |
 | **Ending** | One of three ways the game can end: **Spring**, **The Long Summer**, **The Long Winter**. | outcome, conclusion | — |
 | **Midsummer** *(working name)* | The Spell through the great lens, once, in the last fight. It wins, and it burns the tree. | nuke, ultimate | — |

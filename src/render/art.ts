@@ -83,6 +83,26 @@ function jarl(f: number): Art {
     <circle cx="62" cy="38" r="2" fill="#4a9ad8"/>
   `);
 }
+/** The Jarl himself again: no stone at his neck, no ice in his beard, and his own eyes. */
+function jarlFree(): Art {
+  const a = -3;
+  return art('jarl_free', 110, 130, `
+    <path d="M30 50 Q14 90 22 118 L52 118 Z" fill="#8e1f17" ${sw}/>
+    <path d="M44 96 L${40 + a} 124 M66 96 L${70 - a} 124" stroke="#2a2826" stroke-width="12" stroke-linecap="round"/>
+    <rect x="28" y="50" width="54" height="50" rx="16" fill="#4a4f56" ${sw}/>
+    <path d="M34 62 h42 M34 74 h42 M34 86 h42" stroke="#33373c" stroke-width="2"/>
+    <circle cx="38" cy="56" r="2" fill="#c8ced4"/><circle cx="72" cy="56" r="2" fill="#c8ced4"/>
+    <path d="M80 72 L104 16" stroke="#5a3d22" stroke-width="6" stroke-linecap="round"/>
+    <path d="M96 6 Q118 4 112 34 L100 30 Z" fill="#d4dae0" ${sw}/>
+    <circle cx="80" cy="70" r="7" fill="#4a4f56" ${sw}/>
+    <circle cx="55" cy="36" r="17" fill="#e8bf98" ${sw}/>
+    <path d="M38 40 Q55 66 72 40 Q66 50 55 50 Q44 50 38 40 Z" fill="#c9762e" ${sw}/>
+    <path d="M37 34 Q37 16 55 16 Q73 16 73 34 L73 36 L37 36 Z" fill="#33373c" ${sw}/>
+    <path d="M38 24 Q26 18 26 6 Q32 16 42 20 Z" fill="#efe6d0" ${sw}/>
+    <path d="M72 24 Q84 18 84 6 Q78 16 68 20 Z" fill="#efe6d0" ${sw}/>
+    <circle cx="62" cy="38" r="2" fill="#4a3220"/><circle cx="49" cy="38" r="2" fill="#4a3220"/><path d="M45 33 q4 -2 7 0 M59 33 q4 -2 7 0" stroke="#a85e20" stroke-width="2" fill="none" stroke-linecap="round"/>
+  `);
+}
 
 function hedgehog(f: number): Art {
   const a = f ? 1.5 : -1.5;
@@ -862,6 +882,33 @@ function giant(f: number): Art {
     <circle cx="50" cy="46" r="2.200" fill="#1e2c3c"/><circle cx="50" cy="56" r="2.200" fill="#1e2c3c"/></g>
   `);
 }
+/** Somebody has built it upside down. The hat is under it, the head is at the bottom, and it has more arms than it needs. */
+function topsy(f: number): Art {
+  const a = f ? 4 : -4, w = f ? 3 : -3;
+  return art(`topsy${f}`, 104, 128, `
+    <g transform="rotate(${a} 52 122)">
+    <path d="M36 118 L68 118 L62 98 L42 98 Z" fill="#33405a" stroke="#24344e" stroke-width="2"/><path d="M28 99 H76" stroke="#24344e" stroke-width="6" stroke-linecap="round"/><path d="M41 104 H63" stroke="#b8433c" stroke-width="4"/>
+    <circle cx="52" cy="84" r="17" fill="#eef5fb" stroke="#46627e" stroke-width="2.4"/><circle cx="46" cy="78" r="8" fill="#ffffff"/>
+    <circle cx="45" cy="90" r="2.800" fill="#1e2c3c"/><circle cx="59" cy="90" r="2.800" fill="#1e2c3c"/><path d="M50 84 l5 0 l-2 -13 z" fill="#e88a3a" stroke="#46627e" stroke-width="1"/>
+    <path d="M40 76 Q52 63 65 76" stroke="#1e2c3c" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M43 73 l1 4 M48 69.500 l.5 4.500 M57 69.500 l-.5 4.500 M62 73 l-1 4" stroke="#1e2c3c" stroke-width="1.600" stroke-linecap="round"/>
+    <path d="M30 56 L8 ${70 + w} M14 ${66 + w} l-9 -3 M74 56 L97 ${68 - w} M91 ${65 - w} l9 -4 M28 40 L6 ${30 - w} M12 ${33 - w} l-3 -9 M76 40 L99 ${27 + w} M93 ${30 + w} l1 -10 M40 14 L30 ${1 + w / 2} M64 14 L76 ${2 - w / 2}" stroke="#4e3c2c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="52" cy="52" r="22" fill="#e0ebf5" stroke="#46627e" stroke-width="2.4"/><circle cx="44" cy="44" r="11" fill="#f8fcff"/>
+    <circle cx="52" cy="22" r="19" fill="#d4e3f0" stroke="#46627e" stroke-width="2.4"/><circle cx="46" cy="16" r="9" fill="#f2f8fd"/>
+    <circle cx="52" cy="60" r="2.200" fill="#1e2c3c"/><circle cx="52" cy="49" r="2.200" fill="#1e2c3c"/><circle cx="53" cy="27" r="2.200" fill="#1e2c3c"/></g>
+  `);
+}
+/** The camp, the morning after: one enormous heap of snow, with a chimney sticking up out of it. */
+const campSnow = (): Art => art('camp_snow', 200, 130, `
+    <ellipse cx="100" cy="118" rx="94" ry="10" fill="#000" opacity=".12"/>
+    <path d="M44 74 V22 H62 V74 Z" fill="#8a4a3a" ${sw}/><path d="M44 34 H62 M44 46 H62 M44 58 H62" stroke="#5e2e24" stroke-width="1.600"/><path d="M40 24 Q42 12 53 12 Q65 12 66 24 Z" fill="#f4f9fd" stroke="#7d9ab8" stroke-width="2"/>
+    <path d="M148 70 L162 26" stroke="#5a3d22" stroke-width="4" stroke-linecap="round"/><path d="M162 28 L184 36 L160 46 Z" fill="#d8a03a" ${sw}/>
+    <path d="M8 118 Q6 92 34 84 Q42 58 72 62 Q92 40 116 58 Q140 50 152 74 Q190 80 192 118 Q100 130 8 118 Z" fill="#e4edf6" stroke="#7d9ab8" stroke-width="2.4"/>
+    <path d="M26 100 Q40 84 60 88 M82 70 Q100 58 116 70 M132 88 Q150 82 166 96" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M20 114 Q60 104 100 112 T184 112" stroke="#bccde0" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M94 98 L128 92 M97 105 L131 99" stroke="#8a6644" stroke-width="6" stroke-linecap="round"/>`);
+/** A hearth, or a tent, under the snow. */
+const drift = (): Art => art('drift', 92, 60, `
+    <ellipse cx="46" cy="54" rx="42" ry="5" fill="#000" opacity=".12"/><path d="M58 30 L70 12 M50 30 L44 14" stroke="#4e3a2a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M4 53 Q8 34 28 32 Q40 18 56 28 Q80 30 88 53 Q46 60 4 53 Z" fill="#e4edf6" stroke="#7d9ab8" stroke-width="2"/><path d="M20 44 Q32 34 46 38" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 47 h14 M62 42 l4 0" stroke="#5c6c7e" stroke-width="3" stroke-linecap="round"/>`);
 /** The Winter King: a tall, thin cloak of ice and snow, a crown, and a light where the face should be. */
 function winterKing(f: number): Art {
   const a = f ? 3 : -3;
@@ -911,7 +958,7 @@ export const artBody = (key: string) => (bodies ??= Object.fromEntries(allArt().
 
 export function allArt(): Art[] {
   return [
-    woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1),
+    woodcutter(0), woodcutter(1), hound(0), hound(1), foreman(0), foreman(1), jarl(0), jarl(1), jarlFree(), topsy(0), topsy(1), campSnow(), drift(),
     hedgehog(0), hedgehog(1), treeTrunk(), treeCrown(), treeCrownAutumn(), forestTree(0), forestTree(1), bush(), burrow(), digSpot(),
     bee(0), bee(1), hive(), hand(),
     thrower(0), thrower(1), snuffer(0), snuffer(1), villager(0), villager(1), militia(0), militia(1), shieldman(0), shieldman(1), iceShield(), vide(0), vide(1), tova(0), tova(1), mother(0), mother(1), voice(), hearth(0), hearth(1), hearth(2), house(true), house(false), iceball(), treeCrownWinter(), helmet(0), helmet(1), wisp(0), wisp(1), hag(0), hag(1), crow(0), crow(1), fox(0), fox(1),

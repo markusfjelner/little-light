@@ -145,7 +145,7 @@ comes for it.
 | You lose | Uggla is only half awake | the other hearths burn out faster |
 | Uggla | gets worse: she lives on frozen time | stays well, and screeches once every Round |
 | Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody |
-| In Midwinter | the great lens is lit: Midsummer, and the Forge-master beside you | a stronger tree |
+| In Midwinter | the great lens is ready (she has been grinding bigger and bigger ones since Autumn): Midsummer, and the Forge-master beside you | a stronger tree |
 
 *The hardest scene:* Halvar's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother.
 You see the summer one last time as it burns.
@@ -171,17 +171,22 @@ light, the Grove goes dark, and he freezes over: nothing hurts him until hearths
 ## IV. Midwinter: the longest night (decided, built)
 
 **Uggla does not wake.** Her bubble says *"..."*, and then *"Good evening."* It is not her voice. The Winter King asks you to forgive him: nobody
-was using it. The watch has gone home, so he makes his own men out of **snow**. *"Somebody has built snowmen. They are all looking at us."*
+was using it. The camp and its fires lie under one great heap of snow. The watch has gone home, so he makes his own men out of **snow**. *"Somebody has built snowmen. They are all looking at us."*
 
 **What the light does here: it searches.** Fog lies over the Grove. Somewhere out in it a **memory** glimmers, and the gold on your rim points to
-it. There are five, up to three in a Round, and while you look the tree is alone. If it still stands when he comes, he holds up his hand and
-the night stands still. After the Round you are told what you found:
+it. There are five, at most two in a Round, and while you look the tree is alone. These nights cannot be won: it gets worse and worse (the
+**upside-down snowmen** freeze Friends when they breathe out), until the tree is about to fall. Then the Winter King says stop. *"Not like that. Not by
+them."* After five nights he tells you himself what you have not found. After the Round you are told what you found:
 
 1. An owl and a light play with acorns. He cheats. She calls him Glim.
 2. She has fallen off her branch, and says that she meant to.
 3. *"Only one more night."* She eats a whole breakfast in the dark.
 4. *"Let go now, Glim." "Then you die." "Yes. That is how it works." "No."*
 5. *"Come out and look at the snow with me."* The gate closes behind him. She plants an acorn, and says that she is sorry.
+
+**How the Ending is decided (open, being rethought).** Today there is one choice card, and Midsummer is one Spell. Markus wants earlier choices to lead
+up to the Ending instead. The proposal: earlier choices set how strongly cold and heat pull at you, talks between the nights move that a little, and the
+last fight settles it. What is built today:
 
 **What he asks.** End the tree, and the Year stops. She wakes, and nobody is ever lost again. Tova: *"Will I still be eight?" "For ever." "But I was
 going to be nine."* **You choose once**, and the card says plainly what each answer means.
@@ -192,14 +197,15 @@ his. *Third, he will not let go:* he settles on the tree. Memories glimmer in th
 
 **Midsummer.** If you fed the fire, the great lens is lit: one Spell, once, held down and not tapped. It wins the fight at once.
 
-**Letting go.** Beaten, he is a small light who sits down beside her and holds on. You hold yours there too, and she wakes. She talks for as long as you
-hold: about the snow, about how many times you fell, about what you chose. Then: *"You have to let go. Both of you."* **The last thing the game asks is
-that you lift your finger from the screen.** There is no timer. As long as you hold on, she sits there.
+**Letting go.** Beaten, he is a small light who sits down beside her and holds on. You put yours there too, and it stays where you put it. She wakes, and
+talks: about the snow, about how many times you fell, about what you chose. Then she asks: *"And now you have to go, the two of you. Not far. Only away
+from me."* **The last thing the game asks is that you move your light away.** There is no timer. As long as it stays, she sits there.
 
-**Turn on the tree.** He wakes her, as he promised, and for a moment everything is good. Then you lead the snow. Your light drives the tree's Friends
-home and hurries the snowmen along, and the tree defends itself with everything you bought. The buds do not open to you any more. Uggla helps it:
-*"Hedgehogs, to the left! He always comes from the left!"* When little is left, the defence stops. **You must hold your light on the trunk yourself.**
-If you lift your finger, nothing happens.
+**Turn on the tree.** He wakes her, as he promised, and for a moment everything is good. Then you lead the snow. Your light freezes the tree's Friends
+and hurries the snowmen along. The tree calls down the Spells you know, and you can freeze them before they are ready. The Amber you dig up holds winter
+now: **Hail**, **Black Ice** and **North Wind**. Twice the tree gathers itself and rises again. The buds do not open to you any more. Uggla helps it:
+*"Hedgehogs, to the left! He always comes from the left!"* When little is left, the defence stops. **The last strike is your light on the trunk**, and it
+takes a long time. Uggla asks you to move it away. If you do, it stops.
 
 ## The three Endings (decided, built)
 
@@ -208,7 +214,7 @@ If you lift your finger, nothing happens.
 - **The Long Summer: you burned everything to win.** The Winter King is gone, and so are the tree and Uggla. It does not get dark, and nothing new grows.
 - **The Long Winter: you saved her.** The Year stops. Uggla lives, and sits with her back to you. *"There. Now nobody is lost."*
 
-**Let go or hold on:** Spring only ends when you let go, the Long Winter only when you hold on.
+**Let go or hold on:** in both last scenes Uggla asks you to move your light away. In Spring you do. In the Long Winter you do not.
 **There is no fourth way.** No Ending both saves Uggla and lets the Year turn. After an Ending you can go back to the choice.
 
 ## Rules for every Chapter (decided)

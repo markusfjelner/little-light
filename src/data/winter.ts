@@ -5,7 +5,7 @@ export interface Voice { who: string; art: string; text: string }
 export type Line = string | Voice; // a plain string is Uggla
 const tova = (text: string): Voice => ({ who: 'Tova', art: 'tova0', text });
 const forge = (text: string): Voice => ({ who: 'The Forge-master', art: 'forgemaster', text });
-const jarl = (text: string): Voice => ({ who: 'The Iron Jarl', art: 'ironJarl0', text });
+const jarl = (text: string): Voice => ({ who: 'The Iron Jarl', art: 'jarl_free', text });
 const king = (text: string): Voice => ({ who: 'A voice in the snow', art: 'voice', text });
 const vide = (text: string): Voice => ({ who: 'Captain Vide', art: 'vide0', text });
 const rime = (text: string): Voice => ({ who: 'An old woman', art: 'mother0', text });
@@ -128,6 +128,7 @@ export const WINTER = {
     vide('I promised their mothers. He said that he could keep them all. And he did. He kept them.'),
     fire === 'fed' ? tova('You can sit by our fire. It is big enough for everybody.') : tova('There is room under the tree. But you have to take your boots off.'),
     'Well. That is that. Listen how quiet it...',
+    forge('With a fire like that I can melt amber by the bucket. I could grind a glass as big as a cartwheel. ...I am only saying that I could.'),
   ],
   mother: [
     told('Nobody sees where she comes from. An old woman, walking through the snow. She leaves no tracks.', 'mother0'),

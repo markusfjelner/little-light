@@ -52,6 +52,10 @@ export const LOGS: LogDef[] = [
     { count: 6, rings: 120 },
     { count: 20, amber: 2 },
   ] },
+  { enemy: 'topsy', name: 'Upside-down snowmen', about: 'Built the wrong way up, by somebody who has forgotten what people look like. Friends freeze when it breathes out, and their teeth go numb on it.', milestones: [
+    { count: 3, rings: 150 },
+    { count: 12, amber: 2 },
+  ] },
   { enemy: 'wisp', name: 'Cold lights', about: 'Small lights that nobody lit. Friends freeze when they come close. Only your light can do anything about them.', milestones: [
     { count: 10, rings: 120 },
     { count: 30, page: 'He made them the first winter, so that he should have somebody to talk to. They never answered.' },

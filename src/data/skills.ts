@@ -36,6 +36,8 @@ export interface SkillDef {
   parent?: { skill: string; level: number };
   gate?: { deed: Deed; count: number }; // opens when you have done this, all told
   fire?: Fire; // only if you answered the Forge-master this way in Early Winter
+  chapterOn?: Partial<Record<Road, string>>; // hidden until this Chapter, but only on that road
+  parentOn?: Partial<Record<Road, { skill: string; level: number }>>; // another parent on that road
   chapter?: string; // hidden until this chapter has been reached
   onlyIn?: string; // no use anywhere else: hidden outside this Chapter
   grows?: boolean; // gains 3 more levels in every new chapter you reach
@@ -349,21 +351,21 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.engine = l; },
   },
   {
-    id: 'lens', name: 'The Lens', icon: '◉', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 8, amberCost: 1, spot: [190, 598], knows: 'gold',
-    parent: { skill: 'ironBand', level: 2 },
-    desc: 'She grinds it out of amber, night after night. Sunbeams through it are wider, and iron does not stop them. "Think what a big one could do," she says.',
-    show: (c) => [['Sunbeams', c.forged.lens ? 'wide, and go through iron' : 'as wide as your light']],
-    apply: (c) => { c.forged.lens = true; },
+    id: 'lens', name: 'The Lens', icon: '◉', branch: 'iron', maxLevel: 3, currency: 'logs', chapterOn: { natural: 'autumn' }, cost: (l) => 4 + 4 * l, amberCost: 1, spot: [190, 598], knows: 'gold',
+    parent: { skill: 'ironBand', level: 2 }, parentOn: { natural: { skill: 'oldwood', level: 1 } },
+    desc: 'The Forge-master grinds it out of amber, night after night, and every glass is a little bigger than the last. Sunbeams through it are wider, and iron does not stop them. Then they set fire to things. "Think what a really big one could do," she says.',
+    show: (c) => [['Sunbeams', ['as wide as your light', 'wide, and go through iron', 'wider, and set fire', 'wider still, set fire, and three more fall'][c.forged.lens]]],
+    apply: (c, l) => { c.forged.lens = l; },
   },
   {
-    id: 'barbs', name: 'Iron Thorns', icon: '✣', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 12, amberCost: 1, spot: [176, 650], knows: 'green',
+    id: 'barbs', name: 'Iron Thorns', icon: '✣', branch: 'iron', maxLevel: 1, currency: 'logs', chapterOn: { natural: 'autumn' }, parentOn: { natural: { skill: 'oldwood', level: 2 } }, cost: () => 12, amberCost: 1, spot: [176, 650], knows: 'green',
     parent: { skill: 'ironBand', level: 3 },
     desc: 'She has set iron in the sleeping roots. The Root Trap bites whoever it holds.',
     show: (c) => [['The Root Trap', c.forged.barbs ? 'holds and hurts' : 'only holds']],
     apply: (c) => { c.forged.barbs = true; },
   },
   {
-    id: 'horn', name: 'The Horn', icon: '⌒', branch: 'iron', maxLevel: 1, currency: 'logs', road: 'iron', cost: () => 16, amberCost: 1, spot: [178, 704], knows: 'white',
+    id: 'horn', name: 'The Horn', icon: '⌒', branch: 'iron', maxLevel: 1, currency: 'logs', chapterOn: { natural: 'autumn' }, parentOn: { natural: { skill: 'oldwood', level: 3 } }, cost: () => 16, amberCost: 1, spot: [178, 704], knows: 'white',
     parent: { skill: 'ironBand', level: 3 },
     desc: 'A horn for an owl. Uggla pretends not to like it. The Screech lasts longer, and everyone drops what they are carrying.',
     show: (c) => [['The Screech', c.forged.horn ? 'longer, and they drop everything' : 'they run for a moment']],
@@ -376,7 +378,7 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.tree.maxHp *= 1.22 + 0.06 * l; c.tree.woodHeal = 3 + 2 * l; },
   },
   {
-    id: 'saplings', name: 'Saplings', icon: '♧', branch: 'wood', maxLevel: 3, currency: 'logs', road: 'natural', chapter: 'autumn', cost: (l) => 6 + 5 * l, spot: [200, 712],
+    id: 'saplings', name: 'Saplings', icon: '♧', branch: 'wood', maxLevel: 3, currency: 'logs', road: 'natural', chapter: 'autumn', cost: (l) => 6 + 5 * l, spot: [240, 750],
     parent: { skill: 'oldwood', level: 2 },
     desc: 'Small trees round the big one. No woodcutter can walk past one. Felled, they come up again.',
     show: (c) => [['Saplings', String(c.saplings)]],

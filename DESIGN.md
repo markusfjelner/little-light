@@ -296,3 +296,17 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
   paintings in `render/endings.ts`, letting go in `goodbye` (GameScene) and `letGo` (main.ts). `finale` is saved, so closing the game loses nothing.
 - **Balance** (bot, 12 players a path, median Rounds): Late Summer 11 iron and 14 natural, Autumn 6 to 14, Early Winter 4 to 14, Midwinter 5 to 6 including two Rounds of searching.
 - **Dev menu:** shortcuts to Chapter IV, both last fights, the road against the tree, and letting go.
+
+## v14: worse nights, and a tree that fights back
+
+- **Nights in the fog** (`FOGNIGHT`) get worse until the tree is about to fall, always (after about 65 to 110 seconds). At most two memories a night. After five
+  nights you are told the rest (`NIGHTS`, `foundOwn`).
+- **The camp and the hearths** lie under snow in Midwinter (`camp_snow`, `drift`).
+- **Turned on the tree** (`TURNED`, `WINTER_SPELL`): your light freezes Friends, freezes Spells while they gather (`counter`), and digs for winter Spells. The
+  tree gathers itself twice. The snow alone does little: standing still loses or takes about twice as long. The last strike takes 17 seconds.
+- **Letting go** no longer needs a finger held down. The light stays where you put it, and you move it away when she asks.
+- **The Forge-master's Amber work** (the Lens, Iron Thorns, the Horn) can be had on both roads: from Late Summer with iron, from Autumn without. The Lens has
+  three levels and ends in fire, and she comes to look at your golden Amber in Autumn, so that the great lens does not come from nowhere.
+- **The Iron Jarl** has a portrait of his own once he is free (`jarl_free`): no stone, no ice.
+- **Balance** (bot): Midwinter 6 to 14 Rounds, at least three of them in the fog.
+- **Open:** how the Ending is decided. See docs/STORY.md.

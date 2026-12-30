@@ -38,6 +38,8 @@ export interface EnemyDef {
   skittish?: boolean; // jumps out of the light
   thrower?: number; // stops this far from the tree (or a burning hearth) and throws
   freezes?: boolean; // touching an ally freezes it
+  chills?: number; // breathes out now and then: every Friend this close freezes solid
+  numb?: number; // what is left of a Friend's bite
   floats?: boolean; // drawn above the ground
   boss?: boolean;
   folk?: FolkId; // one of the Sleepless: comes out of the hill, looking for one piece of Amber
@@ -122,7 +124,7 @@ export interface RunConfig {
   twins: number; // chance that two come out at once
   wake: number; // chance that digging wakes a hedgehog
   rebel: { damage: number; hp: number };
-  forged: { lens: boolean; barbs: boolean; horn: boolean }; // Spells the Forge-master has worked on
+  forged: { lens: number; barbs: boolean; horn: boolean }; // Spells the Forge-master has worked on
   bees: { count: number; damage: number; queen: boolean; honey: number }; // honey: what the tree gets back each time a bee comes home
   fox: { count: number; damage: number };
   warmAllies: boolean; // Friends in your light cannot be lured, lulled or frozen

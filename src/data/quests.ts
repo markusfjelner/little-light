@@ -31,6 +31,8 @@ export interface RoundStats {
   raised: number;
   giftsUsed: Partial<Record<GiftId, number>>;
   memories: number; // Midwinter: memories you got hold of
+  iced: number; // turned on the tree: Friends you froze
+  countered: number; // and its Spells you froze before they were ready
   shown: number; // memories you showed the Winter King
   loops: number; // circles you closed with your trail
   heavy: number; // Carriers with two Logs you caught
@@ -234,6 +236,12 @@ export const AMBER: Record<AmberKind, { name: string; color: string; text: strin
   gold: { name: 'Sunbeams', color: '#f2b632', text: 'Golden amber: a sunbeam falls every second on the biggest group of enemies, six in all.', discoverAt: 1 },
   green: { name: 'Root Trap', color: '#6dbb5a', text: 'Green amber: roots burst up around the tree and hold every enemy near it. Their friends must chop them free.', discoverAt: 3 },
   white: { name: 'Owl\'s Screech', color: '#e8eef2', text: 'White amber: a screech like you have never heard. Every enemy in the Grove runs away for a moment.', discoverAt: 6 },
+};
+/** Turned on the tree, the Amber you dig up holds winter. */
+export const WINTER_AMBER: Record<AmberKind, { name: string; text: string }> = {
+  gold: { name: 'Hail', text: 'It falls on the tree, and on its friends.' },
+  green: { name: 'Black Ice', text: 'Every friend of the tree freezes where it stands.' },
+  white: { name: 'North Wind', text: 'It blows them off their feet, and the snow runs.' },
 };
 /** How often each known kind turns up when digging. The Owl's Screech is rare. */
 export const AMBER_WEIGHT: Record<AmberKind, number> = { gold: 4, green: 3, white: 1 };

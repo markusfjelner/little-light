@@ -44,9 +44,10 @@ const run = (until = 999) => page.evaluate(([until, wish]) => {
       const weak = b.hearths.find((h) => h.burn < b.cfg.hearth.burn * 0.3), busy = b.hearths.find((h) => h.burn > 0 && h.burn < b.cfg.hearth.burn * 0.75 && d(h, b.light.x, b.light.y) < 30);
       const k = b.boss?.def.id === 'king' && !b.boss.dead ? b.boss : null, mem = b.memories[0]; b.held = true;
       if (k && wish === 'summer' && b.time > b.chapter.bossAt + 25) b.castMidsummer();
+      if (b.cfg.stance === 'turned' && b.last === null && b.amber.length) b.castAmber(0);
       const friend = b.cfg.stance === 'turned' ? b.units.filter((u) => !['bee', 'engine', 'sapling'].includes(u.kind)).sort((p, q) => d(p, b.light.x, b.light.y) - d(q, b.light.x, b.light.y))[0] : null;
       const wall = foes.find((e) => e.shield > 0), far = foes.find((e) => e.def.thrower && e.attacking === 'throw');
-      const go = b.cfg.stance === 'turned' ? (b.last === null && friend) || { x: 360, y: 972 } : k && k.phase === 0 && k.windT > 0 && d(k, b.light.x, b.light.y) < 290 ? { x: b.light.x < k.x ? k.x - 330 : k.x + 330, y: k.y + 60 } : mem && crowd < 7 ? mem : k && k.phase > 0 && crowd < 8 ? k : crowd < 5 && (busy || weak) ? busy || weak : crowd < 5 && wall ? wall : crowd < 4 && b.fallen[0] ? b.fallen[0] : crowd < 3 && far ? far : b.rot > 1 && crowd < 8 ? { x: 360, y: 990 } : crowd < 4 && b.shards[0] ? b.shards[0] : crowd < 4 && b.motes[0] ? b.motes[0] : crowd < 4 && boss ? boss
+      const go = b.cfg.stance === 'turned' ? (b.last === null && (b.counter ?? b.digs.find((g) => g.state === 'open') ?? friend)) || { x: 360, y: 972 } : k && k.phase === 0 && k.windT > 0 && d(k, b.light.x, b.light.y) < 290 ? { x: b.light.x < k.x ? k.x - 330 : k.x + 330, y: k.y + 60 } : mem && crowd < 7 ? mem : k && k.phase > 0 && crowd < 8 ? k : crowd < 5 && (busy || weak) ? busy || weak : crowd < 5 && wall ? wall : crowd < 4 && b.fallen[0] ? b.fallen[0] : crowd < 3 && far ? far : b.rot > 1 && crowd < 8 ? { x: 360, y: 990 } : crowd < 4 && b.shards[0] ? b.shards[0] : crowd < 4 && b.motes[0] ? b.motes[0] : crowd < 4 && boss ? boss
         : crowd < 3 && b.lamp ? { x: 262, y: 452 } : crowd < 4 && red ? red : crowd < 3 && b.drops[0] ? b.drops[0] : crowd < 2 && dig ? dig : foes[0];
       if (go) b.setTarget(go.x, go.y);
     }
@@ -79,7 +80,7 @@ async function cut() {
   if (!id) return;
   await shot('cut'); await page.tap('[data-a="cut"]'); await page.waitForTimeout(400); await page.evaluate(() => window.__game.ui.selected && window.__game.ui.select(null)); await page.waitForTimeout(500);
 }
-/** Hold the light beside his with a real finger, until she has said everything; then lift it. */
+/** Put the light beside his with a real finger and lift the finger: it stays. When she has said everything, move it away. */
 async function letGo() {
   const cdp = await page.context().newCDPSession(page), T = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [p] : [] });
   const at = (k) => page.evaluate((k) => { const s = window.__game.scene, c = s.cameras.main, r = document.querySelector('canvas').getBoundingClientRect(), g = s.bye, o = k === 'me' ? g : g.glim, z = (c.zoom * r.width) / 720; return { x: r.left + (o.x - c.worldView.x) * z, y: r.top + (o.y - c.worldView.y) * z }; }, k);
@@ -87,14 +88,16 @@ async function letGo() {
   await page.waitForFunction(() => window.__game.scene.bye, null, { timeout: 60000 }); await page.waitForTimeout(2200); await shot('goodbye-before');
   const a = await at('me'), z = await at('glim'); await T('touchStart', a);
   for (let i = 1; i <= 14; i++) { await T('touchMove', { x: a.x + ((z.x - a.x) * i) / 14 - 14, y: a.y + ((z.y - a.y) * i) / 14 + 10 }); await page.waitForTimeout(40); }
+  await T('touchEnd');
+  const drag = async (dx, dy) => { const m = await at('me'); await T('touchStart', m); for (let i = 1; i <= 10; i++) { await T('touchMove', { x: m.x + (dx * i) / 10, y: m.y + (dy * i) / 10 }); await page.waitForTimeout(40); } await T('touchEnd'); };
   let last = '', early = false;
   for (let i = 0; i < 1400; i++) {
     const w = await words(); if (w && w !== last) { said.push('(held) ' + w); last = w; if (w.startsWith('I only wanted')) await shot('goodbye'); }
-    if (!early && w.startsWith('Glim. You')) { early = true; await T('touchEnd'); await page.waitForTimeout(1500); said.push('(let go too early) ' + (await words())); const m = await at('me'); await T('touchStart', m); await T('touchMove', { x: m.x + 1, y: m.y }); }
-    if (w.startsWith('Whenever you are ready')) { await page.waitForTimeout(9000); said.push('(held on) ' + (await words())); await shot('goodbye-end'); break; }
+    if (!early && w.startsWith('Glim. You')) { early = true; await drag(-130, 90); await page.waitForTimeout(1500); said.push('(left too early) ' + (await words())); await drag(130, -90); }
+    if (w.startsWith('Whenever you are ready')) { await page.waitForTimeout(13000); said.push('(stayed) ' + (await words())); await shot('goodbye-end'); break; }
     await page.waitForTimeout(120);
   }
-  await T('touchEnd'); await page.waitForTimeout(3500); said.push('(let go) ' + (await words())); await page.waitForTimeout(1500); await shot('goodbye-morning');
+  await drag(-140, 100); await page.waitForTimeout(2200); said.push('(left) ' + (await words())); await page.waitForTimeout(1500); await shot('goodbye-morning');
 }
 await page.waitForTimeout(1500);
 if (late) {

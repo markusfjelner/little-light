@@ -83,6 +83,10 @@ export const ENEMIES: Record<string, EnemyDef> = {
     id: 'giant', name: 'Big snowman', cls: 'common', snow: true, breaks: 'snowman',
     hp: 105, speed: 34, radius: 26, damage: 11, attackInterval: 1.5, rings: 3, vsHedgehog: 1.5,
   },
+  topsy: {
+    id: 'topsy', name: 'Upside-down snowman', cls: 'common', snow: true, chills: 165, numb: 0.3,
+    hp: 210, speed: 30, radius: 27, damage: 15, attackInterval: 1.5, rings: 6, vsHedgehog: 1.6,
+  },
   king: {
     id: 'king', name: 'The Winter King', cls: 'common', boss: true,
     hp: 2300, speed: 32, radius: 30, damage: 9, attackInterval: 1.8, rings: 0, vsHedgehog: 1.5,

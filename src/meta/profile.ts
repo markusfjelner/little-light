@@ -48,6 +48,7 @@ export interface Profile {
   cuts: number;
   stills: number; // Rounds the Winter King stopped before the tree could fall
   memories: number; // Midwinter: how many of the five you have found
+  foundOwn: number; // -1, or how many you had found when he told you the rest himself
   stance: Stance; // and what you did then
   tries: number; // Rounds you have led the snow against the tree
   finale: '' | EndingId; // the last fight is won, and the Ending has not been told yet
@@ -62,7 +63,7 @@ export function newProfile(): Profile {
     v: SAVE_V, rings: 0, digUnlocked: false, amberBank: 0, shards: 0, logsHeld: 0, logsAway: 0, bought: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, deeds: {}, quests: {},
     chapter: 'grove', chaptersWon: [], visited: ['grove'], rounds: 0, chapterRounds: {}, bestTimes: {}, seen: ['v13'], sound: true,
     road: 'none', roadRound: 0, blue: '', frostUses: 0, folk: {}, folkHeld: null,
-    fire: '', fireRound: 0, branch: false, gifts: [], giftAsked: [], cutNow: false, cuts: 0, stills: 0, memories: 0, stance: '', tries: 0, finale: '', endings: [], giftRound: 0, fell: false,
+    fire: '', fireRound: 0, branch: false, gifts: [], giftAsked: [], cutNow: false, cuts: 0, stills: 0, memories: 0, foundOwn: -1, stance: '', tries: 0, finale: '', endings: [], giftRound: 0, fell: false,
   };
 }
 
@@ -136,16 +137,19 @@ export function deed(p: Profile, d: Deed): number {
   return Math.floor(p.deeds[d] ?? p.log[d] ?? 0);
 }
 
+/** The bud this one grows from: on some roads it is another. */
+export const parentOf = (p: Profile, s: SkillDef) => s.parentOn?.[p.road as Road] ?? s.parent;
+
 export type SkillState = 'hidden' | 'gated' | 'available' | 'owned';
 export function skillState(p: Profile, s: SkillDef): SkillState {
   // The other road's skills never show. A closed Branch stays closed.
   if (s.road && p.road !== s.road) return 'hidden';
   if (s.fire && p.fire !== s.fire) return 'hidden';
-  const ch = s.chapter;
+  const ch = s.chapterOn?.[p.road as Road] ?? s.chapter, par = parentOf(p, s);
   if (ch && !p.visited.includes(ch)) return 'hidden';
   if (s.onlyIn && s.onlyIn !== p.chapter) return 'hidden';
   if (level(p, s.id) >= maxLevel(p, s)) return 'owned';
-  if (s.parent && level(p, s.parent.skill) < s.parent.level) return 'hidden';
+  if (par && level(p, par.skill) < par.level) return 'hidden';
   if (s.needs === 'dig' && !p.digUnlocked) return 'hidden';
   if (s.knows && !p.amberKnown.includes(s.knows)) return 'hidden';
   if (s.gate && level(p, s.id) === 0 && deed(p, s.gate.deed) < s.gate.count) return 'gated';
@@ -153,7 +157,7 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
 }
 /** Could this skill open on the road you are on, once its parent grows? (Only then is its closed bud shown.) */
 export function onYourRoad(p: Profile, s: SkillDef) {
-  const ch = s.chapter;
+  const ch = s.chapterOn?.[p.road as Road] ?? s.chapter;
   return (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch)) && (!s.onlyIn || s.onlyIn === p.chapter);
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
@@ -224,7 +228,7 @@ export function compileConfig(p: Profile): RunConfig {
     twins: p.quests.pairs?.done ? 0.35 : 0,
     wake: 0,
     rebel: { damage: 8, hp: 70 },
-    forged: { lens: false, barbs: false, horn: false },
+    forged: { lens: 0, barbs: false, horn: false },
     // One wild bee moves in after the third Round, so that everyone has met the bees before the Forge-master comes.
     bees: { count: p.rounds >= 3 && p.road !== 'iron' ? 1 : 0, damage: 3, queen: false, honey: 0 },
     fox: { count: 0, damage: 9 },
@@ -248,8 +252,8 @@ export function compileConfig(p: Profile): RunConfig {
     militia: (winter || mid) && fed ? 3 : 0,
     // Face him, and he takes back what he gave.
     gifts: stance ? [] : [...p.gifts],
-    memories: mid && !stance ? Math.min(3, MEMORIES - p.memories) : 0,
-    recall: 2.6,
+    memories: mid && !stance ? Math.min(2, MEMORIES - p.memories) : 0,
+    recall: 3.6,
     stance,
     midsummer: stance === 'stand' && fed,
     tries: p.tries,
@@ -271,7 +275,7 @@ export function compileConfig(p: Profile): RunConfig {
     if ((s.road && s.road !== p.road) || (s.fire && s.fire !== p.fire)) continue;
     const l = level(p, s.id); if (l > 0) s.apply(cfg, l);
   }
-  if (turned) { cfg.digChance = 0; cfg.digSure = false; }
+  if (turned) { cfg.digChance = 0.9; cfg.digSure = false; }
   cfg.light.sunburnDps = cfg.light.damage * 0.85;
   return cfg;
 }
@@ -336,6 +340,8 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   if (still) p.stills++;
   p.cutNow = false;
   p.memories = Math.min(MEMORIES, p.memories + s.memories);
+  // You have looked for long enough: he tells you the rest himself.
+  if (p.chapter === 'midwinter' && !p.stance && p.memories < MEMORIES && (p.chapterRounds.midwinter ?? 0) + 1 >= NIGHTS) { p.foundOwn = p.memories; p.memories = MEMORIES; }
   if (p.chapter === 'midwinter' && p.stance === 'turned') p.tries++;
   if (won && p.chapter === 'midwinter') p.finale = p.stance === 'turned' ? 'winter' : s.midsummer ? 'summer' : 'spring';
   p.chapterRounds[p.chapter] = (p.chapterRounds[p.chapter] ?? 0) + 1;
@@ -455,6 +461,8 @@ export function cutBranch(p: Profile) { if (!canCut(p)) return false; p.cutNow =
 
 // ── Midwinter ──
 export const MEMORIES = 5;
+/** After this many nights in the fog, the Winter King tells you what you have not found. */
+export const NIGHTS = 5;
 /** All five memories found, and he has asked. */
 export const offerDue = (p: Profile) => p.chapter === 'midwinter' && !p.stance && p.memories >= MEMORIES;
 /** An Ending has been told, and this story rests there until you go back to the choice. */

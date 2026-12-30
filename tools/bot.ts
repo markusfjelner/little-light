@@ -56,8 +56,10 @@ function play(p: Profile, seed: number) {
       const mem = b.memories[0], king = boss?.def.id === 'king' ? boss : null;
       if (b.cfg.stance === 'turned') {
         b.held = true;
+        if (b.amber.length && b.last === null) b.castAmber(0);
+        const dig = b.digs.find((d) => d.state === 'open');
         const u = b.units.filter((o) => !['bee', 'engine', 'sapling'].includes(o.kind)).sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0];
-        go(b.last !== null || !u ? { x: WORLD.cx, y: WORLD.cy } : u, 40 * (1 - skill));
+        go(b.last !== null ? { x: WORLD.cx, y: WORLD.cy } : b.counter && skill > 0.3 ? b.counter : dig && rand() < 0.9 ? dig : u ?? { x: WORLD.cx, y: WORLD.cy }, b.last !== null ? 0 : 40 * (1 - skill));
       }
       else if (king && king.phase === 0 && king.windT > 0 && dist(king.x, king.y, b.light.x, b.light.y) < 290 && rand() < skill) { const a = Math.atan2(b.light.y - king.y, b.light.x - king.x); go({ x: king.x + Math.cos(a) * 330, y: king.y + Math.sin(a) * 330 }); }
       else if (mem && crowd < 7) go(mem);

@@ -5,10 +5,10 @@ import { UI, type Said } from './ui/ui';
 import { Battle } from './sim/battle';
 import { setSound, sfx, unlockAudio } from './render/sfx';
 import { STORY } from './data/story';
-import { AMBER } from './data/quests';
+import { AMBER, WINTER_AMBER } from './data/quests';
 import { logRound, clearLog } from './meta/playlog';
 import { campLevel } from './data/ironworks';
-import { BLUE_AMBER, FIFTH_BED, FORGE_VISIT, FOLK, LASTING, PACT, REBELLION_FAILS, folkById } from './data/deals';
+import { BLUE_AMBER, FIFTH_BED, FORGE_VISIT, LENS_VISIT, FOLK, LASTING, PACT, REBELLION_FAILS, folkById } from './data/deals';
 import { ENEMIES } from './data/enemies';
 import { WINTER, nth, type Line } from './data/winter';
 import { NIGHT, OWLET, endingLines } from './data/midwinter';
@@ -69,6 +69,11 @@ async function scenes() {
     await folkChoice(profile.folkHeld);
   }
   if (profile.chaptersWon.includes('grove') && !profile.blue) await blueAmber();
+  if (profile.chapter === 'autumn' && !profile.folkHeld && profile.road !== 'none' && (profile.chapterRounds.autumn ?? 0) >= 2 && profile.amberKnown.includes('gold') && !seen(profile, 'lensVisit')) {
+    markSeen(profile, 'lensVisit'); saveProfile(profile);
+    await say(by('The Forge-master', 'forgemaster', [LENS_VISIT[profile.road]])); await say([LENS_VISIT.uggla]); await say(by('The Forge-master', 'forgemaster', [LENS_VISIT.she]));
+    refresh();
+  }
   if (profile.chaptersWon.includes('autumn') && !profile.folk.hild) { await folkChoice('hild'); await fifthBed(); }
   if (pactDue(profile)) {
     await say(PACT.hello.map((text) => ({ who: 'Someone in the bushes', art: 'forgemaster', text })));
@@ -137,6 +142,7 @@ async function winterScenes(): Promise<boolean> {
 async function nightScenes() {
   const first = [0, 1, 2, 3, 4].find((k) => k < profile.memories && !seen(profile, `told:${k + 1}`));
   if (first !== undefined) for (let k = first; k < profile.memories; k++) {
+    if (k === profile.foundOwn) await say(NIGHT.rest); // the ones you did not find, he tells you himself
     markSeen(profile, `told:${k + 1}`); saveProfile(profile);
     sfx.memory();
     await say(NIGHT.memories[k]);
@@ -171,13 +177,13 @@ async function finale() {
   showEnded();
 }
 
-/** Uggla talks for as long as you hold your light beside his. Then it is up to you. */
+/** You put your light beside his, and it stays there. Uggla talks, and in the end she asks you to go. */
 function letGo() {
   const lines = NIGHT.goodbye({ n: deed(profile, 'falls'), fed: profile.fire === 'fed', rest: Object.values(profile.folk).includes('rest'), gifts: profile.gifts.length, cuts: profile.cuts, iron: profile.road === 'iron' });
-  let i = -1, t = 0, away = 0, shown: Line | null = null, idle = 0;
+  let i = -1, t = 0, away = 0, shown: Line | null = null, idle = 0, waits = 0;
   const put = (l: Line | null, hint = false) => { if (l !== shown) { shown = l; ui.caption(l, hint); } };
   const long = (l: Line) => 1.7 + (typeof l === 'string' ? l : l.text).split(' ').length * 0.34;
-  const hint: Line = { who: '', art: '', text: NIGHT.hold }, notYet: Line = NIGHT.notYet;
+  const hint: Line = { who: '', art: '', text: NIGHT.hold }, go: Line = { who: '', art: '', text: NIGHT.away }, notYet: Line = NIGHT.notYet;
   put(hint, true);
   return new Promise<void>((done) => scene.goodbye((near, dt) => {
     if (near) {
@@ -185,16 +191,16 @@ function letGo() {
       if (i < 0) { if (t > 1.4) { i = 0; t = 0; scene.wake(true); sfx.hoot(); put(lines[0]); } return; }
       if (i < lines.length) {
         put(lines[i]);
-        if (t > long(lines[i])) { t = 0; if (++i < lines.length) { put(lines[i]); sfx.chord(i); } else { put(null); idle = 6; } }
+        if (t > long(lines[i])) { t = 0; if (++i < lines.length) { put(lines[i]); sfx.chord(i); } else { put(null); idle = 5; } }
         return;
       }
-      // Nothing more happens for as long as you hold on. She does not mind.
-      if ((idle -= dt) < 0) { idle = 11; const l = pick<Line>(NIGHT.waiting); put(l); setTimeout(() => { if (shown === l) put(null); }, 5000); }
+      // Nothing more happens for as long as you stay. She does not mind.
+      if ((idle -= dt) < 0) { idle = 11; const h = waits++ % 2 === 0, l = h ? go : pick<Line>(NIGHT.waiting); put(l, h); setTimeout(() => { if (shown === l) put(null); }, 5000); }
       return;
     }
     away += dt;
-    if (i >= NIGHT.letGoAt && !scene.holding) {
-      if (away > 1.7) { ui.caption(NIGHT.let); setTimeout(() => ui.caption(null), 3200); sfx.win(); scene.letGo(done); }
+    if (i >= NIGHT.letGoAt) {
+      if (away > 0.9) { ui.caption(NIGHT.let); setTimeout(() => ui.caption(null), 3200); sfx.win(); scene.letGo(done); }
     } else if (away > 0.5) { t = 0; if (away > 3 || i < 0) put(hint, true); else put(notYet); }
   }));
 }
@@ -259,7 +265,7 @@ async function folkChoice(id: FolkId) {
 async function blueAmber() {
   const road = profile.road === 'iron' ? 'iron' : 'natural';
   await say(BLUE_AMBER.intro(profile.road));
-  await say(by('The Iron Jarl', 'ironJarl0', [BLUE_AMBER.jarl]));
+  await say(by('The Iron Jarl', 'jarl_free', [BLUE_AMBER.jarl]));
   const c = await new Promise<string>((r) => ui.choice({ kicker: 'The end of Late Summer', title: 'The blue amber', svg: BLUE_SVG, says: `Uggla: ${BLUE_AMBER.uggla.replace(/^"|"$/g, '')}`, options: BLUE_AMBER.options }, r));
   chooseBlue(profile, c as 'took');
   refresh();
@@ -369,7 +375,7 @@ scene.onFirst = (enemy) => {
   // In Midwinter somebody else has to say it.
   const night = profile.chapter === 'midwinter', key = (night ? 'night:' : 'first:') + enemy, line = night ? NIGHT.first[enemy] : STORY.first[enemy];
   if (!line || seen(profile, key)) return;
-  if (night && profile.stance === 'turned' && enemy !== 'owlScreech') return;
+  if (night && profile.stance === 'turned' && !['owlScreech', 'gather', 'countered', 'stands1', 'stands2'].includes(enemy)) return;
   markSeen(profile, key);
   if (typeof line === 'string') remark(line); else ui.say(line[1], line[0]);
 };
@@ -393,6 +399,7 @@ scene.onLast = () => {
   while (lastSaid < NIGHT.last.length && b.last >= NIGHT.last[lastSaid][0]) { const l = NIGHT.last[lastSaid++][1]; setTimeout(() => ui.say(l), lastSaid === 2 ? 4200 : 0); }
 };
 scene.onDig = (kind, isNew) => {
+  if (scene.battle?.cfg.stance === 'turned') { if (kind) ui.say(`${WINTER_AMBER[kind].name}. ${WINTER_AMBER[kind].text}`, 'voice'); return; }
   if (!kind) remark('Your amber slots are full: rings instead.');
   else if (isNew && !profile.amberKnown.length) remark(STORY.amberFirst);
   else if (isNew) remark(`${STORY.amberNew} ${AMBER[kind].name}!`);
@@ -445,7 +452,7 @@ scene.onEnd = (b) => {
 function afterNight(sum: ReturnType<typeof applyRound>, still: boolean) {
   if (sum.won) { void finale(); return; }
   const turned = profile.stance === 'turned', told = sum.stats.memories > 0;
-  const talk: Said[] = turned ? NIGHT.almost[Math.min(profile.tries, NIGHT.almost.length) - 1] ?? [] : told ? [] : [pick<Said>(profile.stance ? NIGHT.fell : NIGHT.nothing)];
+  const talk: Said[] = turned ? NIGHT.almost[Math.min(profile.tries, NIGHT.almost.length) - 1] ?? [] : still ? [...(told ? [] : [pick<Said>(NIGHT.nothing)]), ...(NIGHT.stops[(profile.chapterRounds.midwinter ?? 1) - 1] ?? [])] : [pick<Said>(NIGHT.fell)];
   ui.results(sum, false, () => {
     scene.showGrove(groveLook(), still || turned);
     ui.grove();

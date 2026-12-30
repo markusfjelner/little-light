@@ -77,7 +77,7 @@ export const CHAPTERS: ChapterDef[] = [
   {
     id: 'midwinter', index: 4, playable: true,
     name: 'The Longest Night', subtitle: 'Chapter IV', season: 'Midwinter',
-    teaser: 'Uggla does not wake. Fog has come in over the Grove, and out in it lie the memories of one night, long ago.',
+    teaser: 'Uggla does not wake. Fog has come in over the Grove, and somewhere in it lie the memories of one night, long ago.',
     boss: 'king', bossAt: 105,
     openers: ['snowman', 'snowman', 'snowman'],
     streams: [

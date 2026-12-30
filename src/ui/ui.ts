@@ -3,7 +3,7 @@
 import { CHAPTERS } from '../data/chapters';
 import { DEEDS, SKILLS, skillById } from '../data/skills';
 import type { BudView } from '../render/GameScene';
-import { AMBER } from '../data/quests';
+import { AMBER, WINTER_AMBER } from '../data/quests';
 import { copyLog } from '../meta/playlog';
 import { activeSlot, devOn, setDev, slotSummary, snapshots, SLOTS, type SlotId } from '../meta/slots';
 import { CAMP, campLevel } from '../data/ironworks';
@@ -15,7 +15,7 @@ import { FOLK, LASTING, PACT } from '../data/deals';
 import { bookPages, SECTIONS } from './book';
 import { sfx } from '../render/sfx';
 import {
-  CUT, MEMORIES, canCut, cutBranch,
+  CUT, MEMORIES, parentOf, canCut, cutBranch,
   affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
@@ -35,7 +35,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
   digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['Old Halvar', 'Old Halvar'], signe: ['Signe', 'Signe'], lykt: ['Master Lykt', 'Master Lykt'], hild: ['Grandmother Hild', 'Grandmother Hild'],
-  thrower: ['frost thrower', 'frost throwers'], snuffer: ['snuffer', 'snuffers'], shieldman: ['shield bearer', 'shield bearers'], vide: ['Captain Vide', 'Captain Vide'], villager: ['villagers’ firewood', 'villagers’ firewood'], cold: ['ice from dead hearths', 'ice from dead hearths'], snowman: ['snowman', 'snowmen'], giant: ['big snowman', 'big snowmen'], wisp: ['cold light', 'cold lights'], king: ['The Winter King', 'The Winter King'], light: ['your light', 'your light'],
+  thrower: ['frost thrower', 'frost throwers'], snuffer: ['snuffer', 'snuffers'], shieldman: ['shield bearer', 'shield bearers'], vide: ['Captain Vide', 'Captain Vide'], villager: ['villagers’ firewood', 'villagers’ firewood'], cold: ['ice from dead hearths', 'ice from dead hearths'], snowman: ['snowman', 'snowmen'], topsy: ['upside-down snowman', 'upside-down snowmen'], hail: ['hail', 'hail'], giant: ['big snowman', 'big snowmen'], wisp: ['cold light', 'cold lights'], king: ['The Winter King', 'The Winter King'], light: ['your light', 'your light'],
   machine: ['the war machine', 'the war machine'], rot: ['rot', 'rot'],
 };
 const SOURCE: Record<string, string> = {
@@ -268,7 +268,7 @@ export class UI {
     (e.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
     e.time.textContent = clock(b.time);
     if (b.boss) { e.boss.classList.add('on'); e.bossname.textContent = b.boss.def.name; e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
-    const stance = b.cfg.stance, hint = b.chapter.midwinter && !stance ? `Memories ${Math.min(MEMORIES, this.p().memories + b.stats.memories)} of ${MEMORIES}` : stance === 'turned' ? (b.last !== null ? 'Hold your light on the trunk' : 'Drive its friends home. Your light hurries the snow along') : b.boss ? b.bossHint() : '';
+    const stance = b.cfg.stance, hint = b.chapter.midwinter && !stance ? `Memories ${Math.min(MEMORIES, this.p().memories + b.stats.memories)} of ${MEMORIES}` : stance === 'turned' ? (b.last !== null ? 'Your light on the trunk' : b.counter ? 'A Spell! Freeze it with your light' : 'Freeze its friends, and hurry the snow along') : b.boss ? b.bossHint() : '';
     if (e.hint.textContent !== hint) e.hint.textContent = hint;
     e.hint.classList.toggle('on', !!hint);
     if (e.mid) e.mid.hidden = !b.boss || b.stats.bossKilled || b.burningT > 0;
@@ -278,8 +278,8 @@ export class UI {
       this.amberKey = key;
       root().querySelectorAll<HTMLElement>('[data-cast]').forEach((el, i) => {
         const k = b.amber[i];
-        el.className = 'amber ' + (k ?? 'empty');
-        el.querySelector('span')!.textContent = k ? AMBER[k].name : '';
+        el.className = 'amber ' + (k ?? 'empty') + (b.cfg.stance === 'turned' ? ' cold' : '');
+        el.querySelector('span')!.textContent = k ? (b.cfg.stance === 'turned' ? WINTER_AMBER : AMBER)[k].name : '';
       });
     }
   }
@@ -351,14 +351,14 @@ export class UI {
     const hurt = Object.entries(s.treeDamage).sort((a, b) => b[1] - a[1]);
     const maxHurt = Math.max(1, ...hurt.map(([, d]) => d));
     const kinds = Object.keys(s.amberCast) as (keyof typeof AMBER)[];
-    const amberRows = kinds.map((k) => `<tr><td><i class="dot ${k}"></i> ${esc(AMBER[k].name)}</td><td>${s.amberCast[k]}</td><td>${s.amberHit[k] ?? 0}</td></tr>`).join('');
+    const amberRows = kinds.map((k) => `<tr><td><i class="dot ${k}"></i> ${esc((over && this.p().stance === 'turned' ? WINTER_AMBER : AMBER)[k].name)}</td><td>${s.amberCast[k]}</td><td>${s.amberHit[k] ?? 0}</td></tr>`).join('');
     const theirs = hurt.map(([k, d]) => `<tr><td>${esc(cap(ENEMY_PLURAL[k]?.[1] ?? k))}</td><td>${s.kills[k] ?? 0}</td><td><span class="mini red" style="width:${(d / maxHurt) * 100}%"></span>${Math.round(d)}</td></tr>`).join('');
     const active = currentQuest(p);
     // What else happened, in one box.
     const notes = [
       s.lamps ? `You answered the Forge-master's lamp${s.lamps > 1 ? ` ${s.lamps} times` : ''}.` : '',
       s.thawed ? `Your light thawed ${s.thawed}.` : '',
-      s.amberFound.length ? `Dug up: ${s.amberFound.map((k) => AMBER[k].name).join(', ')}.` : '',
+      s.amberFound.length ? `Dug up: ${s.amberFound.map((k) => (over && this.p().stance === 'turned' ? WINTER_AMBER : AMBER)[k].name).join(', ')}.` : '',
       s.amberLost ? `Frost diggers got to ${plural(s.amberLost, 'piece', 'pieces')} of amber first. ${s.amberDropped} dropped, ${s.amberAway} taken north.` : '',
       s.shards || s.shardsLost ? `${plural(s.shards, 'Shard', 'Shards')} picked up, ${s.shardsLost} carried north.` : '',
       s.warmed || s.woodGiven ? `${plural(s.warmed, 'villager', 'villagers')} went home warm. ${plural(s.woodGiven, 'Log', 'Logs')} went to the hearths.` : '',
@@ -366,6 +366,7 @@ export class UI {
       s.freed ? `You warmed ${s.freed} in the snow before the Captain could raise them.${s.raised ? ` He raised ${s.raised}.` : ''}` : '',
       s.giftsUsed.friends ? `${plural(s.giftsUsed.friends, 'friend', 'friends')} got up again, covered in frost.` : '',
       s.memories ? `You found ${plural(s.memories, 'memory', 'memories')} in the fog.` : '',
+      s.iced ? `You froze its friends ${plural(s.iced, 'time', 'times')}${s.countered ? `, and ${plural(s.countered, 'Spell', 'Spells')} before they were ready` : ''}.` : '',
       s.heavy ? `${plural(s.heavy, 'Carrier', 'Carriers')} had two Logs when you caught them.` : '',
       s.loops ? `You closed ${plural(s.loops, 'circle', 'circles')} with your trail.` : '',
       s.woken ? `${plural(s.woken, 'hedgehog', 'hedgehogs')} woke when you dug.` : '',
@@ -476,11 +477,11 @@ export class UI {
     const views: BudView[] = [];
     for (const s of SKILLS) {
       const st = skillState(p, s);
-      const parentShown = !s.parent || shown(s.parent.skill);
-      if (!onYourRoad(p, s) || (st === 'hidden' && !(s.parent && parentShown))) continue;
+      const par = parentOf(p, s), parentShown = !par || shown(par.skill);
+      if (!onYourRoad(p, s) || (st === 'hidden' && !(par && parentShown))) continue;
       if (s.gate?.deed === 'astray' && closed0(p, s)) continue; // it means nothing until you have seen why
       if (st === 'gated' && p.rounds < 2) continue; // only one bud at the very start
-      const from: [number, number] = s.parent ? skillById(s.parent.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : s.branch === 'iron' || s.branch === 'wood' ? [318, 684] : [360, 628];
+      const from: [number, number] = par ? skillById(par.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : s.branch === 'iron' || s.branch === 'wood' ? [318, 684] : [360, 628];
       const closed = st === 'hidden' || st === 'gated';
       const l = level(p, s.id);
       views.push({
@@ -502,8 +503,8 @@ export class UI {
       const g = s.gate;
       const why = st === 'gated' && g ? `${esc(DEEDS[g.deed](g.count))} (${Math.min(g.count, deed(p, g.deed))} so far).`
         : s.needs === 'dig' && !p.digUnlocked ? 'Opens when you have found out what the moss hides.'
-        : s.knows && !p.amberKnown.includes(s.knows) && level(p, s.parent!.skill) >= s.parent!.level ? 'Opens when you have found an amber you do not know yet.'
-        : `Opens when ${esc(skillById(s.parent!.skill).name)} reaches level ${s.parent!.level}.`;
+        : s.knows && !p.amberKnown.includes(s.knows) && level(p, parentOf(p, s)!.skill) >= parentOf(p, s)!.level ? 'Opens when you have found an amber you do not know yet.'
+        : `Opens when ${esc(skillById(parentOf(p, s)!.skill).name)} reaches level ${parentOf(p, s)!.level}.`;
       return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
     const l = level(p, s.id), cost = price(p, s), can = st === 'available' && canAfford(p, s);

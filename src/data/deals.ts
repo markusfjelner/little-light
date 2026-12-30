@@ -172,6 +172,13 @@ export const FIFTH_BED = {
 };
 
 /** Late in Autumn: the Forge-master looks in, whichever road you took. */
+/** Autumn: she has seen what golden Amber does, and she cannot leave it alone. */
+export const LENS_VISIT = {
+  iron: '"Hold still. I want to look at one of those golden ones of yours. ...There. Ground thin enough, it bends the light. Look what happens to the grass!"',
+  natural: '"I am not here to talk you into anything. I want to look at one of those golden ones of yours. ...There. Ground thin enough, it bends the light. Look what happens to the grass!"',
+  uggla: 'It is on fire. That is what happens to the grass.',
+  she: '"It is a very SMALL fire. Bring me Logs, and I will make you a better one. I can do the green ones, too."',
+};
 export const FORGE_VISIT = {
   iron: ['"The band is holding. Good. It gets cold early up at the camp, that is all. The children do not take their coats off indoors."', '"That red one there, in your light. How long does a thing like that burn?"'],
   natural: ['"I said I would do it alone. I did not say I would not look in. It gets cold early this year. The children do not take their coats off indoors."', '"That red one there, in your light. How long does a thing like that burn?"'],

@@ -344,3 +344,4 @@ h1, h2, h3 { font-family: var(--serif); margin: 0; }
 .endbtns { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
 .hud:has(.bosshint.on) ~ .say { margin-top: 34px; }
 .taskart { flex: none; width: 40px; display: flex; justify-content: center; }
+.amber.cold { filter: hue-rotate(150deg) saturate(0.55) brightness(1.15); }
