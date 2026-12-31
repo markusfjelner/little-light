@@ -4,8 +4,10 @@ import type { Line, Voice } from './winter';
 import type { Answer, Temper } from '../meta/temper';
 
 const tova = (text: string): Voice => ({ who: 'Tova', art: 'tova0', text });
-const forge = (text: string): Voice => ({ who: 'The Forge-master', art: 'forgemaster', text });
+const forge = (text: string): Voice => ({ who: 'Ylva', art: 'forgemaster', text });
 const king = (text: string): Voice => ({ who: 'The Winter King', art: 'voice', text });
+/** What a wintry light calls him, once it knows all of it. Everybody else goes on saying the Winter King. */
+const glim = (text: string): Voice => ({ who: 'Glim', art: 'voice', text });
 const told = (text: string, art = 'lightling'): Voice => ({ who: '', art, text });
 
 export interface Reply { say: string; is: Answer; then: Line[] }
@@ -71,9 +73,9 @@ function last(o: Past): Talk {
   const start = [king('So now you know. She never told you, because she thought that it would hurt.'), king('It is the tree that turns the Year, and the Year takes them, one after the other. But if my snow fells it, she gets it up again, and pays for it. I will not do that to her once more.'), king('If its own light lays it down, it stays down. It costs her nothing. The Year stops, and she opens her eyes.')];
   if (o.temper === 'wintry') return {
     lines: [...start, told('You look at Uggla. She is so small in that scarf.'), told('Nobody would have to lose anybody. Why has no one else ever seen it?'),
-      tova('If the Year stops, will Uggla be here? Every day?'), king('Every day.'), tova('And I will not have to cough any more?'), king('Never again.'), tova('...Oh.')],
-    ask: king('I am not its light. I was the light of another tree, and I am so tired. It has to be you.'),
-    replies: [{ say: 'What do I have to do?', is: 'cold', then: [king('Nothing at all. Only take my hand.')] }, { say: 'I am so tired of losing them.', is: 'cold', then: [king('I know. You have carried it for long enough. Come.')] }],
+      tova('If the Year stops, will Uggla be here? Every day?'), glim('Every day.'), tova('And I will not have to cough any more?'), glim('Never again.'), tova('...Oh.')],
+    ask: glim('I am not its light. I was the light of another tree, and I am so tired. It has to be you.'),
+    replies: [{ say: 'What do I have to do?', is: 'cold', then: [glim('Nothing at all. Only take my hand.')] }, { say: 'I am so tired of losing them.', is: 'cold', then: [glim('I know. You have carried it for long enough. Come.')] }],
   };
   return {
     lines: [...start, tova('Are you talking to him again? ...If the Year stops, will I still be eight?'), king('For ever.'), tova('But I was going to be nine.')],
@@ -86,7 +88,7 @@ export const talkFor = (n: 1 | 2 | 3, o: Past): Talk => (n === 1 ? first(o) : n 
 
 /** While he holds out his hand: said one after the other. Nobody tells a wintry light to turn round. */
 export const HAND: Record<Temper, Line[]> = {
-  wintry: [told('He holds out his hand. You are not moving. It is your light that wants to go.'), king('There. You do not have to do anything.'), king('She will be so hungry, when she wakes up.'), king('It is not far now.')],
+  wintry: [told('He holds out his hand. You are not moving. It is your light that wants to go.'), glim('There. You do not have to do anything.'), glim('She will be so hungry, when she wakes up.'), glim('It is not far now.')],
   torn: [told('He holds out his hand. And your light begins to move, all by itself.'), king('You see? It wants to come.'), tova('...Little light?')],
   burning: [told('He holds out his hand. It looks cool. And your light begins to move, all by itself.'), king('Come and be still for a while.'), tova('Where are you going?')],
   steady: [told('He holds out his hand. And your light begins to move, all by itself.'), tova('Where are you going? Uggla is over here!'), king('Only for a moment.')],
@@ -102,7 +104,7 @@ export const CALLS: Record<string, string> = {
 export const LAMPS: Record<string, string> = {
   halvar: 'This way, little light. Mind the ice.', signe: 'It is not far. I will sing, so that you can hear where we are.', lykt: 'No child walks home in the dark. I promised.', hild: 'Home, dear. Everybody goes home.',
 };
-export const turnedRound = (t: Temper): Line[] => (t === 'wintry' ? [king('...Oh.'), king('You were so nearly here. I really thought that you, of all of them, understood.')] : [king('I see.')]);
+export const turnedRound = (t: Temper): Line[] => (t === 'wintry' ? [glim('...Oh.'), glim('You were so nearly here. I really thought that you, of all of them, understood.')] : [king('I see.')]);
 export const tookIt = (t: Temper): Line[] => [told('His hand is cold for a moment. Then you do not feel it any more.', 'voice'), ...(t === 'wintry' ? [told('You wait for it to feel wrong. It does not.')] : [])];
 
 /** The fire: how you hear it, by how much of it is in you already. */

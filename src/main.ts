@@ -66,7 +66,7 @@ async function scenes() {
     // Late in Autumn the Forge-master looks in, and sees what you are holding.
     if (!seen(profile, 'forgeVisit') && profile.road !== 'none' && (Object.keys(profile.folk).length > 0 || (profile.chapterRounds.autumn ?? 0) >= 4)) {
       markSeen(profile, 'forgeVisit'); saveProfile(profile);
-      await say(by('The Forge-master', 'forgemaster', FORGE_VISIT[profile.road]));
+      await say(by('Ylva', 'forgemaster', FORGE_VISIT[profile.road]));
       await say([FORGE_VISIT.uggla]);
     }
     await folkChoice(profile.folkHeld);
@@ -74,7 +74,7 @@ async function scenes() {
   if (profile.chaptersWon.includes('grove') && !profile.blue) await blueAmber();
   if (profile.chapter === 'autumn' && !profile.folkHeld && profile.road !== 'none' && (profile.chapterRounds.autumn ?? 0) >= 2 && profile.amberKnown.includes('gold') && !seen(profile, 'lensVisit')) {
     markSeen(profile, 'lensVisit'); saveProfile(profile);
-    await say(by('The Forge-master', 'forgemaster', [LENS_VISIT[profile.road]])); await say([LENS_VISIT.uggla]); await say(by('The Forge-master', 'forgemaster', [LENS_VISIT.she]));
+    await say(by('Ylva', 'forgemaster', [LENS_VISIT[profile.road]])); await say([LENS_VISIT.uggla]); await say(by('Ylva', 'forgemaster', [LENS_VISIT.she]));
     refresh();
   }
   if (profile.chaptersWon.includes('autumn') && !profile.folk.hild) { await folkChoice('hild'); await fifthBed(); }
@@ -85,7 +85,7 @@ async function scenes() {
     choosePact(profile, road);
     scene.dropBees(road === 'iron');
     refresh();
-    await say(by('The Forge-master', 'forgemaster', PACT.after[road]));
+    await say(by(road === 'iron' ? 'Ylva' : 'The Forge-master', 'forgemaster', PACT.after[road]));
   } else if (rebellionFails(profile)) {
     markSeen(profile, 'rebellionFails'); saveProfile(profile);
     await say(REBELLION_FAILS);
@@ -105,7 +105,7 @@ async function winterScenes(): Promise<boolean> {
     const kept = keptAll(profile), W = WINTER.fire;
     if (once('cough')) await say(WINTER.cough);
     await say(WINTER.ask(profile.road, kept));
-    const voices = (o: { she: string; uggla: string }) => [{ who: 'The Forge-master', text: o.she }, { who: 'Uggla', text: o.uggla }];
+    const voices = (o: { she: string; uggla: string }) => [{ who: 'Ylva', text: o.she }, { who: 'Uggla', text: o.uggla }];
     const c = await new Promise<string>((r) => ui.choice({ kicker: W.kicker, title: W.title, art: 'forgemaster', scale: 1.4, says: W.says, options: [
       { id: 'fed', label: W.fed.label, sub: W.fed.sub(kept.length), voices: voices(W.fed) }, { id: 'refused', label: W.refused.label, sub: W.refused.sub(), voices: voices(W.refused) },
     ] }, r));
@@ -304,7 +304,7 @@ async function folkChoice(id: FolkId) {
 async function blueAmber() {
   const road = profile.road === 'iron' ? 'iron' : 'natural';
   await say(BLUE_AMBER.intro(profile.road));
-  await say(by('The Iron Jarl', 'jarl_free', BLUE_AMBER.jarl));
+  await say(by('Torkel', 'jarl_free', BLUE_AMBER.jarl));
   const c = await new Promise<string>((r) => ui.choice({ kicker: 'The end of Late Summer', title: 'The blue amber', svg: BLUE_SVG, says: `Uggla: ${BLUE_AMBER.uggla.replace(/^"|"$/g, '')}`, options: BLUE_AMBER.options }, r));
   chooseBlue(profile, c as 'took');
   refresh();

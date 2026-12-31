@@ -355,7 +355,7 @@ export class UI {
     const active = currentQuest(p);
     // What else happened, in one box.
     const notes = [
-      s.lamps ? `You answered the Forge-master's lamp${s.lamps > 1 ? ` ${s.lamps} times` : ''}.` : '',
+      s.lamps ? `You answered Ylva's lamp${s.lamps > 1 ? ` ${s.lamps} times` : ''}.` : '',
       s.thawed ? `Your light thawed ${s.thawed}.` : '',
       s.amberFound.length ? `Dug up: ${s.amberFound.map((k) => (over && this.p().stance === 'turned' ? WINTER_AMBER : AMBER)[k].name).join(', ')}.` : '',
       s.amberLost ? `Frost diggers got to ${plural(s.amberLost, 'piece', 'pieces')} of amber first. ${s.amberDropped} dropped, ${s.amberAway} taken north.` : '',

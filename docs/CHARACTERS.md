@@ -3,6 +3,19 @@
 Who is who, what they want and what they hide. A living document; words follow
 [GLOSSARY.md](GLOSSARY.md). Status: **decided**, **direction**, **open**.
 
+## Names and titles (decided)
+Everybody you get to know has a name, and the story uses it from the moment you hear it. Titles are for strangers and for the Boss bar.
+
+| Title | Name | When you hear it |
+|---|---|---|
+| The Iron Jarl | **Torkel** | from Uggla after Round 2; it is his name everywhere once he has thawed |
+| The Forge-master | **Ylva** | from herself if you take her iron, otherwise from Uggla |
+| The Winter King | **Glim** | in the memories; a wintry light calls him that from the last talk on, everybody else once he is beaten |
+| Captain Vide | **Ture** Vide | from Uggla in Early Winter |
+| Old Halvar's girl | **Inga**, great-grandmother of Ylva and Torkel | from Halvar |
+| Signe's daughter | **Elin** | from Signe |
+| The goat | **Gudrun** | from Tova |
+
 ## The Little Light (decided)
 Sunlight caught in the Guardian Tree's leaves, newly woken. Has no past that it knows of, and has not
 been told that there was a Light before it. What it
@@ -47,7 +60,7 @@ he became the Winter King.
 - **In Midwinter** he speaks in Uggla's empty bubble. If you stand by the tree he comes home to it, loses his frost and is a small
   light again, who has to learn to let go. *"There. Now nobody is lost"* if you turn.
 
-## The Iron Jarl (decided, built)
+## Torkel, the Iron Jarl (decided, built)
 Leader of the Ironworks. Practical, proud, loud. The Winter King gave him a blue Amber and a promise: fell the tree, and the
 frost will spare the village. He is the Forge-master's brother, and he did it for her daughter, who coughs. Before that summer he said good morning to Uggla every day, with
 his hat in his hand. *His idea gone too far: I save my own, whatever it costs others.* There is frost in his beard
@@ -55,7 +68,7 @@ now. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, Whi
 brings the war machine. Beaten, you thaw him: *"...Good morning, Uggla."* On the natural road he
 goes on to lead the village, ashamed and wiser.
 
-## The Forge-master (decided, built; name open)
+## Ylva, the Forge-master (decided, built)
 Smith of the Ironworks, and leader of the rebellion. Brave, dry, likeable: she must be, because she may be the one you have
 to stop later. *Her idea gone too far: everything can be improved and controlled.*
 - **If you take her iron:** her rebels fight for you, you answer her signal lamp, and she leads the village afterwards.

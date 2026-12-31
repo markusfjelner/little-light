@@ -42,7 +42,7 @@ Out there he became the Winter King. She has lived on his stolen time ever since
 **The Sleepless are the others who were dying that night.** They could neither live nor die, and they have not slept since.
 Grandmother Hild made up five beds in the hill. Four of them came. The fifth, small and lined with feathers, was for Uggla.
 
-## Why the tree gets up again (decided, built; mostly shown, not told)
+## Why the tree gets up again (built, but open again: see Open questions)
 
 **It is Uggla.** Glim gave her thirty-six thousand nights, one at a time. Every time the tree falls she flies down, sits by the stump and gives it one of
 them. The tree gets up with a new ring, and she loses a feather. This is why she fades. She does not think of it as a sacrifice: she never should have had
@@ -282,4 +282,4 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
 
 ## Open questions
 
-- Names: Glim, Captain Vide, Mother Rime, Tova are working names.
+- **Why the tree gets up again** is open again (31 December): Markus finds that Uggla paying for it makes the tree weaker.

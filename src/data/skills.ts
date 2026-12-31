@@ -21,7 +21,7 @@ export const DEEDS: Record<Deed, (n: number) => string> = {
   digger: (n) => `Opens after driving off ${n} frost diggers`,
   digs: (n) => `Opens after digging ${n} times`,
   hedgehogDamage: (n) => `Opens when your hedgehogs have bitten for ${n}`,
-  lamps: (n) => `Opens after answering the Forge-master's lamp ${n} times`,
+  lamps: (n) => `Opens after answering Ylva's lamp ${n} times`,
   astray: () => 'Opens when you have seen your friends led astray',
   sunbeams: (n) => `Opens after ${n} golden ambers`,
   falls: (n) => `Opens after the tree has fallen ${n} times`,
@@ -354,7 +354,7 @@ export const SKILLS: SkillDef[] = [
   {
     id: 'lens', name: 'The Lens', icon: '◉', branch: 'iron', maxLevel: 3, currency: 'logs', chapterOn: { natural: 'autumn' }, cost: (l) => 4 + 4 * l, amberCost: 1, spot: [190, 598], knows: 'gold',
     parent: { skill: 'ironBand', level: 2 }, parentOn: { natural: { skill: 'oldwood', level: 1 } },
-    desc: 'The Forge-master grinds it out of amber, night after night, and every glass is a little bigger than the last. Sunbeams through it are wider, and iron does not stop them. Then they set fire to things. "Think what a really big one could do," she says.',
+    desc: 'Ylva grinds it out of amber, night after night, and every glass is a little bigger than the last. Sunbeams through it are wider, and iron does not stop them. Then they set fire to things. "Think what a really big one could do," she says.',
     show: (c) => [['Sunbeams', ['as wide as your light', 'wide, and go through iron', 'wider, and set fire', 'wider still, set fire, and three more fall'][c.forged.lens]]],
     apply: (c, l) => { c.forged.lens = l; },
   },

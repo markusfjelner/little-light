@@ -94,7 +94,7 @@ export const QUESTS: QuestDef[] = [
     owlDone: 'Our own wood. Keep it safe, little light.',
   },
   {
-    chapter: 'grove', id: 'lamp2', road: 'iron', name: 'Her lamp', desc: 'Hold your light at the Forge-master\'s lamp, twice.', goal: 2, mode: 'total',
+    chapter: 'grove', id: 'lamp2', road: 'iron', name: 'Her lamp', desc: 'Hold your light at Ylva\'s lamp, twice.', goal: 2, mode: 'total',
     track: (s) => s.lamps,
     reward: { text: '+40 rings', rings: 40 },
     owlGive: 'So we leave the tree alone in the dark, for a lamp. I am only saying it out loud.',
@@ -185,7 +185,7 @@ export const QUESTS: QuestDef[] = [
     track: (s) => s.warmed,
     reward: { text: '+120 rings', rings: 120 },
     owlGive: 'The ones with the sleds are not our enemies. They are only cold. Warm them, or let them have a Log for the hearth. I will not tell you which.',
-    owlDone: 'He took off his hat to you. Nobody has done that since before the Jarl.',
+    owlDone: 'He took off his hat to you. Nobody has done that since Torkel.',
   },
   {
     chapter: 'earlyWinter', id: 'throwers', name: 'Ice from far away', desc: 'Drive off 12 frost throwers.', goal: 12, mode: 'total',
@@ -206,7 +206,7 @@ export const QUESTS: QuestDef[] = [
     track: (s) => (s.reachedBoss ? 1 : 0),
     reward: { text: '+200 rings', rings: 200 },
     owlGive: 'Somebody is giving them orders out there. I know that voice. He used to call the hours at night, down in the village.',
-    owlDone: 'Captain Vide. He led the night watch. He went out one winter to bring his men home, and none of them came back.',
+    owlDone: 'Captain Vide. Ture Vide. He led the night watch. He went out one winter to bring his men home, and none of them came back.',
   },
   {
     chapter: 'earlyWinter', id: 'vide', name: 'Not one man lost', desc: 'Thaw Captain Vide.', goal: 1, mode: 'total',

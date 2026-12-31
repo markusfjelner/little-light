@@ -16,7 +16,7 @@ export const STORY = {
   ],
   /** After the second Round: the Jarl, whom you have just heard shouting from the camp. */
   jarlShouts: [
-    'Did you hear him shouting? That is the Iron Jarl. He used to say good morning to me. Every single day, with his hat in his hand.',
+    'Did you hear him shouting? That is the Iron Jarl. Torkel, he is called. He used to say good morning to me. Every single day, with his hat in his hand.',
     'Something has got into him this summer. Something cold.',
   ],
   /** Somebody is watching, already in Late Summer. */

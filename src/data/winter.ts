@@ -4,8 +4,8 @@ import type { Fire, FolkId, GiftId, Road } from './types';
 export interface Voice { who: string; art: string; text: string }
 export type Line = string | Voice; // a plain string is Uggla
 const tova = (text: string): Voice => ({ who: 'Tova', art: 'tova0', text });
-const forge = (text: string): Voice => ({ who: 'The Forge-master', art: 'forgemaster', text });
-const jarl = (text: string): Voice => ({ who: 'The Iron Jarl', art: 'jarl_free', text });
+const forge = (text: string): Voice => ({ who: 'Ylva', art: 'forgemaster', text });
+const jarl = (text: string): Voice => ({ who: 'Torkel', art: 'jarl_free', text });
 const king = (text: string): Voice => ({ who: 'A voice in the snow', art: 'voice', text });
 const vide = (text: string): Voice => ({ who: 'Captain Vide', art: 'vide0', text });
 const rime = (text: string): Voice => ({ who: 'An old woman', art: 'mother0', text });
@@ -16,7 +16,7 @@ export const WINTER = {
     'Snow! In... what month is it? Never mind. Look, little light. Look who is coming up the path.',
     told('The whole village. Sleds, blankets, pots, and one goat.'),
     road === 'natural' ? jarl('"We have nowhere else to go. I know what I have done to that tree. May we sit under it?"'.replace(/"/g, '')) : forge('It is warmer under the tree than in our own beds. You do not mind, do you? We brought soup.'),
-    tova('Are you the light? Mama said you were bigger. I am Tova. We live here now.'),
+    tova('Are you the light? Mama said you were bigger. I am Tova. We live here now. The goat is called Gudrun.'),
     'They have built hearths. As long as those burn, the cold keeps its distance. And I think the frozen men know it.',
   ],
   /** After the first Round. */
@@ -58,7 +58,7 @@ export const WINTER = {
     },
   },
   burns: {
-    halvar: [told('A small girl lets go of a thumb. Three steps, down by the river. Then the picture curls at the edges.', 'halvar0'), forge('My great-grandmother learned to walk by that river. ...No. Put it in. Quickly, before I think.')],
+    halvar: [told('A small girl lets go of a thumb. Three steps, down by the river. Then the picture curls at the edges.', 'halvar0'), forge('Inga. That was my great-grandmother. ...No. Put it in. Quickly, before I think.')],
     signe: [told('Yellow ribbons. They are the last thing to burn.', 'signe0')],
     lykt: [told('Every window open, and music in all of them. Then they go dark, one by one.', 'lykt0')],
     hild: [told('A long table. Somebody has spilt the milk, and nobody minds.', 'hild0')],
@@ -154,11 +154,11 @@ export const WINTER = {
   asleep: [tova('She is still asleep. I have told her everything that happened. I think she liked the part with the soup.'), tova('Shh. Down again, up again. That is what she would say.')] as Line[],
   loss: {
     '': ['Down again. Up again. The roots do not mind the snow.', 'Another ring. A thin one. Winter rings always are.', 'Somebody has made soup. Be brave.'],
-    refused: ['Down again. Up again. And still warm, down in the roots.', 'The Jarl has made soup. Be brave.', 'They slept through it, down there. Can you believe it? Children sleep through anything.'],
+    refused: ['Down again. Up again. And still warm, down in the roots.', 'Torkel has made soup. Be brave.', 'They slept through it, down there. Can you believe it? Children sleep through anything.'],
   } as Record<string, string[]>,
   /** She is too warm to be quite awake. Now and then you can hear it. */
   sleepy: ['Hm? What? ', '...Yes. Yes, I saw it. ', 'I was not asleep. '],
-  lossFed: [tova('It fell on nobody! I checked.'), tova('Uggla said "down again, up again" in her sleep. I think that was for you.'), tova('Uncle has made soup. You are lucky that you do not eat.')] as Line[],
+  lossFed: [tova('It fell on nobody! I checked.'), tova('Uggla said "down again, up again" in her sleep. I think that was for you.'), tova('Uncle Torkel has made soup. You are lucky that you do not eat.')] as Line[],
 };
 
 /** "third", "23rd": how he counts. */

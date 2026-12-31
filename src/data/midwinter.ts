@@ -4,8 +4,8 @@ import type { EndingId } from './types';
 import type { Line, Voice } from './winter';
 
 const tova = (text: string): Voice => ({ who: 'Tova', art: 'tova0', text });
-const forge = (text: string): Voice => ({ who: 'The Forge-master', art: 'forgemaster', text });
-const jarl = (text: string): Voice => ({ who: 'The Iron Jarl', art: 'jarl_free', text });
+const forge = (text: string): Voice => ({ who: 'Ylva', art: 'forgemaster', text });
+const jarl = (text: string): Voice => ({ who: 'Torkel', art: 'jarl_free', text });
 const vide = (text: string): Voice => ({ who: 'Captain Vide', art: 'vide0', text });
 const king = (text: string): Voice => ({ who: 'The Winter King', art: 'voice', text });
 const glim = (text: string): Voice => ({ who: 'Glim', art: 'glim', text });
@@ -114,7 +114,7 @@ export const NIGHT = {
     told('It gets quiet, and then somebody yawns.', 'owl_sleep'),
     'Hoo! ...Oh, I have slept so well. Is there breakfast? Whose scarf is this?',
     tova('UGGLA!'),
-    told('Everybody hugs everybody, and somebody hugs the goat. For a moment, everything is good.', 'tova0'),
+    told('Everybody hugs everybody, and somebody hugs Gudrun. For a moment, everything is good.', 'tova0'),
     'And you, little light? You are so pale. What are you doing over there, with all those snowmen?',
     'Little light. What did you promise him?',
   ] as Line[],
@@ -218,8 +218,8 @@ export function endingLines(id: EndingId, o: Epilogue): Line[] {
     told('They walk away together across the snow. One of them leaves no tracks. After a while, neither does the other.', 'mother0'),
     told('Glim goes up with the morning, the way dew does. He turns round once. He looks glad.', 'glim'),
     told('In April, Tova turns nine. She does not cough any more. She has given each of the hedgehogs a name of its own, and every one of them is Button.', 'tova0'),
-    o.fed ? told('One evening in March, somebody lets the great fire go out. It is the Forge-master. She sits there until the last ember is grey, and then she sleeps for two days.', 'forgemaster')
-      : told('Down in the village, the windows light up again, one by one. Not all of them. The Forge-master knows which ones, and so do you.', 'house1'),
+    o.fed ? told('One evening in March, somebody lets the great fire go out. It is Ylva. She sits there until the last ember is grey, and then she sleeps for two days.', 'forgemaster')
+      : told('Down in the village, the windows light up again, one by one. Not all of them. Ylva knows which ones, and so do you.', 'house1'),
     jarl('Good morning, Uggla. ...No. I forgot. Good morning, tree.'),
     o.burnt ? told('Up in the hill there are people who no longer know what they have lost. You go and sit with them in the evenings, and shine a little.', 'mound_open')
       : o.kept ? told('What you kept, you give back. It was never yours. Door after door closes in the hill, very quietly.', 'mound_rest')

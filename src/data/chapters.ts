@@ -53,7 +53,7 @@ export const CHAPTERS: ChapterDef[] = [
   {
     id: 'earlyWinter', index: 3, playable: true,
     name: 'The Great Fire', subtitle: 'Chapter III', season: 'Early Winter',
-    teaser: 'Snow. The village has moved in under the tree, and on the hill the Forge-master wants to build a fire big enough to burn winter away.',
+    teaser: 'Snow. The village has moved in under the tree, and on the hill Ylva wants to build a fire big enough to burn winter away.',
     boss: 'vide', bossAt: 130,
     openers: ['woodcutter', 'woodcutter', 'villager'],
     streams: [

@@ -23,12 +23,13 @@ export const PACT = {
   },
   after: {
     iron: [
-      '"Good. You will hear hammers tonight. And watch for my lamp, by the tents: when it burns, my people need cover."',
+      '"Good. Ylva. That is my name. If he catches us, you may as well know it."',
+      '"You will hear hammers tonight. And watch for my lamp, by the tents: when it burns, my people need cover."',
       'There go the bees, out over the hill.',
     ],
     natural: [
       '"Then I do it alone. I would have liked it better with you."',
-      'You heard her. She is brave, and I am afraid for her. But the tree is still a tree. Bring the Logs home to its roots: it remembers its own wood.',
+      'That is Ylva. She is brave, and I am afraid for her. But the tree is still a tree. Bring the Logs home to its roots: it remembers its own wood.',
     ],
   } as Record<'iron' | 'natural', string[]>,
 };
@@ -36,15 +37,15 @@ export const PACT = {
 /** On the natural road: a few Rounds later, the rebellion fails without you. */
 export const REBELLION_FAILS = [
   'Did you hear it, in the night? Shouting, down at the camp. And then nothing.',
-  'She tried. He took her great machine, and he has locked his own sister in her forge. He will bring that thing here, little light. It throws iron.',
+  'Ylva tried. He took her great machine, and he has locked his own sister in her forge. He will bring that thing here, little light. It throws iron.',
 ];
 
 /** The end of Late Summer: the Jarl is beaten, and the blue Amber lies in the grass. */
 export const BLUE_AMBER = {
   intro: (road: Road) => [
     road === 'iron'
-      ? 'He said good morning to me. Did you hear that? ...Look at her. She is holding on to her brother as if he might blow away.'
-      : 'He said good morning to me. Did you hear that? ...And his men are only standing there, as if they had just woken up.',
+      ? 'He said good morning to me. Did you hear that? ...Good morning, Torkel. Look at Ylva. She is holding on to her brother as if he might blow away.'
+      : 'He said good morning to me. Did you hear that? ...Good morning, Torkel. And his men are only standing there, as if they had just woken up.',
     'And there it is, in the grass. Do not touch it yet.',
   ],
   jarl: [
@@ -57,12 +58,12 @@ export const BLUE_AMBER = {
     { id: 'buried', label: 'Bury it under the roots', sub: 'You get nothing. Uggla can breathe again.' },
   ],
   after: {
-    took: 'It is only a stone, you say. Yes. That is what he said, too. The Jarl, I mean.',
+    took: 'It is only a stone, you say. Yes. That is what Torkel said, too.',
     buried: 'Thank you. You do not know what you just did for me. I hope you never have to.',
   } as Record<'took' | 'buried', string>,
   leader: {
-    iron: 'The Forge-master has the camp now. "Iron saved us," she says, again and again. She is right. It is how sure she sounds that worries me.',
-    natural: 'The men have asked the Jarl to stay and lead them. He said no twice, and then he wept. The Forge-master let herself out of her forge. She did not say a word to her brother. She took her most loyal people, and walked up the hill.',
+    iron: 'Ylva has the camp now. "Iron saved us," she says, again and again. She is right. It is how sure she sounds that worries me.',
+    natural: 'The men have asked Torkel to stay and lead them. He said no twice, and then he wept. Ylva let herself out of her forge. She did not say a word to her brother. She took her most loyal people, and walked up the hill.',
   } as Record<'iron' | 'natural', string>,
   next: [
     'And feel the wind. It should be warm for weeks yet. Somebody put that stone under his window, little light. And I do not think that somebody is done.',
@@ -88,11 +89,11 @@ export interface FolkDef {
 }
 export const FOLK: FolkDef[] = [
   {
-    id: 'halvar', name: 'Old Halvar', who: 'The smith. He is looking for the summer his girl learned to walk.',
+    id: 'halvar', name: 'Old Halvar', who: 'The smith. He is looking for the summer his girl, Inga, learned to walk.',
     arrives: 'Someone is coming out of the hill! That is... Halvar. The old smith. Let him be. He is only looking for something.',
     move: 'He strikes the ground, and everyone near him is thrown back. Your friends too.',
     spell: { name: 'Hammerfall', text: 'The ground shakes under your light. Frost cracks, and everyone near is struck down.' },
-    plea: '"That is mine. That is the summer my girl learned to walk. She held on to my thumb, all the way down to the river."',
+    plea: '"That is mine. That is the summer my Inga learned to walk. She held on to my thumb, all the way down to the river."',
     rest: [
       '"She let go just there, by the river. Three steps. Ha! ...I worked through that last night, you know. I had promised to finish a lock."',
       '"The best I ever made. For a gate in the north. The owl never told me what it was for, and in the morning there was no morning, so I never got to ask."',
@@ -104,13 +105,13 @@ export const FOLK: FolkDef[] = [
     learned: 'Halvar made a lock for a gate in the north. An owl asked him to.',
   },
   {
-    id: 'signe', name: 'Signe', who: 'She sings so that she will not forget her daughter. She has lost the colour of the ribbons.',
+    id: 'signe', name: 'Signe', who: 'She sings so that she will not forget her daughter, Elin. She has lost the colour of the ribbons.',
     arrives: 'Hush. Do you hear that? It is Signe. She has lost someone. When she sings, you cannot help but listen.',
     move: 'When she sings, everyone near her stops and listens. Your friends too.',
     spell: { name: 'Stand Still', text: 'Every enemy stops where it stands, for five seconds.' },
-    plea: '"Is that...? She had ribbons that summer. I have sung about them every night, and I do not know the colour any more. Please. I only want to see the colour."',
+    plea: '"Is that...? My Elin had ribbons that summer. I have sung about them every night, and I do not know the colour any more. Please. I only want to see the colour."',
     rest: [
-      '"Yellow. They were yellow. I had the fever, and she sat with me and held my hand. When morning came at last I was still here. She grew old. I did not."',
+      '"Yellow. They were yellow. I had the fever, and Elin sat with me and held my hand. When morning came at last I was still here. She grew old. I did not."',
       '"There was a light in the old tree, just like you. We begged it to let the morning come. And it said: only one more night. It was crying."',
     ],
     kept: ['She stands there with her hands out. She stops singing.', '"Then I will come and get it."'],
