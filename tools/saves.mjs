@@ -1,11 +1,11 @@
 // Saves: an older story begins again (and is kept aside), a choice you left unanswered comes back,
 // the Chapter II shortcuts in the dev menu work, and no card can start a Round by mistake.
-import { open } from './helpers.mjs';
+import { open, wakeUp } from './helpers.mjs';
 const { browser, page, errs } = await open();
 const set = async (o) => { await page.evaluate((o) => { localStorage.clear(); for (const k in o) localStorage.setItem(k, typeof o[k] === 'string' ? o[k] : JSON.stringify(o[k])); }, o); await page.reload(); await page.waitForTimeout(1800); };
 await set({ 'little-light-slot-1': { v: 4, rounds: 23, chapter: 'autumn', skills: { sunburn: 3 } }, 'little-light-active-slot': '1' });
 console.log('old save:', (await page.textContent('.slot.active')).replace(/\s+/g, ' '), '| kept aside:', await page.evaluate(() => !!localStorage.getItem('little-light-old-1')));
-await page.tap('[data-a="go"]'); await page.waitForTimeout(500);
+await page.tap('[data-a="go"]'); await wakeUp(page);
 console.log('starts with:', await page.textContent('.owl p'));
 // A finished v10 story: the names change, Iron Spikes come back as Logs, nothing is lost.
 await set({ 'little-light-active-slot': '1', 'little-light-slot-1': { v: 5, rings: 900, digUnlocked: true, amberBank: 3, logsHeld: 4, logsAway: 5, amberKnown: ['gold', 'rose', 'green', 'white'], digsTotal: 30, skills: { brighter: 5, hedgehogs: 1, ironBand: 4, spikes: 3, warmth: 1, mirror: 1 }, log: { woodcutter: 900, digger: 40 }, deeds: { lamps: 6 }, quests: { queen: { progress: 1, done: true } }, chapter: 'autumn', chaptersWon: ['grove', 'autumn'], visited: ['grove', 'autumn'], rounds: 24, chapterRounds: { grove: 11, autumn: 13 }, seen: ['met:smith', 'met:mourner', 'boss:autumn'], road: 'iron', roadRound: 4, blue: 'took', frostUses: 5, folk: { smith: 'kept', mourner: 'rest', lamplighter: 'rest', queen: 'kept' } } });
