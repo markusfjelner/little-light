@@ -3,14 +3,14 @@
 A living document. The whole shape first, details where we are about to build. Every section says how
 settled it is: **decided**, **direction** (agreed, details open) or **open** (ideas only). Words follow
 [GLOSSARY.md](GLOSSARY.md); people are in [CHARACTERS.md](CHARACTERS.md).
-**Built:** Chapters I and II (v11). Chapters III and IV are decided in outline and not
-built. There are **four Chapters**; the end is the second half of the fourth.
+**Built:** all four Chapters (v16). There are **four Chapters**; the end is the second half of the fourth.
 
 ## The premise (decided)
 
 Above a village stands the Guardian Tree. As long as it stands, the Year turns. The Winter King wants to
 stop the Year for good. You are the Little Light, newly woken. Uggla, the old owl, has waited a hundred
-years for you. The tree Falls again and again, and always grows back stronger.
+years for you. The tree Falls again and again, and always grows back stronger. Why it does is the best kept secret in
+the story: see *Why the tree gets up again*.
 
 ## The theme (decided)
 
@@ -42,6 +42,35 @@ Out there he became the Winter King. She has lived on his stolen time ever since
 **The Sleepless are the others who were dying that night.** They could neither live nor die, and they have not slept since.
 Grandmother Hild made up five beds in the hill. Four of them came. The fifth, small and lined with feathers, was for Uggla.
 
+## Why the tree gets up again (decided, built; mostly shown, not told)
+
+**It is Uggla.** Glim gave her thirty-six thousand nights, one at a time. Every time the tree falls she flies down, sits by the stump and gives it one of
+them. The tree gets up with a new ring, and she loses a feather. This is why she fades. She does not think of it as a sacrifice: she never should have had
+those nights, and at last there is something to spend them on. She does not say so, because the truth would only hurt you.
+
+This one fact explains the things that otherwise do not add up:
+
+- **Why the Winter King attacks the tree for three Chapters.** The tree turns the Year, and the Year takes people. He thought that a tree which fell often enough
+  would stay down. He never understood why it did not.
+- **Why he says stop in Midwinter.** Sitting by her in the evenings he counts the nights he gave her, and some are missing: one for every fall. *He has been
+  cutting her down.* After that he cannot watch it fall once more. The snowmen still come, because he told them to a long time ago, and snow can only remember
+  one thing. He can stop a night when it is nearly over, but never one from beginning.
+- **Why he then asks you to fell it.** If anybody else fells the tree, she gets it up again and pays. If its own light lays it down, it stays down and costs her
+  nothing. He is not its light: he was the light of the tree before it. If you will not, he comes to take your place as its light himself.
+
+**Where the player can see it:** Uggla by the stump after every fall (from Round 1), *"Do not look. It does not like to be looked at when it gets up"*, the grey
+feathers in the grass, *"That is only a feather. I have plenty"* (Autumn), Tova counting them: the same number as the falls (Early Winter), the Winter King telling
+you (the second talk), and Uggla herself, at the end: *"And n times I got you up. A night for each. I have never spent them on anything better."*
+
+## What drives the living (decided, built)
+
+- **The Iron Jarl and the Forge-master are brother and sister,** of old Halvar's family. **Tova is her daughter, and his niece.** She coughs. They buried their mother
+  last winter. Both of them do what they do so that Tova will live until spring: he fells the tree, she burns whatever will burn. That is why it hurts when they
+  end up on different sides.
+- **The blue stone** lay under the Jarl's window the last night of the winter, the day they had buried their mother. It knew his name. He gave each of his men a
+  **splinter** of it, for luck. When he thaws, the splinters are still in their pockets: that is where the frost in Autumn comes from.
+- **The Amber the frozen men dig for** is last summers. The Winter King wants every summer there ever was, somewhere safe.
+
 **What they each want with the Year**
 - **The Winter King** wants it to stop at Midwinter, for good, so that nobody is ever lost. He thinks that last time he only did it
   by halves. The tree is in the way, and it always grows back: only its own Light can end it. So he does two things at once. He
@@ -64,6 +93,8 @@ Grandmother Hild made up five beds in the hill. Four of them came. The fifth, sm
 The Winter King has given the Iron Jarl a blue Amber and a promise: fell the tree, and the frost will spare
 the village. The Forge-master sees what it has done to him and plans a rebellion.
 
+**The first thing you do** is to put your finger on a light that is asleep in the moss. The last thing you do in the story is to take it away.
+
 **The Pact, around Round 4: take her iron, or stay as you are.**
 
 | | Iron | Natural |
@@ -74,7 +105,10 @@ the village. The Forge-master sees what it has done to him and plans a rebellion
 | In a Round | hold your light at her **signal lamp** | bring every Log back; each one heals the tree |
 | The Boss | the Jarl, with her rebels at your side | the Jarl, with the war machine he took from her |
 
-**After the Boss: the blue Amber.** Take it (Frostbite, ready again and again in every Round) or bury it (nothing). It is
+**After the Boss: thaw him.** He is on his knees with the stone round his neck. Hold your light on him until it cracks. *"Is it morning?" "...Good morning, Uggla."*
+She has told you in Round 2 that he used to say that every day. In Spring he says it once more, to the tree.
+
+**Then: the blue Amber.** Take it (Frostbite, ready again and again in every Round) or bury it (nothing). It is
 the use that changes you, not the choice: every use makes your glow a little paler.
 
 **Who leads the village:** on the iron road the Forge-master, very sure of herself. On the natural road the
@@ -111,6 +145,9 @@ choose:
 **Grandmother Hild** has come to fetch the last guest. Uggla goes quiet, then: *"Do not let her see me."* Her Lullaby is your moment.
 First **Rot** on the trunk (come home and burn it off), then she pours **Amber into the cups** (catch it on the way), then both,
 faster.
+
+**After the Boss: walk her home.** She cannot see the path any more. She follows your light, slowly, to the biggest door in the hill, and stops when she
+cannot see it. On the way she notices that somebody up in the tree is holding her breath.
 
 It ends at the fifth bed. Uggla will not talk about it.
 
@@ -163,7 +200,10 @@ rest begin to stir. The gifts stop working if you face him in Midwinter. No hidd
 **The Boss: Captain Vide.** He led the village watch. One terrible winter his men were freezing to death, and he begged the Winter King for
 help. He got it. Not one of them has died in a hundred years, and not one has come home. *First Phase:* a turning ring of men with **ice shields**; nothing gets in until light or a hearth
 has melted them. *Second:* he raises **the fallen**, and they come running, unless you hold your light on them first. *Third:* he puts out every
-light, the Grove goes dark, and he freezes over: nothing hurts him until hearths burn again. Beaten, he thaws, and calls his men by name.
+light, the Grove goes dark, and he freezes over: nothing hurts him until hearths burn again. 
+
+**After the Boss: the roll call.** Beaten, he asks where everybody is. His five men lie in the snow. Shine on them one by one, and he calls them by name:
+*"Little Per. ...That is all of them."*
 
 **The end: death comes, and nobody fights her.** It goes quiet. Mother Rime walks through the snow. Uggla: *"You are late."* She says goodbye:
 *"Little light. If he ever asks you, say—"* The snow stops in mid-air. *"One more night. I can do that for you."* Uggla is saved, and does not wake.
@@ -175,8 +215,8 @@ was using it. The camp and its fires lie under one great heap of snow. The watch
 
 **What the light does here: it searches.** Fog lies over the Grove. Somewhere out in it a **memory** glimmers, and the gold on your rim points to
 it. There are five, at most two in a Round, and while you look the tree is alone. These nights cannot be won: it gets worse and worse (the
-**upside-down snowmen** freeze Friends when they breathe out), until the tree is about to fall. Then the Winter King says stop. *"Not like that. Not by
-them."* After five nights he tells you himself what you have not found. After the Round you are told what you found:
+**upside-down snowmen** freeze Friends when they breathe out), until the tree is about to fall. Then the Winter King says stop. *"No. Not
+once more."* (Why: see *Why the tree gets up again*.) After five nights he tells you himself what you have not found. After the Round you are told what you found:
 
 1. An owl and a light play with acorns. He cheats. She calls him Glim.
 2. She has fallen off her branch, and says that she meant to.
@@ -231,6 +271,8 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
 
 ## Rules for every Chapter (decided)
 
+- **The last thing you do to a Boss is never a blow.** You thaw, walk home, call the roll, let go. It is played, it takes 5 to 20 seconds, and it cannot be lost.
+- **Scenes are short.** The player is here to play: show it in the Grove or let them do it, before telling it. Everything that is read goes on with a tap.
 - **One new thing to do with the light** in each: protect, hunt, warm, search.
 - **Three kinds of enemy, each asking something different of you** (where is the crowd, can you catch it, what do
   you do when light is not enough).

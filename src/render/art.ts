@@ -938,6 +938,8 @@ const owlBack = (): Art => art('owl_back', 80, 90, `
     <circle cx="40" cy="30" r="22" fill="#a07146" ${sw}/><path d="M20 16 L16 2 L28 12 Z M60 16 L64 2 L52 12 Z" fill="#7e5636" ${sw}/>
     <path d="M28 26 q4 4 8 0 M42 22 q4 4 8 0 M34 38 q4 4 8 0 M33 54 q4 4 8 0 M42 62 q4 4 7 0 M34 70 q4 4 7 0" stroke="#7a5232" stroke-width="1.700" fill="none" stroke-linecap="round"/>`);
 /** A very small owl, very surprised. */
+/** One of Uggla's. There is one for every time the tree has fallen. */
+const feather = (): Art => art('feather', 44, 20, `<path d="M3 14 Q14 1 38 5 Q42 7 36 11 Q22 19 8 15 Z" fill="#cfcac0" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M1 16 Q16 11 35 7" stroke="#8d8578" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M14 12 L17 6 M21 10.500 L25 5 M20 14 L16 11" stroke="#a49c8e" stroke-width="1.3" stroke-linecap="round"/>`);
 const owlet = (): Art => art('owlet', 80, 90, `
     <ellipse cx="40" cy="86" rx="17" ry="3" fill="#000" opacity=".15"/><path d="M20 58 Q18 84 40 86 Q62 84 60 58 Z" fill="#cdb492" ${sw}/><path d="M28 64 q3 4 6 0 M37 66 q3 4 6 0 M46 64 q3 4 6 0 M32 74 q3 4 6 0 M42 74 q3 4 6 0" stroke="#a88a64" stroke-width="1.400" fill="none"/>
     <path d="M18 60 q-9 -2 -8 8 q6 4 10 0 z M62 60 q9 -2 8 8 q-6 4 -10 0 z" fill="#b89a74" ${sw}/><circle cx="40" cy="42" r="23" fill="#dcc6a6" ${sw}/><path d="M22 26 l-3 -7 l8 3 M58 26 l3 -7 l-8 3 M36 19 l2 -7 l3 5 l4 -5 l0 7" fill="#dcc6a6" ${sw}/>
@@ -965,7 +967,7 @@ export function allArt(): Art[] {
     pine(0), pine(1), reeds(), snowcap(), axe(), ice(), heat(), snare(), dizzy(), logItem(), camp(0), camp(1), camp(2), camp(3), face('calm'), face('worried'), face('scared'), face('happy'), face('blink'), shield(), horn(), forgeMaster(), ironBand(),
     hild(0), hild(1), logger(0), logger(1), rebelTent(), rebel(0), rebel(1), machine(0), machine(1), ironBall(), signalLamp(false), signalLamp(true), digger(0), digger(1), rime(),
     halvar(0), halvar(1), signe(0), signe(1), lykt(0), lykt(1), mound('open'), mound('rest'), mound('empty'), frostGate(), rot(),
-    snowman(0), snowman(1), giant(0), giant(1), winterKing(0), winterKing(1), memory(), owlBack(), owlet(), sunrise(), lens(), flame(0), flame(1), sapling(0), sapling(1),
+    snowman(0), snowman(1), giant(0), giant(1), winterKing(0), winterKing(1), memory(), feather(), owlBack(), owlet(), sunrise(), lens(), flame(0), flame(1), sapling(0), sapling(1),
     small('glim', '#8fbce8', '#b4d8f6', '#e2f2ff', '#3a5a7c', '<path d="M20 30 l5 -8 l4 6 l6 -9 l5 8 l6 -8 l5 8 l5 -6 l4 9" stroke="#c8e6fb" stroke-width="2.500" fill="none" stroke-linejoin="round" opacity=".9"/>'), small('lightling', '#ffd46a', '#ffe7a0', '#fff6d4', '#5a3a1a'),
     ...Object.keys(PIECE).map(amberItem), ...['gold', 'green', 'white'].map(shard),
     // Uggla asleep, with Tova's scarf round her.

@@ -81,9 +81,9 @@ export const NIGHT = {
   still: { title: 'The night stands still', sub: 'The tree was about to fall. And everything stopped.' },
   /** Why he stops them: said after the first nights, in order. */
   stops: [
-    [tova('They were all over it! And then they just... stood there.'), king('Not like that. Not by them. They are only snow.')],
-    [king('Every night they get so close. And every night I find that I cannot watch.')],
+    [tova('They were all over it! And then they just... stood there.'), king('No. Not once more.'), king('They do not listen. They are only snow. I told them to fell that tree, a long time ago, and snow can only remember one thing.')],
     [tova('He did it again. I do not think that he wants it to fall.'), king('Clever child.')],
+    [king('I can stop a night when it is nearly over. I have never been able to stop one from beginning.')],
   ] as Line[][],
   /** You have looked for long enough. */
   rest: [
@@ -97,7 +97,7 @@ export const NIGHT = {
   ] as Line[],
 
   stand: (o: { fed: boolean; iron: boolean }): Line[] => [
-    king('Then I am coming in to fetch her myself. I lived in the one that it grew from. The branches creak in the same places.'),
+    king('Then I will have to be its light myself. I lived in the one that it grew from. The branches creak in the same places.'),
     told('For the first time in a hundred years, the frost gate opens from the inside.', 'frostgate'),
     ...(o.fed ? [
       forge('The snow took my fire. It did not take my glass. The biggest one I ever ground is up on the hill, and I have one ember. If it goes badly down here, I am lighting it.'),
@@ -128,7 +128,7 @@ export const NIGHT = {
     tova('Down again. Up again! I said it right, did I not?'),
     forge('He is tired, too. I know what that looks like.'),
     tova('Uggla turned over in her sleep. I think she heard us.'),
-    king('You could stop. We could go home, all three of us.'),
+    king('Do not get up. Please. It is she who pays for it.'),
   ] as Line[],
 
   /** Said during a Round: who says it, and what. */
@@ -140,7 +140,7 @@ export const NIGHT = {
     gather: ['voice', 'It is calling the sun. You know that one. Put your light on it, before it is ready.'],
     countered: ['', 'That was mine! I taught you that one!'],
     stands1: ['', 'Up! Up, all of you! Once more round the tree!'],
-    stands2: ['', 'Hoo! We are not done! Who said that we were done?'],
+    stands2: ['voice', 'She is doing it again! Uggla, no! Keep your nights!'],
     memory: ['voice', 'Something glimmers in the fog. Follow the gold on your rim.'],
     memoryUp: ['voice', 'That one is hers. Keep it safe.'],
     still: ['tova0', 'He stopped everything! Get out of the circle next time!'],
@@ -166,7 +166,7 @@ export const NIGHT = {
     [0, 'There. Nobody is going to stop you now.'],
     [0.05, 'You can still move your light away. Only a little to the side. Then it stops, and nobody has to say anything about it.'],
     [0.3, 'Come over here instead. There is room on the branch.'],
-    [0.55, 'I told you to put your finger on the light. Do you remember? The very first evening. You were so quick.'],
+    [0.55, 'I told you to put your finger on the light. Do you remember? The very first day. You were so quick.'],
     [0.82, 'Oh, little light.'],
   ] as [number, string][],
 
@@ -186,8 +186,8 @@ export const NIGHT = {
     glim('You asked me out to look at it.'),
     'I did. It was the worst thing I have ever done, and I would do it again, and I have been sorry every single evening.',
     glim('I only wanted one more night.'),
-    'I got thirty-six thousand of them. They were good ones. In the last one I met this little one, here.',
-    `You fell down ${o.n} times, little light. And up again ${o.n} times. I told you that I had lost count. I had not.`,
+    'I got thirty-six thousand of them. They were good ones. And in the end I found something to spend them on.',
+    `You fell down ${o.n} times, little light. And ${o.n} times I got you up. A night for each. I have never spent them on anything better.`,
     o.rest ? 'You let them go to bed, up in the hill. I never said so, but I saw what it cost you.' : o.gifts ? 'You were getting so cold, there for a while. And here you are. Look at you shine.' : o.iron ? 'You put iron on my tree. I have never told you, but I like the sound it makes in the wind.' : 'Nobody could ever talk you into anything. I cannot think where you get it from.',
     'I have had a hundred summers too many. This last one was the best. Do not tell the others.',
     'And now you have to go, the two of you. Not far. Only away from me.',

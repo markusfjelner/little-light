@@ -29,7 +29,7 @@ const scene = new GameScene();
 new Phaser.Game({
   type: Phaser.AUTO, parent: 'game', width: 720, height: 1280, backgroundColor: '#2f5a3f',
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  render: { antialias: true }, input: { activePointers: 3 }, scene: [scene],
+  render: { antialias: true }, input: { activePointers: 3, windowEvents: false }, scene: [scene],
 });
 
 let lastPick: unknown;
@@ -43,6 +43,7 @@ function showMarks() {
   const iron = profile.road === 'iron';
   scene.setCamp(profile.chapter === 'grove' ? campLevel(profile.logsAway) : iron ? 3 : 0);
   scene.setMarks({
+    falls: owlet() ? 0 : deed(profile, 'falls'),
     band: iron ? level(profile, 'ironBand') : 0, camp: iron ? level(profile, 'rebelcamp') : 0, fire: profile.chaptersWon.includes('autumn'), fed: profile.fire === 'fed', asleep: winterWon(profile) && profile.stance !== 'turned', owlet: owlet(),
     dark: profile.fire === 'refused' ? Math.min(4, 1 + Math.floor((winterRounds(profile) - profile.fireRound) / 2)) : profile.fire === 'fed' ? 0 : 1, grey: greyness(profile), frost: profile.frostUses + 4 * profile.gifts.length,
     rest: (Object.keys(profile.folk) as FolkId[]).filter((id) => profile.folk[id] === 'rest'), empty: profile.chaptersWon.includes('autumn'),
@@ -134,7 +135,7 @@ async function winterScenes(): Promise<boolean> {
   if (g && !truthDue()) { await gift(g); return true; }
   if (!profile.fire) return false;
   const since = n - profile.fireRound;
-  if (truthDue() && once('truth')) { await say(WINTER.truth); ui.grove(); return true; }
+  if (truthDue() && once('truth')) { await say(WINTER.truth(deed(profile, 'falls'))); ui.grove(); return true; }
   if (since >= 2 && once('later')) { await say(WINTER.later[profile.fire]); ui.grove(); return true; }
   return false;
 }
@@ -211,27 +212,33 @@ async function finale() {
 /** You put your light beside his, and it stays there. Uggla talks, and in the end she asks you to go. */
 function letGo() {
   const lines = NIGHT.goodbye({ n: deed(profile, 'falls'), fed: profile.fire === 'fed', rest: Object.values(profile.folk).includes('rest'), gifts: profile.gifts.length, cuts: profile.cuts, iron: profile.road === 'iron' });
-  let i = -1, t = 0, away = 0, shown: Line | null = null, idle = 0, waits = 0;
-  const put = (l: Line | null, hint = false) => { if (l !== shown) { shown = l; ui.caption(l, hint); } };
-  const long = (l: Line) => 1.7 + (typeof l === 'string' ? l : l.text).split(' ').length * 0.34;
+  let i = -1, t = 0, away = 0, shown: Line | null = null, near = false, extra = 0, last = 0;
+  const put = (l: Line | null, hint = false) => { if (l !== shown) { shown = l; ui.caption(l, hint, !!l && !hint); } };
   const hint: Line = { who: '', art: '', text: NIGHT.hold }, go: Line = { who: '', art: '', text: NIGHT.away }, notYet: Line = NIGHT.notYet;
   put(hint, true);
-  return new Promise<void>((done) => scene.goodbye((near, dt) => {
+  // A tap anywhere on the screen, also on the bubble and below the picture. Moving the light is not a tap.
+  let from: { x: number; y: number; at: number } | null = null;
+  const down = (e: PointerEvent) => { from = { x: e.clientX, y: e.clientY, at: performance.now() }; };
+  const up = (e: PointerEvent) => { if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 14 && performance.now() - from.at < 500) next(); from = null; };
+  const next = () => {
+    // When she has said everything, nothing more happens for as long as you stay. She does not mind.
+    const at = performance.now(); if (!near || i < 0 || at - last < 250) return;
+    last = at;
+    if (++i < lines.length) { put(lines[i]); sfx.chord(i); }
+    else { i = lines.length; if (shown === go) put(NIGHT.waiting[extra++ % NIGHT.waiting.length]); else put(go, true); }
+  };
+  window.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true);
+  const finish = (done: () => void) => () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); done(); };
+  return new Promise<void>((done) => scene.goodbye((now, dt) => {
+    near = now;
     if (near) {
-      away = 0; t += dt;
-      if (i < 0) { if (t > 1.4) { i = 0; t = 0; scene.wake(true); sfx.hoot(); put(lines[0]); } return; }
-      if (i < lines.length) {
-        put(lines[i]);
-        if (t > long(lines[i])) { t = 0; if (++i < lines.length) { put(lines[i]); sfx.chord(i); } else { put(null); idle = 5; } }
-        return;
-      }
-      // Nothing more happens for as long as you stay. She does not mind.
-      if ((idle -= dt) < 0) { idle = 11; const h = waits++ % 2 === 0, l = h ? go : pick<Line>(NIGHT.waiting); put(l, h); setTimeout(() => { if (shown === l) put(null); }, 5000); }
+      if (away) { away = 0; if (i >= 0) put(i < lines.length ? lines[i] : go, i >= lines.length); }
+      if (i < 0 && (t += dt) > 1.4) { i = 0; scene.wake(true); sfx.hoot(); put(lines[0]); }
       return;
     }
     away += dt;
     if (i >= NIGHT.letGoAt) {
-      if (away > 0.9) { ui.caption(NIGHT.let); setTimeout(() => ui.caption(null), 3200); sfx.win(); scene.letGo(done); }
+      if (away > 0.9) { ui.caption(NIGHT.let); setTimeout(() => ui.caption(null), 3200); sfx.win(); scene.letGo(finish(done)); }
     } else if (away > 0.5) { t = 0; if (away > 3 || i < 0) put(hint, true); else put(notYet); }
   }));
 }
@@ -297,7 +304,7 @@ async function folkChoice(id: FolkId) {
 async function blueAmber() {
   const road = profile.road === 'iron' ? 'iron' : 'natural';
   await say(BLUE_AMBER.intro(profile.road));
-  await say(by('The Iron Jarl', 'jarl_free', [BLUE_AMBER.jarl]));
+  await say(by('The Iron Jarl', 'jarl_free', BLUE_AMBER.jarl));
   const c = await new Promise<string>((r) => ui.choice({ kicker: 'The end of Late Summer', title: 'The blue amber', svg: BLUE_SVG, says: `Uggla: ${BLUE_AMBER.uggla.replace(/^"|"$/g, '')}`, options: BLUE_AMBER.options }, r));
   chooseBlue(profile, c as 'took');
   refresh();
@@ -371,10 +378,20 @@ function begin() {
   // The Grove as this profile has it: its Chapter's look, the camp, iron on the tree (a new game starts in Late Summer).
   scene.setChapter(currentChapter(profile));
   showMarks();
-  if (profile.rounds === 0) { ui.clear(); ui.owl(STORY.intro, startRound); } // round 1 starts straight away
+  if (profile.rounds === 0) void firstWords(); // round 1 starts straight away
   else if (profile.finale) void finale(); // you closed the game in the middle of it
   else if (ended(profile)) { scene.showGrove(groveLook()); showEnded(); }
   else { toGrove(); void scenes(); }
+}
+
+/** The very first thing: she calls, and you put your finger on the light. The last thing in the story is to take it away. */
+async function firstWords() {
+  ui.clear();
+  await new Promise<void>((r) => { let up = false; scene.waking(() => { up = true; r(); }); setTimeout(() => { if (!up) ui.caption(STORY.wake); }, 400); setTimeout(() => { if (!up) ui.caption({ who: '', art: '', text: STORY.touch }, true); }, 3600); });
+  ui.caption(null);
+  await new Promise<void>((r) => ui.owl(STORY.intro, r));
+  scene.awake();
+  startRound();
 }
 
 function toGrove() {
@@ -392,9 +409,9 @@ function startRound() {
   against = 0; lastSaid = 0;
   // A lasting Spell you have not tried: Uggla points at the button.
   const untried = b.lasting.find((l) => !seen(profile, 'cast:' + l.id));
-  if (untried) setTimeout(() => { if (scene.battle === b && !b.outcome) remark(`${LASTING[untried.id].name} is ready. It is there, on the right.`); }, 6000);
+  if (untried) setTimeout(() => { if (scene.battle === b && !b.outcome && !b.mercy) remark(`${LASTING[untried.id].name} is ready. It is there, on the right.`); }, 6000);
   // The Jarl, early: you hear him from the camp long before you meet him.
-  if (profile.chapter === 'grove' && profile.rounds === 1) setTimeout(() => { if (scene.battle === b && !b.outcome) ui.say('Bring it down! Every last branch!', 'ironJarl0'); }, 5000);
+  if (profile.chapter === 'grove' && profile.rounds === 1) setTimeout(() => { if (scene.battle === b && !b.outcome && !b.mercy) ui.say('Bring it down! Every last branch!', 'ironJarl0'); }, 5000);
 }
 
 scene.onHud = (b) => {
@@ -420,8 +437,12 @@ scene.onFolk = (id, what) => {
 scene.onBoss = (k) => {
   const boss = currentChapter(profile).boss;
   if (boss === 'king') { const l = NIGHT.king[k]; if (l) ui.say(l[1], l[0]); return; }
-  remark(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : boss === 'hild' ? 'She is sitting down. Oh, at last. She is sitting down.' : boss === 'vide' ? 'He is thawing. Listen... he is saying their names.' : 'Down! Hoo-hoo!');
+  if (k === 'beaten' && STORY.mercy[boss]) { merciful('beaten'); return; }
+  remark(k === 'spawn' ? STORY.bossArrives[boss] : k === 'call' ? STORY.bossCalls[boss] : k === 'stagger' ? STORY.bossStagger[boss] : 'Down! Hoo-hoo!');
 };
+/** What is said while you thaw him, walk her home, or find his men. */
+const merciful = (step: string) => { const l = STORY.mercy[currentChapter(profile).boss]?.[step]; if (l) { if (l[0]) ui.say(l[1], l[0]); else remark(l[1]); } };
+scene.onMercy = (_kind, what, n) => merciful(what === 'step' ? 'step' + n : what);
 scene.onKing = (what) => {
   const b = scene.battle;
   if (what === 'fire' && b?.fire) {
@@ -467,6 +488,7 @@ scene.onEnd = (b) => {
   if (b.stats.astray) add(7, STORY.warmTip, 'said:warm');
   if (b.stats.angryMet) add(5, STORY.angry, 'said:angry');
   if (profile.rounds >= 3 && profile.road === 'none') add(5, STORY.beeArrives, 'bee');
+  if (profile.rounds >= 6 && profile.chapter === 'grove' && !sum.chapterWon) add(6.5, STORY.flake, 'said:flake');
   // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
   for (const k of sum.newAmber) if (k !== 'gold') add(4, STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber: /, '')));
   if (sum.campGrew) add(4, STORY.campGrew[campLevel(profile.logsAway)] ?? '');

@@ -22,6 +22,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
 - **What she hides:** the Light before you, Glim, was her best friend. He stopped the Year to keep her
   alive. To end the Long Winter she tricked him out of the tree and had him shut out behind the
   frost gate. She planted the tree of today, and has lived on his stolen time ever since.
+- **What she does in secret:** every time the tree falls, she gives it one of her nights so that it gets up again, and loses a feather.
 - **What she knows:** if the Year turns freely again, her own time runs out. She helps you anyway. She
   does not want to be saved: she has had a hundred years too many. She tells you half of it in Early Winter, and the rest while you hold her there.
 - **Her idea gone too far:** the truth would only hurt you.
@@ -41,15 +42,17 @@ he became the Winter King.
 - **How he speaks:** gently. He never says "destroy", he says "keep". His help is always real help.
 - **He is not winter itself.** Winter belongs in the Year. His crime is making it last for ever, even
   out of love.
-- **What he does:** attacks the tree and tries to win you, both at once, because only its own Light can end it. Small gifts, real help.
+- **What he does:** attacks the tree and tries to win you. He does not know that it is Uggla who gets the tree up again, with the nights he gave her. When he finds out,
+  in Midwinter, he stops his own snow, and asks you to lay the tree down instead: then it stays down, and costs her nothing.
 - **In Midwinter** he speaks in Uggla's empty bubble. If you stand by the tree he comes home to it, loses his frost and is a small
   light again, who has to learn to let go. *"There. Now nobody is lost"* if you turn.
 
 ## The Iron Jarl (decided, built)
 Leader of the Ironworks. Practical, proud, loud. The Winter King gave him a blue Amber and a promise: fell the tree, and the
-frost will spare the village. *His idea gone too far: I save my own, whatever it costs others.* There is frost in his beard
+frost will spare the village. He is the Forge-master's brother, and he did it for her daughter, who coughs. Before that summer he said good morning to Uggla every day, with
+his hat in his hand. *His idea gone too far: I save my own, whatever it costs others.* There is frost in his beard
 now. Boss of Late Summer: three Phases, horn Calls, the axe that gets Stuck, Whirlwind and Shockwave; on the natural road he
-brings the war machine. Beaten, he thaws: *"I can feel my hands... How long have I been cold?"* On the natural road he
+brings the war machine. Beaten, you thaw him: *"...Good morning, Uggla."* On the natural road he
 goes on to lead the village, ashamed and wiser.
 
 ## The Forge-master (decided, built; name open)
@@ -60,7 +63,7 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
   bitterness with her most loyal people.
 - **Late Autumn (built):** she looks in, whichever road you took, and sees the red Amber in your light: *"How long does a thing
   like that burn?"*
-- **Why (decided):** every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
+- **Why (decided):** the Jarl is her brother. Every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
   came home; she has his hammer.
 - **Early Winter (built):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
   If you fed the fire she stands beside you in Midwinter, and it is she who lights the great lens.
@@ -72,7 +75,7 @@ coat. She is a child, not a guide: Uggla does the teaching, however sleepy she g
 ## Captain Vide (decided, built; working name)
 Led the village watch, and begged the Winter King to save his freezing men. *His idea gone too far: I have never lost a man.* Boss of Early
 Winter. Shows that the Winter King's help is real, and what it costs.
-Freed, he calls the roll, and every man answers.
+Beaten, he calls the roll while you warm his men, and every one of them answers.
 
 ## Mother Rime (decided, built; working name)
 Death, and the real winter that belongs to the Year. Calm, tired, a little dry, never cruel. She always comes, and she can wait. On the

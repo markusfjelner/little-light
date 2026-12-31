@@ -5,8 +5,8 @@ import type { FolkId, LastingId, Road } from './types';
 /** Late Summer: the Forge-master's rebellion. Around Round 4, once you have dug and saved a few Logs. */
 export const PACT = {
   hello: [
-    'Psst. Over here, little light. Not so bright, he will see us. I am the smith. I make his axes, more fool me.',
-    'The Jarl was a good man in the spring. Then someone gave him a blue stone, and now there is frost in his beard. He does not want wood any more. He wants the tree gone.',
+    'Psst. Over here, little light. Not so bright, he will see us. I am the smith. I make his axes, more fool me. He is my brother.',
+    'He was a good man in the spring. Then he found a blue stone, and now there is frost in his beard. He does not want wood any more. He wants the tree gone.',
     'I am going to stop him. Some of the men are with me. Let me put iron on that trunk, and help me when my lamp is lit. Together we can do it.',
   ],
   worry: 'Iron, in a living tree? She means well, little light. But the smoke... the bees will not stay in smoke.',
@@ -36,18 +36,21 @@ export const PACT = {
 /** On the natural road: a few Rounds later, the rebellion fails without you. */
 export const REBELLION_FAILS = [
   'Did you hear it, in the night? Shouting, down at the camp. And then nothing.',
-  'She tried. The Jarl took her great machine, and he has her locked in her own forge. He will bring that thing here, little light. It throws iron.',
+  'She tried. He took her great machine, and he has locked his own sister in her forge. He will bring that thing here, little light. It throws iron.',
 ];
 
 /** The end of Late Summer: the Jarl is beaten, and the blue Amber lies in the grass. */
 export const BLUE_AMBER = {
   intro: (road: Road) => [
     road === 'iron'
-      ? 'He is down! Look at her rebels, they are crying. They have known him all their lives.'
-      : 'He is down! And his men are only standing there, as if they had just woken up.',
-    'Wait. Look at his neck. The stone has come off.',
+      ? 'He said good morning to me. Did you hear that? ...Look at her. She is holding on to her brother as if he might blow away.'
+      : 'He said good morning to me. Did you hear that? ...And his men are only standing there, as if they had just woken up.',
+    'And there it is, in the grass. Do not touch it yet.',
   ],
-  jarl: '"I can feel my hands... How long have I been cold? He said the frost would spare us. All I had to do was cut down one tree. Everyone I love, for one tree."',
+  jarl: [
+    '"It lay under my window, the last night of the winter. We had buried our mother that day. And it knew my name."',
+    '"My sister\'s little girl coughs at night. It said that the frost would spare her, and everybody else, if I cut down one tree. I gave each of my men a splinter of it. For luck."',
+  ],
   uggla: '"Blue amber. I have not seen that in... Bury it, little light. Please. Do not ask me how I know."',
   options: [
     { id: 'took', label: 'Take the blue amber', sub: 'Frostbite: a Spell that freezes everything near your light. Ready every Round. Your glow pales a little each time.' },
@@ -59,10 +62,10 @@ export const BLUE_AMBER = {
   } as Record<'took' | 'buried', string>,
   leader: {
     iron: 'The Forge-master has the camp now. "Iron saved us," she says, again and again. She is right. It is how sure she sounds that worries me.',
-    natural: 'The men have asked the Jarl to stay and lead them. He said no twice, and then he wept. The Forge-master walked out of her forge without a word, and took her most loyal people up the hill.',
+    natural: 'The men have asked the Jarl to stay and lead them. He said no twice, and then he wept. The Forge-master let herself out of her forge. She did not say a word to her brother. She took her most loyal people, and walked up the hill.',
   } as Record<'iron' | 'natural', string>,
   next: [
-    'And feel the wind. It should be warm for weeks yet. Someone gave him that stone, little light, and that someone is not done.',
+    'And feel the wind. It should be warm for weeks yet. Somebody put that stone under his window, little light. And I do not think that somebody is done.',
   ],
 };
 
@@ -137,7 +140,7 @@ export const FOLK: FolkDef[] = [
     arrives: '',
     move: 'She sings everyone near her to sleep, as she sang for all the children.',
     spell: { name: 'The Long Table', text: 'For ten seconds, what your light takes from the enemies it gives to the tree, and to every friend inside it.' },
-    plea: '"I only sat down for a moment. Oh, my feet. Is that my summer you have there? You see, I cannot go to bed. There is one chair empty."',
+    plea: '"Thank you, dear. Is that my summer you have there? You see, I cannot go to bed yet. There is one chair empty."',
     rest: [
       '"There. The whole village at one table, and nobody missing. Somebody has spilt the milk."',
       '"Five of us were dying that night, so I made up five beds. Count them, little light. Only four of us came."',
@@ -180,8 +183,8 @@ export const LENS_VISIT = {
   she: '"It is a very SMALL fire. Bring me Logs, and I will make you a better one. I can do the green ones, too."',
 };
 export const FORGE_VISIT = {
-  iron: ['"The band is holding. Good. It gets cold early up at the camp, that is all. The children do not take their coats off indoors."', '"That red one there, in your light. How long does a thing like that burn?"'],
-  natural: ['"I said I would do it alone. I did not say I would not look in. It gets cold early this year. The children do not take their coats off indoors."', '"That red one there, in your light. How long does a thing like that burn?"'],
+  iron: ['"The band is holding. Good. It gets cold early up at the camp, that is all. My girl does not take her coat off indoors."', '"That red one there, in your light. How long does a thing like that burn?"'],
+  natural: ['"I said I would do it alone. I did not say I would not look in. It gets cold early this year. My girl does not take her coat off indoors."', '"That red one there, in your light. How long does a thing like that burn?"'],
   uggla: 'She was only asking. People ask things.',
 };
 

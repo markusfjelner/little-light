@@ -38,3 +38,9 @@ export const base = {
   v: 4, rings: 0, digUnlocked: false, amber: [], amberKnown: [], digsTotal: 0, skills: {}, log: {}, quests: {},
   chapter: 'grove', chaptersWon: [], rounds: 0, bestTime: 0, seen: [], sound: false,
 };
+
+/** The very first thing in the story: put a finger on the light. */
+export async function wakeUp(page) {
+  await page.waitForFunction(() => window.__game.scene.sleeper?.t > 0.6, null, { timeout: 15000 });
+  const z = await page.evaluate(() => ({ x: window.__game.scene.sleeper.x, y: window.__game.scene.sleeper.y })); await tapWorld(page, z.x, z.y); await page.waitForSelector('.owl', { timeout: 15000 });
+}

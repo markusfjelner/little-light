@@ -19,5 +19,12 @@ await T('touchStart', pt.x, pt.y); for (let i = 1; i <= 12; i++) { await T('touc
 console.log('light dragged from', from, 'to', await at()); await T('touchEnd');
 await page.evaluate(() => window.__game.scene.battle.amber.push('green')); await page.waitForTimeout(300);
 await page.tap('[data-cast="0"]'); await page.waitForTimeout(100);
+// A finger on a button must not eat the next touch on the light.
+for (const wait of [40, 300]) {
+  await page.evaluate(() => window.__game.scene.battle.amber.push('gold')); await page.waitForTimeout(300); await page.tap('[data-cast="0"]'); await page.waitForTimeout(wait);
+  const s = await page.evaluate(() => { const r = document.querySelector('canvas').getBoundingClientRect(), l = window.__game.scene.battle.light, k = r.width / 720; return { x: r.left + l.x * k, y: r.top + l.y * 0.72 * k }; }), a = await at();
+  await T('touchStart', s.x, s.y); for (let i = 1; i <= 8; i++) { await T('touchMove', s.x - i * 9, s.y); await page.waitForTimeout(40); } await page.waitForTimeout(300); const b = await at(); await T('touchEnd'); await page.waitForTimeout(200);
+  console.log('drag right after a Spell:', Math.abs(a[0] - b[0]) > 40 ? 'moves' : 'DOES NOT MOVE', a, b);
+}
 console.log('Root Trap cast:', await page.evaluate(() => window.__game.scene.battle.stats.amberCast.green === 1));
 console.log(errs.join('\n') || 'no errors'); await browser.close();

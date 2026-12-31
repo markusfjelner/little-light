@@ -36,6 +36,7 @@ export const WINTER = {
   cough: [
     tova('I do not sleep in my coat because I am cold. I sleep in it because it is mine.'),
     told('She coughs. It takes a while before she is done.', 'tova0'),
+    jarl('I can hear that through two walls. I heard it all last winter.'),
     'I do not like that cough.',
   ] as Line[],
   ask: (road: Road, kept: FolkId[]): Line[] => [
@@ -86,11 +87,13 @@ export const WINTER = {
     ],
   } as Record<Exclude<Fire, ''>, Line[]>,
   /** Uggla says the first half of it. */
-  truth: [
-    'I am going to tell you something, and I do not want you to make a face. I have been old once before. Much older than this. There was a night when I was supposed to die.',
-    'And I did not. Somebody held on to me. It was meant so very kindly.',
-    'That is all. Go to sleep.',
-  ] as Line[],
+  truth: (falls: number): Line[] => [
+    tova(`I have found ${falls} feathers under the tree. Grey ones. I counted them twice. How many times has it fallen down?`),
+    told('You know how many. It is the same number.', 'feather'),
+    'Owls moult, child. Run along, and see to Button.',
+    'Do not make that face, little light. I have been old once before. There was a night when I was supposed to die, and somebody held on to me. It was meant so very kindly.',
+    'So I have a great many more nights than I ought to have. I may as well use them for something. ...That is all. Go to sleep.',
+  ],
 
   // ── The Winter King's gifts ──
   gifts: {
@@ -122,10 +125,8 @@ export const WINTER = {
 
   // ── The end ──
   thawed: (fire: Fire): Line[] => [
-    vide('Attention. ...Attention? No. Wait.'),
-    vide('Arvid. Nils. Little Per. Is everybody... is everybody here?'),
-    told('They answer, one by one. It takes a long time. Not one of them is missing.', 'woodcutter0'),
-    vide('I promised their mothers. He said that he could keep them all. And he did. He kept them.'),
+    vide('I promised their mothers that I would bring them all home. He said that he could keep them. And he did. He kept them.'),
+    told('They stand there and look at their hands. Not one of them is missing.', 'woodcutter0'),
     fire === 'fed' ? tova('You can sit by our fire. It is big enough for everybody.') : tova('There is room under the tree. But you have to take your boots off.'),
     'Well. That is that. Listen how quiet it...',
     forge('With a fire like that I can melt amber by the bucket. I could grind a glass as big as a cartwheel. ...I am only saying that I could.'),
@@ -157,7 +158,7 @@ export const WINTER = {
   } as Record<string, string[]>,
   /** She is too warm to be quite awake. Now and then you can hear it. */
   sleepy: ['Hm? What? ', '...Yes. Yes, I saw it. ', 'I was not asleep. '],
-  lossFed: [tova('It fell on nobody! I checked.'), tova('Uggla said "down again, up again" in her sleep. I think that was for you.'), tova('The Jarl has made soup. You are lucky that you do not eat.')] as Line[],
+  lossFed: [tova('It fell on nobody! I checked.'), tova('Uggla said "down again, up again" in her sleep. I think that was for you.'), tova('Uncle has made soup. You are lucky that you do not eat.')] as Line[],
 };
 
 /** "third", "23rd": how he counts. */

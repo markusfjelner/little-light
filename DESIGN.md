@@ -319,3 +319,14 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - **The fire** (`lightLens`, `carry`) comes in the King's last Phase, or when less than a quarter of the tree is left. Everything else stands still meanwhile.
   Carried out into the snow it shakes the King and freezes the snowmen for a moment.
 - **The last page** lists what led there (`ledHere`), and goes back to his hand or to the last fight (`goBack`).
+
+## v16: one story from the first touch to the last
+
+- **Why the tree gets up again** is now one fact that everything follows from (docs/STORY.md): it is Uggla, and she pays with a night each time. Seen from Round 1
+  (`mend`, `syncFeathers`), counted by Tova, understood by the Winter King. It is why he says stop, and why he needs you.
+- **Waking the light** (`waking`): you put your finger on it. The mirror of letting go.
+- **The gentle end of a Boss** (`MERCY`, `beginMercy`, `spare`): thaw the Jarl, walk Hild home, the Captain's roll call. No time passes, nothing can hurt the tree, and
+  it goes on by itself after 50 seconds.
+- **Midwinter:** the first upside-down snowman comes after 64 seconds, well after the big ones. "Stop." fills the screen. The goodbye goes on with a tap, like all other talk.
+- **Fixed:** the tree was felled again and again behind the results.
+- `node tools/moments.mjs` plays all of these.

@@ -44,34 +44,40 @@ function first(o: Past): Talk {
 
 /** The second evening: about Uggla. */
 function second(o: Past): Talk {
-  const count = king('I have counted her breaths. There are fewer tonight than there were last night.');
+  // He has sat beside her and counted. This is why he says stop. See docs/STORY.md, "Why the tree gets up again".
+  const count = [
+    king('I gave her thirty-six thousand nights, one at a time. I know every one of them. And some of them are missing.'),
+    king('One for every time that the tree has fallen. It is not the roots, little one. It never was the roots. It is she who gets it up again.'),
+    told('You think of the feathers.', 'feather'),
+    king('I sent them to cut it down. All summer, and all autumn. Nobody told me what I was cutting.'),
+  ];
   if (o.temper === 'wintry') return {
-    lines: [count, told('You have counted them, too. You thought that you were the only one.')],
+    lines: [...count, told('He is crying. It freezes before it gets to the ground.', 'voice')],
     ask: king('Everybody says that it has to be this way. Have you noticed that it is never them?'),
     replies: [{ say: 'I do not want her to go.', is: 'cold', then: [king('No. Of course not. There is nothing the matter with you, little one. It is the rest of them who have got used to it.')] }, { say: 'Why does nobody do anything?', is: 'cold', then: [king('Somebody did. He was no bigger than you are.'), told('He is not a monster. He is just the only one who tried.')] }],
   };
   if (o.temper === 'burning') return {
-    lines: [count], ask: king('Your friend on the hill wants to burn her way out of it. You rather like that, do you not?'),
+    lines: count, ask: king('Your friend on the hill wants to burn her way out of it. You rather like that, do you not?'),
     replies: [{ say: 'It works.', is: 'fire', then: [king('It does. And in the morning there is nothing left that you could lose.')] }, { say: 'I only want everyone to be warm.', is: 'warm', then: [king('She said that, too. She was so small, the first time she said it.')] }],
   };
   return {
-    lines: [count], ask: king('Does that not frighten you?'),
+    lines: count, ask: king('Does that not frighten you?'),
     replies: [{ say: 'Yes. So I sit with her.', is: 'warm', then: [king('And when there is nobody there to sit with?'), tova('Then you can sit with me.')] }, { say: 'I do not want her to go.', is: 'cold', then: [king('Then we want the same thing, you and I.')] }],
   };
 }
 
 /** You know all of it. What he asks for, and then his hand. */
 function last(o: Past): Talk {
-  const start = [king('So now you know. She never told you, because she thought that it would hurt.'), king('It is the tree that turns the Year. As long as it turns, it takes them, one after the other. It is going to take her.'), king('End the tree, and the Year stops. She opens her eyes, and nobody ever has to close theirs again.')];
+  const start = [king('So now you know. She never told you, because she thought that it would hurt.'), king('It is the tree that turns the Year, and the Year takes them, one after the other. But if my snow fells it, she gets it up again, and pays for it. I will not do that to her once more.'), king('If its own light lays it down, it stays down. It costs her nothing. The Year stops, and she opens her eyes.')];
   if (o.temper === 'wintry') return {
     lines: [...start, told('You look at Uggla. She is so small in that scarf.'), told('Nobody would have to lose anybody. Why has no one else ever seen it?'),
       tova('If the Year stops, will Uggla be here? Every day?'), king('Every day.'), tova('And I will not have to cough any more?'), king('Never again.'), tova('...Oh.')],
-    ask: king('I cannot do it by myself. I am only an old light. But the two of us could.'),
+    ask: king('I am not its light. I was the light of another tree, and I am so tired. It has to be you.'),
     replies: [{ say: 'What do I have to do?', is: 'cold', then: [king('Nothing at all. Only take my hand.')] }, { say: 'I am so tired of losing them.', is: 'cold', then: [king('I know. You have carried it for long enough. Come.')] }],
   };
   return {
     lines: [...start, tova('Are you talking to him again? ...If the Year stops, will I still be eight?'), king('For ever.'), tova('But I was going to be nine.')],
-    ask: king('I cannot do it. I have tried, you have seen me try. It has to be its own light.'),
+    ask: king('I am not its light. I was the light of another tree. It has to be you.'),
     replies: o.temper === 'burning' ? [{ say: 'I could burn you to nothing.', is: 'fire', then: [king('You could. Look at your hands, little one. That is what I am trying to save you from.'), king('Come.')] }, { say: 'Would she really wake up?', is: 'cold', then: [king('Before breakfast. Take my hand.')] }]
       : [{ say: 'She asked you to let go.', is: 'warm', then: [king('...Yes. Every night.'), king('Come here anyway. Only for a moment.')] }, { say: 'Would she really wake up?', is: 'cold', then: [king('Before breakfast. Take my hand.')] }],
   };

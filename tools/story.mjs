@@ -3,7 +3,7 @@
 // Run after `npm run build`: node tools/story.mjs [iron|natural] [rest|kept] [fed|refused] [yes|no] [all|winter|mid] [stand|summer|turned].
 // The fourth is the answer to the Winter King's gifts; then where to start (Chapter I, III or IV), and which Ending to go for. Pictures go to shots/.
 import { mkdirSync } from 'node:fs';
-import { open, tapBud } from './helpers.mjs';
+import { open, tapBud, wakeUp } from './helpers.mjs';
 const road = process.argv[2] ?? 'iron', folk = process.argv[3] ?? 'rest', blue = folk === 'rest' ? 'buried' : 'took', fire = process.argv[4] ?? 'refused', gift = process.argv[5] ?? 'no', from = process.argv[6] ?? 'all', late = from !== 'all', wish = process.argv[7] ?? 'stand', stance = wish === 'turned' ? 'turned' : 'stand';
 mkdirSync('shots', { recursive: true });
 const { browser, page, errs } = await open();
@@ -102,8 +102,8 @@ async function letGo() {
   for (let i = 0; i < 1400; i++) {
     const w = await words(); if (w && w !== last) { said.push('(held) ' + w); last = w; if (w.startsWith('I only wanted')) await shot('goodbye'); }
     if (!early && w.startsWith('Glim. You')) { early = true; await drag(-130, 90); await page.waitForTimeout(1500); said.push('(left too early) ' + (await words())); await drag(130, -90); }
-    if (w.startsWith('Whenever you are ready')) { await page.waitForTimeout(13000); said.push('(stayed) ' + (await words())); await shot('goodbye-end'); break; }
-    await page.waitForTimeout(120);
+    if (w.startsWith('Whenever you are ready')) { await page.waitForTimeout(9000); if ((await words()) !== w) errs.push('the last scene went on by itself'); for (let k = 0; k < 3; k++) { await page.touchscreen.tap(195, 740); await page.waitForTimeout(400); said.push('(stayed) ' + (await words())); } await shot('goodbye-end'); break; }
+    await page.waitForTimeout(400); if (i > 6) await page.touchscreen.tap(195, 740); await page.waitForTimeout(120);
   }
   await drag(-140, 100); await page.waitForTimeout(2200); said.push('(left) ' + (await words())); await page.waitForTimeout(1500); await shot('goodbye-morning');
 }
@@ -111,7 +111,7 @@ await page.waitForTimeout(1500);
 if (late) {
   await page.evaluate((a) => window.__game.ui.h.dev(...a), from === 'mid' ? ['mid', `${road} ${folk} ${fire} search`] : ['winter', `${road} ${folk}`]); await page.waitForTimeout(2600); await talk(); await shot('tree-before'); await learn();
   await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await talk(); await shot('tree-winter'); await learn(); await cut(); await page.tap('[data-a="start"]');
-} else { await shot('title'); await page.tap('[data-a="go"], [data-slot="1"]'); await page.waitForTimeout(600); await shot('intro'); }
+} else { await shot('title'); await page.tap('[data-a="go"], [data-slot="1"]'); await page.waitForTimeout(1200); await shot('waking'); await wakeUp(page); await shot('intro'); }
 while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(60); }
 let state;
 for (let r = late ? 101 : 1; r <= (late ? 135 : 75); r++) {

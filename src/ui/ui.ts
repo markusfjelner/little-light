@@ -20,7 +20,7 @@ import {
   affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, visibleSkills,
   type Profile, type RoundSummary,
 } from '../meta/profile';
-import { RACE, type Battle } from '../sim/battle';
+import { MERCY, RACE, type Battle } from '../sim/battle';
 import type { EndingId, FolkId, LastingId } from '../data/types';
 
 const root = () => document.getElementById('ui')!;
@@ -212,11 +212,11 @@ export class UI {
   }
 
   /** Somebody talks while your finger is busy: nothing to tap, and it goes on by itself. */
-  caption(l: Said | null, hint = false) {
+  caption(l: Said | null, hint = false, tap = false) {
     root().querySelector('.caption')?.remove();
     if (!l) return;
     const w = typeof l === 'string' ? { who: 'Uggla', art: 'owl5', text: l } : l;
-    root().insertAdjacentHTML('beforeend', hint ? `<div class="caption hint"><span>${esc(w.text)}</span></div>` : `<div class="caption"><div class="capart">${portraitSvg(w.art, 0.9)}</div><div class="bubble">${w.who ? `<div class="who">${esc(w.who)}</div>` : ''}<p>${esc(w.text)}</p></div></div>`);
+    root().insertAdjacentHTML('beforeend', hint ? `<div class="caption hint"><span>${esc(w.text)}</span></div>` : `<div class="caption"><div class="capart">${portraitSvg(w.art, 0.9)}</div><div class="bubble">${w.who ? `<div class="who">${esc(w.who)}</div>` : ''}<p>${esc(w.text)}</p>${tap ? '<i class="more">▼</i>' : ''}</div></div>`);
   }
 
   // ── The Endings ──
@@ -267,8 +267,8 @@ export class UI {
     e.hp.className = 'health' + (b.chapter.winter && b.iced() ? ' iced' : f < 0.35 ? ' low' : '');
     (e.hp.firstElementChild as HTMLElement).style.width = `${f * 100}%`;
     e.time.textContent = clock(b.time);
-    if (b.boss) { e.boss.classList.add('on'); e.bossname.textContent = b.boss.def.name; e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
-    const stance = b.cfg.stance, hint = b.chapter.midwinter && !stance ? `Memories ${Math.min(MEMORIES, this.p().memories + b.stats.memories)} of ${MEMORIES}` : stance === 'turned' ? (b.last !== null ? 'Your light on the trunk' : b.counter ? 'A Spell! Freeze it with your light' : 'Freeze its friends, and hurry the snow along') : b.fire ? { burning: '', half: 'The fire is moving you', small: 'Carry the fire out into the snow' }[fireSize(b.fire.pull)] : b.boss && b.burningT <= 0 ? b.bossHint() : '';
+    if (b.boss) { e.boss.classList.toggle('on', !b.mercy); e.bossname.textContent = b.boss.def.name; e.bosshp.style.width = `${Math.max(0, b.boss.hp / b.boss.maxHp) * 100}%`; }
+    const stance = b.cfg.stance, hint = b.chapter.midwinter && !stance ? `Memories ${Math.min(MEMORIES, this.p().memories + b.stats.memories)} of ${MEMORIES}` : stance === 'turned' ? (b.last !== null ? 'Your light on the trunk' : b.counter ? 'A Spell! Freeze it with your light' : 'Freeze its friends, and hurry the snow along') : b.fire ? { burning: '', half: 'The fire is moving you', small: 'Carry the fire out into the snow' }[fireSize(b.fire.pull)] : b.mercy ? (b.mercy.t < MERCY.wait || b.mercy.done ? '' : { thaw: 'Hold your light on him', lead: 'She follows your light. Walk her home', roll: 'His men lie in the snow. Shine on them' }[b.mercy.kind]) : b.boss && b.burningT <= 0 ? b.bossHint() : '';
     if (e.hint.textContent !== hint) e.hint.textContent = hint;
     e.hint.classList.toggle('on', !!hint);
     this.hudExtras(b);

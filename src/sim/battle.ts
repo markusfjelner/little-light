@@ -89,9 +89,13 @@ export const VIDE = { shieldReach: 104, wall: 5, wallEvery: 11, raiseEvery: 8, s
 /** Midwinter: memories in the fog, and the Winter King. */
 export const MEMORY = { first: 8, next: 13, near: 320, far: 540, atOnce: 1 };
 /** The nights in the fog. They only end one way: worse and worse, until the tree is about to fall and he says stop. */
-export const FOGNIGHT = { more: 1.35, worse: 26, from: 35, topsy: 18, topsyEvery: 17, sooner: 1.6, least: 6, stop: 0.04, breath: 4.6, frozen: 3.4, latest: 150 };
+export const FOGNIGHT = { more: 1.35, worse: 26, from: 35, topsy: 64, topsyEvery: 11, sooner: 1.6, least: 5, stop: 0.04, breath: 4.6, frozen: 3.4, latest: 150 };
 export const KING = { stillEvery: 9, stillReach: 270, windup: 1.5, still: 2.4, orbit: 215, orbitSpeed: 150, pulse: 1.15, pulseR: 62, bite: 0.014, cover: 0.3, loose: 0.3, shows: 3.2, showEvery: 7, showHold: 1.1, shaken: 2.4, drain: 0.007 };
 /** The great lens: one Spell, once, and what it costs. */
+/** A beaten Boss is not the end of it. The last thing you do is never a blow: thaw him, walk her home, find his men. It cannot be lost. */
+export const MERCY = { wait: 1.2, thaw: 3.4, reach: 82, follow: 190, walk: 78, stay: 34, door: 74, man: 0.55, ring: 165, after: 2.8, most: 50 };
+export interface Mercy { kind: 'thaw' | 'lead' | 'roll'; x: number; y: number; t: number; p: number; from: number; done: number; walking: boolean; men: { x: number; y: number; p: number }[] }
+const MERCY_FOR: Record<string, Mercy['kind']> = { ironJarl: 'thaw', hild: 'lead', vide: 'roll' };
 export const MIDSUMMER = 3.4;
 /** The fire comes down through your light: where it starts from the tree, how far out it goes out, and when it comes. */
 export const FIRE = { from: 185, out: 325, trunk: 74, comes: 5, low: 0.24, caught: 1.1, wait: 1.6, boil: 0.1, ice: 3 };
@@ -213,6 +217,7 @@ export type BattleEvent =
   | { t: 'freeze'; x: number; y: number }
   | { t: 'sweep'; x: number; y: number }
   | { t: 'poof'; x: number; y: number }
+  | { t: 'mercy'; kind: Mercy['kind']; what: 'start' | 'step' | 'done' | 'wait'; n: number; x: number; y: number }
   | { t: 'bossSpawn' } | { t: 'bossBeaten' } | { t: 'bossCall' } | { t: 'bossStagger'; x: number; y: number }
   | { t: 'bossGuard'; x: number; y: number } | { t: 'bossStuck'; x: number; y: number } | { t: 'split'; x: number; y: number };
 
@@ -294,6 +299,8 @@ export class Battle {
   private showT = 3;
   /** The great lens: seconds until everything has burned, once you have used it. */
   burningT = 0;
+  /** After the Boss: see MERCY. */
+  mercy: Mercy | null = null;
   /** The fire is in your light, and it wants to go into the tree. Everything else holds its breath. */
   fire: { t: number; pull: number } | null = null;
   private fireDone = false; private lastPhaseT = 0;
@@ -366,6 +373,7 @@ export class Battle {
     if (this.outcome) return;
     dt = Math.min(dt, 0.05);
     if (this.fire) { this.carry(this.fire, dt); return; }
+    if (this.mercy) { this.moveLight(dt); this.updateUnits(dt); this.updateEnemies(dt); this.enemies = this.enemies.filter((e) => !e.dead); this.units = this.units.filter((u) => !u.dead); this.spare(this.mercy, dt); return; }
     this.time += dt;
     this.spawn(dt);
     this.moveLight(dt);
@@ -901,11 +909,51 @@ export class Battle {
     this.events.push(e.def.snow ? { t: 'melt', x: e.x, y: e.y, big: !!e.def.breaks } : { t: 'die', x: e.x, y: e.y, enemy: e.def.id, boss: !!e.def.boss });
     if (e.def.boss) {
       s.bossKilled = true;
+      if (MERCY_FOR[e.def.id]) this.beginMercy(e, MERCY_FOR[e.def.id]);
       this.crows = [];
       this.events.push({ t: 'bossBeaten' });
       this.pending = []; this.fallen = []; this.memories = []; this.dark = 0;
       for (const o of this.enemies) if (!o.dead && !o.calm) { o.fleeing = true; o.sunT = 0; }
     }
+  }
+
+  private beginMercy(e: Enemy, kind: Mercy['kind']) {
+    // Somewhere the light can reach, and not behind the trunk.
+    let x = clamp(e.x, 130, WORLD.w - 130), y = clamp(e.y, 560, WORLD.h - 480);
+    if (kind === 'roll') { x = clamp(x, 230, WORLD.w - 230); y = y < WORLD.cy ? Math.min(y, WORLD.cy - 330) : Math.max(y, WORLD.cy + 250); y = clamp(y, 600, 1330); }
+    else if (dist(x, y, WORLD.cx, WORLD.cy) < 175) { const d = dist(x, y, WORLD.cx, WORLD.cy) || 1; if (d < 5) y += 175; else { x = WORLD.cx + ((x - WORLD.cx) / d) * 175; y = WORLD.cy + ((y - WORLD.cy) / d) * 175; } }
+    const men = kind === 'roll' ? [0, 1, 2, 3, 4].map((i) => { const a = -Math.PI / 2 + (i / 5) * 2 * Math.PI + 0.35; return { x: clamp(x + Math.cos(a) * MERCY.ring, 50, WORLD.w - 50), y: y + Math.sin(a) * MERCY.ring, p: 0 }; }) : [];
+    this.mercy = { kind, x, y, t: 0, p: 0, from: dist(x, y, BEDS_POS.x, BEDS_POS.y), done: 0, walking: false, men };
+    this.stopT = 0; this.axes = []; this.motes = []; this.rot = 0;
+  }
+  private spare(m: Mercy, dt: number) {
+    const l = this.light, was = m.p, tell = (what: 'start' | 'step' | 'done' | 'wait', n = 0) => this.events.push({ t: 'mercy', kind: m.kind, what, n, x: m.x, y: m.y });
+    const t0 = m.t; m.t += dt;
+    if (m.done > 0) { if ((m.done += dt) > MERCY.after) this.finish('win'); return; }
+    if (m.t < MERCY.wait) return;
+    if (t0 < MERCY.wait) tell('start');
+    const near = dist(l.x, l.y, m.x, m.y);
+    if (m.kind === 'thaw') { if (near < MERCY.reach) m.p = Math.min(1, m.p + dt / MERCY.thaw); }
+    else if (m.kind === 'lead') {
+      // She follows the light, and stops when she cannot see it any more. Round the tree, not through it.
+      const walks = near < MERCY.follow && near > MERCY.stay;
+      if (m.walking && near >= MERCY.follow) tell('wait');
+      m.walking = walks;
+      if (walks) {
+        let nx = m.x + ((l.x - m.x) / near) * MERCY.walk * dt, ny = m.y + ((l.y - m.y) / near) * MERCY.walk * dt;
+        const d = dist(nx, ny, WORLD.cx, WORLD.cy);
+        if (d < 120) { const side = nx < WORLD.cx ? -1 : 1; nx = WORLD.cx + ((nx - WORLD.cx) / (d || 1)) * 120 + side * MERCY.walk * dt; ny = WORLD.cy + ((ny - WORLD.cy) / (d || 1)) * 120; }
+        m.x = nx; m.y = ny;
+      }
+      const left = dist(m.x, m.y, BEDS_POS.x, BEDS_POS.y);
+      m.p = left < MERCY.door ? 1 : Math.max(m.p, Math.min(0.99, 1 - left / Math.max(200, m.from)));
+    } else {
+      const man = m.men.find((o) => o.p < 1 && dist(o.x, o.y, l.x, l.y) < MERCY.reach);
+      if (man) { man.p = Math.min(1, man.p + dt / MERCY.man); if (man.p >= 1) { const n = m.men.filter((o) => o.p >= 1).length; m.p = n / m.men.length; if (n < m.men.length) this.events.push({ t: 'mercy', kind: 'roll', what: 'step', n, x: man.x, y: man.y }); } }
+    }
+    if (m.kind !== 'roll') [0.33, 0.68].forEach((k, i) => { if (was < k && m.p >= k && m.p < 1) tell('step', i + 1); });
+    if (m.t > MERCY.most) { m.p = 1; for (const o of m.men) o.p = 1; } // you went to make tea
+    if (m.p >= 1) { m.done = dt; tell('done'); }
   }
 
   // ── Friends ──

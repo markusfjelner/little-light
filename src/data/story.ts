@@ -2,22 +2,25 @@
 // in Late Summer she is quick and fussy; in Autumn she repeats herself and loses her thread.
 
 export const STORY = {
+  /** Before you put your finger on the light, and after. */
+  wake: 'Hoo! Wake up, little light. Wake up!',
+  touch: 'Put your finger on the light',
   intro: [
-    'Hoo! Wake up, little light. Wake up!',
-    'I am Uggla. I have lived in this tree longer than the village below has had a name. I have waited a long time for you.',
-    'You are the tree\'s little light: sunlight caught in its leaves. As long as this tree stands, the year keeps turning.',
-    'And it is in trouble. The Iron Jarl has made camp at the edge of the grove, and he wants it down. Here come his woodcutters!',
-    'Put your finger on the light, drag it onto them, and they will run. Quickly now!',
+    'There you are. I am Uggla. I have waited a long time for you.',
+    'You are this tree\'s little light: sunlight caught in its leaves. As long as the tree stands, the year keeps turning.',
+    'And somebody wants it down. Here come the Iron Jarl\'s woodcutters! Drag yourself onto them, and they will run.',
   ],
   afterFirst: [
-    'Oh... the tree fell. But listen: the roots are still alive.',
-    'A guardian tree does not die so easily. Every time it falls it grows back with a new ring. Every ring is strength. Spend them, and you will hold longer next time.',
+    'Oh. It fell. No, do not be sad, little light. Turn round for a moment, and count to ten.',
+    'It will get up again, with a new ring in it. Every ring is strength. Spend them, and you will hold longer next time.',
   ],
   /** After the second Round: the Jarl, whom you have just heard shouting from the camp. */
   jarlShouts: [
-    'Did you hear him shouting? That is the Iron Jarl. He used to say good morning to me.',
+    'Did you hear him shouting? That is the Iron Jarl. He used to say good morning to me. Every single day, with his hat in his hand.',
     'Something has got into him this summer. Something cold.',
   ],
+  /** Somebody is watching, already in Late Summer. */
+  flake: 'There was a snowflake on the bark this morning. In August. ...Blow on it, will you? Quickly.',
   /** A taste of bees, before anyone asks you to give them up. */
   beeArrives: 'Oh, look! A bee has moved into our crown. She has only the one sting in her, but she means every bit of it.',
   /** Said once, the first time you play on with somebody's last summer in your light. */
@@ -28,13 +31,14 @@ export const STORY = {
     'Down again. Up again. That is how trees grow.',
     'Another ring. The roots go deeper each time.',
     'They have more men than sense. We have time.',
-    'Rest, little light. The tree is already growing back.',
+    'Rest, little light. And do not look. It does not like to be looked at when it gets up.',
   ],
   lossAutumn: [
     'Down again. Up again. That is how... I have said that before, have I not?',
     'Another ring. I have lost count of them. I never used to lose count.',
     'Rest, little light. I think I will rest a little too.',
     'Did I tell you about the roots? They go deeper each time. Did I tell you that?',
+    'That? That is only a feather. I have plenty.',
   ],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
@@ -87,6 +91,12 @@ export const STORY = {
     giftSpells: 'It came back. All by itself.',
     fog: 'Fog. I never liked the fog.',
   } as Record<string, string>,
+  /** After a Boss is beaten: what you do then is not a blow. `who` and what is said, step by step. */
+  mercy: {
+    ironJarl: { beaten: ['', 'He is down! ...Wait. He is still in there. Shine on him!'], start: ['ironJarl0', 'Cold. It is so cold in here.'], step1: ['ironJarl0', 'Somebody has to... the little one coughs... somebody has to...'], step2: ['ironJarl0', 'Is it morning?'], done: ['jarl_free', '...Good morning, Uggla.'] },
+    hild: { beaten: ['', 'She has put down the ladle. Go on, little light. Go to her.'], start: ['hild0', 'Is that you, dear? I cannot see the path any more. Would you walk me home?'], wait: ['hild0', 'Not so fast, dear.'], step1: ['hild0', 'There is somebody up in that tree who is holding her breath.'], step2: ['hild0', 'I delivered every one of them, you know. And then I sat up, and waited for them to come home.'], done: ['hild0', 'Here we are. Mind the step.'] },
+    vide: { beaten: ['', 'He has stopped. Look behind him, little light. His men.'], start: ['vide0', 'Attention. ...Attention? Where is everybody?'], step1: ['vide0', 'Arvid.'], step2: ['vide0', 'Nils.'], step3: ['vide0', 'Big Per.'], step4: ['vide0', 'Olof. ...And Little Per? Has anybody seen Little Per?'], done: ['vide0', 'Little Per. ...That is all of them. That is all of them.'] },
+  } as Record<string, Record<string, [string, string]>>,
   bossArrives: { ironJarl: 'Sunset. The Iron Jarl himself!', hild: 'Sunset. ...Do not let her see me.', vide: '"Close ranks!" That voice. It is Captain Vide.' } as Record<string, string>,
   bossCalls: { ironJarl: 'He blows his horn! More are coming.', hild: 'She sang that for all the children. Now, while she stands still!', vide: 'He is calling out the watch!' } as Record<string, string>,
   bossStagger: { ironJarl: 'He staggers! Not beaten yet.', hild: 'She has to hold on to the table. Not yet.', vide: 'He stumbles. There is somebody in there, under all that frost.' } as Record<string, string>,
@@ -111,7 +121,7 @@ export const STORY = {
   arrive: {
     autumn: [
       'Smell that? Wet leaves. Autumn already, and the tree is turning gold.',
-      'The men from the camp are back. But look at them: frost on their backs, and they do not hear me when I shout. They are digging. Every one of them wants amber.',
+      'The men from the camp are back. They kept those splinters of the stone in their pockets, for luck. And look what has come out of them: frost, all over. They do not hear me when I shout. They only dig for amber.',
       'And there was a light in the hill last night. I am sure it was nothing. Come, Glim— come, little light. Here they are!',
     ],
   } as Record<string, string[]>,
