@@ -26,7 +26,8 @@ Faction it is closest to (rust, sickly green, fire red, pale blue). *(Colours: d
 ## The Guardian Tree (decided)
 Grown from the last acorn of the tree before it, planted by Uggla to end the Long Winter. Unlike the
 old tree it does not obey its Light: nobody can stop the Year from inside it. Its rings are years: as long as it
-stands, the Year turns. It changes with the Seasons, which is why it can keep them. It does not
+stands, the Year turns. It changes with the Seasons, which is why it can keep them. **Nobody can keep it down:** it gets up by itself, one ring older.
+Only its own Light can lay it down for good. It does not
 speak, but its face shows how it is: smiling, tired, afraid. Faction Marks grow on it: iron bands,
 withered leaves, scorch, frost.
 
@@ -35,7 +36,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
 - **What she hides:** the Light before you, Glim, was her best friend. He stopped the Year to keep her
   alive. To end the Long Winter she tricked him out of the tree and had him shut out behind the
   frost gate. She planted the tree of today, and has lived on his stolen time ever since.
-- **What she does in secret:** every time the tree falls, she gives it one of her nights so that it gets up again, and loses a feather.
+- **What the rings do to her:** every ring is one of the years Glim held back for her, and she is a hundred years late. Each time the tree gets up, a feather turns grey and falls.
 - **What she knows:** if the Year turns freely again, her own time runs out. She helps you anyway. She
   does not want to be saved: she has had a hundred years too many. She tells you half of it in Early Winter, and the rest while you hold her there.
 - **Her idea gone too far:** the truth would only hurt you.
@@ -55,8 +56,8 @@ he became the Winter King.
 - **How he speaks:** gently. He never says "destroy", he says "keep". His help is always real help.
 - **He is not winter itself.** Winter belongs in the Year. His crime is making it last for ever, even
   out of love.
-- **What he does:** attacks the tree and tries to win you. He does not know that it is Uggla who gets the tree up again, with the nights he gave her. When he finds out,
-  in Midwinter, he stops his own snow, and asks you to lay the tree down instead: then it stays down, and costs her nothing.
+- **What he does:** attacks the tree and tries to win you. He does not know that every ring it gets is a year, and that the years catch up with Uggla. When he finds out,
+  in Midwinter, he stops his own snow, and asks you to lay the tree down instead: the only way that it stays down, and the Year with it.
 - **In Midwinter** he speaks in Uggla's empty bubble. If you stand by the tree he comes home to it, loses his frost and is a small
   light again, who has to learn to let go. *"There. Now nobody is lost"* if you turn.
 

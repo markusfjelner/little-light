@@ -42,25 +42,29 @@ Out there he became the Winter King. She has lived on his stolen time ever since
 **The Sleepless are the others who were dying that night.** They could neither live nor die, and they have not slept since.
 Grandmother Hild made up five beds in the hill. Four of them came. The fifth, small and lined with feathers, was for Uggla.
 
-## Why the tree gets up again (built, but open again: see Open questions)
+## Why the tree gets up again (decided with Markus, built; mostly shown, not told)
 
-**It is Uggla.** Glim gave her thirty-six thousand nights, one at a time. Every time the tree falls she flies down, sits by the stump and gives it one of
-them. The tree gets up with a new ring, and she loses a feather. This is why she fades. She does not think of it as a sacrifice: she never should have had
-those nights, and at last there is something to spend them on. She does not say so, because the truth would only hurt you.
+**Because nothing can keep it down.** The Guardian Tree is the strongest thing in the story. Axes, iron and snow only make it grow: it gets up by itself, with a
+new ring. Only its own light can lay it down for good, because that is the only one it listens to.
 
-This one fact explains the things that otherwise do not add up:
+**And every ring is a year: one of the hundred that Glim held back.** They have been waiting behind the frost gate ever since. Each time the tree gets up it lets one
+of them through. Nobody else gets older by it (Tova is eight all along): those years belong to Uggla. That is hidden in plain sight from Round 1,
+where Uggla says that every ring is strength. The rest follows from it:
 
-- **Why the Winter King attacks the tree for three Chapters.** The tree turns the Year, and the Year takes people. He thought that a tree which fell often enough
-  would stay down. He never understood why it did not.
-- **Why he says stop in Midwinter.** Sitting by her in the evenings he counts the nights he gave her, and some are missing: one for every fall. *He has been
-  cutting her down.* After that he cannot watch it fall once more. The snowmen still come, because he told them to a long time ago, and snow can only remember
-  one thing. He can stop a night when it is nearly over, but never one from beginning.
-- **Why he then asks you to fell it.** If anybody else fells the tree, she gets it up again and pays. If its own light lays it down, it stays down and costs her
-  nothing. He is not its light: he was the light of the tree before it. If you will not, he comes to take your place as its light himself.
+- **Why it matters that it does not fall:** the years that come through bring their winters with them. This is why autumn and winter come much too early, and why the village freezes.
+- **Why Uggla fades:** she is a hundred years late, and every ring catches up with her by a year. A feather turns grey and falls. She has known it all along, and
+  tells you to spend your rings anyway. She gives nothing up and holds nothing up: she lets time pass, which is the one thing that Glim cannot do.
+- **Why the Winter King attacks the tree for three Chapters:** he thought that a tree which fell often enough would stay down, and the Year with it.
+- **Why he says stop in Midwinter:** sitting by her he counts the nights he gave her, and there are too few. *He thought that he was stopping the Year. He was
+  chasing it, straight at her.* The snowmen still come, because he told them to a long time ago, and snow can only remember one thing. He can stop a night when it is
+  nearly over, but never one from beginning.
+- **Why he then asks you to fell it:** it listens to its own light. He is not its light: he was the light of the tree before it. If you will not, he comes to take
+  your place as its light himself.
 
-**Where the player can see it:** Uggla by the stump after every fall (from Round 1), *"Do not look. It does not like to be looked at when it gets up"*, the grey
-feathers in the grass, *"That is only a feather. I have plenty"* (Autumn), Tova counting them: the same number as the falls (Early Winter), the Winter King telling
-you (the second talk), and Uggla herself, at the end: *"And n times I got you up. A night for each. I have never spent them on anything better."*
+**Where the player can see it:** the ring that goes out from the trunk when the tree gets up, and the feather that falls where it passes Uggla (from Round 1);
+*"That is only a feather. I have plenty"* and *"Have you noticed how fast the year is going?"* (Autumn); Tova counting the feathers, the same number as the falls
+(Early Winter); the Winter King (the second talk); and Uggla herself at the end: *"n times you got up, with a new ring. That is n of the years I owed. I saw every one of them
+come in, and I would not have missed it."*
 
 ## What drives the living (decided, built)
 
@@ -282,4 +286,3 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
 
 ## Open questions
 
-- **Why the tree gets up again** is open again (31 December): Markus finds that Uggla paying for it makes the tree weaker.

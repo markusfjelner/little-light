@@ -128,7 +128,7 @@ export const NIGHT = {
     tova('Down again. Up again! I said it right, did I not?'),
     forge('He is tired, too. I know what that looks like.'),
     tova('Uggla turned over in her sleep. I think she heard us.'),
-    king('Do not get up. Please. It is she who pays for it.'),
+    king('And up again. That was one more of her years. Do you not see what it does to her?'),
   ] as Line[],
 
   /** Said during a Round: who says it, and what. */
@@ -140,7 +140,7 @@ export const NIGHT = {
     gather: ['voice', 'It is calling the sun. You know that one. Put your light on it, before it is ready.'],
     countered: ['', 'That was mine! I taught you that one!'],
     stands1: ['', 'Up! Up, all of you! Once more round the tree!'],
-    stands2: ['voice', 'She is doing it again! Uggla, no! Keep your nights!'],
+    stands2: ['voice', 'Axes never kept it down, and nor did I. But it listens to you. Stay where you are.'],
     memory: ['voice', 'Something glimmers in the fog. Follow the gold on your rim.'],
     memoryUp: ['voice', 'That one is hers. Keep it safe.'],
     still: ['tova0', 'He stopped everything! Get out of the circle next time!'],
@@ -186,8 +186,8 @@ export const NIGHT = {
     glim('You asked me out to look at it.'),
     'I did. It was the worst thing I have ever done, and I would do it again, and I have been sorry every single evening.',
     glim('I only wanted one more night.'),
-    'I got thirty-six thousand of them. They were good ones. And in the end I found something to spend them on.',
-    `You fell down ${o.n} times, little light. And ${o.n} times I got you up. A night for each. I have never spent them on anything better.`,
+    'I got thirty-six thousand of them. They were good ones. But not one of them ever turned into a morning.',
+    `You fell down ${o.n} times, little light. And ${o.n} times you got up, with a new ring. That is ${o.n} of the years I owed. I saw every one of them come in, and I would not have missed it.`,
     o.rest ? 'You let them go to bed, up in the hill. I never said so, but I saw what it cost you.' : o.gifts ? 'You were getting so cold, there for a while. And here you are. Look at you shine.' : o.iron ? 'You put iron on my tree. I have never told you, but I like the sound it makes in the wind.' : 'Nobody could ever talk you into anything. I cannot think where you get it from.',
     'I have had a hundred summers too many. This last one was the best. Do not tell the others.',
     'And now you have to go, the two of you. Not far. Only away from me.',

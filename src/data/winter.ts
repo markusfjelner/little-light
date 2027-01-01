@@ -92,7 +92,7 @@ export const WINTER = {
     told('You know how many. It is the same number.', 'feather'),
     'Owls moult, child. Run along, and see to Button.',
     'Do not make that face, little light. I have been old once before. There was a night when I was supposed to die, and somebody held on to me. It was meant so very kindly.',
-    'So I have a great many more nights than I ought to have. I may as well use them for something. ...That is all. Go to sleep.',
+    'So I am late, you see. Very, very late. And lately it has begun to catch up with me, a little at a time. I do not mind. ...That is all. Go to sleep.',
   ],
 
   // ── The Winter King's gifts ──

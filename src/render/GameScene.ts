@@ -130,7 +130,7 @@ export class GameScene extends Phaser.Scene {
   private bye: Goodbye | null = null;
   /** Before the first Round: a light in the moss that nobody has touched yet. */
   private sleeper: { x: number; y: number; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; t: number; done: (() => void) | null } | null = null;
-  private mender: Phaser.GameObjects.Image | null = null; private feathers: Phaser.GameObjects.Image[] = []; private kind: Phaser.GameObjects.Image[] = [];
+  private witness: Phaser.GameObjects.Image | null = null; private feathers: Phaser.GameObjects.Image[] = []; private kind: Phaser.GameObjects.Image[] = [];
   private hand2: Reaching | null = null;
   /** The gentle end of a Boss: what happens, so that somebody can say something. */
   onMercy: ((kind: Mercy['kind'], what: 'start' | 'step' | 'done' | 'wait', n: number) => void) | null = null;
@@ -338,25 +338,31 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: [this.crown, this.hive, this.snowcap], alpha: 0, y: '+=60', angle: 25, duration: 700, ease: 'Quad.easeIn' });
     this.tweens.add({ targets: this.owl, alpha: 0, y: this.owl.y - 80, duration: 600 });
     this.tweens.add({ targets: this.trunk, scaleY: ART_SCALE * 1.1 * 0.35, duration: 500, ease: 'Quad.easeIn' });
-    // She flies down and sits by the stump. Nobody asks why.
+    // She flies down and sits by the stump until it gets up.
     if (this.battle && this.battle.cfg.stance !== 'turned' && !this.battle.stats.midsummer && !this.look?.owlet) {
-      const o = this.mender = this.add.image(WORLD.cx + 128, BASE_Y - 150, this.owl.texture.key).setOrigin(0.5, 1).setScale(ART_SCALE * 0.7).setAlpha(0).setDepth(BASE_Y + 30);
+      const o = this.witness = this.add.image(WORLD.cx + 128, BASE_Y - 150, this.owl.texture.key).setOrigin(0.5, 1).setScale(ART_SCALE * 0.7).setAlpha(0).setDepth(BASE_Y + 30);
       this.tweens.add({ targets: o, alpha: 1, x: WORLD.cx + 84, y: BASE_Y + 16, duration: 900, delay: 650, ease: 'Sine.easeOut' });
     }
   }
-  /** She gives it one of her nights, and loses a feather. The tree gets up. See docs/STORY.md, "Why the tree gets up again". */
-  private mend() {
-    const o = this.mender; if (!o) return;
+  /** The tree gets up by itself, and nothing can stop it. A new ring goes out from the trunk: a year. Where it passes Uggla, a feather turns grey and
+   *  falls. See docs/STORY.md, "Why the tree gets up again". */
+  private newRing() {
+    const g = this.add.graphics().setDepth(BASE_Y + 20).setBlendMode(Phaser.BlendModes.ADD), k = { r: 0 };
+    this.cameras.main.shake(700, 0.003); this.fx.dust.emitParticleAt(WORLD.cx, BASE_Y + 10, 24);
+    this.tweens.add({ targets: k, r: 1, duration: 1500, delay: 250, ease: 'Sine.easeOut', onUpdate: () => {
+      g.clear();
+      for (let i = 0; i < 3; i++) { const u = k.r - i * 0.13; if (u > 0) g.lineStyle(16 - 4 * i, i ? 0xffc85a : 0xfff0b0, (1 - k.r) * (0.95 - 0.25 * i)).strokeEllipse(WORLD.cx, BASE_Y + 8, 820 * u, 820 * u * 0.3); }
+    }, onComplete: () => g.destroy() });
+    const o = this.witness; if (!o) return;
     this.tweens.killTweensOf(o); o.setAlpha(1).setPosition(WORLD.cx + 84, BASE_Y + 16);
-    this.tweens.add({ targets: o, scaleX: ART_SCALE * 0.78, scaleY: ART_SCALE * 0.62, duration: 260, yoyo: true, ease: 'Sine.easeInOut' });
-    for (let i = 0; i < 11; i++) {
-      const g = this.add.image(o.x - 8, o.y - 34, 'glow').setScale(0.34).setAlpha(0).setTint(0xcfe2ff).setBlendMode(Phaser.BlendModes.ADD).setDepth(BASE_Y + 40);
-      this.tweens.add({ targets: g, alpha: { from: 0.95, to: 0.3 }, x: WORLD.cx + (Math.random() - 0.5) * 44, y: BASE_Y - 14 - Math.random() * 70, duration: 620, delay: i * 75, ease: 'Sine.easeInOut', onComplete: () => g.destroy() });
-    }
-    const f = this.add.image(o.x + 14, o.y - 44, 'feather').setScale(ART_SCALE * 0.62).setDepth(BASE_Y + 45);
-    this.tweens.add({ targets: f, y: BASE_Y + 14, duration: 1700, delay: 350, ease: 'Sine.easeIn' }); this.tweens.add({ targets: f, x: '+=34', angle: 55, duration: 560, delay: 350, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
-    this.tweens.add({ targets: f, alpha: 0, delay: 3600, duration: 700, onComplete: () => f.destroy() });
-    this.time.delayedCall(1350, () => { if (this.mender !== o) return; this.mender = null; this.tweens.killTweensOf(o); this.tweens.add({ targets: o, alpha: 0, y: BASE_Y - 60, duration: 450, onComplete: () => o.destroy() }); });
+    this.time.delayedCall(520, () => {
+      if (this.witness !== o) return;
+      this.tweens.add({ targets: o, scaleX: ART_SCALE * 0.78, scaleY: ART_SCALE * 0.62, duration: 200, yoyo: true, ease: 'Sine.easeInOut' });
+      const f = this.add.image(o.x + 14, o.y - 44, 'feather').setScale(ART_SCALE * 0.62).setDepth(BASE_Y + 45);
+      this.tweens.add({ targets: f, y: BASE_Y + 14, duration: 1700, ease: 'Sine.easeIn' }); this.tweens.add({ targets: f, x: '+=34', angle: 55, duration: 560, yoyo: true, repeat: 1, ease: 'Sine.easeInOut' });
+      this.tweens.add({ targets: f, alpha: 0, delay: 3200, duration: 700, onComplete: () => f.destroy() });
+    });
+    this.time.delayedCall(1700, () => { if (this.witness !== o) return; this.witness = null; this.tweens.killTweensOf(o); this.tweens.add({ targets: o, alpha: 0, y: BASE_Y - 60, duration: 450, onComplete: () => o.destroy() }); });
   }
   /** A grey feather in the grass for every time the tree has fallen (as many as there is room for). */
   private syncFeathers(n: number) {
@@ -376,7 +382,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.felled = false;
-    this.mend();
+    this.newRing();
     reset();
     this.trunk.setScale(s, s * 0.35);
     this.crown.setAlpha(0).setScale(ART_SCALE * 0.4);
@@ -503,7 +509,7 @@ export class GameScene extends Phaser.Scene {
   startBattle(b: Battle) {
     this.clearBattle();
     this.battle = b;
-    this.felled = false; this.regrowTree(); this.mender?.destroy(); this.mender = null;
+    this.felled = false; this.regrowTree(); this.witness?.destroy(); this.witness = null;
     this.grove = false; this.setBuds([]);
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     this.paused = false; this.endTimer = -1; this.ended = false; this.acc = 0;

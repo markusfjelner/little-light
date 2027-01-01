@@ -11,8 +11,8 @@ export const STORY = {
     'And somebody wants it down. Here come the Iron Jarl\'s woodcutters! Drag yourself onto them, and they will run.',
   ],
   afterFirst: [
-    'Oh. It fell. No, do not be sad, little light. Turn round for a moment, and count to ten.',
-    'It will get up again, with a new ring in it. Every ring is strength. Spend them, and you will hold longer next time.',
+    'Oh. It fell. No, do not be sad, little light. You do not know this tree yet. Watch.',
+    'Nobody has ever kept it down. It gets up, with a new ring in it. Every ring is strength. Spend them, and you will hold longer next time.',
   ],
   /** After the second Round: the Jarl, whom you have just heard shouting from the camp. */
   jarlShouts: [
@@ -31,7 +31,7 @@ export const STORY = {
     'Down again. Up again. That is how trees grow.',
     'Another ring. The roots go deeper each time.',
     'They have more men than sense. We have time.',
-    'Rest, little light. And do not look. It does not like to be looked at when it gets up.',
+    'Let them bring bigger axes. You cannot keep a tree like that down.',
   ],
   lossAutumn: [
     'Down again. Up again. That is how... I have said that before, have I not?',
@@ -39,6 +39,7 @@ export const STORY = {
     'Rest, little light. I think I will rest a little too.',
     'Did I tell you about the roots? They go deeper each time. Did I tell you that?',
     'That? That is only a feather. I have plenty.',
+    'It got up. It always gets up. But have you noticed how fast the year is going? It is dark already.',
   ],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */

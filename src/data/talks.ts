@@ -48,10 +48,10 @@ function first(o: Past): Talk {
 function second(o: Past): Talk {
   // He has sat beside her and counted. This is why he says stop. See docs/STORY.md, "Why the tree gets up again".
   const count = [
-    king('I gave her thirty-six thousand nights, one at a time. I know every one of them. And some of them are missing.'),
-    king('One for every time that the tree has fallen. It is not the roots, little one. It never was the roots. It is she who gets it up again.'),
+    king('I gave her a hundred years, one night at a time. I know every one of those nights. And there are fewer of them than there ought to be.'),
+    king('Nobody can keep that tree down. It gets up, and it has a new ring. Have you never thought about what a ring is, little one? It is a year. One of those that I held back for her.'),
     told('You think of the feathers.', 'feather'),
-    king('I sent them to cut it down. All summer, and all autumn. Nobody told me what I was cutting.'),
+    king('I sent them to cut it down, all summer and all autumn. I thought that I was stopping the Year. I was chasing it. Straight at her.'),
   ];
   if (o.temper === 'wintry') return {
     lines: [...count, told('He is crying. It freezes before it gets to the ground.', 'voice')],
@@ -70,7 +70,7 @@ function second(o: Past): Talk {
 
 /** You know all of it. What he asks for, and then his hand. */
 function last(o: Past): Talk {
-  const start = [king('So now you know. She never told you, because she thought that it would hurt.'), king('It is the tree that turns the Year, and the Year takes them, one after the other. But if my snow fells it, she gets it up again, and pays for it. I will not do that to her once more.'), king('If its own light lays it down, it stays down. It costs her nothing. The Year stops, and she opens her eyes.')];
+  const start = [king('So now you know. She never told you, because she thought that it would hurt.'), king('It is the tree that turns the Year, and the Year takes them, one after the other. Axes cannot end it, and snow cannot. It only gets up again, and lets one more of those years through, and it goes straight to her. I will not do that to her once more.'), king('But it listens to its own light. If you lay it down, it stays down. The Year stops, and she opens her eyes.')];
   if (o.temper === 'wintry') return {
     lines: [...start, told('You look at Uggla. She is so small in that scarf.'), told('Nobody would have to lose anybody. Why has no one else ever seen it?'),
       tova('If the Year stops, will Uggla be here? Every day?'), glim('Every day.'), tova('And I will not have to cough any more?'), glim('Never again.'), tova('...Oh.')],

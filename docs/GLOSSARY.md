@@ -73,7 +73,7 @@ built or renamed in code.
 | **Mark** | A visible change a Faction leaves on the Grove or on the Guardian Tree: iron bands, a sawmill, open doors in the hill, scorched leaves, frost. | corruption, scar, effect | — |
 | **Ending** | One of three ways the game can end: **Spring**, **The Long Summer**, **The Long Winter**. | outcome, conclusion | — |
 | **The fire** | What comes down through the great lens into your light, once, in the last fight. It wants to go to the tree. | Midsummer (as a Spell), nuke | `fire`, `lightLens` |
-| **A night** | What Uggla gives the tree when it falls. Glim gave her thirty-six thousand of them. | life, energy | `mend` |
+| **A new ring** | What the tree has when it gets up again. Every ring is one of the hundred years that Glim held back, and they catch up with Uggla. | healing, mending | `newRing` |
 | **Feather** | One of Uggla's, grey. One for every time the tree has fallen. | — | `syncFeathers` |
 | **Splinter** | A piece of the blue stone. The Jarl gave one to each of his men, and the frost comes from them. | shard (that is Amber) | — |
 | **Waking the light** | The very first thing in the story: you put your finger on it. | tutorial | `waking` |
