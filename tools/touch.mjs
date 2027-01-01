@@ -1,5 +1,5 @@
 // Real touch input: open a bud, tap beside it, buy, and drag the light in a Round.
-import { open, tapBud, tapWorld, settle } from './helpers.mjs';
+import { open, tapBud, settle } from './helpers.mjs';
 const { browser, page, errs } = await open();
 await page.evaluate(() => window.__game.ui.h.dev('autumn', 'natural')); await page.waitForTimeout(2500);
 const owls = async () => { while (await page.$('.owl')) { await page.tap('.owl'); await page.waitForTimeout(80); } };
@@ -7,8 +7,9 @@ await owls(); await settle(page);
 await tapBud(page, 'brighter'); await page.waitForTimeout(300);
 console.log('card open:', !!(await page.$('[data-a="buy"]')), '| Chapter or Defend button on screen:', !!(await page.$('[data-a="next"], [data-a="start"]')));
 await page.tap('[data-a="buy"]'); console.log('bought:', await page.evaluate(() => window.__game.profile.skills.brighter));
-await settle(page); await tapWorld(page, 548, 450); await page.waitForTimeout(100);
-console.log('closed by tapping the tree:', await page.evaluate(() => window.__game.ui.selected === null));
+const where = () => page.evaluate(() => window.__game.ui.bough), one = await where(); await page.evaluate(() => { const a = document.querySelector('.barea'), t = (x) => new Touch({ identifier: 1, target: a, clientX: x, clientY: 300 }); a.dispatchEvent(new TouchEvent('touchstart', { touches: [t(300)], changedTouches: [t(300)] })); a.dispatchEvent(new TouchEvent('touchend', { changedTouches: [t(120)] })); });
+console.log('swiped from', one, 'to', await where()); await page.waitForTimeout(300);
+await page.tap('[data-a="whole"]'); await settle(page); console.log('back to the whole tree:', await page.evaluate(() => window.__game.ui.selected === null && !document.querySelector('.bview')));
 
 await page.waitForTimeout(600); await page.tap('[data-a="next"]'); await page.waitForTimeout(1300); await owls();
 await page.tap('[data-a="start"]'); await page.waitForTimeout(1500);

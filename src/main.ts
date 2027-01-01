@@ -197,8 +197,7 @@ const ui = new UI(() => profile, {
     refresh(); scene.puff();
     void perform(givenBack(id));
   },
-  showBuds: (v) => scene.setBuds(v),
-  focus: (y) => scene.focusGrove(y),
+  growth: (b) => scene.setGrowth(b), look: (at) => scene.leanIn(at), onScreen: (at) => scene.onScreen(at),
   travel: (id) => {
     const first = travel(profile, id);
     saveProfile(profile);
@@ -253,7 +252,6 @@ scene.onHud = (b) => {
   ui.updateHud(b);
   if (b.cfg.stance === 'turned' && b.last === null && against < NIGHT.against.length && b.time > 3 && b.tree.hp / b.tree.max < NIGHT.against[against][0]) ui.say(NIGHT.against[against++][1]);
 };
-scene.onBud = (id) => ui.select(id);
 scene.onFirst = (what) => {
   // In Midwinter somebody else has to say it.
   const night = profile.chapter === 'midwinter', key = (night ? 'night:' : 'first:') + what, line = firstTime(what, night, profile.stance === 'turned');

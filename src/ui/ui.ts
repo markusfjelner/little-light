@@ -2,7 +2,8 @@
 // skill tree. Only what the player has unlocked is shown.
 import { CHAPTERS } from '../data/chapters';
 import { DEEDS, SKILLS, skillById } from '../data/skills';
-import type { BudView } from '../render/GameScene';
+import { BOUGHS, boughById, boughOf, decisions, placeOf, type BoughId } from './boughs';
+import { BOUGH_ICONS, backdrop, iconSvg } from './icons';
 import { AMBER, WINTER_AMBER } from '../data/quests';
 import { copyLog } from '../meta/playlog';
 import { activeSlot, devOn, setDev, slotSummary, snapshots, SLOTS, type SlotId } from '../meta/slots';
@@ -17,7 +18,7 @@ import { bookPages, SECTIONS } from './book';
 import { sfx } from '../render/sfx';
 import {
   CUT, MEMORIES, parentOf, canCut, cutBranch,
-  affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, visibleSkills,
+  affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, leadsSnow,
   type Profile, type RoundSummary,
 } from '../meta/profile';
 import { MERCY, RACE, type Battle } from '../sim/battle';
@@ -61,8 +62,9 @@ export interface Handlers {
   onCut: () => void;
   castLasting: (id: LastingId) => void;
   giveBack: (id: FolkId) => void;
-  showBuds: (views: BudView[]) => void;
-  focus: (y: number) => void;
+  growth: (boughs: { id: string; at: [number, number]; levels: number }[]) => void;
+  look: (at: [number, number] | null) => void;
+  onScreen: (at: [number, number]) => { x: number; y: number };
   travel: (chapter: string) => void;
 }
 
@@ -407,11 +409,13 @@ export class UI {
         <span class="spacer"></span>
         ${p.rounds >= 2 ? `<button class="iconbtn" data-a="log" aria-label="Uggla’s Book">📖${bookPages(p).some((g) => !seen(p, g.key)) ? '<i class="ping"></i>' : ''}</button>` : ''}
         ${p.rounds >= 4 ? `<button class="iconbtn" data-a="journey" aria-label="Chapters">📜${CHAPTERS.some((c) => c.id !== p.chapter && canTravel(p, c.id) && !p.visited.includes(c.id)) ? '<i class="ping"></i>' : ''}</button>` : ''}</div>
-      <div class="sheet">
+      <div class="boughs">${this.boughsHtml()}</div>
+      <div class="sheet home">
         ${quest ? `<div class="task">${p.chapter === 'midwinter' && p.stance !== 'turned' ? `<span class="taskart">${portraitSvg(p.stance ? 'glim' : 'memory', 0.5)}</span>` : `<img src="${this.owlImg()}" alt="">`}<div><b>${esc(quest.name)}</b><small>${esc(quest.desc)}${quest.mode === 'total' && p.quests[quest.id] ? ` (${Math.floor(p.quests[quest.id].progress)}/${quest.goal})` : ''}</small></div></div>` : ''}
-        <div class="detail">${this.detail()}</div>
         <div class="foot">${this.footHtml()}</div>
       </div>`;
+    this.bough = null; this.selected = null;
+    this.bindBoughs();
     on('start', () => { sfx.click(); this.h.start(); });
     this.bindNext();
     on('log', () => { sfx.click(); this.logModal(); });
@@ -421,16 +425,98 @@ export class UI {
       const next = CAMP.levels[campLevel(p.logsAway) + 1];
       this.say(`${CAMP.names[campLevel(p.logsAway)]}: ${plural(p.logsAway, 'Log', 'Logs')} of our tree got to the camp.${next ? ` At ${next}, it grows again: more woodcutters, and tougher.` : ''}`);
     });
-    this.bindDetail();
-    this.h.showBuds(this.budViews());
-    visibleSkills(p).forEach((s) => markSeen(p, 'skill:' + s.id));
-    saveProfile(p);
+    this.h.growth(this.grown());
   }
 
-  /** The bottom of the Tree screen. While a bud's card is open there is no Defend button, so you cannot press it by mistake. */
+  // ── The boughs: first the whole tree, then one bough at a time ──
+  private bough: BoughId | null = null;
+  /** The boughs that have anything on them yet, with their buds. */
+  private boughs() {
+    const views = this.budViews(), p = this.p();
+    return BOUGHS.map((b) => ({ ...b, buds: views.filter((v) => v.bough === b.id) })).filter((b) => b.buds.length || (b.id === 'heart' && !leadsSnow(p) && decisions(p).length));
+  }
+  private badge = (buds: BudView[]) => { const can = buds.filter((v) => v.state === 'can').length, fresh = buds.some((v) => v.fresh); return `${can ? `<em class="${fresh ? 'fresh' : ''}">${can}</em>` : fresh ? '<em class="fresh dot"></em>' : ''}`; };
+  private boughIcon = (id: BoughId) => iconSvg(id === 'trunk' ? (this.p().road === 'iron' ? 'iron' : 'wood') : id, BOUGH_ICONS);
+  private boughsHtml() {
+    return this.boughs().map((b) => {
+      const at = this.h.onScreen(b.at), have = b.buds.reduce((n, v) => n + v.level, 0), all = b.buds.reduce((n, v) => n + v.max, 0);
+      return `<button class="bough ${b.buds.some((v) => v.state === 'can') ? 'can' : ''}" data-bough="${b.id}" style="left:${at.x}px;top:${at.y}px;--full:${all ? Math.round((have / all) * 100) : 0}%"><span class="disc">${this.boughIcon(b.id)}</span><b>${esc(b.name)}</b>${this.badge(b.buds)}</button>`;
+    }).join('');
+  }
+  private bindBoughs() { root().querySelectorAll<HTMLElement>('[data-bough]').forEach((el) => { if (!el.dataset.bound) { el.dataset.bound = '1'; el.addEventListener('click', () => { sfx.click(); this.openBough(el.dataset.bough as BoughId); }); } }); }
+  /** How many levels have grown on each bough: the tree wears them as blossoms. */
+  private grown() { return this.boughs().map((b) => ({ id: b.id, at: b.at, levels: b.buds.reduce((n, v) => n + v.level, 0) })); }
+
+  openBough(id: BoughId | null, pick?: string) {
+    root().querySelector('.bview')?.remove();
+    const was = this.bough; this.bough = id; this.selected = null;
+    if (!id) { // back to the whole tree
+      const boughs = root().querySelector('.boughs'); if (boughs) { boughs.innerHTML = this.boughsHtml(); this.bindBoughs(); }
+      root().classList.remove('inside'); this.h.growth(this.grown()); this.h.look(null); this.refreshFoot();
+      // Defend comes back a moment later, so a double tap cannot start a Round.
+      const f = root().querySelector('.foot'); f?.classList.add('waking'); setTimeout(() => f?.classList.remove('waking'), 450);
+      return;
+    }
+    const p = this.p(), b = boughById(id), buds = this.budViews().filter((v) => v.bough === id), at = this.h.onScreen(b.at);
+    // A new bud first; otherwise one that you can afford.
+    if (id === 'heart') { const order = decisions(p).flatMap((d) => d.buds); buds.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id)); }
+    const first = pick ?? (buds.find((v) => v.fresh && v.state !== 'closed') ?? buds.find((v) => v.state === 'can') ?? buds.find((v) => v.state === 'available') ?? buds[0])?.id;
+    this.selected = first ?? null;
+    root().classList.add('inside'); this.h.look(b.at);
+    const season = p.chapter === 'grove' ? 'summer' : p.chapter === 'autumn' ? 'autumn' : p.chapter === 'midwinter' ? 'night' : 'winter';
+    root().insertAdjacentHTML('beforeend', `<div class="bview b-${id} ${season} ${was ? 'next' : ''}" style="transform-origin:${at.x}px ${at.y}px">
+      ${backdrop(id, season)}
+      <div class="bhead"><button class="iconbtn" data-a="whole" aria-label="The whole tree">${iconSvg('tree', BOUGH_ICONS)}</button><div><h2>${esc(b.name)}</h2><small>${esc(b.says)}</small></div></div>
+      <div class="barea"><div class="bgrow"></div></div>
+      <div class="bsheet"><div class="detail"></div><nav class="btabs">${(this.boughs().length > 1 ? this.boughs() : []).map((x) => `<button data-bough="${x.id}" class="${x.id === id ? 'on' : ''}" aria-label="${esc(x.name)}">${this.boughIcon(x.id)}${x.id === id ? '' : this.badge(x.buds)}</button>`).join('')}</nav></div></div>`);
+    on('whole', () => { sfx.click(); this.openBough(null); });
+    this.bindBoughs(); this.swipe(root().querySelector('.barea')!);
+    this.refresh();
+    if (first) root().querySelector(`[data-bud="${first}"]`)?.scrollIntoView({ block: 'nearest' });
+    buds.filter((v) => v.fresh).forEach((v) => markSeen(p, 'skill:' + v.id)); saveProfile(p);
+  }
+  /** A swipe to the side goes to the next bough. */
+  private swipe(el: HTMLElement) {
+    let x = 0, y = 0;
+    el.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y, l = this.boughs(), i = l.findIndex((b) => b.id === this.bough);
+      if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8 && l.length > 1) { sfx.click(); this.openBough(l[(i + (dx < 0 ? 1 : -1) + l.length) % l.length].id); }
+    }, { passive: true });
+  }
+
+  private budHtml(v: BudView, style = '') {
+    const p = this.p(), s = skillById(v.id), cost = price(p, s), shut = v.state === 'closed';
+    return `<button class="bd ${v.state} ${v.selected ? 'sel' : ''} ${v.amber ? 'am' : ''}" data-bud="${v.id}" style="${style}"><span class="disc">${shut ? '' : iconSvg(v.id)}</span>${v.fresh && !shut ? '<em class="fresh dot"></em>' : ''}
+      ${shut ? '' : `<span class="tag"><b>${esc(s.name)}</b>${v.max > 1 ? `<span class="pips">${Array.from({ length: v.max }, (_, i) => `<i class="${i < v.level ? 'on' : ''}"></i>`).join('')}</span>` : ''}${v.state === 'owned' ? '<small class="done">fully grown</small>' : `<small>${priceText(cost).join(' ')}</small>`}</span>`}</button>`;
+  }
+  /** Draws the open bough: its branches, and its buds with their names. */
+  private drawBough() {
+    const area = root().querySelector<HTMLElement>('.barea'), box = root().querySelector<HTMLElement>('.bgrow');
+    if (!area || !box || !this.bough) return;
+    const p = this.p(), b = boughById(this.bough), buds = this.budViews().filter((v) => v.bough === b.id);
+    if (b.id === 'heart') {
+      box.style.height = '';
+      box.innerHTML = decisions(p).map((d) => { const own = buds.filter((v) => d.buds.includes(v.id)); return `<section class="dec"><span class="who">${d.art === 'blue' ? BLUE_STONE : portraitSvg(d.art, 0.5)}</span><p>${esc(d.text)}</p>${own.length ? `<div class="decbuds">${own.map((v) => this.budHtml(v)).join('')}</div>` : d.bough ? `<button class="link" data-bough="${d.bough}">It grows on ${esc(boughById(d.bough).name.toLowerCase())}</button>` : ''}</section>`; }).join('');
+      this.bindBoughs();
+    } else {
+      const rows = Math.max(...buds.map((v) => placeOf(v.id, p)[1])) + 1, W = area.clientWidth, gap = Math.min(150, Math.max(107, (area.clientHeight - 26) / rows)), H = Math.max(area.clientHeight, rows * gap + 20), extra = (H - rows * gap) / 2;
+      const xy = (id: string): [number, number] => { const [c, r] = placeOf(id, p), x = W * (0.125 + c * 0.25), y = extra + r * gap + 34; return [x, b.down ? y : H - y - 34]; };
+      const own = (v: BudView) => parentOf(p, skillById(v.id))?.skill, lines: { d: string; w: number; shut: boolean }[] = [];
+      for (const v of buds) {
+        const [x, y] = xy(v.id), par = own(v), from: [number, number] = par && buds.some((o) => o.id === par) ? xy(par) : [W / 2 + (x - W / 2) * 0.35, b.down ? -10 : H + 10], my = (from[1] + y) / 2;
+        lines.push({ d: `M${from[0]} ${from[1]}C${from[0]} ${my} ${x} ${my} ${x} ${y}`, w: v.state === 'closed' ? 4 : par ? 8 : 12, shut: v.state === 'closed' });
+      }
+      box.style.height = H + 'px';
+      box.innerHTML = `<svg class="twigs" width="${W}" height="${H}">${lines.map((l) => `<path d="${l.d}" class="ink" stroke-width="${l.w + 5}"/>`).join('')}${lines.map((l) => `<path d="${l.d}" class="${l.shut ? 'shut' : 'wood'}" stroke-width="${l.w}"/>`).join('')}</svg>` + buds.map((v) => { const [x, y] = xy(v.id); return this.budHtml(v, `left:${x}px;top:${y}px`); }).join('');
+    }
+    box.querySelectorAll<HTMLElement>('[data-bud]').forEach((el) => el.addEventListener('click', () => { if (this.selected !== el.dataset.bud) { sfx.click(); this.selected = el.dataset.bud!; this.refresh(); } }));
+  }
+
+  /** The bottom of the Tree screen. Inside a bough there is no Defend button, so you cannot press it by mistake. */
   private footHtml() {
+    if (this.bough) return '';
     const p = this.p(), ready = affordableSkills(p).length;
-    if (this.selected) return `<button class="link back" data-a="unselect">Back to the tree</button>`;
     const next = nextChapter(p);
     return `<div class="footrow"><div class="purse">${ready ? `<b>${ready}</b><small>bud${ready > 1 ? 's' : ''} ready</small>` : `<small>${esc(CHAPTERS.find((c) => c.id === p.chapter)?.name ?? '')}</small>`}</div>
       ${next ? `<button class="btn" data-a="next">Begin ${esc(next.subtitle)} →</button>` : `<button class="btn ${ready ? 'calm' : ''}" data-a="start">${p.stance === 'turned' && p.chapter === 'midwinter' ? 'Lead the snow' : p.chapter === 'midwinter' && !p.stance ? 'Into the fog' : 'Defend'}</button>`}</div>`;
@@ -440,33 +526,33 @@ export class UI {
     on('next', () => { sfx.click(); const n = nextChapter(this.p()); if (n) this.h.travel(n.id); });
   }
 
+  /** Goes straight to a bud, or back to the whole tree. */
   select(id: string | null) {
-    if (!id && !this.selected) return;
-    sfx.click();
-    this.selected = this.selected === id ? null : id;
-    this.refresh();
-    if (this.selected) this.h.focus(skillById(this.selected).spot[1]);
-    // Defend comes back a moment later, so a double tap cannot start a Round.
-    else { const f = root().querySelector('.foot'); f?.classList.add('waking'); setTimeout(() => f?.classList.remove('waking'), 450); }
+    if (!id) { if (this.bough) this.openBough(null); return; }
+    const b = boughOf(skillById(id));
+    if (this.bough === b) { this.selected = id; this.refresh(); } else this.openBough(b, id);
   }
 
+  private refreshFoot() {
+    const foot = root().querySelector('.foot');
+    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); this.bindNext(); }
+  }
   private refresh() {
     const det = root().querySelector('.detail');
     if (det) det.innerHTML = this.detail();
-    const foot = root().querySelector('.foot');
-    if (foot) { foot.innerHTML = this.footHtml(); on('start', () => { sfx.click(); this.h.start(); }); on('unselect', () => this.select(null)); this.bindNext(); }
+    this.refreshFoot();
     // Every currency, after every purchase.
     const p = this.p(), put = (k: string, v: number) => { const el = root().querySelector(`[data-${k}]`); if (el) el.textContent = String(Math.floor(v)); };
     put('rings', p.rings); put('bank', p.amberBank); put('logs', p.logsHeld);
     this.bindDetail();
-    this.h.showBuds(this.budViews());
+    this.drawBough();
   }
 
   private bindDetail() {
     on('cut', () => { const p = this.p(); if (cutBranch(p)) { sfx.treeHit(true); saveProfile(p); this.h.onCut(); this.refresh(); } });
     on('buy', () => {
       const p = this.p();
-      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refresh(); }
+      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refresh(); root().querySelector(`[data-bud="${this.selected}"] .disc`)?.classList.add('grew'); }
     });
   }
 
@@ -480,13 +566,12 @@ export class UI {
       if (!onYourRoad(p, s) || (st === 'hidden' && !(par && parentShown))) continue;
       if (s.gate?.deed === 'astray' && closed0(p, s)) continue; // it means nothing until you have seen why
       if (st === 'gated' && p.rounds < 2) continue; // only one bud at the very start
-      const from: [number, number] = par ? skillById(par.skill).spot : s.branch === 'roots' ? [360, 712] : s.branch === 'winter' ? [360, 352] : s.branch === 'iron' || s.branch === 'wood' ? [318, 684] : [360, 628];
       const closed = st === 'hidden' || st === 'gated';
       const l = level(p, s.id);
       views.push({
-        id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: maxLevel(p, s), from,
+        id: s.id, bough: boughOf(s), level: l, max: maxLevel(p, s),
         state: closed ? 'closed' : st === 'owned' ? 'owned' : canAfford(p, s) ? 'can' : 'available',
-        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id), amber: s.currency === 'amber', frost: !!s.turned,
+        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id), amber: s.currency === 'amber',
       });
     }
     return views;
@@ -504,16 +589,14 @@ export class UI {
         : s.needs === 'dig' && !p.digUnlocked ? 'Opens when you have found out what the moss hides.'
         : s.knows && !p.amberKnown.includes(s.knows) && level(p, parentOf(p, s)!.skill) >= parentOf(p, s)!.level ? 'Opens when you have found an amber you do not know yet.'
         : `Opens when ${esc(skillById(parentOf(p, s)!.skill).name)} reaches level ${parentOf(p, s)!.level}.`;
-      return `<div class="d-row"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
+      return `<div class="d-row shutrow"><div class="d-ic closed"></div><div class="d-tx"><b>A closed bud</b><div class="d-why">${why}</div></div></div>`;
     }
     const l = level(p, s.id), cost = price(p, s), can = st === 'available' && canAfford(p, s);
     const now = s.show(l > 0 ? compileConfig(p) : configAt(p, s.id, 0));
     const next = st === 'owned' ? null : s.show(configAt(p, s.id, l + 1));
     const rows = now.map(([label, v], i) => `<div class="d-stat"><span>${esc(label)}</span><b>${esc(v)}${next ? ` <i>→</i> <em>${esc(next[i][1])}</em>` : ''}</b></div>`).join('');
-    return `<div class="d-row"><div class="d-ic">${s.icon}</div><div class="d-tx">
-        <b>${esc(s.name)}</b>${maxLevel(p, s) > 1 ? ` <small>${l}/${maxLevel(p, s)}</small>` : ''}
-        <div class="d-desc">${esc(s.desc)}</div>${rows}</div>
-      ${st === 'owned' ? '' : `<button class="buy ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}>${[cost.amber ? `◆ ${cost.amber}` : '', cost.rings ? `◉ ${cost.rings}` : '', cost.logs ? `🪵 ${cost.logs}` : ''].filter(Boolean).join('<br>')}</button>`}</div>
+    return `<div class="d-row tall"><div class="d-tx"><b>${esc(s.name)}</b>${maxLevel(p, s) > 1 ? ` <small>level ${l} of ${maxLevel(p, s)}</small>` : ''}<div class="d-desc">${esc(s.desc)}</div></div></div>${rows}
+      ${st === 'owned' ? '<div class="grownup">Fully grown</div>' : `<button class="grow ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}><b>${can ? 'Grow' : 'You need'}</b><span>${priceText(cost).join(' &nbsp; ')}</span></button>`}
       ${st === 'available' && cost.logs > p.logsHeld && canCut(p) ? `<button class="cut" data-a="cut"><b>Cut a branch yourself</b><span>+${CUT.logs} 🪵 now. The tree starts the next Round a third weaker.</span></button>` : ''}`;
   }
 
@@ -588,6 +671,12 @@ export class UI {
     on('reset', () => { if (confirm('Start over? Your progress will be lost.')) this.h.newGame(); });
   }
 }
+
+const priceText = (c: { amber?: number; rings?: number; logs?: number }) => [c.amber ? `◆ ${c.amber}` : '', c.rings ? `◉ ${c.rings}` : '', c.logs ? `🪵 ${c.logs}` : ''].filter(Boolean);
+const BLUE_STONE = '<svg viewBox="0 0 48 48" width="40" height="40"><path d="M24 5L41 18L34 42H13L7 20Z" fill="#8fc4ee" stroke="#3a2a1e" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 18L25 11" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>';
+
+/** A bud as the Tree screen shows it. */
+export interface BudView { id: string; bough: BoughId; level: number; max: number; state: 'closed' | 'available' | 'can' | 'owned'; selected: boolean; fresh: boolean; amber: boolean }
 
 function on(action: string, f: () => void) {
   root().querySelectorAll<HTMLElement>(`[data-a="${action}"]`).forEach((el) => {

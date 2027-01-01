@@ -148,7 +148,9 @@ built or renamed in code.
 | Term | Meaning | Avoid | Code |
 |---|---|---|---|
 | **Tree screen** | The screen between Rounds: the Guardian Tree with its skills, Uggla's task and Defend. | grove screen, shop, menu, hub | `grove` (UI state) |
-| **Bud** | A skill drawn on the Guardian Tree. | node, upgrade (as the object) | `BudView` |
+| **Bud** | A skill on the Guardian Tree. It has a drawn icon, and sits on a Bough. | node, upgrade (as the object) | `BudView` |
+| **Bough** | One part of the tree with the Buds that belong together: Your light, Friends, Warmth, The trunk, The roots, The heart. Not a Branch: that is what a Faction offers. | category, tab | `BOUGHS` |
+| **The heart** | The Bough that remembers what you have decided, and the Buds that grew from it. | choices menu | `decisions()` |
 | **Skill** | What a Bud gives when learned. Has levels. | upgrade, perk, talent | `SkillDef` |
 | **Deed** | Something you have done over the whole story that opens a bud: digs, falls, hedgehog bites, lamps, Friends led astray. | achievement, unlock condition | `Deed`, `DEEDS` |
 | **Branch** | A group of skills: Light, Friends, Roots, the crown's top, and the one your road opened (Iron, or Old Wood). | tree (the tree is the Guardian Tree), path, line | `branch` |

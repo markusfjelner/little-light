@@ -195,8 +195,8 @@ export function makeTextures(scene: Phaser.Scene) {
     for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,0.9)'; c.fillRect(r() * W, r() * H, 2, 2); }
   });
   // A cross-section of the soil under the tree, shown between rounds for the root buds.
-  make(scene, 'soil', 560, 400, (c) => {
-    const r = seeded(17), W = 560, H = 400;
+  make(scene, 'soil', 860, 560, (c) => {
+    const r = seeded(17), W = 860, H = 560;
     c.save();
     c.beginPath(); c.moveTo(0, 26);
     for (let x = 0; x <= W; x += 20) c.lineTo(x, 18 + Math.sin(x / 37) * 7 + r() * 4);
@@ -206,7 +206,7 @@ export function makeTextures(scene: Phaser.Scene) {
     g.addColorStop(0, '#9a7650'); g.addColorStop(0.35, '#80603f'); g.addColorStop(1, '#5e4429');
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     for (let i = 0; i < 4; i++) { c.fillStyle = `rgba(0,0,0,${0.05 + i * 0.02})`; c.fillRect(0, 90 + i * 80, W, 3); }
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 130; i++) {
       const x = r() * W, y = 40 + r() * (H - 50), sz = 3 + r() * 8;
       c.fillStyle = r() < 0.5 ? '#a89a86' : '#6e5a44';
       c.beginPath(); c.ellipse(x, y, sz, sz * 0.7, r() * 3, 0, Math.PI * 2); c.fill();

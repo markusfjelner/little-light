@@ -24,14 +24,6 @@ export interface GroveMarks { falls: number; owlet: boolean; fed: boolean; dark:
 
 interface Ent { line?: Phaser.GameObjects.Image; body: Phaser.GameObjects.Image; shadow: Phaser.GameObjects.Image; over?: Phaser.GameObjects.Image; carry?: Phaser.GameObjects.Image }
 
-/** A skill bud as the grove shows it on the tree. */
-export interface BudView {
-  id: string; icon: string; x: number; y: number; level: number; max: number;
-  state: 'closed' | 'available' | 'can' | 'owned'; selected: boolean; fresh: boolean;
-  frost?: boolean; // a Frost Flower
-  amber?: boolean; // bought with amber: a golden ring and a small diamond
-  from: [number, number]; // where its vine starts
-}
 /** The village, up by the edge of the wood: five houses. */
 const HOUSES = [[256, 190], [306, 206], [352, 186], [402, 208], [450, 190]];
 /** The last evening: Glim beside her on the branch, and your light. */
@@ -40,7 +32,8 @@ export interface Reach { pull: number; pale: number; lamps: string[]; tick: (o: 
 interface Reaching extends Reach { x: number; y: number; tx: number; ty: number; t: number; over: boolean; objs: Phaser.GameObjects.Image[]; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; king: Phaser.GameObjects.Image; standing: { id: string; x: number; y: number }[] }
 const REACH = { from: { x: 290, y: 786 }, hand: { x: 206, y: 930 }, king: { x: 104, y: 1032 }, home: { x: WORLD.cx + 24, y: BASE_Y - 336 }, near: 66, taken: 46, lamps: [[300, 752], [432, 756], [246, 700], [488, 742]] };
 interface Goodbye { glim: Phaser.GameObjects.Image; halo: Phaser.GameObjects.Image; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; x: number; y: number; tx: number; ty: number; tick: (near: boolean, dt: number) => void; over: boolean; k: number }
-const GROVE = { zoom: 1.7, home: 666, top: 520, bottom: 905 };
+/** The whole tree, from the top of the crown to the roots, between the purse and the panel (CSS pixels). */
+const GROVE = { top: 196, bottom: 950, above: 74, below: 168 };
 
 export class GameScene extends Phaser.Scene {
   battle: Battle | null = null;
@@ -51,7 +44,6 @@ export class GameScene extends Phaser.Scene {
   onBoss: ((kind: 'spawn' | 'beaten' | 'call' | 'stagger') => void) | null = null;
   onFolk: ((id: FolkId, what: 'comes' | 'found' | 'angry' | 'helps') => void) | null = null;
   onDig: ((kind: AmberKind | null, isNew: boolean) => void) | null = null;
-  onBud: ((id: string | null) => void) | null = null;
 
   private readyP: Promise<void>;
   private resolveReady!: () => void;
@@ -88,10 +80,8 @@ export class GameScene extends Phaser.Scene {
   private hand!: Phaser.GameObjects.Image;
   private soil!: Phaser.GameObjects.Image;
   private vines!: Phaser.GameObjects.Graphics;
-  private buds: Phaser.GameObjects.Container[] = [];
-  private budViews: BudView[] = [];
+  private buds: Phaser.GameObjects.Graphics[] = [];
   private grove = false;
-  private groveDrag: { y: number; scroll: number; moved: boolean } | null = null;
   private sky!: Phaser.GameObjects.Rectangle;
   private bars!: Phaser.GameObjects.Graphics;
   private ground!: Phaser.GameObjects.Graphics;
@@ -229,9 +219,9 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointerup', (p: Phaser.Input.Pointer) => this.pointerUp(p));
     // The game only listens to its own canvas: a tap on a button outside it used to eat the next touch on the light.
     window.addEventListener('mouseup', () => { this.dragging = false; }); window.addEventListener('touchcancel', () => { this.dragging = false; });
-    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => { if (p.id === this.dragPointer) this.dragging = false; this.groveDrag = null; });
+    this.input.on('pointerupoutside', (p: Phaser.Input.Pointer) => { if (p.id === this.dragPointer) this.dragging = false; });
     this.showLight(false);
-    this.cameras.main.centerOn(WORLD.cx, GROVE.home).setZoom(GROVE.zoom);
+    { const v = this.groveView(); this.cameras.main.centerOn(WORLD.cx, v.y).setZoom(v.zoom); }
     this.resolveReady();
   }
 
@@ -408,9 +398,9 @@ export class GameScene extends Phaser.Scene {
     this.veil?.setVisible(false);
     this.setSun(0.45);
     this.syncHomes();
-    // In winter the new buds sit at the very top of the crown.
-    this.cameras.main.pan(WORLD.cx, this.snowy ? 548 : this.chapter?.autumn ? 604 : GROVE.home, 900, 'Sine.easeInOut', true);
-    this.cameras.main.zoomTo(GROVE.zoom, 900, 'Sine.easeInOut', true);
+    const v = this.groveView();
+    this.cameras.main.pan(WORLD.cx, v.y, 900, 'Sine.easeInOut', true);
+    this.cameras.main.zoomTo(v.zoom, 900, 'Sine.easeInOut', true);
   }
 
   /** Burrow and hive appear as soon as they are learned. */
@@ -444,75 +434,42 @@ export class GameScene extends Phaser.Scene {
     if (on) { sfx.stop(); this.cameras.main.flash(900, 200, 225, 255); this.sky.setFillStyle(0xa8c0e4, 1); if (this.mother) this.tweens.add({ targets: this.mother, alpha: 0, duration: 1600, onComplete: () => { this.mother?.destroy(); this.mother = null; } }); }
   }
 
-  /** Draw the skill buds on the tree. */
-  setBuds(views: BudView[]) {
-    this.budViews = views;
-    for (const b of this.buds) b.destroy();
-    this.buds = [];
-    const v = this.vines; v.clear();
-    if (!this.grove) return;
-    for (const b of views) {
-      v.lineStyle(b.state === 'closed' ? 3 : 5, b.frost ? 0xbfdcf5 : b.state === 'owned' ? 0xf2c04a : 0xe8f5c8, b.state === 'closed' ? 0.6 : 0.9);
-      const [fx, fy] = b.from, mx = (fx + b.x) / 2, my = Math.max(fy, b.y) - 6;
-      v.beginPath(); v.moveTo(fx, fy);
-      const steps = 12;
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps, x = (1 - t) * (1 - t) * fx + 2 * (1 - t) * t * mx + t * t * b.x, y = (1 - t) * (1 - t) * fy + 2 * (1 - t) * t * my + t * t * b.y;
-        v.lineTo(x, y);
-      }
-      v.strokePath();
-    }
-    for (const b of views) {
-      const c = this.add.container(b.x, b.y).setDepth(5300); // in front of the burrow and the tents
-      const g = this.add.graphics();
-      if (b.state === 'closed') {
-        g.fillStyle(0xa9c48a, 1).lineStyle(2.5, 0x4a6a3a, 1);
-        g.fillEllipse(0, 0, 18, 24).strokeEllipse(0, 0, 18, 24);
-        c.add(g); this.buds.push(c); continue;
-      }
-      const r = b.selected ? 25 : 21;
-      if (b.state === 'can') { g.fillStyle(0xd6f0b0, 0.55).fillCircle(0, 0, r + 8); }
-      if (b.selected) { g.lineStyle(5, 0xf2c04a, 1).strokeCircle(0, 0, r + 5); }
-      // Frost Flowers grow on the bark when the tree no longer opens to you.
-      g.fillStyle(b.frost ? (b.state === 'owned' ? 0xb9d6f2 : 0xe8f3fd) : b.state === 'owned' ? 0xffe9a8 : b.state === 'can' ? 0xeef8de : 0xfbf3df, 1).fillCircle(0, 0, r);
-      g.lineStyle(3, 0x3a2a1e, 1).strokeCircle(0, 0, r);
-      if (b.amber) {
-        g.lineStyle(3, 0xd89a2a, 1).strokeCircle(0, 0, r - 5);
-        g.fillStyle(0xd89a2a, 1).lineStyle(2, 0x3a2a1e, 1);
-        g.beginPath(); g.moveTo(r * 0.72, -r * 0.98); g.lineTo(r * 0.9, -r * 0.72); g.lineTo(r * 0.72, -r * 0.46); g.lineTo(r * 0.54, -r * 0.72); g.closePath(); g.fillPath(); g.strokePath();
-      }
-      c.add(g);
-      c.add(this.add.text(0, 1, b.icon, { fontSize: `${Math.round(r * 0.95)}px`, color: '#3a2a1e', fontFamily: 'Georgia, serif' }).setOrigin(0.5));
-      if (b.max > 1) {
-        const pip = this.add.graphics();
-        for (let i = 0; i < b.max; i++) {
-          const gap = Math.min(8, 62 / b.max), size = Math.min(3.2, gap * 0.42), x = (i - (b.max - 1) / 2) * gap;
-          pip.fillStyle(i < b.level ? 0xf2c04a : 0xfbf3df, 1).fillCircle(x, r + 6, size).lineStyle(gap < 6 ? 1 : 1.5, 0x3a2a1e, 1).strokeCircle(x, r + 6, size);
-        }
-        c.add(pip);
-      }
-      if (b.fresh) {
-        const dot = this.add.graphics().fillStyle(0xc0392b, 1).fillCircle(r * 0.75, -r * 0.75, 6).lineStyle(2, 0xfbf3df, 1).strokeCircle(r * 0.75, -r * 0.75, 6);
-        c.add(dot);
-      }
-      if (b.state === 'can') this.tweens.add({ targets: c, scale: 1.08, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      this.buds.push(c);
-    }
+  /** Where the camera stands between Rounds, so that the whole tree shows. */
+  private groveView() {
+    const cam = this.cameras.main, r = this.game.canvas.getBoundingClientRect(), k = (r.width || 390) / cam.width, h = r.height || 844;
+    const css = Math.min(0.94, (h - GROVE.above - GROVE.below) / (GROVE.bottom - GROVE.top)); // CSS pixels for each step in the world
+    return { zoom: css / k, css, y: GROVE.top + (h / 2 - GROVE.above) / css, r };
   }
-
-  /** Scroll the grove view to a bud (e.g. the roots). */
-  focusGrove(y: number) {
-    const cam = this.cameras.main, v = cam.worldView;
-    if (y > v.y + 70 && y < v.y + v.height * 0.68) return; // already in view above the panel
-    const target = Phaser.Math.Clamp(y + 90, this.snowy ? 510 : GROVE.top, GROVE.bottom);
-    cam.pan(WORLD.cx, target, 500, 'Sine.easeInOut', true);
+  /** A place on the tree, in CSS pixels, once the camera has settled. */
+  onScreen([x, y]: [number, number]) { const v = this.groveView(); return { x: v.r.left + v.r.width / 2 + (x - WORLD.cx) * v.css, y: v.r.top + v.r.height / 2 + (y - v.y) * v.css }; }
+  /** Lean in towards a bough, or back out to the whole tree. */
+  leanIn(at: [number, number] | null) {
+    if (!this.grove) return;
+    const v = this.groveView(), cam = this.cameras.main;
+    cam.pan(at ? at[0] : WORLD.cx, at ? at[1] : v.y, 420, 'Sine.easeInOut', true); cam.zoomTo(at ? v.zoom * 1.9 : v.zoom, 420, 'Sine.easeInOut', true);
+  }
+  /** What you have grown shows on the tree: a small blossom for every level, around its bough. */
+  setGrowth(boughs: { id: string; at: [number, number]; levels: number }[]) {
+    this.buds.forEach((b) => b.destroy()); this.buds = [];
+    if (!this.grove) return;
+    const tint: Record<string, [number, number]> = { light: [0xffe08a, 0xf2b632], friends: [0xf7c9b0, 0xd1703f], cold: [0xffffff, 0x8fc4ee], trunk: [0xdcb27c, 0x7d8894], roots: [0xc9e6a8, 0x6fa65a], heart: [0xffd76a, 0xc0392b], frost: [0xe8f3fd, 0x4f8fc4] };
+    for (const b of boughs) {
+      const g = this.add.graphics().setDepth(5200), [petal, middle] = tint[b.id] ?? tint.light;
+      for (let i = 0; i < Math.min(34, b.levels); i++) {
+        const a = i * 2.4, r = 54 + 8 * Math.sqrt(i) + (i % 3) * 3, x = b.at[0] + Math.cos(a) * r, y = b.at[1] + Math.sin(a) * r * 0.86;
+        g.lineStyle(1.4, 0x3a2a1e, 0.75);
+        for (let n = 0; n < 5; n++) { const t = (n / 5) * Math.PI * 2 + i, px = x + Math.cos(t) * 5, py = y + Math.sin(t) * 5; g.fillStyle(petal, 1).fillCircle(px, py, 3.8).strokeCircle(px, py, 3.8); }
+        g.fillStyle(middle, 1).fillCircle(x, y, 3.2);
+      }
+      this.buds.push(g);
+    }
   }
 
   startBattle(b: Battle) {
     this.clearBattle();
     this.battle = b;
     this.felled = false; this.regrowTree(); this.witness?.destroy(); this.witness = null;
-    this.grove = false; this.setBuds([]);
+    this.grove = false; this.setGrowth([]);
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     this.paused = false; this.endTimer = -1; this.ended = false; this.acc = 0;
     this.burrow.setVisible(b.cfg.burrow > 0);
@@ -575,7 +532,7 @@ export class GameScene extends Phaser.Scene {
     }
     const h = this.bye ?? this.hand2;
     if (h) { if (Math.hypot(p.worldX - h.x, p.worldY - h.y) < 100) { this.dragging = true; this.dragPointer = p.id; this.dragOffset = { x: h.x - p.worldX, y: h.y - p.worldY }; h.tx = h.x; h.ty = h.y; } return; }
-    if (this.grove && !this.battle) { this.groveDrag = { y: p.y, scroll: this.cameras.main.scrollY, moved: false }; return; }
+    if (this.grove && !this.battle) return;
     const b = this.battle; if (!b || this.paused || b.outcome) return;
     const gx = p.worldX, gy = p.worldY / PERSP;
     if (Math.hypot(gx - b.light.x, gy - b.light.y) <= b.cfg.light.radius + 50) {
@@ -586,24 +543,9 @@ export class GameScene extends Phaser.Scene {
   }
   private pointerUp(p: Phaser.Input.Pointer) {
     if (p.id === this.dragPointer) this.dragging = false;
-    const g = this.groveDrag; this.groveDrag = null;
-    if (this.bye || this.hand2 || !g || g.moved || !this.grove) return;
-    let best: BudView | null = null, bd = 42;
-    for (const b of this.budViews) { const d = Math.hypot(b.x - p.worldX, b.y - p.worldY); if (d < bd) { bd = d; best = b; } }
-    this.onBud?.(best ? best.id : null);
   }
 
   private pointerMove(p: Phaser.Input.Pointer) {
-    if (this.groveDrag && p.isDown) {
-      const g = this.groveDrag, dy = p.y - g.y;
-      if (Math.abs(dy) > 8) g.moved = true;
-      if (g.moved) {
-        const cam = this.cameras.main;
-        cam.panEffect.reset();
-        cam.scrollY = Phaser.Math.Clamp(g.scroll - dy / cam.zoom, (this.snowy ? 500 : GROVE.top) - cam.height / 2, GROVE.bottom - cam.height / 2);
-      }
-      return;
-    }
     const h = this.bye ?? this.hand2;
     if (h) { if (this.dragging && p.id === this.dragPointer) { h.tx = p.worldX + this.dragOffset.x; h.ty = p.worldY + this.dragOffset.y; } return; }
     if (!this.dragging || !this.battle || !p.isDown || p.id !== this.dragPointer) return;
@@ -1176,7 +1118,7 @@ export class GameScene extends Phaser.Scene {
   // ── Waking up ──
   /** The very first thing in the story: a light in the moss, and your finger on it. */
   waking(done: () => void) {
-    this.clearBattle(); this.grove = false; this.setBuds([]); this.groveDrag = null;
+    this.clearBattle(); this.grove = false; this.setGrowth([]);
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     const x = WORLD.cx - 96, y = BASE_Y + 66;
     this.sleeper = { x, y, t: 0, done,
@@ -1253,7 +1195,7 @@ export class GameScene extends Phaser.Scene {
 
   // ── His hand ──
   reach(o: Reach) {
-    this.clearBattle(); this.grove = false; this.setBuds([]); this.dragging = false; this.groveDrag = null;
+    this.clearBattle(); this.grove = false; this.setGrowth([]); this.dragging = false;
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     const { x, y } = REACH.from, objs: Phaser.GameObjects.Image[] = [], add = (i: Phaser.GameObjects.Image) => { objs.push(i); return i; };
     add(this.add.image(REACH.hand.x, REACH.hand.y, 'glow').setScale(2.6).setAlpha(0.45).setTint(0xbfe0ff).setBlendMode(Phaser.BlendModes.ADD).setDepth(1040));
@@ -1342,7 +1284,7 @@ export class GameScene extends Phaser.Scene {
   // ── Letting go ──
   /** The last evening. Glim sits beside Uggla; you put your light there, and she talks. `tick` hears, every frame, whether it is there. */
   goodbye(tick: Goodbye['tick']) {
-    this.clearBattle(); this.grove = false; this.setBuds([]); this.felled = false; this.regrowTree();
+    this.clearBattle(); this.grove = false; this.setGrowth([]); this.felled = false; this.regrowTree();
     this.tweens.killTweensOf(this.soil); this.soil.setAlpha(0);
     this.syncHomes(); this.owl.setTexture('owl_sleep').setAlpha(1);
     const x = WORLD.cx + 24, y = BASE_Y - 336, me = { x: WORLD.cx - 74, y: BASE_Y - 178 };

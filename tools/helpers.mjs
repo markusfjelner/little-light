@@ -29,9 +29,11 @@ export async function tapWorld(page, x, y) {
   await page.touchscreen.tap(p.x, p.y);
 }
 
+/** Open the bough a bud sits on, and tap the bud. */
 export const tapBud = async (page, id) => {
-  const b = await page.evaluate((id) => window.__game.ui.budViews().find((v) => v.id === id), id);
-  await tapWorld(page, b.x, b.y);
+  const b = await page.evaluate((id) => window.__game.ui.budViews().find((v) => v.id === id).bough, id);
+  if (await page.$('.bview')) { await page.tap('[data-a="whole"]'); await page.waitForTimeout(600); }
+  await page.tap(`.boughs [data-bough="${b}"]`); await page.waitForTimeout(500); await page.tap(`[data-bud="${id}"]`);
 };
 
 export const base = {

@@ -384,3 +384,13 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - **Balance** (bot, 9 players a branch, Rounds for the whole story, sum of the medians): 31 to 36 on all eight branches. Iron hammers crack frost (Autumn was twice as long on that
   road), *Nobody Is Gone* takes longer (24 Friends got up again in one Round), the Winter King stands longer, and the last fight of the Long Winter takes about three minutes instead of two.
 - `ROAD= FOLK= FIRE= GIFTS= BLUE= STANCE= npx tsx tools/bot.ts 9` measures one branch. `node tools/trees.mjs saves.json` takes pictures of the tree for given saves.
+
+## v21: a tree you can read
+
+- **Two steps instead of one.** Between Rounds you see the whole tree with at most six **Boughs**. Each shows how much of it has grown (the golden ring and the blossoms round it)
+  and how many Buds you can afford. Tap one and you are inside it: every Bud with its picture, name, levels and price, on branches that show what grows from what.
+  Before: up to 53 Buds without names in one picture, about 30 of them ready at once.
+- **Every Bud has a picture** (`src/ui/icons.ts`) instead of a symbol.
+- **The heart** tells you what you have decided, in order, with whoever you decided it with, and the Buds that grew from it.
+- Inside a Bough: swipe or tap at the bottom to go to the next one, the tree at the top left to go back. A new Bud is chosen first, otherwise one you can afford. No Defend button.
+- Where things sit: `src/ui/boughs.ts`. `node tools/trees.mjs saves.json` and `node tools/first.mjs saves.json` take the pictures.
