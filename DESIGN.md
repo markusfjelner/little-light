@@ -350,3 +350,16 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - **v18.1, found with the tool:** Ylva no longer talks about a great fire that you did not feed. What Uggla says about a finished task is told even when a scene waits
   (Early Winter), so you hear who Captain Vide is. Two Book pages for enemies that are gone were removed. Two good lines that nobody could hear are now heard: the second
   offer of One More Night, and the first talk for a light that is a little of everything.
+
+## v19: the story, gone through from end to end
+
+- **Six names.** Everybody else is called what they are. The Captain counts his men instead of naming them. One old man with a red sled carries what the great fire costs.
+- **You get to answer Uggla,** once, in the goodbye. She owns up if you ask for it, and finishes the sentence she began when the snow stopped.
+- **You learn who he is later:** the Winter King says "he" about the light until the fourth memory. Talk two waits for the third memory.
+- **Doubt:** *"What has she asked of you?"* in place of the long explanation before the last fight.
+- **Each branch has something of its own to tell.** Keeping the last summers: what they say about you is true about Glim. The fire: Ylva and her glass the first night.
+  The Long Winter: Uggla is awake for tonight only, so there is a reason to fell the tree. Torkel has a part in all of them.
+- **Early Winter evenings:** each gift once, one of them twice, and others talk in between. Before: six offers in a row.
+- **Contradictions removed:** when the lock was made, how old the tree is, why Uggla fades, why it is so cold, when the snowmen got their orders, March before April,
+  who said thank you, how he could leave a locked gate.
+- **Memories you do not find** are told over three nights instead of all at once (203 s of reading before the last fight is now 110).

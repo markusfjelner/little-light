@@ -37,7 +37,7 @@ export const LOGS: LogDef[] = [
   ] },
   { enemy: 'snuffer', name: 'Snuffers', about: 'Small and quick. They run for the hearths and throw snow on them.', milestones: [
     { count: 20, rings: 40 },
-    { count: 90, page: 'They were the lamp boys. Master Lykt taught them to put the lights out in the morning. Nobody ever told them that the morning did not come.' },
+    { count: 90, page: 'They were the lamp boys. They put the lights out when it is morning. Somebody has told them that it is morning.' },
     { count: 200, amber: 1 },
   ] },
   { enemy: 'shieldman', name: 'Shield bearers', about: 'Nothing gets past a shield of ice, to them or to anybody close by. Your light melts it. A burning hearth does it faster.', milestones: [

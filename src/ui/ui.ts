@@ -35,8 +35,8 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
-  digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['Old Halvar', 'Old Halvar'], signe: ['Signe', 'Signe'], lykt: ['Master Lykt', 'Master Lykt'], hild: ['Grandmother Hild', 'Grandmother Hild'],
-  thrower: ['frost thrower', 'frost throwers'], snuffer: ['snuffer', 'snuffers'], shieldman: ['shield bearer', 'shield bearers'], vide: ['Captain Vide', 'Captain Vide'], villager: ['villagers’ firewood', 'villagers’ firewood'], cold: ['ice from dead hearths', 'ice from dead hearths'], snowman: ['snowman', 'snowmen'], topsy: ['upside-down snowman', 'upside-down snowmen'], hail: ['hail', 'hail'], giant: ['big snowman', 'big snowmen'], wisp: ['cold light', 'cold lights'], king: ['The Winter King', 'The Winter King'], light: ['your light', 'your light'],
+  digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['the old smith', 'the old smith'], signe: ['the singer', 'the singer'], lykt: ['the lamplighter', 'the lamplighter'], hild: ['Grandmother Hild', 'Grandmother Hild'],
+  thrower: ['frost thrower', 'frost throwers'], snuffer: ['snuffer', 'snuffers'], shieldman: ['shield bearer', 'shield bearers'], vide: ['the Captain', 'the Captain'], villager: ['villagers’ firewood', 'villagers’ firewood'], cold: ['ice from dead hearths', 'ice from dead hearths'], snowman: ['snowman', 'snowmen'], topsy: ['upside-down snowman', 'upside-down snowmen'], hail: ['hail', 'hail'], giant: ['big snowman', 'big snowmen'], wisp: ['cold light', 'cold lights'], king: ['The Winter King', 'The Winter King'], light: ['your light', 'your light'],
   machine: ['the war machine', 'the war machine'], rot: ['rot', 'rot'],
 };
 const SOURCE: Record<string, string> = {
@@ -370,7 +370,7 @@ export class UI {
       s.heavy ? `${plural(s.heavy, 'Carrier', 'Carriers')} had two Logs when you caught them.` : '',
       s.loops ? `You closed ${plural(s.loops, 'circle', 'circles')} with your trail.` : '',
       s.woken ? `${plural(s.woken, 'hedgehog', 'hedgehogs')} woke when you dug.` : '',
-      s.helped.length ? `${s.helped.map((id) => FOLK.find((f) => f.id === id)!.name).join(' and ')} came to help.` : '',
+      s.helped.length ? `${s.helped.map((id, i) => { const f = FOLK.find((x) => x.id === id)!; return i ? f.called : f.name; }).join(' and ')} came to help.` : '',
       s.logsAway ? `${plural(s.logsAway, 'Log', 'Logs')} carried ${p.chapter === 'grove' ? 'off to the camp' : 'to the frost gate'}.` : '',
     ].filter(Boolean);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
@@ -524,7 +524,7 @@ export class UI {
     const side = (o: typeof PACT.yes | typeof PACT.no) => `<button class="choice road ${o.road}" data-road="${o.road}"><b>${esc(o.label)}</b>
       <span class="voice">“${esc(q(o.she))}”<small>The Forge-master</small></span><span class="voice">“${esc(o.uggla)}”<small>Uggla</small></span></button>`;
     root().insertAdjacentHTML('beforeend', `<div class="veil" data-pact><div class="card deal">
-      <div class="dealtop"><div class="portrait">${portraitSvg('forgemaster', 1.6)}</div><div><div class="k">A Pact</div><h2>${esc(PACT.title)}</h2><div class="k2">You choose once. It stands for the whole story.</div></div></div>
+      <div class="dealtop"><div class="portrait">${portraitSvg('forgemaster', 1.6)}</div><div><div class="k">A Pact</div><h2>${esc(PACT.title)}</h2><div class="k2">${esc(PACT.says)}</div></div></div>
       <div class="choices">${side(PACT.yes)}${side(PACT.no)}</div></div></div>`);
     root().querySelectorAll<HTMLElement>('[data-road]').forEach((el) => el.addEventListener('click', () => {
       sfx.click(); root().querySelector('[data-pact]')?.remove(); pick(el.dataset.road as 'iron' | 'natural');

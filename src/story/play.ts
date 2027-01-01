@@ -17,10 +17,10 @@ export interface Played { id: SceneId; n: number; parts: Part[] }
 /** One visit to the Tree screen: everything that is said between two Rounds. `before`: the save, as it was when it began. */
 export interface Stop { chapter: string; round: number; title: string; scenes: Played[]; before: string; mood: Temper; task?: { name: string; desc: string } }
 
-const NAMES: Record<string, string> = { '': 'Uggla', owl: 'Uggla', ironJarl0: 'The Iron Jarl', jarl_free: 'Torkel', hild0: 'Grandmother Hild', vide0: 'Captain Vide', tova0: 'Tova', forgemaster: 'Ylva', voice: 'The Winter King', halvar0: 'Old Halvar', signe0: 'Signe', lykt0: 'Master Lykt', owlet: 'Somebody small', lightling: '', hint: '' };
+const NAMES: Record<string, string> = { '': 'Uggla', owl: 'Uggla', ironJarl0: 'The Iron Jarl', jarl_free: 'Torkel', hild0: 'Grandmother Hild', vide0: 'The Captain', tova0: 'Tova', forgemaster: 'Ylva', voice: 'The Winter King', halvar0: 'The old smith', signe0: 'The singer', lykt0: 'The lamplighter', owlet: 'Somebody small', lightling: '', hint: '' };
 export const nameOf = (art: string) => NAMES[art] ?? '';
 export const tellOf = (l: Said): Told => (typeof l === 'string' ? { who: 'Uggla', art: 'owl', text: l } : { who: l.who, art: l.art, text: l.text });
-const PACT_CARD: Card = { kicker: 'A Pact', title: PACT.title, art: 'forgemaster', says: 'You choose once. It stands for the whole story.', options: [PACT.yes, PACT.no].map((o) => ({ id: o.road, label: o.label, sub: '', voices: [{ who: 'The Forge-master', text: o.she.replace(/^"|"$/g, '') }, { who: 'Uggla', text: o.uggla }] })) };
+const PACT_CARD: Card = { kicker: 'A Pact', title: PACT.title, art: 'forgemaster', says: PACT.says, options: [PACT.yes, PACT.no].map((o) => ({ id: o.road, label: o.label, sub: '', voices: [{ who: 'The Forge-master', text: o.she.replace(/^"|"$/g, '') }, { who: 'Uggla', text: o.uggla }] })) };
 
 export function playStory(path: Path): { stops: Stop[]; profile: Profile } {
   const p = newProfile(), stops: Stop[] = [], count: Partial<Record<SceneId, number>> = {}, asked: Record<string, number> = {};
@@ -37,7 +37,7 @@ export function playStory(path: Path): { stops: Stop[]; profile: Profile } {
       case 'pact': add({ t: 'card', id: 'road', card: PACT_CARD, picked: path.road }); return path.road;
       case 'ask': { const i = Math.min(Number(path[b.id]), b.replies.length - 1); add({ t: 'ask', id: b.id, ask: tellOf(b.ask), replies: b.replies, picked: i }); return String(i); }
       case 'hand': add({ t: 'hand', temper: b.temper, lines: handLines(b.temper).map(tellOf), picked: path.hand }); return path.hand;
-      case 'goodbye': for (const l of b.lines) add({ t: 'line', line: tellOf(l) }); return '';
+      case 'goodbye': { const i = Number(path.say); for (const l of b.before) add({ t: 'line', line: tellOf(l) }); add({ t: 'ask', id: 'say', ask: tellOf(b.ask), replies: b.replies.map((r) => r.say), picked: i }); for (const l of [...b.replies[i].then, ...b.after]) add({ t: 'line', line: tellOf(l) }); return String(i); }
       case 'ending': for (const l of b.lines) add({ t: 'line', line: tellOf(l) }); return '';
       case 'do': return '';
     }

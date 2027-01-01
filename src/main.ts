@@ -68,7 +68,7 @@ async function beat(b: Beat): Promise<string> {
     case 'pact': return new Promise((r) => ui.pact(r));
     case 'ask': return String(await new Promise<number>((r) => ui.ask(b.ask, b.replies, r)));
     case 'hand': return hand(b.temper);
-    case 'goodbye': await letGo(b.lines); return '';
+    case 'goodbye': return letGo(b);
     case 'ending': await new Promise<void>((r) => ui.ending(b.id, b.lines, r)); return '';
     case 'scene': return '';
   }
@@ -102,7 +102,8 @@ function hand(was: Temper) {
 async function finale() { ui.clear(); await perform(tell.finale(profile)); showEnded(); }
 
 /** You put your light beside his, and it stays there. Uggla talks, and in the end she asks you to go. */
-function letGo(lines: Said[]) {
+function letGo(b: Extract<Beat, { t: 'goodbye' }>) {
+  let lines = b.before, asking = false, said = '', free = Infinity;
   let i = -1, t = 0, away = 0, shown: Line | null = null, near = false, extra = 0, last = 0;
   const put = (l: Line | null, hint = false) => { if (l !== shown) { shown = l; ui.caption(l, hint, !!l && !hint); } };
   const hint: Line = { who: '', art: '', text: NIGHT.hold }, go: Line = { who: '', art: '', text: NIGHT.away }, notYet: Line = NIGHT.notYet;
@@ -113,22 +114,29 @@ function letGo(lines: Said[]) {
   const up = (e: PointerEvent) => { if (from && Math.hypot(e.clientX - from.x, e.clientY - from.y) < 14 && performance.now() - from.at < 500) next(); from = null; };
   const next = () => {
     // When she has said everything, nothing more happens for as long as you stay. She does not mind.
-    const at = performance.now(); if (!near || i < 0 || at - last < 250) return;
+    const at = performance.now(); if (!near || i < 0 || asking || at - last < 250) return;
     last = at;
+    // Once, she asks you. What you say goes in here, and then she goes on.
+    if (i + 1 === lines.length && !said) {
+      asking = true; put(null);
+      ui.ask(b.ask, b.replies.map((r) => r.say), (k) => { said = String(k); const then = b.replies[k].then; free = lines.length + then.length + b.free; lines = [...lines, ...then, ...b.after]; asking = false; last = performance.now(); put(lines[++i]); sfx.chord(i); });
+      return;
+    }
     if (++i < lines.length) { put(lines[i]); sfx.chord(i); }
     else { i = lines.length; if (shown === go) put(NIGHT.waiting[extra++ % NIGHT.waiting.length]); else put(go, true); }
   };
   window.addEventListener('pointerdown', down, true); window.addEventListener('pointerup', up, true);
-  const finish = (done: () => void) => () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); done(); };
-  return new Promise<void>((done) => scene.goodbye((now, dt) => {
+  const finish = (done: (said: string) => void) => () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointerup', up, true); done(said); };
+  return new Promise<string>((done) => scene.goodbye((now, dt) => {
     near = now;
+    if (asking) return;
     if (near) {
       if (away) { away = 0; if (i >= 0) put(i < lines.length ? lines[i] : go, i >= lines.length); }
       if (i < 0 && (t += dt) > 1.4) { i = 0; scene.wake(true); sfx.hoot(); put(lines[0]); }
       return;
     }
     away += dt;
-    if (i >= NIGHT.letGoAt) {
+    if (i >= free) {
       if (away > 0.9) { ui.caption(NIGHT.let); setTimeout(() => ui.caption(null), 3200); sfx.win(); scene.letGo(finish(done)); }
     } else if (away > 0.5) { t = 0; if (away > 3 || i < 0) put(hint, true); else put(notYet); }
   }));

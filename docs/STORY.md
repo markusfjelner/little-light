@@ -3,7 +3,7 @@
 A living document. The whole shape first, details where we are about to build. Every section says how
 settled it is: **decided**, **direction** (agreed, details open) or **open** (ideas only). Words follow
 [GLOSSARY.md](GLOSSARY.md); people are in [CHARACTERS.md](CHARACTERS.md).
-**Built:** all four Chapters (v16). There are **four Chapters**; the end is the second half of the fourth.
+**Built:** all four Chapters (v19, the story gone through from end to end). There are **four Chapters**; the end is the second half of the fourth.
 
 ## The premise (decided)
 
@@ -21,7 +21,7 @@ the story: see *Why the tree gets up again*.
 | The Iron Jarl | I save my own, whatever it costs others. |
 | The Forge-master | Nobody should have to freeze. Why ever let the fire go out? |
 | Grandmother Hild | Nobody leaves the table until everyone is home. |
-| Captain Vide | I have never lost a man. |
+| The Captain | I have never lost a man. |
 | The Winter King | Nobody should ever be lost. |
 | Uggla | The truth would only hurt you. |
 
@@ -30,14 +30,19 @@ question is the hardest: saving Uggla looks selfless, but is it for her, or for 
 
 ## What happened before (decided)
 
-1. Uggla and the Light before you, **Glim** *(working name)*, were best friends. She was already old.
+0. **The old tree** stood here for a thousand summers. The Amber in the ground is its sap (Uggla says so after Round 2).
+1. Uggla and its Light, **Glim**, were best friends. She was already old.
 2. One autumn she was dying. Glim held back the Year by one night. Then another.
-3. It worked. She lived, but the Year stood still. That was the Long Winter.
+3. It worked. She lived, but the Year stood still, for **a hundred years of nights**. Nobody got older: a baby was a baby the whole time. That was the Long Winter.
 4. She begged him to let go. He refused: "Then you die."
 5. She asked him to come out and see the snow with her, one last time. Without its Light the frozen tree
-   died. She planted its last acorn, the tree of today. Old Halvar made the lock for the frost gate.
+   died. She planted its last acorn, the tree of today. The old smith had made the lock for the frost gate **during** the Long Winter: he had a hundred years to do it.
+6. Morning came. That is about a hundred years ago: four generations in Ylva's family, and the age of the tree.
 
-Out there he became the Winter King. She has lived on his stolen time ever since.
+Out there he became the Winter King. The lock rusted through long ago; he only wanted her to be the one who opened it. She has lived on his stolen time ever since.
+
+**Once the gate was closed,** a captain and his men were freezing to death out there, and begged him for help (the tree was no taller than a hedgehog).
+He was kind to others, and nobody answered him from the village until Torkel, the night he had buried his mother.
 
 **The Sleepless are the others who were dying that night.** They could neither live nor die, and they have not slept since.
 Grandmother Hild made up five beds in the hill. Four of them came. The fifth, small and lined with feathers, was for Uggla.
@@ -58,6 +63,8 @@ where Uggla says that every ring is strength. The rest follows from it:
 - **Why he says stop in Midwinter:** sitting by her he counts the nights he gave her, and there are too few. *He thought that he was stopping the Year. He was
   chasing it, straight at her.* The snowmen still come, because he told them to a long time ago, and snow can only remember one thing. He can stop a night when it is
   nearly over, but never one from beginning.
+- **It was never the fire.** If you feed it, he says that the warmth takes her. In the second talk he says himself that he was wrong: it is the rings.
+- **Why it is so cold** is said aloud in the second talk, because Tova asks him: every year brings its own winter with it.
 - **Why he then asks you to fell it:** it listens to its own light. He is not its light: he was the light of the tree before it. If you will not, he comes to take
   your place as its light himself.
 
@@ -68,7 +75,7 @@ come in, and I would not have missed it."*
 
 ## What drives the living (decided, built)
 
-- **The Iron Jarl and the Forge-master are brother and sister,** of old Halvar's family. **Tova is her daughter, and his niece.** She coughs. They buried their mother
+- **The Iron Jarl and the Forge-master are brother and sister,** of the old smith's family. **Tova is her daughter, and his niece.** She coughs. They buried their mother
   last winter. Both of them do what they do so that Tova will live until spring: he fells the tree, she burns whatever will burn. That is why it hurts when they
   end up on different sides.
 - **The blue stone** lay under the Jarl's window the last night of the winter, the day they had buried their mother. It knew his name. He gave each of his men a
@@ -137,13 +144,15 @@ choose:
   little less worried for each of them. And if the tree is about to fall in her fight, they get out of bed once and help.)*
 - **Keep it:** a strong Spell, once every Round, and *"Then I will come and get it."* One of them comes **every Round**, in turn,
   with their big move turned against you and the tree, and all of them come to Hild's table. You can think better of it: their page
-  in Uggla's Book has *Give it back*. Then the Spell goes too.
+  in Uggla's Book has *Give it back*. Then the Spell goes too. **They tell you something else than if you give it back,** and what they say about you is
+  true about Glim: *"I made a lock once, for one who would not let go of things."* The lamplighter's summer shows him and Uggla laughing. Give back, and you
+  hear about her; keep, and you hear about him.
 
 | | The big move | Their Spell | What they remember |
 |---|---|---|---|
-| Old Halvar | strikes the ground, everyone is thrown back | Hammerfall | the lock he made for the owl |
-| Signe | sings, everyone stops and listens | Stand Still | a light in the old tree, crying |
-| Master Lykt | lifts his lamp, everyone follows him | The Last Lamp | the window where the owl lay ill |
+| The old smith | strikes the ground, everyone is thrown back | Hammerfall | the lock he made for the owl |
+| The singer | sings, everyone stops and listens | Stand Still | a light in the old tree, crying |
+| The lamplighter | lifts his lamp, everyone follows him | The Last Lamp | the window where the owl lay ill |
 | Grandmother Hild (Boss) | see below | The Long Table | five beds, four guests |
 
 **Grandmother Hild** has come to fetch the last guest. Uggla goes quiet, then: *"Do not let her see me."* Her Lullaby is your moment.
@@ -188,11 +197,14 @@ comes for it.
 | Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody |
 | In Midwinter | the great lens is ready (she has been grinding bigger and bigger ones since Autumn): the fire pulls much harder at your light, and the Forge-master stands beside you | a stronger tree |
 
-*The hardest scene:* Halvar's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother.
+*The hardest scene:* the old smith's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother: she knows the river.
 You see the summer one last time as it burns.
 
-**The Winter King's gifts.** He speaks to you after your first Fall, gently, and offers again after the next ones, and counts right: *"That was the 23rd time it fell. Did she tell you
-that you can stop?"* His idea is that nothing should be lost, and each gift does exactly that:
+**Who pays: the old man with the red sled.** He takes off his hat to you the first day. If you keep the tree whole, his lamp is not lit one afternoon, and in
+Spring his sled stands outside with flowers in it. If you feed the fire he gives rides, and drives Ylva home when she lets it go out. He has no name.
+
+**The Winter King's gifts.** He speaks to you after your first Fall, gently, and counts right: *"That was the 23rd time it fell. Did she tell you
+that you can stop?"* Each gift is offered once, and the first one you said no to once more. In between others talk, so that he is not the only one. His idea is that nothing should be lost, and each gift does exactly that:
 
 - **One More Night:** once a Round, when the tree is about to fall, everything stops, and it gets a third of its strength back.
 - **Nobody Is Gone:** Friends who fall get up again after eight seconds, with frost in their fur.
@@ -201,13 +213,16 @@ that you can stop?"* His idea is that nothing should be lost, and each gift does
 **The price** for each: your light turns paler, thaws more slowly, and hearths are slower to light and quicker to burn out. Those you laid to
 rest begin to stir. The gifts stop working if you face him in Midwinter. No hidden meter decides an Ending.
 
-**The Boss: Captain Vide.** He led the village watch. One terrible winter his men were freezing to death, and he begged the Winter King for
+**Torkel is the only other one who has heard that voice, and he said yes.** Take a gift, and he tells you that it knew his name, too. Say no three times, and he asks
+how you do it: *"It was the kindest thing anybody said to me all that winter."*
+
+**The Boss: the Captain of the night watch.** He led the village watch. One terrible winter his men were freezing to death, and he begged the Winter King for
 help. He got it. Not one of them has died in a hundred years, and not one has come home. *First Phase:* a turning ring of men with **ice shields**; nothing gets in until light or a hearth
 has melted them. *Second:* he raises **the fallen**, and they come running, unless you hold your light on them first. *Third:* he puts out every
 light, the Grove goes dark, and he freezes over: nothing hurts him until hearths burn again. 
 
-**After the Boss: the roll call.** Beaten, he asks where everybody is. His five men lie in the snow. Shine on them one by one, and he calls them by name:
-*"Little Per. ...That is all of them."*
+**After the Boss: the roll call.** Beaten, he asks where everybody is. His five men lie in the snow. Shine on them one by one, and he counts them:
+*"Five. ...That is all of them."*
 
 **The end: death comes, and nobody fights her.** It goes quiet. Mother Rime walks through the snow. Uggla: *"You are late."* She says goodbye:
 *"Little light. If he ever asks you, say—"* The snow stops in mid-air. *"One more night. I can do that for you."* Uggla is saved, and does not wake.
@@ -220,19 +235,21 @@ was using it. The camp and its fires lie under one great heap of snow. The watch
 **What the light does here: it searches.** Fog lies over the Grove. Somewhere out in it a **memory** glimmers, and the gold on your rim points to
 it. There are five, at most two in a Round, and while you look the tree is alone. These nights cannot be won: it gets worse and worse (the
 **upside-down snowmen** freeze Friends when they breathe out), until the tree is about to fall. Then the Winter King says stop. *"No. Not
-once more."* (Why: see *Why the tree gets up again*.) After five nights he tells you himself what you have not found. After the Round you are told what you found:
+once more."* (Why: see *Why the tree gets up again*.) From the third night he tells you what you have not found, never more than two memories at a time. After the Round you are told what you found:
 
 1. An owl and a light play with acorns. He cheats. She calls him Glim.
 2. She has fallen off her branch, and says that she meant to.
 3. *"Only one more night."* She eats a whole breakfast in the dark.
-4. *"Let go now, Glim." "Then you die." "Yes. That is how it works." "No."*
+4. *"Let go now, Glim." "Then you die." "Yes. That is how it works." "No."* **Here you learn who he is.** Until then the Winter King says "he" about the light;
+   now he says: *"And every night I said no."*
 5. *"Come out and look at the snow with me."* The gate closes behind him. She plants an acorn, and says that she is sorry.
 
 **How the Ending is decided (decided with Markus).** There is no card and no bar. Who the Little Light has become decides what it can answer, and how hard
 it is to pull away. You are on the tree's side, unless you go with the Winter King, and that can only happen in one moment, before the last fight.
 
 1. **The talks.** After each of the first two nights in the fog he sits down with you, and once more when you know all of it. What you can answer depends on
-   what you have done. Your answers move the pull a little.
+   what you have done. Your answers move the pull a little. In the last one he makes you doubt Uggla: *"She asked me to come out and look at the snow. What has she asked
+   of you?"* If you have fed the fire, or are burning, it is **Ylva** who finds you the first night, and shows you her glass.
    - *A wintry light* (his gifts, the last summers you kept, Frostbite) finds that he is right. He is kind, and he is the only one who asks how you are. None of
      its answers is a no, and **nobody encourages it to resist.** What it costs, it learns afterwards, from Uggla.
    - *A burning light* (the great fire, Sunburn, Wildfire, the Lens, golden Amber) wants it to be over.
@@ -254,10 +271,14 @@ his. *Third, he will not let go:* he settles on the tree. Memories glimmer in th
 **The fire goes into the tree.** He is gone at once, and so is the tree. That is the Long Summer.
 
 **Letting go.** Beaten, he is a small light who sits down beside her and holds on. You put yours there too, and it stays where you put it. She wakes, and
-talks: about the snow, about how many times you fell, about what you chose. Then she asks: *"And now you have to go, the two of you. Not far. Only away
+talks: about the snow, about how many times you fell, about what you chose. **Then she asks you whether there was something, and for the only time in the story you
+say something to her:** thank you, or you should have told me, or I do not want you to go. Nothing is decided by it. If you tell her that she should have told you, she
+owns up, and on the last page you tell the small owl everything. What she wanted you to tell Glim, if he ever asked, is the answer to *"What happens then?"*:
+*"Morning, I should think."* Then she asks: *"And now you have to go, the two of you. Not far. Only away
 from me."* **The last thing the game asks is that you move your light away.** There is no timer. As long as it stays, she sits there.
 
-**Turn on the tree.** He wakes her, as he promised, and for a moment everything is good. Then you lead the snow. Your light freezes the tree's Friends
+**Turn on the tree.** He wakes her, as he promised, and for a moment everything is good. But it is only for tonight: if the tree gets up once more, it goes
+straight to her. That is why you fell it. Then you lead the snow. Your light freezes the tree's Friends
 and hurries the snowmen along. The tree calls down the Spells you know, and you can freeze them before they are ready. The Amber you dig up holds winter
 now: **Hail**, **Black Ice** and **North Wind**. Twice the tree gathers itself and rises again. The buds do not open to you any more. Uggla helps it:
 *"Hedgehogs, to the left! He always comes from the left!"* When little is left, the defence stops. **The last strike is your light on the trunk**, and it
@@ -282,6 +303,9 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
   you do when light is not enough).
 - **Choices take away a whole path,** never a few per cent. What you gain must *play* differently, not only be stronger.
 - **Never take away something the player has paid for,** and let them meet what they are about to lose.
+- **Few names.** Uggla, Tova, Ylva, Torkel, Glim and Grandmother Hild. Everybody else is who they are to the village: the old smith, the singer, the lamplighter,
+  the Captain, the old man with the red sled. Somebody who comes back is worth more than somebody with a name.
+- **Everything that is planted comes back.** `src/story/threads.ts` keeps track of it, and the build stops if a thread breaks.
 - **An earlier choice changes three things in a later Chapter:** who attacks, who helps, and one scene.
 
 ## Open questions

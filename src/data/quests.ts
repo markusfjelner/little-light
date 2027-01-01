@@ -77,7 +77,7 @@ export const QUESTS: QuestDef[] = [
     track: (s) => s.kills.woodcutter ?? 0,
     reward: { text: 'Uggla shows you a secret of the grove', unlock: 'dig', rings: 10 },
     owlGive: 'Drive off ten woodcutters in one go, and I will show you a secret of this grove.',
-    owlDone: 'Well done! Now, the secret: the tree has dropped sap for a thousand summers. It hardened in the sun into amber, and the moss hid it. When you see a spot glowing, rest your light on it.',
+    owlDone: 'Well done! Now, the secret: another tree stood here before this one, and it dropped sap for a thousand summers. It hardened into amber, and the moss hid it. When you see a spot glowing, rest your light on it.',
   },
   {
     chapter: 'grove', id: 'dig1', name: 'Under the moss', desc: 'Dig up a glowing spot.', goal: 1, mode: 'total',
@@ -185,7 +185,7 @@ export const QUESTS: QuestDef[] = [
     track: (s) => s.warmed,
     reward: { text: '+120 rings', rings: 120 },
     owlGive: 'The ones with the sleds are not our enemies. They are only cold. Warm them, or let them have a Log for the hearth. I will not tell you which.',
-    owlDone: 'He took off his hat to you. Nobody has done that since Torkel.',
+    owlDone: 'The old man with the red sled took off his hat to you again. Nobody has done that since Torkel.',
   },
   {
     chapter: 'earlyWinter', id: 'throwers', name: 'Ice from far away', desc: 'Drive off 12 frost throwers.', goal: 12, mode: 'total',
@@ -206,10 +206,10 @@ export const QUESTS: QuestDef[] = [
     track: (s) => (s.reachedBoss ? 1 : 0),
     reward: { text: '+200 rings', rings: 200 },
     owlGive: 'Somebody is giving them orders out there. I know that voice. He used to call the hours at night, down in the village.',
-    owlDone: 'Captain Vide. Ture Vide. He led the night watch. He went out one winter to bring his men home, and none of them came back.',
+    owlDone: 'That was the Captain of the night watch. He went out one winter to bring his men home, and none of them came back. This tree was no taller than a hedgehog.',
   },
   {
-    chapter: 'earlyWinter', id: 'vide', name: 'Not one man lost', desc: 'Thaw Captain Vide.', goal: 1, mode: 'total',
+    chapter: 'earlyWinter', id: 'vide', name: 'Not one man lost', desc: 'Thaw the Captain.', goal: 1, mode: 'total',
     track: (s) => (s.bossKilled ? 1 : 0),
     reward: { text: 'The watch goes home' },
     owlGive: 'He is not cruel, little light. He made a promise to his men, and somebody helped him keep it.',

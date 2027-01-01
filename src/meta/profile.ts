@@ -342,8 +342,9 @@ export function applyRound(p: Profile, s: RoundStats, won: boolean, amberLeft: A
   if (still) p.stills++;
   p.cutNow = false;
   p.memories = Math.min(MEMORIES, p.memories + s.memories);
-  // You have looked for long enough: he tells you the rest himself.
-  if (p.chapter === 'midwinter' && !p.stance && p.memories < MEMORIES && (p.chapterRounds.midwinter ?? 0) + 1 >= NIGHTS) { p.foundOwn = p.memories; p.memories = MEMORIES; }
+  // You have looked for long enough: he tells you some of them himself, never more than two in a night.
+  const due = TELLS[Math.min(TELLS.length - 1, p.chapterRounds.midwinter ?? 0)];
+  if (p.chapter === 'midwinter' && !p.stance && p.memories < due) { if (p.foundOwn < 0) p.foundOwn = p.memories; p.memories = due; }
   if (p.chapter === 'midwinter' && p.stance === 'turned') p.tries++;
   if (won && p.chapter === 'midwinter') p.finale = p.stance === 'turned' ? 'winter' : s.midsummer ? 'summer' : 'spring';
   p.chapterRounds[p.chapter] = (p.chapterRounds[p.chapter] ?? 0) + 1;
@@ -448,8 +449,9 @@ export function chooseFire(p: Profile, f: 'fed' | 'refused') {
 export function giftDue(p: Profile): GiftId | null {
   if (p.chapter !== 'earlyWinter' || !p.fell || winterWon(p) || !seen(p, 'voice')) return null;
   if (winterRounds(p) < p.giftRound + 1) return null;
-  const asked = (g: GiftId) => p.giftAsked.filter((x) => x === g).length;
-  return (Object.keys(WINTER.gifts) as GiftId[]).filter((g) => !p.gifts.includes(g) && asked(g) < 2).sort((a, b) => asked(a) - asked(b))[0] ?? null;
+  // Each of them once, and then one more time for the first you said no to.
+  const all = Object.keys(WINTER.gifts) as GiftId[];
+  return all.find((g) => !p.giftAsked.includes(g)) ?? (p.giftAsked.length === all.length ? all.find((g) => !p.gifts.includes(g)) ?? null : null);
 }
 export function answerGift(p: Profile, g: GiftId, yes: boolean) {
   p.giftAsked.push(g); p.giftRound = winterRounds(p);
@@ -464,8 +466,8 @@ export function cutBranch(p: Profile) { if (!canCut(p)) return false; p.cutNow =
 
 // ── Midwinter ──
 export const MEMORIES = 5;
-/** After this many nights in the fog, the Winter King tells you what you have not found. */
-export const NIGHTS = 5;
+/** How many memories you know at least, after each night in the fog: what you have not found, the Winter King tells you, a few at a time. */
+export const TELLS = [0, 0, 2, 4, 5];
 /** All five memories found, and he has asked. */
 export const offerDue = (p: Profile) => p.chapter === 'midwinter' && !p.stance && p.memories >= MEMORIES;
 /** An Ending has been told, and this story rests there until you go back to the choice. */
@@ -476,7 +478,7 @@ export const talkDue = (p: Profile): 1 | 2 | 3 | null => {
   if (p.chapter !== 'midwinter' || p.stance) return null;
   if (offerDue(p)) return seen(p, 'talk:3') ? null : 3;
   const n = p.chapterRounds.midwinter ?? 0;
-  return n >= 1 && !seen(p, 'talk:1') ? 1 : n >= 2 && !seen(p, 'talk:2') ? 2 : null;
+  return n >= 1 && !seen(p, 'talk:1') ? 1 : n >= 2 && seen(p, 'told:3') && !seen(p, 'talk:2') ? 2 : null; // he says "I" from here on, so not before you have heard most of it
 };
 /** Back to his hand, or to the last fight on the side where you stood. Everything you learned stays. */
 export function goBack(p: Profile, to: 'hand' | 'fight') {

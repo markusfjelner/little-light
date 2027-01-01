@@ -26,7 +26,7 @@ export function folkRemark(id: FolkId, what: string, before: boolean): Remark {
   const f = folkById(id), name = f.name;
   if (what === 'comes') return uggla(before ? `${name} is out again tonight.` : f.arrives);
   if (what === 'angry') return uggla(before ? `${name} is back for that summer.` : f.back);
-  return uggla(what === 'helps' ? `${name}! Out of bed, for us!` : `You have it! ${name} will wait in the hill for your answer.`);
+  return uggla(what === 'helps' ? `${name}! Out of bed, for us!` : `You have it! ${f.called[0].toUpperCase() + f.called.slice(1)} will wait in the hill for your answer.`);
 }
 export function bossRemark(boss: string, what: string): Remark | null {
   if (boss === 'king') return NIGHT.king[what] ?? null;

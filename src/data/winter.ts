@@ -7,16 +7,16 @@ const tova = (text: string): Voice => ({ who: 'Tova', art: 'tova0', text });
 const forge = (text: string): Voice => ({ who: 'Ylva', art: 'forgemaster', text });
 const jarl = (text: string): Voice => ({ who: 'Torkel', art: 'jarl_free', text });
 const king = (text: string): Voice => ({ who: 'A voice in the snow', art: 'voice', text });
-const vide = (text: string): Voice => ({ who: 'Captain Vide', art: 'vide0', text });
+const vide = (text: string): Voice => ({ who: 'The Captain', art: 'vide0', text });
 const rime = (text: string): Voice => ({ who: 'An old woman', art: 'mother0', text });
 const told = (text: string, art = 'hearth1'): Voice => ({ who: '', art, text });
 
 export const WINTER = {
   arrive: (road: Road): Line[] => [
     'Snow! In... what month is it? Never mind. Look, little light. Look who is coming up the path.',
-    told('The whole village. Sleds, blankets, pots, and one goat.'),
+    told('The whole village. Blankets, pots, and one goat. An old man with a red sled takes off his hat to you.'),
     road === 'natural' ? jarl('"We have nowhere else to go. I know what I have done to that tree. May we sit under it?"'.replace(/"/g, '')) : forge('It is warmer under the tree than in our own beds. You do not mind, do you? We brought soup.'),
-    tova('Are you the light? Mama said you were bigger. I am Tova. We live here now. The goat is called Gudrun.'),
+    tova('Are you the light? Mama said you were bigger. I am Tova. We live here now. The goat does, too.'),
     'They have built hearths. As long as those burn, the cold keeps its distance. And I think the frozen men know it.',
   ],
   /** After the first Round. */
@@ -33,12 +33,13 @@ export const WINTER = {
     'Hm? Who are you talking to? ...Nobody? It smells of snow in here.',
   ],
   /** Before the Forge-master asks. */
-  cough: [
+  cough: (road: Road): Line[] => [
     tova('I do not sleep in my coat because I am cold. I sleep in it because it is mine.'),
     told('She coughs. It takes a while before she is done.', 'tova0'),
     jarl('I can hear that through two walls. I heard it all last winter.'),
-    'I do not like that cough.',
-  ] as Line[],
+    // On the natural road the two of them have not spoken since the summer.
+    road === 'natural' ? told('Ylva has come down from the hill. She does not look at her brother. But she hands him the cup, and he holds it.', 'forgemaster') : 'I do not like that cough.',
+  ],
   ask: (road: Road, kept: FolkId[]): Line[] => [
     forge(road === 'natural' ? 'You said no to me once, and you may have been right. I am asking again. It is Tova now.' : 'You kept my lamp lit all summer, so I will ask you straight. We are not going to last until spring.'),
     forge('There was smoke from twelve chimneys last week. This morning there were nine. I can build a fire on the hill that burns right through the winter. But wood only burns. Nothing burns as long as a last summer.'),
@@ -58,7 +59,7 @@ export const WINTER = {
     },
   },
   burns: {
-    halvar: [told('A small girl lets go of a thumb. Three steps, down by the river. Then the picture curls at the edges.', 'halvar0'), forge('Inga. That was my great-grandmother. ...No. Put it in. Quickly, before I think.')],
+    halvar: [told('A small girl lets go of a thumb. Three steps, down by the river. Then the picture curls at the edges.', 'halvar0'), forge('I know that river. It runs below our house. ...That is my great-grandmother. No. Put it in. Quickly, before I think.')],
     signe: [told('Yellow ribbons. They are the last thing to burn.', 'signe0')],
     lykt: [told('Every window open, and music in all of them. Then they go dark, one by one.', 'lykt0')],
     hild: [told('A long table. Somebody has spilt the milk, and nobody minds.', 'hild0')],
@@ -77,12 +78,13 @@ export const WINTER = {
   /** A little later: what the choice has turned into. */
   later: {
     fed: [
-      forge('Listen to them. They are laughing. When did you last hear that?'),
+      forge('Listen to them. They are laughing. The old man with the red sled is giving rides. When did you last hear that?'),
       forge('I have been thinking. When spring comes... why ever let it go out?'),
       '...Hm? Yes. Very warm.',
     ],
     refused: [
-      tova('There is no light at Anders\'s house. Mama says they have gone to sleep. But it is only afternoon.'),
+      tova('The old man with the red sled has not lit his lamp. Mama says that he has gone to sleep. But it is only afternoon.'),
+      told('She coughs. Ylva looks at you, and then she looks away.', 'tova0'),
       'Come and sit here, child. Under the wing. No, the other one, that one is draughty.',
     ],
   } as Record<Exclude<Fire, ''>, Line[]>,
@@ -116,13 +118,25 @@ export const WINTER = {
       noticed: ['You did not look up when I called you. I called you twice.'],
     },
   } as Record<GiftId, { name: string; icon: string; text: string; offer: (f: Fire) => Line[]; noticed: Line[] }>,
-  /** He asks once more, later. */
-  /** You said no once, and he asks again. The first one he offers again has words of its own. */
-  giftAgain: { night: [king('Down again. I saw it. And tomorrow you will get up and do it all over, and she will tell you that this is how trees grow.'), king('It is still here, if you want it.')], friends: [king('I only wanted to say that it is still here, if you want it.')], spells: [king('I only wanted to say that it is still here, if you want it.')] } as Record<'night' | 'friends' | 'spells', Line[]>,
+  /** You said no to something, and he asks once more. Only once. */
+  giftAgain: [king('Down again. I saw it. And tomorrow you will get up and do it all over, and she will tell you that this is how trees grow.'), king('It is still here, if you want it.')] as Line[],
   giftSays: 'It costs a little warmth. You have so much.',
   giftYes: [king('There. That was not so hard.'), king('You see? Nobody was hurt.'), king('Now nothing has to end. You are very nearly there.')] as Line[],
-  giftNo: [king('As you like. I am not going anywhere.')] as Line[],
+  giftNo: [king('As you like. I am not going anywhere.'), king('She taught you to say that, I suppose. Never mind.'), king('You are very sure. So was I, once.'), king('I will not ask again. But I will be here.')] as Line[],
   giftNoAfter: [tova('You are nice and warm today. I am going to sit exactly here.')] as Line[],
+  /** Torkel is the only other one who has heard that voice. He said yes. */
+  torkel: {
+    took: [
+      jarl('The snow went slow last night. I know what that is. ...It knew my name, too.'),
+      jarl('It was never unkind. It was the kindest thing anybody said to me all that winter. I had the axe in my hand before it had finished talking.'),
+    ],
+    refused: [
+      told('Torkel is sitting on the chopping block. He is not chopping.', 'jarl_free'),
+      jarl('It talks to you, at night. I can tell. The snow goes slow.'),
+      jarl('And you say no. How do you do that? It was the kindest thing anybody said to me all that winter. I had the axe in my hand before it had finished talking.'),
+      tova('Uncle Torkel? The soup is boiling over.'),
+    ],
+  } as Record<'took' | 'refused', Line[]>,
   /** You took a gift, and somebody you laid to rest feels it. */
   stirs: [told('Up in the hill, a door that was closed stands open a crack.', 'mound_open')] as Line[],
 

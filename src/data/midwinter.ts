@@ -6,7 +6,7 @@ import type { Line, Voice } from './winter';
 const tova = (text: string): Voice => ({ who: 'Tova', art: 'tova0', text });
 const forge = (text: string): Voice => ({ who: 'Ylva', art: 'forgemaster', text });
 const jarl = (text: string): Voice => ({ who: 'Torkel', art: 'jarl_free', text });
-const vide = (text: string): Voice => ({ who: 'Captain Vide', art: 'vide0', text });
+const vide = (text: string): Voice => ({ who: 'The Captain', art: 'vide0', text });
 const king = (text: string): Voice => ({ who: 'The Winter King', art: 'voice', text });
 const glim = (text: string): Voice => ({ who: 'Glim', art: 'glim', text });
 const rime = (text: string): Voice => ({ who: 'An old woman', art: 'mother0', text });
@@ -38,7 +38,7 @@ export const NIGHT = {
       light('I did not.'),
       then('Glim. I am an owl. I can see in the dark.'),
       told('The light laughs until the whole tree flickers.', 'glim'),
-      king('I had moved it.'),
+      king('He had moved it.'),
     ],
     [
       told('Autumn. The owl has fallen off her branch. She says that she meant to.'),
@@ -52,7 +52,6 @@ export const NIGHT = {
       light('One more night. That is all. Only one more.'),
       told('In the morning that does not come, she sits up and eats a whole breakfast. Neither of them says anything about the window.', 'owl0'),
       king('She was so hungry. You should have seen her.'),
-      tova('Who are you talking to? You have gone all pale.'),
     ],
     [
       told('Snow up to the window sills. Down in the village somebody is rocking a baby. It ought to have learned to walk by now.'),
@@ -60,34 +59,34 @@ export const NIGHT = {
       light('Then you die.'),
       then('Yes. That is how it works.'),
       light('No.'),
-      told('She asked him every night. He gave her the same answer every night.', 'glim'),
+      told('She asked him every night.', 'glim'),
+      king('And every night I said no.'),
     ],
     [
       told('The owl is standing in the doorway, with her best feathers on.'),
       then('Glim? Come out and look at the snow with me. We have never done that.'),
       told('He comes at once. He is so happy that he does not ask why. They walk a long way north, past the last of the trees.', 'glim'),
       then('Look there. Straight ahead. No, do not turn round.'),
-      told('Behind him, a gate closes. Old Halvar was good at locks.', 'frostgate'),
+      told('Behind him, a gate closes. The old smith was good at locks.', 'frostgate'),
       told('She walks home alone. Under the dead tree she finds one acorn. She plants it, and says that she is sorry. She has said it every evening since. You always thought that she was talking to you.', 'owl0'),
     ],
   ] as Line[][],
-  /** What he says after some of them. */
+  /** What is said after some of them. He talks about "him" until the fourth one: that is when you know who he is. */
   afterMemory: {
-    1: [king('We were happy. People leave that out, when they tell it.')],
+    1: [king('They were happy. People leave that out, when they tell it.')],
     2: [tova('Is she dreaming? Her feet are moving.'), told('One claw has got hold of the scarf.', 'owl_sleep')],
-    4: [forge('My great-great-grandmother used to say that her boy was a baby for a hundred years. We thought that he had been a lot of work.')],
+    3: [forge('My great-great-grandmother used to say that her boy was a baby for a hundred years. We thought that he had been a lot of work.')],
   } as Record<number, Line[]>,
 
   still: { title: 'The night stands still', sub: 'The tree was about to fall. And everything stopped.' },
   /** Why he stops them: said after the first nights, in order. */
-  stops: [
-    [tova('They were all over it! And then they just... stood there.'), king('No. Not once more.'), king('They do not listen. They are only snow. I told them to fell that tree, a long time ago, and snow can only remember one thing.')],
-    [tova('He did it again. I do not think that he wants it to fall.'), king('Clever child.')],
-    [king('I can stop a night when it is nearly over. I have never been able to stop one from beginning.')],
-  ] as Line[][],
+  stops: (fed: boolean): Line[][] => [
+    [tova('They were all over it! And then they just... stood there.'), king('No. Not once more.'), king('They do not listen. They are only snow. I told them to fell that tree, the night I made them. I had not counted, then. And snow can only remember one thing.')],
+    [tova('He did it again. I do not think that he wants it to fall.'), king('Clever child. I can stop a night when it is nearly over. I have never been able to stop one from beginning.'), ...(fed ? [] : [told('She coughs. It is a while before she can hold the lamp straight again.', 'tova0')])],
+  ],
   /** You have looked for long enough. */
   rest: [
-    king('Sit down. You have been out there every night, and you are worn thin. I will tell you the rest of it. It is mine as well, after all.'),
+    king('Sit down. You have been out there every night, and you are worn thin. I will tell you some of it myself. I know how it goes.'),
   ] as Line[],
   /** After a Round in the fog without a memory. */
   nothing: [
@@ -97,32 +96,33 @@ export const NIGHT = {
   ] as Line[],
 
   stand: (o: { fed: boolean; iron: boolean }): Line[] => [
-    king('Then I will have to be its light myself. I lived in the one that it grew from. The branches creak in the same places.'),
-    told('For the first time in a hundred years, the frost gate opens from the inside.', 'frostgate'),
+    king('Then I will have to be its light myself. I lived in the one that stood here before it. The branches creak in the same places.'),
+    told('Far away in the north, the frost gate opens. From the inside.', 'frostgate'),
+    king('That lock rusted through long ago. I only wanted her to be the one who opened it.'),
     ...(o.fed ? [
-      forge('The snow took my fire. It did not take my glass. The biggest one I ever ground is up on the hill, and I have one ember. If it goes badly down here, I am lighting it.'),
-      forge('It will end this. I do not know what else it will end.'),
+      forge('The snow took my fire. It did not take my glass. It is up on the hill, and I have one ember. If it goes badly down here, I am lighting it. It will end this. I do not know what else it will end.'),
     ] : [
-      forge(o.iron ? 'Has anybody tried hitting him with a hammer? No? Good.' : 'You said no to me twice, and both times you were a pain in the neck. Move over. I am standing here tonight.'),
-      forge('And I have one glass left, up on the hill, if it goes badly. It is only a glass.'),
-      vide('The watch is at its post, all of it. He kept us a hundred years. We should like a word with him.'),
+      forge(`${o.iron ? 'Has anybody tried hitting him with a hammer? No? Good.' : 'You said no to me twice, and both times you were a pain in the neck. Move over. I am standing here tonight.'} And I have one glass left, up on the hill, if it goes badly.`),
     ]),
+    jarl('I cut at this tree all summer because of him. Tonight I stand on the other side of it.'),
+    vide('The watch is at its post. All of it.'),
     tova('I am staying too. Somebody has to hold the lamp.'),
   ],
+  /** You took his hand. She is awake, and that is what he can do: one night. It gives you a reason to fell the tree. */
   turned: [
     king('Thank you.'),
     told('It gets quiet, and then somebody yawns.', 'owl_sleep'),
     'Hoo! ...Oh, I have slept so well. Is there breakfast? Whose scarf is this?',
     tova('UGGLA!'),
-    told('Everybody hugs everybody, and somebody hugs Gudrun. For a moment, everything is good.', 'tova0'),
-    'And you, little light? You are so pale. What are you doing over there, with all those snowmen?',
-    'Little light. What did you promise him?',
+    told('Everybody hugs everybody, and somebody hugs the goat. For a moment, everything is good.', 'tova0'),
+    king('She is awake for tonight. I cannot do it twice. If that tree gets up once more, it goes straight to her. So it must not get up, little one.'),
+    'You are so pale, little light. What are you doing over there, with all those snowmen? ...What did you promise him?',
   ] as Line[],
   /** The next time, on that road: morning almost came. */
   almost: [
-    [king('Morning almost came. Never mind. We have all the night there is.'), 'You could come and sit up here with me instead. It is only a thought.'],
+    [king('Morning almost came. I held on to it. Never mind. Once more.'), 'You could come and sit up here with me instead. It is only a thought.'],
     [king('It is stubborn. She raised it herself.'), 'You could not find your way round the trunk, when you were new. Look at you now. ...Look at you.'],
-    [king('Again.'), 'Again, then.'],
+    [jarl('Somebody held a light on me, until I woke up. I do not know how to do that for you.'), 'Leave them be, Torkel. They can hear us. That is enough.'],
   ] as Line[][],
   fell: [
     tova('Down again. Up again! I said it right, did I not?'),
@@ -179,23 +179,39 @@ export const NIGHT = {
   away: 'Move your light away, when you are ready',
   notYet: 'Not yet. Sit with us a little.',
   /** Said while your light is there: it stays where you put it. She goes on by herself. `n` is how many times the tree has fallen. */
-  goodbye: (o: { n: number; fed: boolean; rest: boolean; gifts: number; cuts: number; iron: boolean }): Line[] => [
-    '...Hoo?',
-    'Oh. Both of you.',
-    'Glim. You have snow on you.',
-    glim('You asked me out to look at it.'),
-    'I did. It was the worst thing I have ever done, and I would do it again, and I have been sorry every single evening.',
-    glim('I only wanted one more night.'),
-    'I got thirty-six thousand of them. They were good ones. But not one of them ever turned into a morning.',
-    `You fell down ${o.n} times, little light. And ${o.n} times you got up, with a new ring. That is ${o.n} of the years I owed. I saw every one of them come in, and I would not have missed it.`,
-    o.rest ? 'You let them go to bed, up in the hill. I never said so, but I saw what it cost you.' : o.gifts ? 'You were getting so cold, there for a while. And here you are. Look at you shine.' : o.iron ? 'You put iron on my tree. I have never told you, but I like the sound it makes in the wind.' : 'Nobody could ever talk you into anything. I cannot think where you get it from.',
-    'I have had a hundred summers too many. This last one was the best. Do not tell the others.',
-    'And now you have to go, the two of you. Not far. Only away from me.',
-    glim('What happens then?'),
-    'Morning, I should think.',
-    'Whenever you are ready. There is no hurry. I am very comfortable.',
-  ],
-  letGoAt: 10, // from this line on, moving your light away is letting go
+  goodbye: (o: { n: number; rest: number; burnt: number; gifts: number; iron: boolean }) => ({
+    before: [
+      '...Hoo? Oh. Both of you.',
+      'Glim. You have snow on you.',
+      glim('You asked me out to look at it.'),
+      'I did. It was the worst thing I have ever done, and I would do it again, and I have been sorry every single evening.',
+      glim('I only wanted one more night.'),
+      'I got thirty-six thousand of them. They were good ones. But not one of them ever turned into a morning.',
+      `You fell down ${o.n} times, little light. And ${o.n} times you got up, with a new ring. ${o.n < 100 ? `That is ${o.n} of the years I owed.` : 'I only owed a hundred years. I do not know where you got the others.'} I saw every one of them come in, and I would not have missed it.`,
+      // One thing about you: what weighs the most.
+      o.gifts ? 'You were getting so cold, there for a while. And here you are. Look at you shine.'
+        : o.burnt ? 'You kept them all warm, and it cost more than wood. I saw it. I was only resting my eyes.'
+        : o.rest > 2 ? 'You let them go to bed, up in the hill. I never said so, but I saw what it cost you.'
+        : 'You held on to things that were not yours. I knew somebody else who did. It can be put right, in the morning.',
+      o.iron ? 'And you put iron on my tree. I have never told you, but I like the sound it makes in the wind.' : 'And you carried our own wood home, Log by Log. I never thanked you for that. The tree did, but you do not hear so well.',
+    ] as Line[],
+    /** The only time that you get to say something to her. Whatever you say, nobody decides anything by it. */
+    ask: { who: 'Uggla', art: 'owl5', text: 'You never say anything to me, do you know that? All this time. I have just gone on talking. Was there something?' } as Voice,
+    replies: [
+      { say: 'Thank you for waiting for me.', then: ['Oh. ...Well. It was no trouble.', 'I would have waited another hundred. ...No, I would not. But nearly.'] },
+      { say: 'You should have told me.', then: ['Yes. I should. I thought that it would only hurt you.', 'I thought so about him, too. I asked him out to look at the snow, because I did not dare to say it. That makes twice. I am a very slow owl.'] },
+      { say: 'I do not want you to go.', then: ['No. I should hope not.', glim('Nor do I.'), 'I know. That is two of you. Most people do not even get one.'] },
+    ] as { say: string; then: Line[] }[],
+    after: [
+      'I have had a hundred summers too many. This last one was the best. Do not tell the others.',
+      'And now you have to go, the two of you. Not far. Only away from me.',
+      glim('What happens then?'),
+      'Morning, I should think.',
+      'That is what I wanted you to tell him, little light, if he ever asked. I never got to the end of it.',
+      'Whenever you are ready. There is no hurry. I am very comfortable.',
+    ] as Line[],
+  }),
+  free: 1, // from this line of `after` on, moving your light away is letting go
   waiting: ['Is that Button, down there? Good night, Button.', 'I can hear the ice on the river. It is moving.', 'You are so warm. The both of you.', 'Take your time.', '...'],
   let: 'There.',
 };
@@ -207,29 +223,34 @@ export const ENDINGS: Record<EndingId, EndingDef> = {
   winter: { title: 'The Long Winter', sub: 'You saved her.', short: 'You saved her, at any cost.' },
 };
 
-/** What your choices were, for the last pages. */
-export interface Epilogue { fed: boolean; iron: boolean; rest: number; kept: number; burnt: number; gifts: number; cuts: number }
+/** What your choices were, for the last pages. `honest`: you told her that she should have told you. */
+export interface Epilogue { fed: boolean; iron: boolean; rest: number; kept: number; burnt: number; gifts: number; cuts: number; stone: boolean; honest: boolean }
 export function endingLines(id: EndingId, o: Epilogue): Line[] {
   if (id === 'spring') return [
-    told('The sun comes up. It is a little slow about it. It has not done this properly for a hundred years.', 'sunrise'),
+    told('The sun comes up. It is a little slow about it. It has been a long night.', 'sunrise'),
     rime('There you are.'),
     'I was talking.',
     rime('You always are.'),
     told('They walk away together across the snow. One of them leaves no tracks. After a while, neither does the other.', 'mother0'),
     told('Glim goes up with the morning, the way dew does. He turns round once. He looks glad.', 'glim'),
+    o.fed ? told('One evening in March, somebody lets the great fire go out. It is Ylva. She sits there until the last ember is grey. The old man drives her home on his red sled, and she sleeps for two days.', 'forgemaster')
+      : told('Down in the village, the windows light up again, one by one. Not all of them. Outside one of the dark ones stands a red sled. Ylva puts flowers in it. Then she moves over, so that there is room for you, too.', 'house1'),
     told('In April, Tova turns nine. She does not cough any more. She has given each of the hedgehogs a name of its own, and every one of them is Button.', 'tova0'),
-    o.fed ? told('One evening in March, somebody lets the great fire go out. It is Ylva. She sits there until the last ember is grey, and then she sleeps for two days.', 'forgemaster')
-      : told('Down in the village, the windows light up again, one by one. Not all of them. Ylva knows which ones, and so do you.', 'house1'),
     jarl('Good morning, Uggla. ...No. I forgot. Good morning, tree.'),
+    o.iron ? told('The tree has grown round its iron bands. It will always be a little crooked. It says something in the wind that no other tree does.', 'trunk')
+      : told('Torkel and Ylva have begun to talk to each other again. It is mostly about hinges.', 'forgemaster'),
     o.burnt ? told('Up in the hill there are people who no longer know what they have lost. You go and sit with them in the evenings, and shine a little.', 'mound_open')
       : o.kept ? told('What you kept, you give back. It was never yours. Door after door closes in the hill, very quietly.', 'mound_rest')
       : told('Grass has grown over four of the doors in the hill. The fifth is only a small hollow now, lined with feathers. The hedgehogs use it when it rains.', 'mound_rest'),
-    ...(o.cuts ? [told('There is a mark on the trunk where you once cut a branch yourself. Nobody else knows about it. The tree has grown round it.', 'trunk')] : o.iron ? [told('The tree has grown round its iron bands. It will always be a little crooked. It says something in the wind that no other tree does.', 'trunk')] : []),
+    o.stone ? told('The blue stone does not shine any more. Tova gets eleven skips out of it, down by the river.', 'tova0')
+      : told('Something has come up where you buried the blue stone. Snowdrops. They are a little too blue.', 'sunrise'),
+    ...(o.cuts ? [told('There is a mark on the trunk where you once cut a branch yourself. Nobody else knows about it. The tree has grown round it.', 'trunk')] : []),
     ...(o.gifts ? [told('It takes you a whole summer to get properly warm again.', 'glim')] : []),
-    told('And at night the watch calls out the hours, down by the river. "Twelve o\'clock, and all is well." And then the Captain goes and checks.', 'vide0'),
+    told('And at night the watch calls out the hours, down by the river. "Twelve o\'clock, and all is well." And then the Captain goes and counts them.', 'vide0'),
     told('One evening in May, something falls out of a nest. It sits there on the moss, and is very surprised.', 'owlet'),
     { who: 'Somebody small', art: 'owlet', text: 'Hoo?' },
     { who: 'You', art: 'lightling', text: 'Hoo! Wake up, little one. Wake up!' },
+    ...(o.honest ? [told('And this time you tell it everything, from the very beginning.', 'owlet')] : []),
   ];
   if (id === 'summer') return [
     told('It is as bright as noon. There is no smoke. There is not even any sound.', 'lens'),
@@ -242,7 +263,8 @@ export function endingLines(id: EndingId, o: Epilogue): Line[] {
     told('That evening it does not get dark. The next evening it does not get dark either. The children love it, for about a week.', 'house0'),
     tova('I cannot sleep. Could somebody turn it down?'),
     told('No leaves fall. No buds come. Everything is finished.', 'lens'),
-    forge('"Why ever let it go out." I said that. Did you hear me say that?'),
+    told('Torkel takes off his hat, and opens his mouth. Then he puts it on again. It is not morning.', 'jarl_free'),
+    forge(o.fed ? '"Why ever let it go out." I said that. Did you hear me say that?' : 'I only wanted to help. ...That is what he always said, is it not?'),
     told('She holds her hand up against the sun. It is always just past twelve.', 'forgemaster'),
   ];
   return [
@@ -253,6 +275,7 @@ export function endingLines(id: EndingId, o: Epilogue): Line[] {
     told('You shine on her a little. She moves further along.', 'owl_back'),
     king('She will come round. We have all the time there is.'),
     told('Tova is eight. The next day she is eight. She has stopped asking what day it is.', 'tova0'),
+    told('Torkel got what he was promised. The frost has spared them, all of them, for ever. He stands by the stump with his hat in his hand, and waits for it to be morning.', 'jarl_free'),
     told('You say good evening to Uggla every evening. She sits with her back to you, and looks at the place where the sun used to come up.', 'owl_back'),
     told('She never says anything to you again.', 'owl_back'),
   ];

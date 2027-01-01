@@ -19,12 +19,12 @@ import type { EndingId, FolkId, GiftId, Stance } from '../data/types';
 export const SCENES = {
   waking: 'Waking the light', after: 'After the Round', task: 'A new task', quiet: 'After the Round (one of these)',
   pact: 'The Pact', rebellion: 'The rebellion fails', blue: 'The blue amber', forgeVisit: 'Ylva looks in', lensVisit: 'Ylva and the golden amber',
-  'folk.halvar': 'Old Halvar’s summer', 'folk.signe': 'Signe’s summer', 'folk.lykt': 'Master Lykt’s summer', 'folk.hild': 'Grandmother Hild’s summer', giveBack: 'Given back after all', fifthBed: 'The fifth bed',
+  'folk.halvar': 'The old smith’s summer', 'folk.signe': 'The singer’s summer', 'folk.lykt': 'The lamplighter’s summer', 'folk.hild': 'Grandmother Hild’s summer', giveBack: 'Given back after all', fifthBed: 'The fifth bed',
   'arrive.autumn': 'Autumn comes', 'arrive.earlyWinter': 'The village moves in', 'arrive.midwinter': 'Fog',
   names: 'Two hedgehogs called Button', voice: 'The voice in the snow', cough: 'The cough', fire: 'The great fire', truth: 'Tova counts the feathers', later: 'What the fire has turned into',
-  'gift.night': 'A gift: One More Night', 'gift.friends': 'A gift: Nobody Is Gone', 'gift.spells': 'A gift: Nothing Runs Out', thawed: 'The watch wakes up', mother: 'Mother Rime comes', stopped: 'The snow stops',
-  still: 'He stops the night', nothing: 'Nothing found in the fog', rest: 'He tells the rest himself', 'memory.1': 'Memory: the acorns', 'memory.2': 'Memory: the leaves', 'memory.3': 'Memory: one more night', 'memory.4': 'Memory: let go now, Glim', 'memory.5': 'Memory: the frost gate',
-  'talk.1': 'The first talk', 'talk.2': 'The second talk', 'talk.3': 'The last talk', hand: 'His hand', stand: 'You stand by the tree', turned: 'You go with him', almost: 'Morning almost came', fell: 'It fell, in the last fight',
+  'gift.night': 'A gift: One More Night', 'gift.friends': 'A gift: Nobody Is Gone', 'gift.spells': 'A gift: Nothing Runs Out', torkel: 'It knew his name, too', again: 'He asks once more', thawed: 'The watch wakes up', mother: 'Mother Rime comes', stopped: 'The snow stops',
+  still: 'He stops the night', nothing: 'Nothing found in the fog', rest: 'He tells some of it himself', 'memory.1': 'Memory: the acorns', 'memory.2': 'Memory: the leaves', 'memory.3': 'Memory: one more night', 'memory.4': 'Memory: let go now, Glim', 'memory.5': 'Memory: the frost gate',
+  'talk.1': 'The first talk in the fog', 'talk.2': 'The second talk', 'talk.3': 'The last talk', hand: 'His hand', stand: 'You stand by the tree', turned: 'You go with him', almost: 'Morning almost came', fell: 'It fell, in the last fight',
   broken: 'The crown breaks', goodbye: 'Letting go', 'ending.spring': 'Spring', 'ending.summer': 'The Long Summer', 'ending.winter': 'The Long Winter',
 } as const;
 export type SceneId = keyof typeof SCENES;
@@ -40,7 +40,7 @@ export type Beat =
   | { t: 'pact' } // 'iron' or 'natural'
   | { t: 'ask'; id: string; ask: Voice; replies: string[] } // the number of the reply
   | { t: 'hand'; temper: Temper } // 'home' or 'hand'
-  | { t: 'goodbye'; lines: Said[] }
+  | { t: 'goodbye'; before: Said[]; ask: Voice; replies: { say: string; then: Said[] }[]; after: Said[]; free: number } // the number of what you said to her
   | { t: 'ending'; id: EndingId; lines: Said[] }
   | { t: 'do'; what: Effect };
 export type Script<R = void> = Generator<Beat, R, string>;
@@ -118,7 +118,8 @@ function* folkChoice(p: Profile, id: FolkId): Script {
   yield act('refresh');
   // What nobody says out loud is told without a name.
   yield say(...by(f.name, art, c === 'rest' ? f.rest : f.kept, art));
-  if (c === 'rest' && f.uggla) yield say(f.uggla);
+  const reply = c === 'rest' ? f.uggla : f.nervous;
+  if (reply) yield say(reply);
   if (c === 'rest') yield act('puff');
 }
 
@@ -149,7 +150,7 @@ function* winterScenes(p: Profile): Script<boolean> {
   const n = winterRounds(p);
   if (fireDue(p)) {
     const kept = keptAll(p), W = WINTER.fire;
-    if (once(p, 'cough')) { yield scene('cough'); yield say(...WINTER.cough); }
+    if (once(p, 'cough')) { yield scene('cough'); yield say(...WINTER.cough(p.road)); }
     yield scene('fire');
     yield say(...WINTER.ask(p.road, kept));
     const voices = (o: { she: string; uggla: string }) => [{ who: 'Ylva', text: o.she }, { who: 'Uggla', text: o.uggla }];
@@ -181,31 +182,32 @@ function* winterScenes(p: Profile): Script<boolean> {
   }
   if (n >= 1 && once(p, 'names')) { yield scene('names'); yield say(...WINTER.names); return false; }
   if (n >= 1 && p.fell && once(p, 'voice')) { yield scene('voice'); yield say(...WINTER.voice(nth(deed(p, 'falls')))); yield act('grove'); return true; }
-  const g = giftDue(p);
-  if (g && !truthDue(p)) { yield* gift(p, g); return true; }
-  if (!p.fire) return false;
-  const since = n - p.fireRound;
   if (truthDue(p) && once(p, 'truth')) { yield scene('truth'); yield say(...WINTER.truth(deed(p, 'falls'))); yield act('grove'); return true; }
-  if (since >= 2 && once(p, 'later')) { yield scene('later'); yield say(...WINTER.later[p.fire]); yield act('grove'); return true; }
+  // He is not the only one who talks to you in the evenings: two gifts, what the fire has turned into, the third gift, Torkel, and then he asks once more.
+  const g = giftDue(p), asked = p.giftAsked.length;
+  if (p.fire && n - p.fireRound >= 2 && (asked >= 2 || !g) && once(p, 'later')) { yield scene('later'); yield say(...WINTER.later[p.fire]); yield act('grove'); return true; }
+  if (asked >= 3 && !p.gifts.length && once(p, 'torkel')) { yield scene('torkel'); yield say(...WINTER.torkel.refused); yield act('grove'); return true; }
+  if (g) { yield* gift(p, g); return true; }
   return false;
 }
 
 /** The Winter King offers something small, and real. */
 function* gift(p: Profile, id: GiftId): Script {
   const g = WINTER.gifts[id], again = p.giftAsked.includes(id);
-  yield scene(`gift.${id}`);
+  yield scene(again ? 'again' : `gift.${id}`);
   yield act('stopSnow');
-  yield say(...(again ? WINTER.giftAgain[id] : g.offer(p.fire)));
-  const c = yield { t: 'choice', id, card: { kicker: 'A gift', title: g.name, art: 'voice', scale: 1.25, says: WINTER.giftSays, options: [
+  yield say(...(again ? WINTER.giftAgain : g.offer(p.fire)));
+  const c = yield { t: 'choice', id: again ? 'again' : id, card: { kicker: 'A gift', title: g.name, art: 'voice', scale: 1.25, says: WINTER.giftSays, options: [
     { id: 'yes', label: 'Take it', sub: g.text }, { id: 'no', label: 'No', sub: 'You manage without it.' },
   ] } };
   answerGift(p, id, c === 'yes');
   yield act('refresh');
-  yield say(...(c === 'yes' ? [WINTER.giftYes[Math.min(p.gifts.length, WINTER.giftYes.length) - 1]] : WINTER.giftNo));
+  yield say(...(c === 'yes' ? [WINTER.giftYes[Math.min(p.gifts.length, WINTER.giftYes.length) - 1]] : [WINTER.giftNo[again ? 3 : Math.min(2, p.giftAsked.length - p.gifts.length - 1)]]));
   yield act('startSnow'); yield act('showGrove');
   if (c === 'yes') {
     yield say(...g.noticed);
-    if (Object.values(p.folk).includes('rest') && once(p, 'stirs')) yield say(...WINTER.stirs);
+    if (once(p, 'torkel')) { yield scene('torkel'); yield say(...WINTER.torkel.took); }
+    else if (Object.values(p.folk).includes('rest') && once(p, 'stirs')) yield say(...WINTER.stirs);
   } else if (once(p, 'giftNo')) yield say(...WINTER.giftNoAfter);
   yield act('grove');
 }
@@ -225,7 +227,7 @@ function* nightScenes(p: Profile): Script {
   for (let n = talkDue(p); n; n = talkDue(p)) {
     const T = talkNow(p, n);
     yield scene(`talk.${n}`);
-    yield act('stopSnow');
+    if (!T.by) yield act('stopSnow'); // the snow stands still for him, not for Ylva
     yield say(...T.lines);
     const r = T.replies[Number(yield { t: 'ask', id: 'talk' + n, ask: T.ask, replies: T.replies.map((x) => x.say) })];
     p.talks.push(r.is); markSeen(p, `talk:${n}`);
@@ -245,8 +247,8 @@ function* nightScenes(p: Profile): Script {
 }
 /** One talk after each of the first nights, and the last one when you know all of it. Who he mentions depends on what you did with them. */
 function talkNow(p: Profile, n: 1 | 2 | 3): Talk {
-  const was = (w: string) => (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === w), one = (ids: FolkId[]) => (ids.length ? folkById(ids[(p.rounds + n) % ids.length]).name : undefined);
-  return talkFor(n, { temper: temper(p), kept: one(was('kept')), rest: one(was('rest')), burnt: one(was('burnt')), gifts: p.gifts.length });
+  const was = (w: string) => (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === w), one = (ids: FolkId[]) => (ids.length ? folkById(ids[(p.rounds + n) % ids.length]).called : undefined);
+  return talkFor(n, { temper: temper(p), kept: one(was('kept')), rest: one(was('rest')), burnt: one(was('burnt')), gifts: p.gifts.length, fed: p.fire === 'fed', stone: p.blue === 'took', blamed: p.fire === 'fed' && p.giftAsked.includes('night') });
 }
 /** What is said while he holds out his hand, and how hard it is to hear. */
 export const handLines = (t: Temper) => HAND[t];
@@ -254,14 +256,15 @@ export const handLines = (t: Temper) => HAND[t];
 /** The last fight is won. What is left is not a fight. */
 export function* finale(p: Profile): Script {
   const id = p.finale as EndingId, f = Object.values(p.folk), n = (k: string) => f.filter((v) => v === k).length;
+  let honest = false;
   if (id === 'spring') {
     yield scene('broken'); yield act('showGrove'); yield act('marks');
     yield say(...NIGHT.broken);
     yield scene('goodbye');
-    yield { t: 'goodbye', lines: NIGHT.goodbye({ n: deed(p, 'falls'), fed: p.fire === 'fed', rest: f.includes('rest'), gifts: p.gifts.length, cuts: p.cuts, iron: p.road === 'iron' }) };
+    honest = (yield { t: 'goodbye', free: NIGHT.free, ...NIGHT.goodbye({ n: deed(p, 'falls'), rest: n('rest'), burnt: n('burnt'), gifts: p.gifts.length, iron: p.road === 'iron' }) }) === '1';
   }
   yield scene(`ending.${id}`);
-  yield { t: 'ending', id, lines: endingLines(id, { fed: p.fire === 'fed', iron: p.road === 'iron', rest: n('rest'), kept: n('kept'), burnt: n('burnt'), gifts: p.gifts.length, cuts: p.cuts }) };
+  yield { t: 'ending', id, lines: endingLines(id, { fed: p.fire === 'fed', iron: p.road === 'iron', rest: n('rest'), kept: n('kept'), burnt: n('burnt'), gifts: p.gifts.length, cuts: p.cuts, stone: p.blue === 'took', honest }) };
   tellEnding(p);
 }
 
@@ -310,7 +313,7 @@ export function* afterNight(p: Profile, memories: number, still: boolean): Scrip
   if (p.stance === 'turned') { const l = NIGHT.almost[Math.min(p.tries, NIGHT.almost.length) - 1]; if (l) { yield scene('almost'); yield say(...l); } return; }
   if (!still) { yield scene('fell'); yield { t: 'oneOf', lines: NIGHT.fell }; return; }
   if (!memories) { yield scene('nothing'); yield { t: 'oneOf', lines: NIGHT.nothing }; }
-  const why = NIGHT.stops[(p.chapterRounds.midwinter ?? 1) - 1];
+  const why = NIGHT.stops(p.fire === 'fed')[(p.chapterRounds.midwinter ?? 1) - 1];
   if (why) { yield scene('still'); yield say(...why); }
 }
 

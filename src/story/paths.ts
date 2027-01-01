@@ -6,14 +6,14 @@ import type { AmberKind, FolkId, GiftId } from '../data/types';
 export interface Choice { id: string; chapter: string; title: string; options: { id: string; label: string }[]; when?: (p: Path) => boolean }
 export type Path = Record<string, string>;
 const folk = (id: FolkId, title: string, chapter = 'autumn'): Choice => ({ id, chapter, title, options: [{ id: 'rest', label: 'Give it back' }, { id: 'kept', label: 'Keep it' }, { id: 'later', label: 'Keep it, and give it back later' }] });
-const gift = (id: GiftId, title: string): Choice => ({ id, chapter: 'earlyWinter', title, options: [{ id: 'no', label: 'No' }, { id: 'yes', label: 'Take it' }, { id: 'second', label: 'No, then yes' }] });
+const gift = (id: GiftId, title: string): Choice => ({ id, chapter: 'earlyWinter', title, options: [{ id: 'no', label: 'No' }, { id: 'yes', label: 'Take it' }] });
 
 /** In the order they come. `when` says that an earlier choice closes this one. */
 export const CHOICES: Choice[] = [
   { id: 'road', chapter: 'grove', title: 'The Pact', options: [{ id: 'iron', label: 'Take her iron' }, { id: 'natural', label: 'Stay as you are' }] },
   { id: 'blue', chapter: 'grove', title: 'The blue amber', options: [{ id: 'buried', label: 'Bury it' }, { id: 'took', label: 'Take it' }] },
   { id: 'frost', chapter: 'autumn', title: 'Frostbite', options: [{ id: 'never', label: 'Never use it' }, { id: 'often', label: 'Use it all the time' }], when: (p) => p.blue === 'took' },
-  folk('halvar', 'Old Halvar’s summer'), folk('signe', 'Signe’s summer'), folk('lykt', 'Master Lykt’s summer'), folk('hild', 'Grandmother Hild’s summer'),
+  folk('halvar', 'The old smith’s summer'), folk('signe', 'The singer’s summer'), folk('lykt', 'The lamplighter’s summer'), folk('hild', 'Grandmother Hild’s summer'),
   { id: 'fire', chapter: 'earlyWinter', title: 'The great fire', options: [{ id: 'refused', label: 'Keep the tree whole' }, { id: 'fed', label: 'Feed the fire' }] },
   gift('night', 'One More Night'), gift('friends', 'Nobody Is Gone'), gift('spells', 'Nothing Runs Out'),
   { id: 'cut', chapter: 'earlyWinter', title: 'A branch of your own', options: [{ id: 'no', label: 'Never cut one' }, { id: 'yes', label: 'Cut two' }] },
@@ -25,7 +25,12 @@ export const CHOICES: Choice[] = [
   { id: 'hand', chapter: 'midwinter', title: 'His hand', options: [{ id: 'home', label: 'Back to Uggla' }, { id: 'hand', label: 'Go with him' }] },
   { id: 'pace', chapter: 'any', title: 'How it goes', options: [{ id: 'quick', label: 'Quickly' }, { id: 'slow', label: 'Slowly, and back again' }] },
   { id: 'lens', chapter: 'midwinter', title: 'The fire', options: [{ id: 'out', label: 'Carry it out into the snow' }, { id: 'burn', label: 'Let it into the tree' }], when: (p) => p.hand === 'home' },
+  // Newer ones come last, so that the codes in old links and notes still mean the same. `inOrder` puts them where they belong.
+  { id: 'again', chapter: 'earlyWinter', title: 'He asks once more', options: [{ id: 'no', label: 'No' }, { id: 'yes', label: 'Take it' }], when: (p) => ['night', 'friends', 'spells'].some((g) => p[g] === 'no') },
+  { id: 'say', chapter: 'midwinter', title: 'What you say to Uggla', options: [{ id: '0', label: 'Thank you' }, { id: '1', label: 'You should have told me' }, { id: '2', label: 'I do not want you to go' }], when: (p) => p.hand === 'home' && p.lens === 'out' },
 ];
+/** As you meet them. */
+export const inOrder = () => { const at = ['any', 'grove', 'autumn', 'earlyWinter', 'midwinter']; return [...CHOICES].sort((a, b) => at.indexOf(a.chapter) - at.indexOf(b.chapter)); };
 export const choiceById = (id: string) => CHOICES.find((c) => c.id === id)!;
 export const firstPath = (): Path => Object.fromEntries(CHOICES.map((c) => [c.id, c.options[0].id]));
 /** Short enough for a link and for a note: one digit for every choice. */
@@ -75,7 +80,7 @@ export function stepsFor(p: Path): Step[] {
   round('lose', { time: 128, kills: { digger: 20 }, reachedBoss: true, ...frost });
   round('lose', { time: 126, kills: { digger: 20 }, reachedBoss: true, ...(asleep.length ? { helped: [asleep[0]] } : {}), ...frost });
   round('win', { time: 170, kills: {}, reachedBoss: true, bossKilled: true });
-  // Early Winter: twelve, so that he has time to offer everything twice.
+  // Early Winter: twelve, so that everybody has time to say what they have to say.
   out.push({ do: 'skills', skills: p.burning === 'much' ? { lens: 3, wildfire: 3, ...(p.fire === 'fed' ? { sunfire: 1 } : {}) } : {} });
   out.push({ do: 'travel', to: 'earlyWinter' });
   if (p.hild === 'later') out.push({ do: 'giveBack', id: 'hild' });
@@ -95,7 +100,7 @@ export function stepsFor(p: Path): Step[] {
 
 /** What this player answers, when somebody asks. `asked` is how many times this gift has been offered already. */
 export function answer(p: Path, id: string, asked = 0): string {
-  if (['night', 'friends', 'spells'].includes(id)) return p[id] === 'yes' || (p[id] === 'second' && asked > 0) ? 'yes' : 'no';
+  if (['night', 'friends', 'spells'].includes(id)) return (asked ? p.again : p[id]) === 'yes' ? 'yes' : 'no';
   if (['halvar', 'signe', 'lykt', 'hild'].includes(id)) return p[id] === 'rest' ? 'rest' : 'kept';
   return p[id];
 }
@@ -103,11 +108,12 @@ export function answer(p: Path, id: string, asked = 0): string {
 /** Paths that between them go everywhere: one plain, each choice turned on its own from four different stories, and some mixed ones. */
 export function manyPaths(): Path[] {
   const base = [firstPath(), { ...firstPath(), road: 'natural', blue: 'took', frost: 'often', halvar: 'kept', signe: 'kept', lykt: 'kept', hild: 'kept', night: 'yes', friends: 'yes', spells: 'yes', hand: 'hand' },
-    { ...firstPath(), road: 'iron', blue: 'took', halvar: 'kept', signe: 'rest', lykt: 'later', hild: 'kept', fire: 'fed', burning: 'much', lens: 'burn', night: 'second' },
+    { ...firstPath(), road: 'iron', blue: 'took', halvar: 'kept', signe: 'rest', lykt: 'later', hild: 'kept', fire: 'fed', burning: 'much', lens: 'burn', again: 'yes' },
     { ...firstPath(), road: 'natural', halvar: 'kept', signe: 'kept', lykt: 'kept', hild: 'kept', pace: 'slow' }] as Path[];
   const out = [...base];
   for (const b of base) for (const c of CHOICES) for (const o of c.options) if (o.id !== b[c.id]) out.push({ ...b, [c.id]: o.id });
-  out.push({ ...firstPath(), fire: 'fed', burning: 'much' }, { ...firstPath(), fire: 'fed', burning: 'much', talk1: '1' }); // burning, with nobody's summer on the fire
+  out.push({ ...firstPath(), fire: 'fed', burning: 'much' }, { ...firstPath(), fire: 'fed', burning: 'much', talk1: '1', talk2: '1' }, // burning, with nobody's summer on the fire
+    { ...firstPath(), halvar: 'kept', signe: 'kept', talk1: '1' }, { ...firstPath(), halvar: 'kept', signe: 'kept' });
   let s = 7; const r = (n: number) => { s = (s * 1103515245 + 12345) % 2147483648; return Math.floor((s / 2147483648) * n); };
   for (let i = 0; i < 40; i++) out.push(Object.fromEntries(CHOICES.map((c) => [c.id, c.options[r(c.options.length)].id])));
   const seen = new Set<string>(); return out.filter((p) => { const k = pathCode(p); return !seen.has(k) && !!seen.add(k); });

@@ -8,7 +8,7 @@ import { allArt, portraitSvg } from '../render/art';
 import { bookPages } from '../ui/book';
 import { autostartNext, setActiveSlot, writeSlot } from '../meta/slots';
 import { devAutumn, devMidwinter, devWinter, type Profile } from '../meta/profile';
-import { CHOICES, choiceById, firstPath, pathCode, pathFrom, type Path } from '../story/paths';
+import { CHOICES, choiceById, inOrder, firstPath, pathCode, pathFrom, type Path } from '../story/paths';
 import { linesOf, nameOf, readTime, type Part, type Played, type Stop, type Told } from '../story/play';
 import { remarkGroups } from '../story/remarks';
 import { SCENES, type SceneId } from '../story/script';
@@ -47,13 +47,13 @@ function part(x: Part, scene: string, missing: Set<string> | null): string {
   if (x.t === 'led') return `<div class="led"><small>On the last page</small>${x.lines.map((t) => `<i>${esc(t)}</i>`).join('')}</div>`;
   if (x.t === 'hand') return `<div class="card">${x.lines.map((l) => bubble(l, scene, mark(l))).join('')}<div class="opts">${choiceById('hand').options.map((o) => `<button class="opt ${o.id === x.picked ? 'on' : ''}" data-set="hand:${o.id}"><b>${esc(o.label)}</b></button>`).join('')}</div></div>`;
   if (x.t === 'ask') return bubble(x.ask, scene, mark(x.ask)) + `<div class="opts">${x.replies.map((r, i) => `<button class="opt ${i === x.picked ? 'on' : ''}" data-set="${x.id}:${i}"><b>${esc(r)}</b></button>`).join('')}</div>`;
-  const to = (o: string) => (x.id === 'night' || x.id === 'friends' || x.id === 'spells' ? (o === 'no' ? 'no' : S.path[x.id] === 'second' ? 'second' : 'yes') : o === 'kept' && S.path[x.id] === 'later' ? 'later' : o);
+  const to = (o: string) => (o === 'kept' && S.path[x.id] === 'later' ? 'later' : o);
   return `<div class="card"><small>${esc(x.card.kicker)}</small><h4>${esc(x.card.title)}</h4>${bubble({ who: '', art: x.card.art ?? 'voice', text: x.card.says }, scene)}<div class="opts">${x.card.options.map((o) => `<button class="opt ${o.id === x.picked ? 'on' : ''}" data-set="${x.id}:${to(o.id)}"><b>${esc(o.label)}</b>${o.sub ? `<span>${esc(o.sub)}</span>` : ''}${(o.voices ?? []).map((v) => `<em>“${esc(v.text)}” <small>${esc(v.who)}</small></em>`).join('')}</button>`).join('')}</div></div>`;
 }
 
 // ── Script ──
 const timeOf = (st: Stop) => st.scenes.flatMap((s) => s.parts).reduce((t, x) => t + (x.t === 'line' ? readTime(x.line) : x.t === 'oneOf' ? readTime(x.lines[0]) : x.t === 'ask' ? readTime(x.ask) : x.t === 'hand' ? x.lines.reduce((n, l) => n + readTime(l), 0) : 0), 0);
-const CHOICE_AT: Record<string, string> = { road: 'pact', blue: 'blue', frost: 'arrive.autumn', halvar: 'folk.halvar', signe: 'folk.signe', lykt: 'folk.lykt', hild: 'folk.hild', fire: 'fire', night: 'gift.night', friends: 'gift.friends', spells: 'gift.spells', cut: 'later', burning: 'later', memories: 'still', talk1: 'talk.1', talk2: 'talk.2', talk3: 'talk.3', hand: 'hand', lens: 'stand' };
+const CHOICE_AT: Record<string, string> = { road: 'pact', blue: 'blue', frost: 'arrive.autumn', halvar: 'folk.halvar', signe: 'folk.signe', lykt: 'folk.lykt', hild: 'folk.hild', fire: 'fire', night: 'gift.night', friends: 'gift.friends', spells: 'gift.spells', cut: 'later', burning: 'later', memories: 'still', talk1: 'talk.1', talk2: 'talk.2', talk3: 'talk.3', hand: 'hand', lens: 'stand', again: 'again', say: 'goodbye' };
 const sceneKey = (s: Played) => `${s.id}#${s.n}`;
 const chips = (id: string) => (W.influence[id] ?? []).filter((c) => CHOICE_AT[c] !== id).map((c) => `<span class="chip">${esc(choiceTitle(c))}</span>`).join('');
 function script() {
@@ -210,7 +210,7 @@ function sheet(html: string) { closeSheet(); document.body.insertAdjacentHTML('b
 function pathSheet() {
   sheet(`<h3>Your path</h3><div class="row"><button class="mini" data-compare>${other ? 'Stop comparing' : 'Compare from here'}</button><button class="mini" data-random>Surprise me</button><button class="mini" data-first>Start over</button></div>
     ${other ? '<p class="task">Now change something: what is new is marked in the Script.</p>' : ''}
-    ${CHOICES.map((c) => `<div class="choice ${c.when && !c.when(S.path) ? 'off' : ''}"><h4>${esc(c.title)}</h4><div class="opts side">${c.options.map((o) => `<button class="opt ${S.path[c.id] === o.id ? 'on' : ''}" data-set="${c.id}:${o.id}"><b>${esc(o.label)}</b></button>`).join('')}</div></div>`).join('')}<button class="big" data-close>Read it</button>`);
+    ${inOrder().map((c) => `<div class="choice ${c.when && !c.when(S.path) ? 'off' : ''}"><h4>${esc(c.title)}</h4><div class="opts side">${c.options.map((o) => `<button class="opt ${S.path[c.id] === o.id ? 'on' : ''}" data-set="${c.id}:${o.id}"><b>${esc(o.label)}</b></button>`).join('')}</div></div>`).join('')}<button class="big" data-close>Read it</button>`);
 }
 function lineSheet(i: number) {
   const { l, scene } = LINES[i], at = whereIs(WRITTEN, l.text), n = notes().find((x) => x.text === l.text), th = THREADS.filter((t) => t.marks.some((m) => norm(l.text).includes(norm(m[1])))), heard = W.stories.filter((s) => s.stops.some((st) => st.scenes.some((c) => linesOf(c).some((x) => x.text === l.text)))).length;

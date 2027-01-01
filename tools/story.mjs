@@ -100,6 +100,7 @@ async function letGo() {
   const drag = async (dx, dy) => { const m = await at('me'); await T('touchStart', m); for (let i = 1; i <= 10; i++) { await T('touchMove', { x: m.x + (dx * i) / 10, y: m.y + (dy * i) / 10 }); await page.waitForTimeout(40); } await T('touchEnd'); };
   let last = '', early = false;
   for (let i = 0; i < 1400; i++) {
+    if (await page.$('[data-ask]')) { said.push('(ask) ' + (await page.textContent('[data-ask] p'))); await page.tap('.reply >> nth=1'); await page.waitForTimeout(300); }
     const w = await words(); if (w && w !== last) { said.push('(held) ' + w); last = w; if (w.startsWith('I only wanted')) await shot('goodbye'); }
     if (!early && w.startsWith('Glim. You')) { early = true; await drag(-130, 90); await page.waitForTimeout(1500); said.push('(left too early) ' + (await words())); await drag(130, -90); }
     if (w.startsWith('Whenever you are ready')) { await page.waitForTimeout(9000); if ((await words()) !== w) errs.push('the last scene went on by itself'); for (let k = 0; k < 3; k++) { await page.touchscreen.tap(195, 740); await page.waitForTimeout(400); said.push('(stayed) ' + (await words())); } await shot('goodbye-end'); break; }

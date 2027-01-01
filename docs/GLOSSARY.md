@@ -29,7 +29,7 @@ built or renamed in code.
 |---|---|---|---|
 | **Faction** | A group with its own want, and its own home at the edge of the Grove. | team, side, clan, guild | — |
 | **The Ironworks** | The village's men, led by the Iron Jarl: woodcutters, hounds, foremen. Want Logs, and the tree down. | industry, the woodcutters (as a group name), the Jarl's men | — |
-| **The Sleepless** | Four people who were dying on the night the Year stood still, and have not been able to sleep since: **Old Halvar**, **Signe**, **Master Lykt** and **Grandmother Hild**. Each looks for their own last summer. Neither friend nor foe. | Barrow Folk (old), undead, the dead, ghosts, mini-boss | `FOLK`, `FolkId` |
+| **The Sleepless** | Four people who were dying on the night the Year stood still, and have not been able to sleep since: **The old smith**, **the singer**, **the lamplighter** and **Grandmother Hild**. Each looks for their own last summer. Neither friend nor foe. | Barrow Folk (old), undead, the dead, ghosts, mini-boss | `FOLK`, `FolkId` |
 | **Angry** | One of the Sleepless whose last summer you kept, come to get it. One a Round, in turn; all of them in Hild's fight. | hostile, enraged | `angry` |
 | **The great fire** | What the Forge-master builds on the hill in Early Winter. Fed with last summers, or a living branch. | Sun Wardens (old), sun cult, bonfire | `fire` |
 | **Torkel, the Iron Jarl** | Ylva's brother, leader of the Ironworks. Torkel once he has thawed. | the Jarl (after Late Summer) | `ironJarl` |
@@ -37,9 +37,9 @@ built or renamed in code.
 | **Villager** | One of the village's people in scarf and cap, with a sled, out for firewood. Neither friend nor foe: nobody can hurt them. Warm one and he goes home; leave him and he takes a Log to a hearth. | civilian, neutral, thief | `villager` |
 | **The village's helpers** | Villagers who fight beside you once you have fed the great fire. | soldiers, rebels (they are the Forge-master's) | unit `militia` |
 | **The frozen men** | The Winter King's men: villagers and the old watch, covered in Frost. | Winter Court (old), frost army, undead | `frosted` |
-| **Captain Vide** *(working name)* | Led the village watch, and leads the frozen men. Boss of Early Winter. | winter general | `vide` |
+| **the Captain** *(working name)* | Led the village watch, and leads the frozen men. Boss of Early Winter. | winter general | `vide` |
 | **Mother Rime** *(working name)* | Death, and the real winter that belongs to the Year. Never fought. | Rime Hag (old), the reaper | — |
-| **Ylva, the Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. Old Halvar's great-great-grandchild; his hammer is hers. | smith, blacksmith (Old Halvar was the smith) | — |
+| **Ylva, the Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. The old smith's great-great-grandchild; his hammer is hers. | smith, blacksmith (The old smith was the smith) | — |
 | **Grandmother Hild** | The fourth of the Sleepless, and Boss of Autumn. Nobody leaves the table until everyone is home. | Barrow Queen (old), queen (that is a bee), witch | `hild` |
 | **Iron Band** | Iron the Forge-master puts round the trunk: every blow bites less. | upgrade (as the object) | `ironBand` |
 | **Forged Spell** | A Spell the Forge-master has worked on, for Logs and Amber: Sunbeams through **the Lens**, the Root Trap with **Iron Thorns**, the Screech through **the Horn**. | upgraded spell, enchanted | `forged` |
@@ -49,7 +49,7 @@ built or renamed in code.
 | **Log crew** | Two men in green who come at regular intervals, take one Log each and carry it home. Tough on the way in, tired on the way out. | loggers (code only), woodcutters | `logger`, `CREW` |
 | **Lullaby** | Hild's song: Friends near her fall asleep; while she sings she stands still. | sleep spell | `'sing'` |
 | **The Long Table** | Hild's last summer as a lasting Spell: for a while your light gives the tree and your Friends what it takes from the enemies. | lifesteal (in UI text), heal | `tableT` |
-| **Led astray** | A Friend who follows Master Lykt, or has been sung to sleep. Warm Light holds on to them. | charmed, stunned | `astray` |
+| **Led astray** | A Friend who follows the lamplighter, or has been sung to sleep. Warm Light holds on to them. | charmed, stunned | `astray` |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the hill, the great fire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
 | **Deal** *(retired in v10)* | The small trades of v8 and v9. See Pact. | — | — |
@@ -117,8 +117,8 @@ built or renamed in code.
 | **Boss hint** | The few words under a Boss's health that say what the Phase asks of you. | tooltip, tutorial | `bossHint` |
 | **Snuffer** | A small, quick frozen man with a bucket of snow. Goes for the hearths. | imp, runner | `snuffer` |
 | **Frost thrower** | A frozen man who throws snowballs from further out than the hedgehogs go. | archer, ranged unit | `thrower` |
-| **Ice shield** | What Captain Vide's shield bearers carry. Protects everyone close until light or a hearth has melted it. | barrier, armour | `shield` |
-| **The fallen** | Frozen men lying in the snow in Captain Vide's fight. He raises them, unless your light frees them first. | corpses, dead | `fallen` |
+| **Ice shield** | What the Captain's shield bearers carry. Protects everyone close until light or a hearth has melted it. | barrier, armour | `shield` |
+| **The fallen** | Frozen men lying in the snow in the Captain's fight. He raises them, unless your light frees them first. | corpses, dead | `fallen` |
 | **Rot** | Patches on the trunk from Hild's feast, which has stood for a hundred years. They drain the tree until your light burns them off. | poison, curse, debuff | `rot` |
 | **Gathering Light** | The light gathers strength as it travels, and spends it on the next pulse that hits. | charge, combo | `gather` |
 | **Burning** | An enemy hurt over time by Sunburn. Fire can jump to neighbours. | sunburnt (fine in prose), on fire | `sunT` |

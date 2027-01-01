@@ -4,17 +4,19 @@ Who is who, what they want and what they hide. A living document; words follow
 [GLOSSARY.md](GLOSSARY.md). Status: **decided**, **direction**, **open**.
 
 ## Names and titles (decided)
-Everybody you get to know has a name, and the story uses it from the moment you hear it. Titles are for strangers and for the Boss bar.
+Six people have a name, and only six: those you get to know. The story uses the name from the moment you hear it. Everybody else is called what the village calls them.
 
-| Title | Name | When you hear it |
+| Name | Also | When you hear it |
 |---|---|---|
-| The Iron Jarl | **Torkel** | from Uggla after Round 2; it is his name everywhere once he has thawed |
-| The Forge-master | **Ylva** | from herself if you take her iron, otherwise from Uggla |
-| The Winter King | **Glim** | in the memories; a wintry light calls him that from the last talk on, everybody else once he is beaten |
-| Captain Vide | **Ture** Vide | from Uggla in Early Winter |
-| Old Halvar's girl | **Inga**, great-grandmother of Ylva and Torkel | from Halvar |
-| Signe's daughter | **Elin** | from Signe |
-| The goat | **Gudrun** | from Tova |
+| **Uggla** | | from herself |
+| **Torkel** | the Iron Jarl | from Uggla after Round 2; it is his name everywhere once he has thawed |
+| **Ylva** | the Forge-master | from herself if you take her iron, otherwise from Uggla |
+| **Tova** | | from herself in Early Winter |
+| **Grandmother Hild** | | when she comes to the tree |
+| **Glim** | the Winter King | in the memories; a wintry light calls him that from the last talk on, everybody else once he is beaten |
+
+Without a name: **the old smith** (great-great-grandfather of Ylva and Torkel), **the singer**, **the lamplighter**, **the Captain**, **the old man with the red sled**, the goat.
+The old woman who comes for Uggla is Mother Rime here in the notes, and never in the game. Every hedgehog is called **Button**: that is a joke, not a name.
 
 ## The Little Light (decided)
 Sunlight caught in the Guardian Tree's leaves, newly woken. Has no past that it knows of, and has not
@@ -47,7 +49,7 @@ An old owl living in the Guardian Tree. Narrator and guide: fussy, warm, funny.
 - **How it ends for her:** you let go, and she walks off with Mother Rime. Or she burns with the tree. Or she lives for ever in the
   snow, beside a Light she never speaks to again.
 
-## The Winter King, once Glim (decided, built; Glim is a working name)
+## The Winter King, once Glim (decided, built)
 The old tree's Light, before you: warm, curious, a little reckless. Uggla was dying, so he held
 back the Year one night at a time, and would not let go when the world froze around them. She lured
 him out: *"She asked me out to see the snow. What has she asked of you?"* Alone behind the frost gate
@@ -77,7 +79,7 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
   bitterness with her most loyal people.
 - **Late Autumn (built):** she looks in, whichever road you took, and sees the red Amber in your light: *"How long does a thing
   like that burn?"*
-- **Why (decided):** the Jarl is her brother. Every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
+- **Why (decided):** the Jarl is her brother. Every winter takes somebody from the village, and her daughter coughs. The old smith went to work one evening and never
   came home; she has his hammer.
 - **Early Winter (built):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
   If you fed the fire she stands beside you in Midwinter, and it is she who lights the great lens.
@@ -86,7 +88,7 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
 The Forge-master's young daughter. Lights the lamp by the tree, names the hedgehogs, asks the questions nobody else asks, sleeps in her
 coat. She is a child, not a guide: Uggla does the teaching, however sleepy she gets. The player must like her before she starts to cough. She does not die on any road.
 
-## Captain Vide (decided, built; working name)
+## The Captain (decided, built)
 Led the village watch, and begged the Winter King to save his freezing men. *His idea gone too far: I have never lost a man.* Boss of Early
 Winter. Shows that the Winter King's help is real, and what it costs.
 Beaten, he calls the roll while you warm his men, and every one of them answers.
@@ -108,13 +110,14 @@ tree's side. Shut out a hundred years ago, so she is late for Uggla. **Never fou
 Four people from the village who were dying on the night Glim stopped the Year. They could neither live nor die, and they have
 not slept since. Five beds were made up in the hill; the fifth, small and lined with feathers, was never slept in. They are
 **neither friend nor foe**: each looks for one piece of Amber, their own last summer, and one of them alone cannot open the frozen
-ground. If you keep it: *"Then I will come and get it."*
-- **Old Halvar, the smith.** Worked through that last night because he had promised to finish a lock for the frost gate. The owl
+ground. If you keep it they come and get it, and say something
+about you that is true about Glim, too. None of the first three has a name.
+- **The old smith.** Made the lock for the frost gate, and had the whole hundred years of the Long Winter to do it. The owl
   never told him what it was for. Looks for the summer his girl learned to walk. He strikes the ground, and everyone is thrown back.
   The Forge-master comes from his family and uses his hammer.
-- **Signe, who sings.** Had the fever; her daughter sat with her. The daughter grew old, she did not. She sings so that she will not
+- **The singer.** Had the fever; her daughter sat with her. The daughter grew old, she did not. She sings so that she will not
   forget her, and has lost the colour of the ribbons (yellow). When she sings, everyone stops and listens.
-- **Master Lykt, the lamplighter.** Promised that no child would ever walk home in the dark. The dusk never ended. Polite, a little
+- **The lamplighter.** Promised that no child would ever walk home in the dark. The dusk never ended. Polite, a little
   confused, takes everyone for a lost child. He lifts his lamp, and everyone follows him home.
 - **Grandmother Hild.** Delivered every child in the village and made up all five beds. *Her idea gone too far: nobody leaves the
   table until everyone is home.* One chair is empty, and she has come to fetch the last guest. You think she means you. She means

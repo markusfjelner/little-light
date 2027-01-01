@@ -19,9 +19,9 @@ const FORGED = { gold: ['lens', 'Through Ylva\'s lens the beams are wider, and i
 
 export function bookPages(p: Profile): Page[] {
   const out: Page[] = [];
-  // What you have learned about that night: told by those you gave their summer back to (and by Hild in any case).
-  const night = FOLK.filter((f) => p.folk[f.id] === 'rest' || (f.id === 'hild' && p.folk.hild));
-  if (night.length) out.push({ id: 'night', key: `page:night:${night.length}`, section: 'night', icon: '☾', title: 'What we know', sub: `${night.length} of 4 have told their part`, text: night.map((f) => f.learned) });
+  // What you have learned about that night: told by those you gave their summer back to, and in another way by those you did not.
+  const night = FOLK.filter((f) => p.folk[f.id]);
+  if (night.length) out.push({ id: 'night', key: `page:night:${night.length}`, section: 'night', icon: '☾', title: 'What we know', sub: `${night.length} of 4 have told their part`, text: night.map((f) => f.learned[p.folk[f.id] === 'rest' ? 'rest' : 'kept']) });
   // People.
   if (p.road !== 'none') {
     out.push({ id: 'forge', key: 'page:forge', section: 'people', icon: '', art: 'forgemaster', title: 'Ylva, the Forge-master', sub: p.fire === 'fed' ? 'Her fire burns on the hill' : p.fire ? 'She cannot forgive it yet' : p.road === 'iron' ? 'Her iron is on our tree' : 'She went up the hill', text: [
@@ -34,7 +34,7 @@ export function bookPages(p: Profile): Page[] {
     out.push({ id: 'hearths', key: `page:hearths:${p.fire}`, section: 'spells', icon: '♨', title: 'The hearths', sub: 'They keep the cold away', text: ['Hold your light on a cold hearth until it catches. While it burns, the ground around it is warm: friends heal there, and frozen men thaw.', 'The more hearths burn, the further the cold draws back. On frozen ground friends are slow, and thawed men freeze again. If it reaches the tree, the tree suffers.', p.fire === 'refused' ? 'The tree is a hearth of its own now. It never goes out. And Uggla is awake: when things look bad she screeches, once a round.' : p.fire === 'fed' ? 'The great fire keeps the hearths burning longer. Your light sets fire to things. The village fights beside you.' : ''].filter(Boolean) });
   }
   if (seen(p, 'voice')) out.push({ id: 'king', key: `page:king:${p.gifts.length}`, section: 'people', icon: '', art: 'voice', title: 'A voice in the snow', sub: p.gifts.length ? `You have taken ${p.gifts.length} of his gifts` : 'You have taken nothing from him', text: ['He speaks when the tree has fallen and Uggla is asleep. He is always kind.', ...(p.gifts.length ? ['Your light is paler for every gift. Hearths take longer to catch, and burn out sooner.'] : [])] });
-  if (seen(p, 'boss:earlyWinter')) out.push({ id: 'vide', key: `page:vide:${p.chaptersWon.includes('earlyWinter') ? 1 : 0}`, section: 'people', icon: '', art: 'vide0', title: 'Captain Ture Vide', sub: p.chaptersWon.includes('earlyWinter') ? 'Awake, and calling his men by name' : 'He has never lost a man', text: ['He led the night watch. One winter his men were freezing to death, and he begged somebody for help.', 'First, melt the shields of ice. Then, warm the men who fall in the snow, before he raises them. When he puts out the hearths, light them: warmth is the one thing he cannot stand against.'] });
+  if (seen(p, 'boss:earlyWinter')) out.push({ id: 'vide', key: `page:vide:${p.chaptersWon.includes('earlyWinter') ? 1 : 0}`, section: 'people', icon: '', art: 'vide0', title: 'The Captain', sub: p.chaptersWon.includes('earlyWinter') ? 'Awake, and counting his men' : 'He has never lost a man', text: ['He led the night watch. One winter his men were freezing to death, and he begged somebody for help.', 'First, melt the shields of ice. Then, warm the men who fall in the snow, before he raises them. When he puts out the hearths, light them: warmth is the one thing he cannot stand against.'] });
   for (const f of FOLK) {
     const now = p.folk[f.id];
     if (!now && !seen(p, 'met:' + f.id) && !(f.id === 'hild' && seen(p, 'boss:autumn'))) continue;

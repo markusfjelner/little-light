@@ -35,15 +35,15 @@ export const ENEMIES: Record<string, EnemyDef> = {
   },
   // The Sleepless: four people, not a crowd. Nobody can hurt them, unless you kept what is theirs and they come for it.
   halvar: {
-    id: 'halvar', name: 'Old Halvar', cls: 'armored', folk: 'halvar',
+    id: 'halvar', name: 'The old smith', cls: 'armored', folk: 'halvar',
     hp: 190, speed: 58, radius: 24, damage: 8, attackInterval: 1.5, rings: 10, vsHedgehog: 1.2,
   },
   signe: {
-    id: 'signe', name: 'Signe', cls: 'common', folk: 'signe',
+    id: 'signe', name: 'The singer', cls: 'common', folk: 'signe',
     hp: 150, speed: 60, radius: 18, damage: 5, attackInterval: 1.0, rings: 10, vsHedgehog: 0.6,
   },
   lykt: {
-    id: 'lykt', name: 'Master Lykt', cls: 'common', folk: 'lykt',
+    id: 'lykt', name: 'The lamplighter', cls: 'common', folk: 'lykt',
     hp: 150, speed: 66, radius: 17, damage: 4, attackInterval: 1.0, rings: 10, vsHedgehog: 0.4,
   },
   hild: {
@@ -70,7 +70,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
     hp: 34, speed: 40, radius: 17, damage: 5, attackInterval: 1.2, rings: 2, vsHedgehog: 1.2,
   },
   vide: {
-    id: 'vide', name: 'Captain Vide', cls: 'common', boss: true,
+    id: 'vide', name: 'The Captain', cls: 'common', boss: true,
     hp: 2300, speed: 33, radius: 30, damage: 9, attackInterval: 1.7, rings: 0, vsHedgehog: 1.5,
   },
 
