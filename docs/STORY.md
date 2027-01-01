@@ -36,7 +36,7 @@ question is the hardest: saving Uggla looks selfless, but is it for her, or for 
 3. It worked. She lived, but the Year stood still, for **a hundred years of nights**. Nobody got older: a baby was a baby the whole time. That was the Long Winter.
 4. She begged him to let go. He refused: "Then you die."
 5. She asked him to come out and see the snow with her, one last time. Without its Light the frozen tree
-   died. She planted its last acorn, the tree of today. The old smith had made the lock for the frost gate **during** the Long Winter: he had a hundred years to do it.
+   died. She planted its last acorn, the tree of today. Old Halvar had made the lock for the frost gate **during** the Long Winter: he had a hundred years to do it.
 6. Morning came. That is about a hundred years ago: four generations in Ylva's family, and the age of the tree.
 
 Out there he became the Winter King. The lock rusted through long ago; he only wanted her to be the one who opened it. She has lived on his stolen time ever since.
@@ -75,7 +75,7 @@ come in, and I would not have missed it."*
 
 ## What drives the living (decided, built)
 
-- **The Iron Jarl and the Forge-master are brother and sister,** of the old smith's family. **Tova is her daughter, and his niece.** She coughs. They buried their mother
+- **The Iron Jarl and the Forge-master are brother and sister,** of Halvar's family. **Tova is her daughter, and his niece.** She coughs. They buried their mother
   last winter. Both of them do what they do so that Tova will live until spring: he fells the tree, she burns whatever will burn. That is why it hurts when they
   end up on different sides.
 - **The blue stone** lay under the Jarl's window the last night of the winter, the day they had buried their mother. It knew his name. He gave each of his men a
@@ -145,14 +145,14 @@ choose:
 - **Keep it:** a strong Spell, once every Round, and *"Then I will come and get it."* One of them comes **every Round**, in turn,
   with their big move turned against you and the tree, and all of them come to Hild's table. You can think better of it: their page
   in Uggla's Book has *Give it back*. Then the Spell goes too. **They tell you something else than if you give it back,** and what they say about you is
-  true about Glim: *"I made a lock once, for one who would not let go of things."* The lamplighter's summer shows him and Uggla laughing. Give back, and you
+  true about Glim: *"I made a lock once, for one who would not let go of things."* Master Lykt's summer shows him and Uggla laughing. Give back, and you
   hear about her; keep, and you hear about him.
 
 | | The big move | Their Spell | What they remember |
 |---|---|---|---|
-| The old smith | strikes the ground, everyone is thrown back | Hammerfall | the lock he made for the owl |
-| The singer | sings, everyone stops and listens | Stand Still | a light in the old tree, crying |
-| The lamplighter | lifts his lamp, everyone follows him | The Last Lamp | the window where the owl lay ill |
+| Old Halvar | strikes the ground, everyone is thrown back | Hammerfall | the lock he made for the owl |
+| Signe | sings, everyone stops and listens | Stand Still | a light in the old tree, crying |
+| Master Lykt | lifts his lamp, everyone follows him | The Last Lamp | the window where the owl lay ill |
 | Grandmother Hild (Boss) | see below | The Long Table | five beds, four guests |
 
 **Grandmother Hild** has come to fetch the last guest. Uggla goes quiet, then: *"Do not let her see me."* Her Lullaby is your moment.
@@ -197,7 +197,7 @@ comes for it.
 | Why | they are freezing now, and you are warmth | if the tree falls, spring comes for nobody |
 | In Midwinter | the great lens is ready (she has been grinding bigger and bigger ones since Autumn): the fire pulls much harder at your light, and the Forge-master stands beside you | a stronger tree |
 
-*The hardest scene:* the old smith's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother: she knows the river.
+*The hardest scene:* Halvar's summer on the fire. The girl who learns to walk by the river is the Forge-master's own great-grandmother: she knows the river.
 You see the summer one last time as it burns.
 
 **Who pays: the old man with the red sled.** He takes off his hat to you the first day. If you keep the tree whole, his lamp is not lit one afternoon, and in
@@ -303,8 +303,10 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
   you do when light is not enough).
 - **Choices take away a whole path,** never a few per cent. What you gain must *play* differently, not only be stronger.
 - **Never take away something the player has paid for,** and let them meet what they are about to lose.
-- **Few names.** Uggla, Tova, Ylva, Torkel, Glim and Grandmother Hild. Everybody else is who they are to the village: the old smith, the singer, the lamplighter,
+- **Few names.** Uggla, Tova, Ylva, Torkel, Glim, and the four Sleepless: old Halvar, Signe, Master Lykt and Grandmother Hild. Everybody else is who they are to the village:
   the Captain, the old man with the red sled. Somebody who comes back is worth more than somebody with a name.
+- **Every decision grows on the tree,** whichever way you answer, and plays the way the answer feels: taking is a Spell in your own hand, giving comes back by itself when you need it.
+  The table is in DESIGN.md, v20. A new decision needs a bud for each answer (`deal` in `src/data/skills.ts`).
 - **Everything that is planted comes back.** `src/story/threads.ts` keeps track of it, and the build stops if a thread breaks.
 - **An earlier choice changes three things in a later Chapter:** who attacks, who helps, and one scene.
 

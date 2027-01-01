@@ -19,7 +19,7 @@ import type { EndingId, FolkId, GiftId, Stance } from '../data/types';
 export const SCENES = {
   waking: 'Waking the light', after: 'After the Round', task: 'A new task', quiet: 'After the Round (one of these)',
   pact: 'The Pact', rebellion: 'The rebellion fails', blue: 'The blue amber', forgeVisit: 'Ylva looks in', lensVisit: 'Ylva and the golden amber',
-  'folk.halvar': 'The old smith’s summer', 'folk.signe': 'The singer’s summer', 'folk.lykt': 'The lamplighter’s summer', 'folk.hild': 'Grandmother Hild’s summer', giveBack: 'Given back after all', fifthBed: 'The fifth bed',
+  'folk.halvar': 'Old Halvar’s summer', 'folk.signe': 'Signe’s summer', 'folk.lykt': 'Master Lykt’s summer', 'folk.hild': 'Grandmother Hild’s summer', giveBack: 'Given back after all', fifthBed: 'The fifth bed',
   'arrive.autumn': 'Autumn comes', 'arrive.earlyWinter': 'The village moves in', 'arrive.midwinter': 'Fog',
   names: 'Two hedgehogs called Button', voice: 'The voice in the snow', cough: 'The cough', fire: 'The great fire', truth: 'Tova counts the feathers', later: 'What the fire has turned into',
   'gift.night': 'A gift: One More Night', 'gift.friends': 'A gift: Nobody Is Gone', 'gift.spells': 'A gift: Nothing Runs Out', torkel: 'It knew his name, too', again: 'He asks once more', thawed: 'The watch wakes up', mother: 'Mother Rime comes', stopped: 'The snow stops',
@@ -247,7 +247,7 @@ function* nightScenes(p: Profile): Script {
 }
 /** One talk after each of the first nights, and the last one when you know all of it. Who he mentions depends on what you did with them. */
 function talkNow(p: Profile, n: 1 | 2 | 3): Talk {
-  const was = (w: string) => (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === w), one = (ids: FolkId[]) => (ids.length ? folkById(ids[(p.rounds + n) % ids.length]).called : undefined);
+  const was = (w: string) => (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === w), one = (ids: FolkId[]) => (ids.length ? folkById(ids[(p.rounds + n) % ids.length]).name : undefined);
   return talkFor(n, { temper: temper(p), kept: one(was('kept')), rest: one(was('rest')), burnt: one(was('burnt')), gifts: p.gifts.length, fed: p.fire === 'fed', stone: p.blue === 'took', blamed: p.fire === 'fed' && p.giftAsked.includes('night') });
 }
 /** What is said while he holds out his hand, and how hard it is to hear. */

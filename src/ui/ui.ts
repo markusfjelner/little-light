@@ -35,7 +35,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const ENEMY_PLURAL: Record<string, [string, string]> = {
   woodcutter: ['woodcutter', 'woodcutters'], hound: ['hound', 'hounds'], foreman: ['foreman', 'foremen'], ironJarl: ['Iron Jarl', 'Iron Jarl'],
-  digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['the old smith', 'the old smith'], signe: ['the singer', 'the singer'], lykt: ['the lamplighter', 'the lamplighter'], hild: ['Grandmother Hild', 'Grandmother Hild'],
+  digger: ['frost digger', 'frost diggers'], logger: ['log crew', 'log crew'], halvar: ['Old Halvar', 'Old Halvar'], signe: ['Signe', 'Signe'], lykt: ['Master Lykt', 'Master Lykt'], hild: ['Grandmother Hild', 'Grandmother Hild'],
   thrower: ['frost thrower', 'frost throwers'], snuffer: ['snuffer', 'snuffers'], shieldman: ['shield bearer', 'shield bearers'], vide: ['the Captain', 'the Captain'], villager: ['villagers’ firewood', 'villagers’ firewood'], cold: ['ice from dead hearths', 'ice from dead hearths'], snowman: ['snowman', 'snowmen'], topsy: ['upside-down snowman', 'upside-down snowmen'], hail: ['hail', 'hail'], giant: ['big snowman', 'big snowmen'], wisp: ['cold light', 'cold lights'], king: ['The Winter King', 'The Winter King'], light: ['your light', 'your light'],
   machine: ['the war machine', 'the war machine'], rot: ['rot', 'rot'],
 };
@@ -370,7 +370,7 @@ export class UI {
       s.heavy ? `${plural(s.heavy, 'Carrier', 'Carriers')} had two Logs when you caught them.` : '',
       s.loops ? `You closed ${plural(s.loops, 'circle', 'circles')} with your trail.` : '',
       s.woken ? `${plural(s.woken, 'hedgehog', 'hedgehogs')} woke when you dug.` : '',
-      s.helped.length ? `${s.helped.map((id, i) => { const f = FOLK.find((x) => x.id === id)!; return i ? f.called : f.name; }).join(' and ')} came to help.` : '',
+      s.helped.length ? `${s.helped.map((id) => FOLK.find((f) => f.id === id)!.name).join(' and ')} came to help.` : '',
       s.logsAway ? `${plural(s.logsAway, 'Log', 'Logs')} carried ${p.chapter === 'grove' ? 'off to the camp' : 'to the frost gate'}.` : '',
     ].filter(Boolean);
     const prog = active && p.quests[active.id] ? p.quests[active.id].progress : 0;
@@ -429,7 +429,7 @@ export class UI {
 
   /** The bottom of the Tree screen. While a bud's card is open there is no Defend button, so you cannot press it by mistake. */
   private footHtml() {
-    const p = this.p(), ready = p.stance === 'turned' && p.chapter === 'midwinter' ? 0 : affordableSkills(p).length;
+    const p = this.p(), ready = affordableSkills(p).length;
     if (this.selected) return `<button class="link back" data-a="unselect">Back to the tree</button>`;
     const next = nextChapter(p);
     return `<div class="footrow"><div class="purse">${ready ? `<b>${ready}</b><small>bud${ready > 1 ? 's' : ''} ready</small>` : `<small>${esc(CHAPTERS.find((c) => c.id === p.chapter)?.name ?? '')}</small>`}</div>
@@ -472,7 +472,6 @@ export class UI {
 
   budViews(): BudView[] {
     const p = this.p();
-    if (p.stance === 'turned' && p.chapter === 'midwinter') return []; // it does not open to you any more
     const shown = (id: string) => { const st = skillState(p, skillById(id)); return st === 'available' || st === 'owned'; };
     const views: BudView[] = [];
     for (const s of SKILLS) {
@@ -487,7 +486,7 @@ export class UI {
       views.push({
         id: s.id, icon: s.icon, x: s.spot[0], y: s.spot[1], level: l, max: maxLevel(p, s), from,
         state: closed ? 'closed' : st === 'owned' ? 'owned' : canAfford(p, s) ? 'can' : 'available',
-        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id), amber: s.currency === 'amber',
+        selected: this.selected === s.id, fresh: !closed && !seen(p, 'skill:' + s.id), amber: s.currency === 'amber', frost: !!s.turned,
       });
     }
     return views;

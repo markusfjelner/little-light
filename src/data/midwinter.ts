@@ -67,7 +67,7 @@ export const NIGHT = {
       then('Glim? Come out and look at the snow with me. We have never done that.'),
       told('He comes at once. He is so happy that he does not ask why. They walk a long way north, past the last of the trees.', 'glim'),
       then('Look there. Straight ahead. No, do not turn round.'),
-      told('Behind him, a gate closes. The old smith was good at locks.', 'frostgate'),
+      told('Behind him, a gate closes. Old Halvar was good at locks.', 'frostgate'),
       told('She walks home alone. Under the dead tree she finds one acorn. She plants it, and says that she is sorry. She has said it every evening since. You always thought that she was talking to you.', 'owl0'),
     ],
   ] as Line[][],

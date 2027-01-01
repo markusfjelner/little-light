@@ -22,11 +22,12 @@ export function firstTime(what: string, midwinter: boolean, turned: boolean): Re
   if (!midwinter) return STORY.first[what] ? uggla(STORY.first[what]) : null;
   return NIGHT.first[what] && (!turned || TURNED_TOO.includes(what)) ? NIGHT.first[what] : null;
 }
-export function folkRemark(id: FolkId, what: string, before: boolean): Remark {
+export function folkRemark(id: FolkId, what: string, before: boolean, asleep = false): Remark {
   const f = folkById(id), name = f.name;
+  if (what === 'helps' && asleep) return ['tova0', `${name} got out of bed! In the middle of the night!`]; // Uggla cannot say it
   if (what === 'comes') return uggla(before ? `${name} is out again tonight.` : f.arrives);
   if (what === 'angry') return uggla(before ? `${name} is back for that summer.` : f.back);
-  return uggla(what === 'helps' ? `${name}! Out of bed, for us!` : `You have it! ${f.called[0].toUpperCase() + f.called.slice(1)} will wait in the hill for your answer.`);
+  return uggla(what === 'helps' ? `${name}! Out of bed, for us!` : `You have it! ${f.name} will wait in the hill for your answer.`);
 }
 export function bossRemark(boss: string, what: string): Remark | null {
   if (boss === 'king') return NIGHT.king[what] ?? null;

@@ -26,7 +26,7 @@ export function temper(p: Profile): Temper {
 export const lampsHome = (p: Profile) => folk(p, 'rest');
 export const keptBy = (p: Profile) => folk(p, 'kept');
 
-const names = (ids: FolkId[]) => { const n = ids.map((id) => folkById(id).called); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
+const names = (ids: FolkId[]) => { const n = ids.map((id) => folkById(id).name); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0]; };
 /** On the last page: what led there, in the order it happened. */
 export function ledHere(p: Profile, id: 'spring' | 'summer' | 'winter'): string[] {
   const kept = folk(p, 'kept'), rest = folk(p, 'rest'), burnt = folk(p, 'burnt'), g = p.gifts.length, no = p.giftAsked.length - g, out: string[] = [];

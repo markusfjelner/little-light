@@ -154,6 +154,18 @@ export interface RunConfig {
   folk: FolkId | null; // which of the Sleepless walks this Round
   angry: FolkId | null; // you kept their last summer: they come to get it
   folkKept: FolkId[]; // everyone whose last summer you kept (they all come when Hild does)
+  /** What your decisions have grown into (the buds with `deal` in skills.ts). */
+  frost: { again: number; reach: number }; // Deep Frost: how much sooner Frostbite comes back (share of the wait), and how far it reaches
+  coldRoots: number; // Blue Roots: chance that whoever strikes the tree freezes
+  tight: number; // Hold It Tighter: how strong the last summers you kept are
+  beds: { come: number; heal: number }; // They Get Up: how many come out to help, once a Round, and what each of them gives the tree
+  shelter: number; // Room Under the Tree: what Friends by the trunk mend a second
+  pale: number; // Pale Light: how much slower everybody is whom your light has touched
+  mend: number; // Nice and Warm: what Friends in your light mend a second
+  dent: boolean; // Dented: what a hammer has struck, light gets through
+  shift: number; // The Next Shift: seconds until somebody takes over from a rebel who has gone home (0 = nobody does)
+  torkel: boolean; // he stands by the tree in the last fight
+  snow: { more: number; night: number; bite: number }; // Frost Flowers: on the road where you lead the snow
   folkRest: FolkId[]; // those you have laid to rest: they do not come when the Queen calls
   lasting: LastingId[]; // Spells that are ready every Round
   amber: AmberKind[];

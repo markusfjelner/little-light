@@ -29,7 +29,7 @@ built or renamed in code.
 |---|---|---|---|
 | **Faction** | A group with its own want, and its own home at the edge of the Grove. | team, side, clan, guild | — |
 | **The Ironworks** | The village's men, led by the Iron Jarl: woodcutters, hounds, foremen. Want Logs, and the tree down. | industry, the woodcutters (as a group name), the Jarl's men | — |
-| **The Sleepless** | Four people who were dying on the night the Year stood still, and have not been able to sleep since: **The old smith**, **the singer**, **the lamplighter** and **Grandmother Hild**. Each looks for their own last summer. Neither friend nor foe. | Barrow Folk (old), undead, the dead, ghosts, mini-boss | `FOLK`, `FolkId` |
+| **The Sleepless** | Four people who were dying on the night the Year stood still, and have not been able to sleep since: **Old Halvar**, **Signe**, **Master Lykt** and **Grandmother Hild**. Each looks for their own last summer. Neither friend nor foe. | Barrow Folk (old), undead, the dead, ghosts, mini-boss | `FOLK`, `FolkId` |
 | **Angry** | One of the Sleepless whose last summer you kept, come to get it. One a Round, in turn; all of them in Hild's fight. | hostile, enraged | `angry` |
 | **The great fire** | What the Forge-master builds on the hill in Early Winter. Fed with last summers, or a living branch. | Sun Wardens (old), sun cult, bonfire | `fire` |
 | **Torkel, the Iron Jarl** | Ylva's brother, leader of the Ironworks. Torkel once he has thawed. | the Jarl (after Late Summer) | `ironJarl` |
@@ -39,7 +39,7 @@ built or renamed in code.
 | **The frozen men** | The Winter King's men: villagers and the old watch, covered in Frost. | Winter Court (old), frost army, undead | `frosted` |
 | **the Captain** *(working name)* | Led the village watch, and leads the frozen men. Boss of Early Winter. | winter general | `vide` |
 | **Mother Rime** *(working name)* | Death, and the real winter that belongs to the Year. Never fought. | Rime Hag (old), the reaper | — |
-| **Ylva, the Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. The old smith's great-great-grandchild; his hammer is hers. | smith, blacksmith (The old smith was the smith) | — |
+| **Ylva, the Forge-master** | Smith of the Ironworks and leader of the rebellion against the Iron Jarl. Halvar's great-great-grandchild; his hammer is hers. | smith, blacksmith (Old Halvar was the smith) | — |
 | **Grandmother Hild** | The fourth of the Sleepless, and Boss of Autumn. Nobody leaves the table until everyone is home. | Barrow Queen (old), queen (that is a bee), witch | `hild` |
 | **Iron Band** | Iron the Forge-master puts round the trunk: every blow bites less. | upgrade (as the object) | `ironBand` |
 | **Forged Spell** | A Spell the Forge-master has worked on, for Logs and Amber: Sunbeams through **the Lens**, the Root Trap with **Iron Thorns**, the Screech through **the Horn**. | upgraded spell, enchanted | `forged` |
@@ -49,7 +49,7 @@ built or renamed in code.
 | **Log crew** | Two men in green who come at regular intervals, take one Log each and carry it home. Tough on the way in, tired on the way out. | loggers (code only), woodcutters | `logger`, `CREW` |
 | **Lullaby** | Hild's song: Friends near her fall asleep; while she sings she stands still. | sleep spell | `'sing'` |
 | **The Long Table** | Hild's last summer as a lasting Spell: for a while your light gives the tree and your Friends what it takes from the enemies. | lifesteal (in UI text), heal | `tableT` |
-| **Led astray** | A Friend who follows the lamplighter, or has been sung to sleep. Warm Light holds on to them. | charmed, stunned | `astray` |
+| **Led astray** | A Friend who follows Master Lykt, or has been sung to sleep. Warm Light holds on to them. | charmed, stunned | `astray` |
 | **Camp** | The Ironworks' Home, at the top-left edge of the Grove. Its sizes: Tents, Log yard, Sawmill, Works. Each size sends more and tougher woodcutters. | base, village, settlement | `CAMP`, `campLevel` |
 | **Home** | Where a Faction lives at the edge of the Grove, and where its enemies come from: the Ironworks' camp, the hill, the great fire, the frost gate. | base, spawn, camp (only for the Ironworks) | — |
 | **Deal** *(retired in v10)* | The small trades of v8 and v9. See Pact. | — | — |
@@ -175,3 +175,14 @@ built or renamed in code.
 | **Path** | One answer to every choice in the story. Written as a row of digits (`pathCode`). | route, run |
 | **Thread** | A secret or a question that is planted, hinted at and revealed (`src/story/threads.ts`). | plot line, arc |
 | **Story tool** | `story.html`, next to the game: read every path, follow threads, write notes, play from any stop. | viewer, editor |
+
+## Buds that grow from a decision
+
+| Word | Meaning | Avoid | Code |
+| --- | --- | --- | --- |
+| **Frost Flowers** | The three buds that grow on the bark when you lead the snow. | ice skills | `turned` |
+| **Blue Roots / Deep Frost** | What the blue amber becomes, buried or taken. | | `coldroots`, `rime` |
+| **They Get Up / Hold It Tighter** | What the last summers become, given back or kept. | | `beds`, `tighter` |
+| **Nice and Warm / Pale Light** | What your light becomes when you say no to the Winter King, or yes. | | `nicewarm`, `pale` |
+| **Room Under the Tree** | The tree as a shelter for your Friends, if you kept it whole. | | `shelter` |
+

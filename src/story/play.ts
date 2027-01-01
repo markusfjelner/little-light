@@ -17,7 +17,7 @@ export interface Played { id: SceneId; n: number; parts: Part[] }
 /** One visit to the Tree screen: everything that is said between two Rounds. `before`: the save, as it was when it began. */
 export interface Stop { chapter: string; round: number; title: string; scenes: Played[]; before: string; mood: Temper; task?: { name: string; desc: string } }
 
-const NAMES: Record<string, string> = { '': 'Uggla', owl: 'Uggla', ironJarl0: 'The Iron Jarl', jarl_free: 'Torkel', hild0: 'Grandmother Hild', vide0: 'The Captain', tova0: 'Tova', forgemaster: 'Ylva', voice: 'The Winter King', halvar0: 'The old smith', signe0: 'The singer', lykt0: 'The lamplighter', owlet: 'Somebody small', lightling: '', hint: '' };
+const NAMES: Record<string, string> = { '': 'Uggla', owl: 'Uggla', ironJarl0: 'The Iron Jarl', jarl_free: 'Torkel', hild0: 'Grandmother Hild', vide0: 'The Captain', tova0: 'Tova', forgemaster: 'Ylva', voice: 'The Winter King', halvar0: 'Old Halvar', signe0: 'Signe', lykt0: 'Master Lykt', owlet: 'Somebody small', lightling: '', hint: '' };
 export const nameOf = (art: string) => NAMES[art] ?? '';
 export const tellOf = (l: Said): Told => (typeof l === 'string' ? { who: 'Uggla', art: 'owl', text: l } : { who: l.who, art: l.art, text: l.text });
 const PACT_CARD: Card = { kicker: 'A Pact', title: PACT.title, art: 'forgemaster', says: PACT.says, options: [PACT.yes, PACT.no].map((o) => ({ id: o.road, label: o.label, sub: '', voices: [{ who: 'The Forge-master', text: o.she.replace(/^"|"$/g, '') }, { who: 'Uggla', text: o.uggla }] })) };

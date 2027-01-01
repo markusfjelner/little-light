@@ -4,7 +4,7 @@ Who is who, what they want and what they hide. A living document; words follow
 [GLOSSARY.md](GLOSSARY.md). Status: **decided**, **direction**, **open**.
 
 ## Names and titles (decided)
-Six people have a name, and only six: those you get to know. The story uses the name from the moment you hear it. Everybody else is called what the village calls them.
+Nine people have a name, and only nine: those you get to know. The story uses the name from the moment you hear it. Everybody else is called what the village calls them.
 
 | Name | Also | When you hear it |
 |---|---|---|
@@ -12,10 +12,10 @@ Six people have a name, and only six: those you get to know. The story uses the 
 | **Torkel** | the Iron Jarl | from Uggla after Round 2; it is his name everywhere once he has thawed |
 | **Ylva** | the Forge-master | from herself if you take her iron, otherwise from Uggla |
 | **Tova** | | from herself in Early Winter |
-| **Grandmother Hild** | | when she comes to the tree |
+| **Old Halvar, Signe, Master Lykt, Grandmother Hild** | the Sleepless | when each of them comes out of the hill |
 | **Glim** | the Winter King | in the memories; a wintry light calls him that from the last talk on, everybody else once he is beaten |
 
-Without a name: **the old smith** (great-great-grandfather of Ylva and Torkel), **the singer**, **the lamplighter**, **the Captain**, **the old man with the red sled**, the goat.
+Without a name: **the Captain**, **the old man with the red sled**, the goat.
 The old woman who comes for Uggla is Mother Rime here in the notes, and never in the game. Every hedgehog is called **Button**: that is a joke, not a name.
 
 ## The Little Light (decided)
@@ -79,7 +79,7 @@ to stop later. *Her idea gone too far: everything can be improved and controlled
   bitterness with her most loyal people.
 - **Late Autumn (built):** she looks in, whichever road you took, and sees the red Amber in your light: *"How long does a thing
   like that burn?"*
-- **Why (decided):** the Jarl is her brother. Every winter takes somebody from the village, and her daughter coughs. The old smith went to work one evening and never
+- **Why (decided):** the Jarl is her brother. Every winter takes somebody from the village, and her daughter coughs. Halvar went to work one evening and never
   came home; she has his hammer.
 - **Early Winter (built):** she builds the great fire, and it works. Then: *"Why ever let it go out?"* She is never a Boss.
   If you fed the fire she stands beside you in Midwinter, and it is she who lights the great lens.
@@ -111,13 +111,13 @@ Four people from the village who were dying on the night Glim stopped the Year. 
 not slept since. Five beds were made up in the hill; the fifth, small and lined with feathers, was never slept in. They are
 **neither friend nor foe**: each looks for one piece of Amber, their own last summer, and one of them alone cannot open the frozen
 ground. If you keep it they come and get it, and say something
-about you that is true about Glim, too. None of the first three has a name.
-- **The old smith.** Made the lock for the frost gate, and had the whole hundred years of the Long Winter to do it. The owl
+about you that is true about Glim, too.
+- **Old Halvar, the smith.** Great-great-grandfather of Ylva and Torkel. Made the lock for the frost gate, and had the whole hundred years of the Long Winter to do it. The owl
   never told him what it was for. Looks for the summer his girl learned to walk. He strikes the ground, and everyone is thrown back.
   The Forge-master comes from his family and uses his hammer.
-- **The singer.** Had the fever; her daughter sat with her. The daughter grew old, she did not. She sings so that she will not
+- **Signe, who sings.** Had the fever; her daughter sat with her. The daughter grew old, she did not. She sings so that she will not
   forget her, and has lost the colour of the ribbons (yellow). When she sings, everyone stops and listens.
-- **The lamplighter.** Promised that no child would ever walk home in the dark. The dusk never ended. Polite, a little
+- **Master Lykt, the lamplighter.** Promised that no child would ever walk home in the dark. The dusk never ended. Polite, a little
   confused, takes everyone for a lost child. He lifts his lamp, and everyone follows him home.
 - **Grandmother Hild.** Delivered every child in the village and made up all five beds. *Her idea gone too far: nobody leaves the
   table until everyone is home.* One chair is empty, and she has come to fetch the last guest. You think she means you. She means

@@ -12,6 +12,7 @@ import { CHOICES, choiceById, inOrder, firstPath, pathCode, pathFrom, type Path 
 import { linesOf, nameOf, readTime, type Part, type Played, type Stop, type Told } from '../story/play';
 import { remarkGroups } from '../story/remarks';
 import { SCENES, type SceneId } from '../story/script';
+import { SKILLS } from '../data/skills';
 import { THREADS, type Thread } from '../story/threads';
 import { choiceTitle, marksIn, tell, whereIs, whole, written, type Story, type Warning } from '../story/check';
 import { KINDS, asText, clearNotes, dropNote, notes, saveNote } from './notes';
@@ -99,10 +100,12 @@ function book(chapter: string) {
 }
 
 // ── Map ──
+/** The buds on the tree that an answer opens. */
+const buds = (id: string, o: string) => SKILLS.filter((s) => (id === 'road' ? s.road === o : id === 'fire' ? s.fire === o : id === 'hand' ? !!s.turned && o === 'hand' : !!s.deal && s.deal === (id === 'blue' ? o : ['halvar', 'signe', 'lykt', 'hild'].includes(id) ? (o === 'later' ? 'rest' : o) : ['night', 'friends', 'spells', 'again'].includes(id) ? (o === 'yes' ? 'cold' : 'warm') : '')) && !(id === 'hild' && o !== 'kept')).map((s) => s.name);
 const affects = (c: string) => W.order.filter((o) => (W.influence[o.id] ?? []).includes(c) && o.id !== CHOICE_AT[c]);
 function choiceHtml(id: string) {
   const c = choiceById(id), off = c.when && !c.when(S.path), list = affects(id), open = S.open.has('c:' + id);
-  return `<div class="choice ${off ? 'off' : ''}"><h4>${esc(c.title)}</h4><div class="opts side">${c.options.map((o) => `<button class="opt ${S.path[id] === o.id ? 'on' : ''}" data-set="${id}:${o.id}"><b>${esc(o.label)}</b></button>`).join('')}</div>
+  return `<div class="choice ${off ? 'off' : ''}"><h4>${esc(c.title)}</h4><div class="opts side">${c.options.map((o) => `<button class="opt ${S.path[id] === o.id ? 'on' : ''}" data-set="${id}:${o.id}"><b>${esc(o.label)}</b>${buds(id, o.id).length ? `<span>Opens ${esc(buds(id, o.id).join(', '))}</span>` : ''}</button>`).join('')}</div>
     <button class="aff" data-scene="c:${id}">${list.length ? `Changes ${list.length} other ${list.length === 1 ? 'scene' : 'scenes'}` : 'Changes no other scene'}</button>${open && list.length ? `<ul>${list.map((o) => `<li><button data-goto="${o.id}">${esc(SCENES[o.id])}</button> <small>${esc(chapterName(o.chapter))}</small></li>`).join('')}</ul>` : ''}</div>`;
 }
 function map() {

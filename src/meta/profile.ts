@@ -1,4 +1,4 @@
-import { SKILLS, skillById, type Deed, type SkillDef } from '../data/skills';
+import { SKILLS, skillById, type Deal, type Deed, type SkillDef } from '../data/skills';
 import { WINTER } from '../data/winter';
 import { heat, type Answer } from './temper';
 import { QUESTS, AMBER, AMBER_VALUE, AMBER_WEIGHT, type QuestDef, type RoundStats } from '../data/quests';
@@ -130,7 +130,19 @@ export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.pus
 
 // ── Skills ──
 /** How far a skill can grow: some grow further in every chapter you reach. */
-export const maxLevel = (p: Profile, s: SkillDef) => s.maxLevel + (s.grows ? 3 * (p.visited.length - 1) : 0);
+export const maxLevel = (p: Profile, s: SkillDef) => Math.min(s.deal ? DEALT[s.deal](p) : Infinity, s.maxLevel + (s.grows ? 3 * (p.visited.length - 1) : 0));
+/** How far you have gone with a decision: a bud that grows from it can have this many levels. 0: you have decided something else. */
+export const DEALT: Record<Deal, (p: Profile) => number> = {
+  took: (p) => (p.blue === 'took' ? 9 : 0), buried: (p) => (p.blue === 'buried' ? 9 : 0),
+  kept: (p) => (Object.values(p.folk).includes('kept') ? 9 : 0), rest: (p) => WALKERS.filter((id) => p.folk[id] === 'rest').length,
+  cold: (p) => p.gifts.length, warm: (p) => (p.gifts.length ? 0 : p.giftAsked.length),
+};
+/** You have changed your mind, or the fire took it: what you paid for a bud that is closed now comes back. */
+function giveBackClosed(p: Profile) {
+  for (const s of SKILLS) if (s.deal && !DEALT[s.deal](p)) { for (let l = level(p, s.id); l > 0; l--) p.rings += s.cost(l); delete p.skills[s.id]; }
+}
+/** You lead the snow: nothing on the tree opens to you, except what grows on the bark. */
+export const leadsSnow = (p: Profile) => p.stance === 'turned' && p.chapter === 'midwinter';
 
 /** How far you have come with a deed, over the whole story. */
 export function deed(p: Profile, d: Deed): number {
@@ -147,6 +159,7 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
   // The other road's skills never show. A closed Branch stays closed.
   if (s.road && p.road !== s.road) return 'hidden';
   if (s.fire && p.fire !== s.fire) return 'hidden';
+  if (!!s.turned !== leadsSnow(p) || (s.deal && !DEALT[s.deal](p))) return 'hidden';
   const ch = s.chapterOn?.[p.road as Road] ?? s.chapter, par = parentOf(p, s);
   if (ch && !p.visited.includes(ch)) return 'hidden';
   if (s.onlyIn && s.onlyIn !== p.chapter) return 'hidden';
@@ -160,7 +173,7 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
 /** Could this skill open on the road you are on, once its parent grows? (Only then is its closed bud shown.) */
 export function onYourRoad(p: Profile, s: SkillDef) {
   const ch = s.chapterOn?.[p.road as Road] ?? s.chapter;
-  return (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch)) && (!s.onlyIn || s.onlyIn === p.chapter);
+  return !!s.turned === leadsSnow(p) && (!s.deal || DEALT[s.deal](p) > 0) && (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch)) && (!s.onlyIn || s.onlyIn === p.chapter);
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
 /** What the next level costs: Amber skills cost Amber and Growth Rings; Iron skills cost Logs. */
@@ -243,7 +256,7 @@ export function compileConfig(p: Profile): RunConfig {
     road: p.road,
     lamp: grove && p.road === 'iron',
     rebels: grove ? rebels(p) : 0,
-    guards: grove ? 0 : Math.ceil(rebels(p) / 3),
+    guards: grove ? 0 : Math.ceil(rebels(p) / (p.chapter === 'autumn' ? 2 : 3)), // in winter more of them stay by their own hearths
     machine: grove && p.road === 'natural',
     hearths: winter ? 2 : 0,
     // Fed: the village keeps its hearths going. Refused: they have less to burn. Every gift makes them slower to light.
@@ -251,7 +264,8 @@ export function compileConfig(p: Profile): RunConfig {
     fire: p.fire,
     treeHearth: winter && refused,
     owlHelps: turned || (refused && winter && !winterWon(p)),
-    militia: (winter || mid) && fed ? 3 : 0,
+    // Every last summer on the fire keeps another house warm, and somebody from there comes out and fights.
+    militia: (winter || mid) && fed ? 3 + Math.min(3, Object.values(p.folk).filter((v) => v === 'burnt').length) : 0,
     // Face him, and he takes back what he gave.
     gifts: stance ? [] : [...p.gifts],
     memories: mid && !stance ? Math.min(2, MEMORIES - p.memories) : 0,
@@ -263,6 +277,8 @@ export function compileConfig(p: Profile): RunConfig {
     folk: folkThisRound(p),
     angry: angryThisRound(p),
     folkKept: keptFrom(p),
+    frost: { again: 1, reach: 1 }, coldRoots: 0, tight: 1, beds: { come: 0, heal: p.folk.hild === 'rest' ? 0.12 : 0.08 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
+    torkel: stance === 'stand', snow: { more: 1, night: 240, bite: 1 },
     folkRest: (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === 'rest'),
     lasting: turned ? [] : lastingSpells(p),
     amber: [],
@@ -270,11 +286,13 @@ export function compileConfig(p: Profile): RunConfig {
   if (fed && p.branch) cfg.tree.maxHp *= 0.94;
   // What you gave back keeps your light warm; what the Winter King gives makes it colder.
   if (winter || mid) cfg.light.damage *= 1 + (mid ? 0.06 : 0.13) * Object.values(p.folk).filter((v) => v === 'rest').length;
+  // What burned on the great fire burns a little in your light, too.
+  if (mid) cfg.light.damage *= 1 + 0.05 * Object.values(p.folk).filter((v) => v === 'burnt').length;
   if (p.visited.includes('earlyWinter')) cfg.light.melt = Math.max(0.5, 1 + 0.5 * Object.values(p.folk).filter((v) => v === 'rest').length - 0.15 * p.gifts.length);
   if (refused) cfg.tree.maxHp *= 1.3;
   for (const s of SKILLS) {
     // A skill of the other road does nothing (the bees leave the iron tree).
-    if ((s.road && s.road !== p.road) || (s.fire && s.fire !== p.fire)) continue;
+    if ((s.road && s.road !== p.road) || (s.fire && s.fire !== p.fire) || (s.deal && !DEALT[s.deal](p)) || (s.turned && !turned)) continue;
     const l = level(p, s.id); if (l > 0) s.apply(cfg, l);
   }
   if (turned) { cfg.digChance = 0.9; cfg.digSure = false; }
@@ -426,9 +444,9 @@ export function choosePact(p: Profile, road: 'iron' | 'natural') {
 export const rebellionFails = (p: Profile) => p.chapter === 'grove' && p.road === 'natural' && p.rounds >= p.roadRound + 2 && !seen(p, 'rebellionFails') && !p.chaptersWon.includes('grove');
 export function chooseBlue(p: Profile, c: 'took' | 'buried') { p.blue = c; }
 /** You hold one of the Sleepless' last summers: give it back, or keep it. */
-export function chooseFolk(p: Profile, id: FolkId, c: 'rest' | 'kept') { p.folk[id] = c; p.folkHeld = null; }
+export function chooseFolk(p: Profile, id: FolkId, c: 'rest' | 'kept') { p.folk[id] = c; p.folkHeld = null; giveBackClosed(p); }
 /** You kept somebody's last summer, and think better of it: the Spell goes, and so do they. */
-export function giveBack(p: Profile, id: FolkId) { if (p.folk[id] === 'kept') p.folk[id] = 'rest'; }
+export function giveBack(p: Profile, id: FolkId) { if (p.folk[id] === 'kept') { p.folk[id] = 'rest'; giveBackClosed(p); } }
 /** How much Uggla has faded: one step for Autumn, and one for each of the Sleepless you have laid to rest. */
 export const greyness = (p: Profile) => Math.min(5, (p.visited.includes('autumn') ? 1 : 0) + (p.visited.includes('earlyWinter') ? 1 : 0) + (p.fire === 'fed' ? 1 : 0) + Object.values(p.folk).filter((v) => v === 'rest').length);
 
@@ -444,6 +462,7 @@ export function chooseFire(p: Profile, f: 'fed' | 'refused') {
   const kept = keptAll(p);
   for (const id of kept) p.folk[id] = 'burnt';
   p.branch = !kept.length;
+  giveBackClosed(p);
 }
 /** The Winter King offers after a Fall, once he has spoken to you: first what you have not heard, then once more what you turned down. */
 export function giftDue(p: Profile): GiftId | null {
@@ -456,6 +475,7 @@ export function giftDue(p: Profile): GiftId | null {
 export function answerGift(p: Profile, g: GiftId, yes: boolean) {
   p.giftAsked.push(g); p.giftRound = winterRounds(p);
   if (yes && !p.gifts.includes(g)) p.gifts.push(g);
+  giveBackClosed(p);
 }
 
 // ── A branch of your own ──

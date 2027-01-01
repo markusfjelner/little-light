@@ -363,3 +363,24 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - **Contradictions removed:** when the lock was made, how old the tree is, why Uggla fades, why it is so cold, when the snowmen got their orders, March before April,
   who said thank you, how he could leave a locked gate.
 - **Memories you do not find** are told over three nights instead of all at once (203 s of reading before the last fight is now 110).
+
+## v20: every decision grows on the tree
+
+- **The Sleepless have their names back:** Old Halvar, Signe, Master Lykt, Grandmother Hild. The Captain and the old man with the red sled stay without.
+- **Every decision opens a bud, whichever way you answer.** Both answers sit in the same place on the tree, and each is the answer turned into play:
+
+| Decision | One answer | The other |
+|---|---|---|
+| The Pact | iron: + Tin Helmets, Hammer and Light, The Next Shift | natural: as before |
+| The blue amber | took: **Deep Frost** (Frostbite sooner, further) | buried: **Blue Roots** (whoever strikes the tree may freeze) |
+| The last summers | kept: **Hold It Tighter** (your Spells grow) | given back: **They Get Up** (they come and help, one per level and per person) |
+| The great fire | fed: Sunburn, Wildfire, and one more villager for every summer on the fire | refused: Heartwood, **Room Under the Tree** |
+| The gifts | taken: **Pale Light** (what you touch gets slow), a level per gift | refused: **Nice and Warm** (Friends mend in your light), a level per no |
+| His hand | taken: **Frost Flowers**, three buds on a tree that is otherwise closed | home: **Torkel** stands by the tree in the last fight |
+
+- **How much of the tree is yours:** 52 buds became 65. 36 are there in every story; those that depend on what you decide went from 16 to 29. Two stories share 75% of
+  their buds on average (was 84%), and the two that differ most 55% (was 69%).
+- **Changing your mind** (giving back, the fire, a first gift after saying no) gives back the Rings you paid for a bud that closes.
+- **Balance** (bot, 9 players a branch, Rounds for the whole story, sum of the medians): 31 to 36 on all eight branches. Iron hammers crack frost (Autumn was twice as long on that
+  road), *Nobody Is Gone* takes longer (24 Friends got up again in one Round), the Winter King stands longer, and the last fight of the Long Winter takes about three minutes instead of two.
+- `ROAD= FOLK= FIRE= GIFTS= BLUE= STANCE= npx tsx tools/bot.ts 9` measures one branch. `node tools/trees.mjs saves.json` takes pictures of the tree for given saves.

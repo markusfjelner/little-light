@@ -13,7 +13,7 @@ export const CHOICES: Choice[] = [
   { id: 'road', chapter: 'grove', title: 'The Pact', options: [{ id: 'iron', label: 'Take her iron' }, { id: 'natural', label: 'Stay as you are' }] },
   { id: 'blue', chapter: 'grove', title: 'The blue amber', options: [{ id: 'buried', label: 'Bury it' }, { id: 'took', label: 'Take it' }] },
   { id: 'frost', chapter: 'autumn', title: 'Frostbite', options: [{ id: 'never', label: 'Never use it' }, { id: 'often', label: 'Use it all the time' }], when: (p) => p.blue === 'took' },
-  folk('halvar', 'The old smith’s summer'), folk('signe', 'The singer’s summer'), folk('lykt', 'The lamplighter’s summer'), folk('hild', 'Grandmother Hild’s summer'),
+  folk('halvar', 'Old Halvar’s summer'), folk('signe', 'Signe’s summer'), folk('lykt', 'Master Lykt’s summer'), folk('hild', 'Grandmother Hild’s summer'),
   { id: 'fire', chapter: 'earlyWinter', title: 'The great fire', options: [{ id: 'refused', label: 'Keep the tree whole' }, { id: 'fed', label: 'Feed the fire' }] },
   gift('night', 'One More Night'), gift('friends', 'Nobody Is Gone'), gift('spells', 'Nothing Runs Out'),
   { id: 'cut', chapter: 'earlyWinter', title: 'A branch of your own', options: [{ id: 'no', label: 'Never cut one' }, { id: 'yes', label: 'Cut two' }] },

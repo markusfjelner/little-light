@@ -56,7 +56,7 @@ export const BLUE_AMBER = {
   uggla: '"Blue amber. I have not seen that in... Bury it, little light. Please. Do not ask me how I know."',
   options: [
     { id: 'took', label: 'Take the blue amber', sub: 'Frostbite: a Spell that freezes everything near your light. Ready every Round. Your glow pales a little each time.' },
-    { id: 'buried', label: 'Bury it under the roots', sub: 'You get nothing. Uggla can breathe again.' },
+    { id: 'buried', label: 'Bury it under the roots', sub: 'You get nothing for it. Uggla can breathe again.' },
   ],
   after: {
     took: 'It is only a stone, you say. Yes. That is what Torkel said, too.',
@@ -75,8 +75,7 @@ export const BLUE_AMBER = {
  *  Each looks for one piece of Amber: their own last summer. Neither friend nor foe. */
 export interface FolkDef {
   id: FolkId;
-  name: string; // at the start of a sentence
-  called: string; // in the middle of one. Only Grandmother Hild has a name: the other three are who they were to the village
+  name: string;
   who: string; // for the Book
   arrives: string; // Uggla, when they come out of the hill
   move: string; // the big move that hits everyone near, whoever they are (the Book)
@@ -92,8 +91,8 @@ export interface FolkDef {
 }
 export const FOLK: FolkDef[] = [
   {
-    id: 'halvar', name: 'The old smith', called: 'the old smith', who: 'He is looking for the summer his girl learned to walk.',
-    arrives: 'Someone is coming out of the hill! That is... That is the old smith. Let him be. He is only looking for something.',
+    id: 'halvar', name: 'Old Halvar', who: 'The smith. He is looking for the summer his girl learned to walk.',
+    arrives: 'Someone is coming out of the hill! That is... Halvar. The old smith. Let him be. He is only looking for something.',
     move: 'He strikes the ground, and everyone near him is thrown back. Your friends too.',
     spell: { name: 'Hammerfall', text: 'The ground shakes under your light. Frost cracks, and everyone near is struck down.' },
     plea: '"That is mine. That is the summer my girl learned to walk. She held on to my thumb, all the way down to the river."',
@@ -102,15 +101,15 @@ export const FOLK: FolkDef[] = [
       '"I had a hundred years to make one lock. The best I ever made. For a gate in the north. The owl never told me what it was for."',
     ],
     kept: ['He looks at the empty ground a long time. Then he picks up his hammer.', '"I made a lock once, for one who would not let go of things. ...I will come and get it."'],
-    back: 'It is the old smith. He has not come for a walk. Do not let him near the trunk!',
+    back: 'It is Halvar. He has not come for a walk. Do not let him near the trunk!',
     late: ['"Hm. Well. It takes a while to come to your senses. I should know."', 'He lies down with his boots on. The hammer stays by the door.'],
     uggla: 'A lock? He was old, little light. Old people say all sorts of things. ...He is asleep now. That is what matters.',
     nervous: 'A lock? I never heard of any lock. ...Look how late it is.',
-    learned: { rest: 'The old smith made a lock for a gate in the north. It took him a hundred years. An owl asked him to.', kept: 'The old smith made a lock once. It was meant for somebody who would not let go of things.' },
+    learned: { rest: 'Halvar made a lock for a gate in the north. It took him a hundred years. An owl asked him to.', kept: 'Halvar made a lock once. It was meant for somebody who would not let go of things.' },
   },
   {
-    id: 'signe', name: 'The singer', called: 'the singer', who: 'She sings so that she will not forget her daughter. She has lost the colour of the ribbons.',
-    arrives: 'Hush. Do you hear that? She has lost someone. When she sings, you cannot help but listen.',
+    id: 'signe', name: 'Signe', who: 'She sings so that she will not forget her daughter. She has lost the colour of the ribbons.',
+    arrives: 'Hush. Do you hear that? It is Signe. She has lost someone. When she sings, you cannot help but listen.',
     move: 'When she sings, everyone near her stops and listens. Your friends too.',
     spell: { name: 'Stand Still', text: 'Every enemy stops where it stands, for five seconds.' },
     plea: '"Is that...? My girl had ribbons that summer. I have sung about them every night, and I do not know the colour any more. Please. I only want to see the colour."',
@@ -119,14 +118,14 @@ export const FOLK: FolkDef[] = [
       '"There was a light in the old tree, just like you. We begged it to let the morning come. And it said: only one more night. It was crying."',
     ],
     kept: ['She stands there with her hands out. She stops singing.', '"There was a light in the old tree, too. We begged it for the morning, and it cried, and it would not give it to us. ...I will come and get it."'],
-    back: 'The singer is back. She is not singing for her daughter this time. Your light goes quiet when she sings!',
+    back: 'Signe is back. She is not singing for her daughter this time. Your light goes quiet when she sings!',
     late: ['"Yellow," she says. She says it several times, to be sure.', 'You hear her singing in the hill for a while. Then you do not.'],
     uggla: 'A light, like you? I... yes. There was one. Before. We will talk about it some other time, Gl— little light. Little light.',
     learned: { rest: 'There was a light in the old tree, before you. It held the morning back. It was crying.', kept: 'There was a light in the old tree, before you. It had something that belonged to everybody, and it would not give it back.' },
   },
   {
-    id: 'lykt', name: 'The lamplighter', called: 'the lamplighter', who: 'He promised that no child would ever have to walk home in the dark.',
-    arrives: 'The lamplighter, with his lamp! He thinks everyone is a lost child. Mind the friends, they always did follow him.',
+    id: 'lykt', name: 'Master Lykt', who: 'The lamplighter. He promised that no child would ever have to walk home in the dark.',
+    arrives: 'Master Lykt, with his lamp! He thinks everyone is a lost child. Mind the friends, they always did follow him.',
     move: 'He lifts his lamp, and everyone near follows him home. Your friends too.',
     spell: { name: 'The Last Lamp', text: 'Everyone turns and walks towards your light, for six seconds.' },
     plea: '"Good evening! Are you lost? No, no, I see, you are a light yourself. And that is my summer you have there. Every window open, and music in all of them. May I?"',
@@ -135,13 +134,13 @@ export const FOLK: FolkDef[] = [
       '"One window I never had to light. High up in the old tree. An owl lay ill up there. Everyone said she would not live to see the snow."',
     ],
     kept: ['He bows, very politely, and turns up his lamp.', '"Then I will come and get it. Do wrap up warm, it is late."', 'When he has gone, you look into it. Every window open. And high up in an old, old tree, an owl and a light, laughing so that the branches shake.'],
-    back: 'The lamplighter again. He is still polite, but he is not asking any more. Keep the friends close!',
+    back: 'Master Lykt again. He is still polite, but he is not asking any more. Keep the friends close!',
     late: ['"How kind. How very kind. Has everyone got home, then?"', 'You say yes. He turns down his lamp.'],
     uggla: 'Well. I got better. Owls do. Is it not cold tonight? I think it is cold.',
     learned: { rest: 'That night, an owl lay dying in the old tree. She did not die.', kept: 'An owl and a light lived in the old tree. They laughed a great deal.' },
   },
   {
-    id: 'hild', name: 'Grandmother Hild', called: 'Grandmother Hild', who: 'She delivered every child in the village, and made up all the beds in the hill. Nobody leaves the table until everyone is home.',
+    id: 'hild', name: 'Grandmother Hild', who: 'She delivered every child in the village, and made up all the beds in the hill. Nobody leaves the table until everyone is home.',
     arrives: '',
     move: 'She sings everyone near her to sleep, as she sang for all the children.',
     spell: { name: 'The Long Table', text: 'For ten seconds, what your light takes from the enemies it gives to the tree, and to every friend inside it.' },

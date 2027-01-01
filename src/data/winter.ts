@@ -108,7 +108,7 @@ export const WINTER = {
       noticed: ['There is frost on the bark this morning. On the inside.'],
     },
     friends: {
-      name: 'Nobody Is Gone', icon: '♡', text: 'Friends who fall get up again after eight seconds, with frost in their fur.',
+      name: 'Nobody Is Gone', icon: '♡', text: 'Friends who fall get up again after a while, with frost in their fur.',
       offer: () => [king('Your little ones fall down, and they do not get up. You pretend that you do not count them.'), king('Why should anybody have to be gone?')],
       noticed: [tova('Button is cold. He does not shiver, though. Is that good?')],
     },

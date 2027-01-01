@@ -261,7 +261,7 @@ scene.onFirst = (what) => {
   markSeen(profile, key);
   if (night) ui.say(line[1], line[0]); else remark(line);
 };
-scene.onFolk = (id, what) => remark(folkRemark(id, what, seen(profile, (what === 'angry' ? 'angry:' : 'met:') + id)));
+scene.onFolk = (id, what) => { const l = folkRemark(id, what, seen(profile, (what === 'angry' ? 'angry:' : 'met:') + id), winterWon(profile)); if (l[0]) ui.say(l[1], l[0]); else remark(l); };
 /** The Boss arrives, calls and staggers; and then you thaw him, walk her home, or find his men. */
 const ofBoss = (what: string) => { const boss = currentChapter(profile).boss, l = bossRemark(boss, what); if (l) { if (boss === 'king' || l[0]) ui.say(l[1], l[0]); else remark(l); } };
 scene.onBoss = ofBoss;

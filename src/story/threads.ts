@@ -14,7 +14,7 @@ export const THREADS: Thread[] = [
     ['hint', 'There is one chair empty'], ['hint', 'An owl lay ill up there'], ['hint', 'Only four of us came'], ['hint', 'There was a night when I was supposed to die'], ['reveal', 'One more night. That is all. Only one more'], ['echo', 'I have had a hundred summers too many'],
   ] },
   { id: 'gate', title: 'The frost gate', asks: 'What was the lock for?', truth: 'What happened before', marks: [
-    ['plant', 'I had a hundred years to make one lock'], ['plant', 'I made a lock once'], ['hint', 'He keeps it safe'], ['reveal', 'The old smith was good at locks'], ['echo', 'the frost gate opens. From the inside'], ['echo', 'That lock rusted through long ago'],
+    ['plant', 'I had a hundred years to make one lock'], ['plant', 'I made a lock once'], ['hint', 'He keeps it safe'], ['reveal', 'Old Halvar was good at locks'], ['echo', 'the frost gate opens. From the inside'], ['echo', 'That lock rusted through long ago'],
   ] },
   { id: 'stone', title: 'The blue stone', asks: 'Who made Torkel do it?', truth: 'What drives the living', marks: [
     ['plant', 'Then he found a blue stone'], ['plant', 'There was a snowflake on the bark'], ['hint', 'It lay under my window'], ['hint', 'I gave each of my men a splinter of it'], ['hint', 'I do not think that somebody is done'], ['hint', 'They kept those splinters of the stone'], ['hint', 'It knew my name, too'], ['hint', 'my stone'], ['reveal', 'I sent them to cut it down'], ['echo', 'Torkel got what he was promised'], ['echo', 'the blue stone'],
@@ -28,7 +28,7 @@ export const THREADS: Thread[] = [
   { id: 'morning', title: 'Good morning', asks: 'What was Torkel like before?', marks: [
     ['plant', 'He used to say good morning to me'], ['echo', '...Good morning, Torkel'], ['echo', 'Good morning, tree'], ['echo', 'It is not morning'], ['echo', 'waits for it to be morning'],
   ] },
-  { id: 'inga', title: 'The girl by the river', asks: 'Who was the old smith’s girl?', truth: 'III. Early Winter: the great fire', open: 'Only if you kept his summer, and fed it to the fire.', marks: [
+  { id: 'inga', title: 'The girl by the river', asks: 'Who was Halvar’s girl?', truth: 'III. Early Winter: the great fire', open: 'Only if you kept his summer, and fed it to the fire.', marks: [
     ['plant', 'the summer my girl learned to walk'], ['reveal', 'That is my great-grandmother'],
   ] },
   { id: 'lens', title: 'The great lens', asks: 'Where does the fire in the last fight come from?', truth: 'III. Early Winter: the great fire', open: 'It is lit during the last fight, if you stand by the tree.', marks: [

@@ -16,7 +16,6 @@ const { ROAD = 'iron', BLUE = 'buried', FOLK = 'rest', FIRE = 'refused', GIFTS =
 const MAX = Number(process.env.MAX ?? 40);
 
 function spend(p: Profile, rand: () => number) {
-  if (p.stance === 'turned') return;
   for (;;) {
     // Amber and Logs first (they buy nothing else), then the cheapest bud, a little at random like a real player.
     const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s))
@@ -88,7 +87,7 @@ function play(p: Profile, seed: number) {
     b.events.length = 0;
   }
   const sum = applyRound(p, b.stats, b.outcome === 'win', b.amber, b.outcome === 'still');
-  if (p.chapter === 'earlyWinter' && !p.seen.includes('voice') && p.fell) p.seen.push('voice');
+  if (p.chapter === 'earlyWinter' && !p.seen.includes('voice') && p.fell && (p.chapterRounds.earlyWinter ?? 0) >= 5) p.seen.push('voice'); // as in the story: first the fire and the feathers, then his gifts
   if (offerDue(p)) p.stance = STANCE as 'stand';
   if (pactDue(p)) choosePact(p, ROAD as 'iron');
   if (fireDue(p)) chooseFire(p, FIRE as 'fed');

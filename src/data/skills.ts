@@ -27,6 +27,9 @@ export const DEEDS: Record<Deed, (n: number) => string> = {
   falls: (n) => `Opens after the tree has fallen ${n} times`,
 };
 
+/** Something you have decided. Every decision opens a bud, whichever way you answer: see DEALT in profile.ts for how far it can grow. */
+export type Deal = 'took' | 'buried' | 'kept' | 'rest' | 'cold' | 'warm';
+
 export interface SkillDef {
   id: string;
   name: string;
@@ -36,6 +39,8 @@ export interface SkillDef {
   cost: (nextLevel: number) => number;
   parent?: { skill: string; level: number };
   gate?: { deed: Deed; count: number }; // opens when you have done this, all told
+  deal?: Deal; // only if you have decided this, and never further than you have gone with it
+  turned?: boolean; // Frost Flowers: only if you went with the Winter King, when nothing else on the tree opens to you
   fire?: Fire; // only if you answered the Forge-master this way in Early Winter
   chapterOn?: Partial<Record<Road, string>>; // hidden until this Chapter, but only on that road
   parentOn?: Partial<Record<Road, { skill: string; level: number }>>; // another parent on that road
@@ -211,6 +216,18 @@ export const SKILLS: SkillDef[] = [
     show: (c) => [['Foxes', String(c.fox.count)], ['A pounce', n(c.hedgehog.damage * 4.5)]],
     apply: (c, l) => { c.fox.count = l; },
   },
+  {
+    id: 'helmets', name: 'Tin Helmets', icon: '⛑', branch: 'friends', maxLevel: 3, road: 'iron', cost: grow(40, 2.0), spot: [478, 468], parent: { skill: 'hedgehogs', level: 1 },
+    desc: 'Ylva has made very small helmets. The hedgehogs pretend not to like them. They can take more, and they bite like somebody who can.',
+    show: (c) => [['A hedgehog can take', n(c.hedgehog.hp)], ['Bite', n(c.hedgehog.damage)]],
+    apply: (c, l) => { c.hedgehog.hp *= 1 + 0.35 * l; c.hedgehog.damage *= 1 + 0.15 * l; },
+  },
+  {
+    id: 'dent', name: 'Hammer and Light', icon: '⚡', branch: 'friends', maxLevel: 1, currency: 'amber', road: 'iron', cost: () => 2, ringCost: () => 90, spot: [502, 398], parent: { skill: 'helmets', level: 1 }, gate: { deed: 'lamps', count: 2 },
+    desc: 'Her people make dents, and you shine in through them. Armour that has been struck by a hammer or bitten by a hedgehog does not keep your light out for a while.',
+    show: (c) => [['Your light on dented armour', c.dent ? 'goes right through' : 'glances off']],
+    apply: (c) => { c.dent = true; },
+  },
   // ── The crown's top: opened in Autumn (Warm Light, Lantern Light); the rest waits for the Winter Court ──
   {
     id: 'warmth', name: 'Warm Light', icon: '♨', branch: 'winter', maxLevel: 1, cost: () => 60, spot: [360, 296], chapter: 'autumn', gate: { deed: 'astray', count: 1 },
@@ -292,6 +309,68 @@ export const SKILLS: SkillDef[] = [
     show: (c) => [['Tree health', n(c.tree.maxHp)], ['Heals a second', n(c.tree.regen)]],
     apply: (c, l) => { c.tree.maxHp *= 1 + 0.12 * l; c.tree.regen += 1.5 * l; },
   },
+  {
+    id: 'shelter', name: 'Room Under the Tree', icon: '⌂', branch: 'winter', maxLevel: 3, cost: grow(260, 1.9), spot: [450, 206], parent: { skill: 'heartwood', level: 1 }, fire: 'refused', chapter: 'earlyWinter',
+    desc: 'Not for everyone, Uggla said. But she keeps moving over. Friends close to the trunk mend, and nobody there gives up easily.',
+    show: (c) => [['By the trunk, a Friend mends', c.shelter ? `${n(c.shelter * 100)}% a second` : 'no more than usual'], ['And strikes', `${Math.round(100 + c.shelter * 500)}%`]],
+    apply: (c, l) => { c.shelter = 0.03 * l; },
+  },
+  // ── What you have decided. Both answers open a bud, in the same place on the tree. ──
+  {
+    id: 'rime', name: 'Deep Frost', icon: '❄', branch: 'roots', maxLevel: 3, cost: grow(90, 2.0), spot: [360, 930], deal: 'took', chapter: 'autumn',
+    desc: 'The blue stone has got used to your hand. Frostbite is ready again sooner, and reaches further.',
+    show: (c) => [['Frostbite is ready again after', s(40 * c.frost.again)], ['It reaches', n(c.light.radius * 3.4 * c.frost.reach)]],
+    apply: (c, l) => { c.frost.again = 1 - 0.18 * l; c.frost.reach = 1 + 0.15 * l; },
+  },
+  {
+    id: 'coldroots', name: 'Blue Roots', icon: '❄', branch: 'roots', maxLevel: 3, cost: grow(90, 2.0), spot: [360, 930], deal: 'buried', chapter: 'autumn',
+    desc: 'You buried it, and the tree has grown round it. The cold is still down there, but now it is ours. Whoever strikes the trunk may freeze where he stands.',
+    show: (c) => [['Whoever strikes the tree freezes', c.coldRoots ? `${Math.round(c.coldRoots * 100)}% of the time` : 'never']],
+    apply: (c, l) => { c.coldRoots = 0.04 + 0.05 * l; },
+  },
+  {
+    id: 'tighter', name: 'Hold It Tighter', icon: '✊', branch: 'roots', maxLevel: 3, cost: grow(100, 2.0), spot: [482, 758], deal: 'kept', chapter: 'autumn',
+    desc: 'The last summers you have kept grow stronger, the harder you hold on to them. "You are squeezing it, little light," says Uggla.',
+    show: (c) => [['What you kept is', `${Math.round(c.tight * 100)}% as strong`]],
+    apply: (c, l) => { c.tight = 1 + 0.3 * l; },
+  },
+  {
+    id: 'beds', name: 'They Get Up', icon: '☾', branch: 'roots', maxLevel: 3, cost: grow(190, 1.8), spot: [482, 758], deal: 'rest', chapter: 'earlyWinter',
+    desc: 'You let them go to bed, and they have not forgotten it. Once a Round, when the tree is in trouble, somebody gets up and helps. One more for each level, as long as there is anybody up in the hill who sleeps because of you.',
+    show: (c) => [['When the tree is half gone', c.beds.come ? `${c.beds.come} of them get${c.beds.come > 1 ? '' : 's'} up` : 'they sleep on'], ['Each gives the tree', `${Math.round(c.beds.heal * 100)}%`]],
+    apply: (c, l) => { c.beds.come = l; },
+  },
+  {
+    id: 'pale', name: 'Pale Light', icon: '✧', branch: 'light', maxLevel: 3, cost: grow(210, 1.8), spot: [180, 506], deal: 'cold', chapter: 'earlyWinter',
+    desc: 'There is a little of him in your light now. Whoever it touches gets slow and quiet. It can grow once for every gift you have taken.',
+    show: (c) => [['Whoever your light has touched', c.pale ? `is ${Math.round(c.pale * 100)}% slower` : 'walks on']],
+    apply: (c, l) => { c.pale = 0.14 * l; },
+  },
+  {
+    id: 'nicewarm', name: 'Nice and Warm', icon: '☀', branch: 'light', maxLevel: 3, cost: grow(210, 1.8), spot: [180, 506], deal: 'warm', chapter: 'earlyWinter',
+    desc: 'Tova says that you are good to sit beside. Friends in your light mend, and frost melts faster. It can grow once for every time you have said no to him.',
+    show: (c) => [['In your light, a Friend mends', c.mend ? `${n(c.mend * 100)}% a second` : 'no more than usual'], ['Frost melts', `${Math.round(c.light.melt * 100)}%`]],
+    apply: (c, l) => { c.mend = 0.035 * l; c.light.melt += 0.2 * l; },
+  },
+  // ── Frost Flowers: the tree does not open to you any more, but something grows on its bark ──
+  {
+    id: 'moresnow', name: 'One More Snowman', icon: '☃', branch: 'light', maxLevel: 3, cost: grow(240, 1.7), spot: [290, 560], turned: true,
+    desc: 'He rolls them, and you find the hats. There are more of them every night.',
+    show: (c) => [['Those you lead', `${Math.round(c.snow.more * 100)}%`]],
+    apply: (c, l) => { c.snow.more = 1 + 0.2 * l; },
+  },
+  {
+    id: 'longnight', name: 'A Longer Night', icon: '☾', branch: 'light', maxLevel: 2, cost: grow(260, 1.7), spot: [360, 440], turned: true,
+    desc: 'You hold on to the dark with him. It is not hard, when there are two of you.',
+    show: (c) => [['Morning almost comes after', s(c.snow.night)]],
+    apply: (c, l) => { c.snow.night += 30 * l; },
+  },
+  {
+    id: 'coldhands', name: 'Cold Hands', icon: '❅', branch: 'light', maxLevel: 3, cost: grow(240, 1.7), spot: [430, 560], turned: true,
+    desc: 'The bark remembers your light. It lets you closer than it ought to.',
+    show: (c) => [['Your light bites', `${Math.round(c.snow.bite * 100)}%`]],
+    apply: (c, l) => { c.snow.bite = 1 + 0.3 * l; },
+  },
   // ── Roots: underground ──
   {
     id: 'roots', name: 'Deep Roots', icon: '❦', branch: 'roots', maxLevel: 5, grows: true, cost: grow(12, 1.9), spot: [360, 800], gate: { deed: 'falls', count: 2 },
@@ -343,6 +422,13 @@ export const SKILLS: SkillDef[] = [
     desc: 'She forges at night. Her people hit harder, and stand longer.',
     show: (c) => [['A hammer blow', n(c.rebel.damage)], ['A rebel stands', n(c.rebel.hp)]],
     apply: (c, l) => { c.rebel.damage *= 1 + 0.4 * l; c.rebel.hp *= 1 + 0.25 * l; },
+  },
+  {
+    id: 'shift', name: 'The Next Shift', icon: '⇄', branch: 'iron', maxLevel: 2, currency: 'logs', road: 'iron', chapter: 'autumn', cost: (l) => 5 + 4 * l, spot: [298, 764],
+    parent: { skill: 'rebelcamp', level: 1 },
+    desc: 'When one of her people has had enough and goes home, another comes down the hill.',
+    show: (c) => [['Somebody takes over after', c.shift ? s(c.shift) : 'never']],
+    apply: (c, l) => { c.shift = 24 - 7 * l; },
   },
   {
     id: 'engine', name: 'The Old Machine', icon: '⚙', branch: 'iron', maxLevel: 3, currency: 'logs', road: 'iron', chapter: 'autumn', cost: (l) => 6 + 6 * l, spot: [178, 754],

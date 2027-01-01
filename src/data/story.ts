@@ -48,6 +48,9 @@ export const STORY = {
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
+    coldroots: 'Did you see that? He hit the tree, and he froze! ...I take back what I said about that stone. Some of it.',
+    dent: 'Clang, and then you! Those two go rather well together. I never said that.',
+    pale: 'They go so quiet when you touch them. Is that supposed to happen?',
     logCut: 'He cut a Log out of the tree! Stop him before he gets home!',
     logPick: 'The tree\'s own wood. Keep it safe.',
     logAway: 'He got it home. The camp grows from our wood.',

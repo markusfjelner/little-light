@@ -36,7 +36,7 @@ for (const path of paths) {
       else if (r.ask) { const k = 1 + log.filter((l) => l.startsWith('(ask)')).length, i = Number(path['talk' + k]); log.push(`(ask) ${r.ask} [${r.replies.join(' | ')}]`); await page.evaluate((i: number) => document.querySelectorAll<HTMLElement>('.reply')[i].click(), i); quiet = 0; }
       else if (r.choice) {
         const h = await page.evaluate(() => { const p = (window as any).__game.profile; return { held: p.folkHeld, chapter: p.chapter, blue: p.blue, won: p.chaptersWon }; }) as any;
-        const names: Record<string, string> = { 'One More Night': 'night', 'Nobody Is Gone': 'friends', 'Nothing Runs Out': 'spells', 'The blue amber': 'blue', 'The great fire': 'fire', 'The old smith': 'halvar', 'The singer': 'signe', 'The lamplighter': 'lykt', 'Grandmother Hild': 'hild' };
+        const names: Record<string, string> = { 'One More Night': 'night', 'Nobody Is Gone': 'friends', 'Nothing Runs Out': 'spells', 'The blue amber': 'blue', 'The great fire': 'fire', 'Old Halvar': 'halvar', Signe: 'signe', 'Master Lykt': 'lykt', 'Grandmother Hild': 'hild' };
         const id = names[r.choice] ?? h.held, a = answer(path, id, asked[id] ?? 0); asked[id] = (asked[id] ?? 0) + 1;
         log.push(`(choice) ${r.says.replace(/\s+/g, ' ')}`); await page.evaluate((a: string) => document.querySelector<HTMLElement>(`[data-choice] [data-pick="${a}"]`)!.click(), a); quiet = 0;
       } else if (r.bye) {

@@ -28,6 +28,7 @@ interface Ent { line?: Phaser.GameObjects.Image; body: Phaser.GameObjects.Image;
 export interface BudView {
   id: string; icon: string; x: number; y: number; level: number; max: number;
   state: 'closed' | 'available' | 'can' | 'owned'; selected: boolean; fresh: boolean;
+  frost?: boolean; // a Frost Flower
   amber?: boolean; // bought with amber: a golden ring and a small diamond
   from: [number, number]; // where its vine starts
 }
@@ -451,7 +452,7 @@ export class GameScene extends Phaser.Scene {
     const v = this.vines; v.clear();
     if (!this.grove) return;
     for (const b of views) {
-      v.lineStyle(b.state === 'closed' ? 3 : 5, b.state === 'owned' ? 0xf2c04a : 0xe8f5c8, b.state === 'closed' ? 0.6 : 0.9);
+      v.lineStyle(b.state === 'closed' ? 3 : 5, b.frost ? 0xbfdcf5 : b.state === 'owned' ? 0xf2c04a : 0xe8f5c8, b.state === 'closed' ? 0.6 : 0.9);
       const [fx, fy] = b.from, mx = (fx + b.x) / 2, my = Math.max(fy, b.y) - 6;
       v.beginPath(); v.moveTo(fx, fy);
       const steps = 12;
@@ -462,7 +463,7 @@ export class GameScene extends Phaser.Scene {
       v.strokePath();
     }
     for (const b of views) {
-      const c = this.add.container(b.x, b.y).setDepth(BASE_Y + 6);
+      const c = this.add.container(b.x, b.y).setDepth(5300); // in front of the burrow and the tents
       const g = this.add.graphics();
       if (b.state === 'closed') {
         g.fillStyle(0xa9c48a, 1).lineStyle(2.5, 0x4a6a3a, 1);
@@ -472,7 +473,8 @@ export class GameScene extends Phaser.Scene {
       const r = b.selected ? 25 : 21;
       if (b.state === 'can') { g.fillStyle(0xd6f0b0, 0.55).fillCircle(0, 0, r + 8); }
       if (b.selected) { g.lineStyle(5, 0xf2c04a, 1).strokeCircle(0, 0, r + 5); }
-      g.fillStyle(b.state === 'owned' ? 0xffe9a8 : b.state === 'can' ? 0xeef8de : 0xfbf3df, 1).fillCircle(0, 0, r);
+      // Frost Flowers grow on the bark when the tree no longer opens to you.
+      g.fillStyle(b.frost ? (b.state === 'owned' ? 0xb9d6f2 : 0xe8f3fd) : b.state === 'owned' ? 0xffe9a8 : b.state === 'can' ? 0xeef8de : 0xfbf3df, 1).fillCircle(0, 0, r);
       g.lineStyle(3, 0x3a2a1e, 1).strokeCircle(0, 0, r);
       if (b.amber) {
         g.lineStyle(3, 0xd89a2a, 1).strokeCircle(0, 0, r - 5);
@@ -942,9 +944,9 @@ export class GameScene extends Phaser.Scene {
         if (dz) dz.setPosition(u.x, s - 16).setScale(ART_SCALE * 1.1).setDepth(5401).setRotation(Math.sin(t * 6) * 0.2);
         continue;
       }
-      const base = u.kind === 'engine' ? 'machine' : u.kind, down = u.downT > 0, still = u.kind === 'engine' || u.kind === 'sapling', leap = u.leapT > 0;
-      const e = this.ent(u.id, base + '0');
-      const k = base + (u.kind === 'sapling' ? Math.floor(t * 1.6 + u.spot) % 2 : still || u.freezeT > 0 ? 0 : Math.floor(u.walk / (u.kind === 'fox' ? 12 : 8)) % 2);
+      const base = u.kind === 'engine' ? 'machine' : u.torkel ? 'jarl_free' : u.kind, down = u.downT > 0, still = u.kind === 'engine' || u.kind === 'sapling', leap = u.leapT > 0;
+      const e = this.ent(u.id, u.torkel ? base : base + '0');
+      const k = u.torkel ? base : base + (u.kind === 'sapling' ? Math.floor(t * 1.6 + u.spot) % 2 : still || u.freezeT > 0 ? 0 : Math.floor(u.walk / (u.kind === 'fox' ? 12 : 8)) % 2);
       if (e.body.texture.key !== k) e.body.setTexture(k);
       const s = sy(u.y);
       // Thrown by a boss: tumbling through the air.
