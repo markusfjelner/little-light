@@ -125,6 +125,7 @@ export class UI {
     this.modal('Dev menu', `
       <div class="devgrid">
         ${inBattle ? `<button class="btn small" data-a="dev-boss">Jump to the boss</button>` : ''}
+        <a class="btn small" style="text-decoration: none; text-align: center" href="./story.html">The story tool</a>
         <button class="btn small" data-a="dev-speed">Speed ${this.h.devSpeed?.() ?? 1}×</button>
         <button class="btn small" data-a="dev-rings">+500 rings</button>
         <button class="btn small" data-a="dev-amber">+5 amber</button>

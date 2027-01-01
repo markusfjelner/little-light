@@ -163,3 +163,15 @@ built or renamed in code.
 | **Book page** | Something Uggla tells about an enemy, earned at a milestone in Uggla's Book and kept there to read again. | lore, codex entry, note | `page` |
 | **Snapshot** | The progress saved automatically after every Round (last 40). Stores choices, not computed values, so it plays with today's balance. | checkpoint, save state | `takeSnapshot` |
 | **Dev menu** | Hidden playtest tools: Snapshots, copy and paste a save, speed, jump to the Boss, rings and amber. Opened by tapping the version five times. | debug menu, cheats, admin | `devMenu` |
+
+## Working on the story
+
+| Word | Meaning | Avoid |
+| --- | --- | --- |
+| **Story register** | `src/story/script.ts`: every scene, in order, with what decides which lines you get. The game performs it, the story tool reads it. | script file, dialogue data |
+| **Scene** | A piece of story between two Rounds, for example "The cough". | cutscene, event |
+| **Beat** | The smallest step in a scene: a line, a card, a question, a change in the picture. | step |
+| **Stop** | The pause between two Rounds, with all its scenes. | break, hub |
+| **Path** | One answer to every choice in the story. Written as a row of digits (`pathCode`). | route, run |
+| **Thread** | A secret or a question that is planted, hinted at and revealed (`src/story/threads.ts`). | plot line, arc |
+| **Story tool** | `story.html`, next to the game: read every path, follow threads, write notes, play from any stop. | viewer, editor |

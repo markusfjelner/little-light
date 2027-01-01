@@ -435,7 +435,7 @@ export class GameScene extends Phaser.Scene {
     this.mother?.destroy();
     const m = (this.mother = this.add.image(600, BASE_Y + 26, 'mother0').setOrigin(0.5, 0.96).setScale(ART_SCALE * 1.25).setDepth(BASE_Y + 26).setFlipX(true).setAlpha(0));
     this.tweens.add({ targets: m, alpha: 1, duration: 1800 });
-    this.tweens.add({ targets: m, x: 462, duration: 9000, ease: 'Sine.easeOut', onUpdate: () => m.setTexture('mother' + (Math.floor(m.x / 14) % 2)), onComplete: () => m.setTexture('mother0') });
+    this.tweens.add({ targets: m, x: 462, duration: 9000, ease: 'Sine.easeOut', onUpdate: () => { if (m.active) m.setTexture('mother' + (Math.floor(m.x / 14) % 2)); }, onComplete: () => { if (m.active) m.setTexture('mother0'); } });
   }
   /** The Winter King holds the night still: the snow hangs in the air. */
   stopSnow(on: boolean) {

@@ -116,6 +116,8 @@ export const WINTER = {
       noticed: ['You did not look up when I called you. I called you twice.'],
     },
   } as Record<GiftId, { name: string; icon: string; text: string; offer: (f: Fire) => Line[]; noticed: Line[] }>,
+  /** He asks once more, later. */
+  giftAgain: [king('I only wanted to say that it is still here, if you want it.')] as Line[],
   giftSays: 'It costs a little warmth. You have so much.',
   giftYes: [king('There. That was not so hard.'), king('You see? Nobody was hurt.'), king('Now nothing has to end. You are very nearly there.')] as Line[],
   giftNo: [king('As you like. I am not going anywhere.')] as Line[],

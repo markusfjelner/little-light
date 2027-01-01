@@ -336,3 +336,14 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - **Why the tree gets up again** was changed with Markus: not Uggla paying for it (which made the tree weak), but a tree that nobody can keep down. Every ring is one of
   the hundred years that Glim held back, and it catches up with Uggla (and nobody else). See docs/STORY.md.
 - **Names:** Torkel, Ylva, Inga, Elin, Ture Vide, Gudrun. See docs/CHARACTERS.md for when you hear them.
+
+## v18: the story register and the story tool
+
+- **One story, two readers.** All scenes moved from `main.ts` to the register, `src/story/script.ts`. It hands out beats; the game performs them, and the story tool
+  (`story.html`, same build, same release) plays the same scenes with a made-up player. The tool has no text of its own, so it cannot go stale.
+- **The tool** is made for the phone: Script (read a path, compare two), Map (every scene and what each choice changes), Threads (secrets and people),
+  Backstory (docs/STORY.md and docs/CHARACTERS.md as they are), Notes (yours, and what 154 played-through paths tell us: unheard lines, names that come too early, long reading).
+- **Play from here** opens the game at any stop, in the test slot.
+- `npm run build` stops if a thread points to words that are gone (`tools/check-story.ts`). `npm run story` prints every warning.
+- **Same story as v17:** the wording was not touched. `tools/tell.ts` records every word of whole stories in the real game, and `tools/same.ts` compares them with the register.
+- **Fixed:** an error when you tapped quickly past Mother Rime while she was still walking.

@@ -4,8 +4,9 @@
   "description": "",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc -p . && vite build",
-    "bot": "tsx tools/bot.ts"
+    "build": "tsc -p . && tsx tools/check-story.ts && vite build && vite build -c vite.story.config.ts",
+    "bot": "tsx tools/bot.ts",
+    "story": "tsx tools/check-story.ts --all"
   },
   "keywords": [],
   "author": "",

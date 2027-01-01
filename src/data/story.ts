@@ -41,6 +41,10 @@ export const STORY = {
     'That? That is only a feather. I have plenty.',
     'It got up. It always gets up. But have you noticed how fast the year is going? It is dark already.',
   ],
+  won: ['And they are gone. Listen to how quiet it is.'],
+  /** You cut a branch yourself: the first time, and after that. */
+  cutFirst: 'You cut it? ...You? No, no. I am sure that you had a reason.',
+  cutAgain: ['Another one. Well. It is your tree, too.', 'It does not say anything. It never does.'],
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
