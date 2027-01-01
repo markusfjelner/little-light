@@ -100,7 +100,7 @@ export const WINTER = {
     night: {
       name: 'One More Night', icon: '☾', text: 'Once every Round, when the tree is about to fall, everything stops, and it gets a third of its strength back.',
       offer: (f: Fire) => [
-        f === '' ? king('Down again. I saw it. And tomorrow you will get up and do it all over, and she will tell you that this is how trees grow.') : f === 'fed' ? king('She is worse, is she not? It is the fire. Warmth takes her, a little at a time. I never could bear to watch it.') : king('Another window went dark tonight. You did that for the tree. I am not saying it was wrong. I am saying it must be heavy.'),
+        f === 'fed' ? king('She is worse, is she not? It is the fire. Warmth takes her, a little at a time. I never could bear to watch it.') : king('Another window went dark tonight. You did that for the tree. I am not saying it was wrong. I am saying it must be heavy.'),
         king('Let me give you one thing. When the tree is about to fall, I will hold the night still. Only for a moment. Only until you have your breath back.'),
       ],
       noticed: ['There is frost on the bark this morning. On the inside.'],
@@ -117,7 +117,8 @@ export const WINTER = {
     },
   } as Record<GiftId, { name: string; icon: string; text: string; offer: (f: Fire) => Line[]; noticed: Line[] }>,
   /** He asks once more, later. */
-  giftAgain: [king('I only wanted to say that it is still here, if you want it.')] as Line[],
+  /** You said no once, and he asks again. The first one he offers again has words of its own. */
+  giftAgain: { night: [king('Down again. I saw it. And tomorrow you will get up and do it all over, and she will tell you that this is how trees grow.'), king('It is still here, if you want it.')], friends: [king('I only wanted to say that it is still here, if you want it.')], spells: [king('I only wanted to say that it is still here, if you want it.')] } as Record<'night' | 'friends' | 'spells', Line[]>,
   giftSays: 'It costs a little warmth. You have so much.',
   giftYes: [king('There. That was not so hard.'), king('You see? Nobody was hurt.'), king('Now nothing has to end. You are very nearly there.')] as Line[],
   giftNo: [king('As you like. I am not going anywhere.')] as Line[],
@@ -131,7 +132,8 @@ export const WINTER = {
     told('They stand there and look at their hands. Not one of them is missing.', 'woodcutter0'),
     fire === 'fed' ? tova('You can sit by our fire. It is big enough for everybody.') : tova('There is room under the tree. But you have to take your boots off.'),
     'Well. That is that. Listen how quiet it...',
-    forge('With a fire like that I can melt amber by the bucket. I could grind a glass as big as a cartwheel. ...I am only saying that I could.'),
+    forge(fire === 'fed' ? 'With a fire like that I can melt amber by the bucket. I could grind a glass as big as a cartwheel. ...I am only saying that I could.'
+      : 'With a proper fire I could melt amber by the bucket. I could grind a glass as big as a cartwheel. ...I have not got one. I am only saying that I could.'),
   ],
   mother: [
     told('Nobody sees where she comes from. An old woman, walking through the snow. She leaves no tracks.', 'mother0'),

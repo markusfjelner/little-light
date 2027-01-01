@@ -33,7 +33,8 @@ function first(o: Past): Talk {
     replies: [{ say: 'It helped. They were still there in the morning.', is: 'cold', then: [king('They were. I was so glad.'), ...(o.temper === 'wintry' ? [told('He was. You could hear it. How can that be a wicked thing?')] : [])] },
       o.temper === 'wintry' ? { say: 'You were the only one who offered.', is: 'cold', then: [king('I know what it is like to ask, and be told that this is how trees grow.')] } : { say: 'I was only tired.', is: 'warm', then: [king('So was I. That is how it starts.')] }],
   };
-  if (o.rest) return {
+  // A light that is a little of everything gets the open question.
+  if (o.rest && o.temper !== 'torn') return {
     lines: [king('You are very bright tonight. It hurts a little, to look at you.')],
     ask: king(`${o.rest} had one summer left in the whole world. You gave it back, and then it was over. Did you not want to keep it?`),
     replies: [{ say: `${o.rest} said thank you.`, is: 'warm', then: [king('...Did they? Nobody has ever thanked me.')] }, { say: 'Yes. I think about it every night.', is: 'cold', then: [king('So do I. You see? We are not so different.')] }],

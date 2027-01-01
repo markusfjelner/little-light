@@ -347,3 +347,6 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - `npm run build` stops if a thread points to words that are gone (`tools/check-story.ts`). `npm run story` prints every warning.
 - **Same story as v17:** the wording was not touched. `tools/tell.ts` records every word of whole stories in the real game, and `tools/same.ts` compares them with the register.
 - **Fixed:** an error when you tapped quickly past Mother Rime while she was still walking.
+- **v18.1, found with the tool:** Ylva no longer talks about a great fire that you did not feed. What Uggla says about a finished task is told even when a scene waits
+  (Early Winter), so you hear who Captain Vide is. Two Book pages for enemies that are gone were removed. Two good lines that nobody could hear are now heard: the second
+  offer of One More Night, and the first talk for a light that is a little of everything.

@@ -195,7 +195,7 @@ function* gift(p: Profile, id: GiftId): Script {
   const g = WINTER.gifts[id], again = p.giftAsked.includes(id);
   yield scene(`gift.${id}`);
   yield act('stopSnow');
-  yield say(...(again ? WINTER.giftAgain : g.offer(p.fire)));
+  yield say(...(again ? WINTER.giftAgain[id] : g.offer(p.fire)));
   const c = yield { t: 'choice', id, card: { kicker: 'A gift', title: g.name, art: 'voice', scale: 1.25, says: WINTER.giftSays, options: [
     { id: 'yes', label: 'Take it', sub: g.text }, { id: 'no', label: 'No', sub: 'You manage without it.' },
   ] } };
@@ -292,7 +292,9 @@ export function afterRound(p: Profile, sum: RoundSummary, stats: RoundStats): { 
   // Won: the scenes at the end of the Chapter say what there is to say.
   if (next && !sum.won && !p.folkHeld && !pactDue(p)) add(8.5, next.owlGive, 'give:' + next.id);
   const winter = p.chapter === 'earlyWinter', waitingW = winter && (sum.chapterWon || fireDue(p) || truthDue(p) || !!giftDue(p));
-  const three = [...lines].sort((x, y) => y.weight - x.weight).slice(0, rebellionFails(p) || sum.chapterWon ? 1 : waitingW ? 0 : winter ? 2 : 3);
+  // A scene is waiting: then only what belongs to the task you have just finished, because it is never said again.
+  const done = sum.questsDone.map((q) => q.owlDone), short = waitingW && !sum.chapterWon;
+  const three = [...(short ? lines.filter((l) => done.includes(l.text)) : lines)].sort((x, y) => y.weight - x.weight).slice(0, rebellionFails(p) || sum.chapterWon || waitingW ? 1 : winter ? 2 : 3);
   const important = lines.filter((l) => three.includes(l)).map((l) => { if (l.key) markSeen(p, l.key); return l.text; });
   const waiting = !!p.folkHeld || pactDue(p) || rebellionFails(p) || sum.chapterWon, quiet = important.length === 0 && !waiting && !winter;
   const oneOf = (l: Said[]) => ({ scene: 'quiet' as const, beat: { t: 'oneOf', lines: l } as Beat, quiet });

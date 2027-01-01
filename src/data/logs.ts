@@ -60,16 +60,6 @@ export const LOGS: LogDef[] = [
     { count: 10, rings: 120 },
     { count: 30, page: 'He made them the first winter, so that he should have somebody to talk to. They never answered.' },
   ] },
-  { enemy: 'helmet', name: 'Helmet-wearers', about: 'Light slides off the helmet.', milestones: [
-    { count: 10, rings: 20 },
-    { count: 50, page: 'These hats come from the same forge as the foremen\'s armour. Someone is selling iron to the cold.' },
-    { count: 140, amber: 1 },
-  ] },
-  { enemy: 'wisp', name: 'Frost wisps', about: 'They freeze any friend they touch.', milestones: [
-    { count: 20, rings: 20 },
-    { count: 90, page: 'A wisp is breath, frozen. Old breath. Something in the north breathes very slowly, and for a very long time.' },
-    { count: 220, amber: 1 },
-  ] },
 ];
 
 /** What a milestone gives, in a few words. */
