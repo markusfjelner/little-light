@@ -429,3 +429,14 @@ and each lasts half as long again per level (Hammerfall hits harder). The same 4
   the last fight against the Winter King.
 - **It makes you colder:** +0.05 a level, so his hand pulls harder. The bud does not say so, and nobody tells you that it is wrong.
 - **The simulated player** now saves the last summers for when the tree is in trouble or the Boss is there. `SAVE=oncemore` saves Amber for a bud, `SKIP=` leaves it alone.
+
+## v25: keeping is the easy road
+
+Giving the last summers back was easier than keeping them (Early Winter on the natural road: 7 Rounds against 11). The story says the opposite: holding on is tempting because it works.
+
+- **Why it was so** (same tree, same 30 battles): those who gave back won 24, those who kept won 0 without their bud and 11 with all of it. The Spells bought time, but could not beat the Captain.
+- **Summer in the Grove:** while a last summer is out, your light is twice as strong, Friends bite through frost and the animals bite twice as hard. You see it: warm light, green ground, fireflies.
+- **The Spells work on Bosses too:** Hammerfall hits them seven times harder and cracks all frost in the Grove, Stand Still holds them for 6 s, The Last Lamp leads them away from the tree. Not the Winter King.
+  All four last longer (7, 8 and 13 s). Only Once More adds 40% a level.
+- **Giving back is a little gentler:** +10% light a summer in winter (was 13%), frost melts at 1.5 + 0.25 a summer (was 1 + 0.5), Put It Down 1 / 1.5 / 2 s, a meal 7 / 9 / 11% a second.
+- **Rounds to win Early Winter** (median, 18 players): natural 5 kept, 7 given back. Iron 4 kept, 8 given back. If the summers burn on the great fire it is 9 whichever you chose.

@@ -21,7 +21,7 @@ function spend(p: Profile, rand: () => number) {
     // SAVE=oncemore: save Amber for this bud, and buy nothing else for Amber until it is yours.
     const want = SKILLS.find((s) => s.id === process.env.SAVE && skillState(p, s) === 'available');
     const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s) && s.id !== process.env.SKIP && !(want && s !== want && price(p, s).amber))
-      .map((s) => ({ s, v: s.currency ? -1000 : price(p, s).rings * (0.7 + 0.6 * rand()) })).sort((a, b) => a.v - b.v);
+      .map((s) => ({ s, v: s.currency ? (s.deal ? -2000 : -1000) : price(p, s).rings * (0.7 + 0.6 * rand()) })).sort((a, b) => a.v - b.v);
     if (!opts.length || !buySkill(p, opts[0].s.id)) break;
   }
 }

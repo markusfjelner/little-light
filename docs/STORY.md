@@ -150,6 +150,8 @@ choose:
   true about Glim: *"I made a lock once, for one who would not let go of things."* Master Lykt's summer shows him and Uggla laughing. Give back, and you
   hear about her; keep, and you hear about him.
 
+  **While the Spell lasts it is summer in the Grove.** Keeping is the easy road, and it is meant to be: that is the temptation. What it costs comes later (you get colder, they come for it, and
+  his hand pulls harder).
   **What grows from it: Only Once More.** You spend Amber (other summers) to make one day last, which is exactly what Glim did: *"only one more night"*. Each Spell works once more a
   Round, and lasts longer. Use one twice, and its owner comes at once, makes one big move and goes home, because there is nothing left of it; Hild sends one of the others. It makes you colder, and nobody says so. Uggla: *"I have heard somebody say that before."*
 

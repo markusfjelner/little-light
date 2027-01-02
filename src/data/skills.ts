@@ -323,8 +323,8 @@ export const SKILLS: SkillDef[] = [
   },
   {
     id: 'oncemore', name: 'Only Once More', branch: 'roots', maxLevel: 2, currency: 'amber', cost: (l) => 1 + l, deal: 'kept', chapter: 'autumn',
-    desc: 'Use every last summer you have kept once more each Round, and each one lasts longer. It takes Amber: other summers, so that one day does not have to end. Whoever it belongs to will notice.',
-    show: (c) => [['Uses each Round', `${1 + c.onceMore}`], ['They last', `${100 + 50 * c.onceMore}%`]],
+    desc: 'Every last summer you have kept can come back once more each Round, and stay longer. It takes Amber: other summers, so that one day does not have to end. Whoever it belongs to will notice.',
+    show: (c) => [['Uses each Round', `${1 + c.onceMore}`], ['They last', `${100 + 40 * c.onceMore}%`]],
     apply: (c, l) => { c.onceMore = l; },
   },
   // One for each summer you have given back. Nobody is woken: it is what they left by the bed. See STORY.md, "Progression and story".
@@ -332,7 +332,7 @@ export const SKILLS: SkillDef[] = [
     id: 'putdown', name: 'Put It Down', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'halvar', chapter: 'autumn',
     desc: 'Old Halvar left his hammer by the door when he went to bed. Whoever your light thaws does the same with his axe, and stands there warming his hands for a while.',
     show: (c) => [['Thawed men warm their hands', c.asleep.halvar ? s(c.asleep.halvar) : 'not at all']],
-    apply: (c, l) => { c.asleep.halvar = 1 + l; },
+    apply: (c, l) => { c.asleep.halvar = 0.5 + 0.5 * l; },
   },
   {
     id: 'hersong', name: 'Her Song', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'signe', chapter: 'autumn',
@@ -350,7 +350,7 @@ export const SKILLS: SkillDef[] = [
     id: 'table', name: 'A Place at the Table', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'hild', chapter: 'autumn',
     desc: 'Nobody has to fight on an empty stomach, said Grandmother Hild. Friends who are badly hurt walk home to the tree, eat something, and go out again. Nobody stops them on the way.',
     show: (c) => [['A meal gives back', c.asleep.hild ? `${Math.round(c.asleep.hild * 100)}% a second` : 'nothing']],
-    apply: (c, l) => { c.asleep.hild = 0.08 + 0.05 * l; },
+    apply: (c, l) => { c.asleep.hild = 0.05 + 0.02 * l; },
   },
   {
     id: 'pale', name: 'Pale Light', branch: 'light', maxLevel: 3, cost: grow(210, 1.8), deal: 'cold', chapter: 'earlyWinter',

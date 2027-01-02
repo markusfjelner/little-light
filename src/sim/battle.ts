@@ -59,15 +59,16 @@ export const RACE = { twoSpots: 0.5, dig: 2.4, carrySpeed: 0.92, shards: 3, last
 export const CREW = { first: 42, every: 34, count: 2, stamina: 3.4, tired: 0.45 };
 /** The Sleepless: when they walk, how long their red Amber glows, and how long it takes to dig. */
 /** Only Once More: how long before the same Spell can be used again. */
-export const ONCE_MORE = { breath: 8, longer: 0.5 };
+export const ONCE_MORE = { breath: 8, longer: 0.4 };
 export const WALK = { at: 30, angryAt: 62, angryAlone: 40, spotLasts: 48, dig: 5 };
 /** What each of the Sleepless does to everyone near them: Halvar throws, Signe makes them listen, Master Lykt leads them. */
 export const POWER = { windup: 1.1, every: 12, angryEvery: 9, crowd: 3,
   halvar: { reach: 200, throwTo: 270, stun: 1.6, tree: 3 }, signe: { reach: 260, lasts: 3, hush: 2.2 }, lykt: { reach: 250, lasts: 4.5 } } as const;
 /** Grandmother Hild: her Lullaby, the Rot on the trunk, and the Amber she pours into the cups. */
 export const HILD = { sleep: 3, lullabyReach: 320, rotEvery: 12, rotMax: 4, rotShare: 0.0085, burn: 0.7, burnReach: 105, moteEvery: 13, motes: 3, moteSpeed: 46, moteHeals: 0.03 };
+const LIVING = new Set(['hedgehog', 'bee', 'queen', 'fox', 'roll']);
 /** Lasting Spells. */
-export const LAST = { hammerReach: 190, hammer: 70, still: 5, lamp: 6, ice: 2.2, iceBoss: 0.8, table: 10, tableTree: 0.3, tableFriend: 0.12, tableMax: 0.03 };
+export const LAST = { hammerReach: 190, hammer: 90, hammerBoss: 7, still: 7, stillBoss: 6, lamp: 8, ice: 2.2, iceBoss: 0.8, table: 13, tableTree: 0.3, tableFriend: 0.12, tableMax: 0.03, summer: 2, soft: 1, lively: 2 };
 /** The Forge-master's work on your Spells. */
 export const FORGED = { lens: 1.5, burns: 4, barbs: 0.06, horn: 1.8 };
 /** A hammer cracks frost, where teeth only clink: this share of the blow gets through. */
@@ -269,6 +270,8 @@ export class Battle {
   private lampT = LAMP.first;
   /** The Long Table: seconds left in which your light heals the tree and your Friends. */
   tableT = 0;
+  /** A last summer is out: it is summer in the Grove, and your light burns stronger. */
+  summerT = 0;
   /** Signe's song, sung in anger: your light goes quiet for a moment. */
   hushT = 0;
   /** Early Winter: the hearths, the men lying in the snow, and how close the cold has come to the tree. */
@@ -416,6 +419,7 @@ export class Battle {
     for (const l of this.lasting) if (l.cd > 0 && l.cd < Infinity) l.cd = Math.max(0, l.cd - dt);
     if (this.followT > 0) this.followT -= dt;
     if (this.tableT > 0) this.tableT -= dt;
+    if (this.summerT > 0) this.summerT -= dt;
     if (this.hushT > 0) this.hushT -= dt;
     // The fog comes at dusk.
     // It thins when the Boss comes, so you can see what she does.
@@ -663,6 +667,7 @@ export class Battle {
 
   /** One hit of light: it may set the enemy burning (light slides off helmets, so they cannot catch fire from it). */
   private lightHit(e: Enemy, dmg: number, source: string) {
+    if (this.summerT > 0) dmg *= LAST.summer;
     const c = this.cfg.light;
     if (c.sunburnChance > 0 && this.rand() < c.sunburnChance && this.lightMul(e) > 0) this.sunburn(e, c.sunburnDps, 3);
     if (this.cfg.pale) { e.paleT = 1.4; this.note('pale'); }
@@ -785,14 +790,16 @@ export class Battle {
     const T = 1 + ONCE_MORE.longer * this.cfg.onceMore; // the day lasts longer, too
     this.events.push({ t: 'lasting', id, x: l.x, y: l.y });
     if (id === 'frost') for (const e of left) { if (dist(e.x, e.y, l.x, l.y) < this.cfg.light.radius * 3.4 * this.cfg.frost.reach) { e.iceT = e.def.boss ? LAST.iceBoss : LAST.ice; e.slowT = 8; e.attacking = null; } }
+    if (id === 'halvar') for (const e of left) this.thaw(e); // the whole Grove shakes: frost cracks on everybody
     if (id === 'halvar') for (const e of left) if (dist(e.x, e.y, l.x, l.y) < LAST.hammerReach + e.def.radius) {
-      this.thaw(e);
       if (!e.def.boss) e.holdT = Math.max(e.holdT, 1.2);
-      this.damage(e, LAST.hammer * T * (this.chapter.scale?.hp ?? 1), 'cut', 'hammer', true);
+      this.damage(e, LAST.hammer * (e.def.boss ? LAST.hammerBoss : 1) * T * (this.chapter.scale?.hp ?? 1), 'cut', 'hammer', true);
     }
-    if (id === 'signe') for (const e of left) e.holdT = Math.max(e.holdT, (e.def.boss ? 1.5 : LAST.still) * T);
+    if (id === 'signe') for (const e of left) e.holdT = Math.max(e.holdT, (e.def.boss ? LAST.stillBoss : LAST.still) * T);
     if (id === 'lykt') { this.followT = LAST.lamp * T; for (const e of left) e.attacking = null; }
     if (id === 'hild') this.tableT = LAST.table * T;
+    if (id !== 'frost') this.note('summer');
+    if (id !== 'frost') this.summerT = Math.max(this.summerT, { halvar: 6, signe: LAST.still, lykt: LAST.lamp, hild: LAST.table }[id] * T);
   }
 
   /** Nothing runs out: the first Spell of the Round comes back. */
@@ -874,7 +881,8 @@ export class Battle {
     if (e.frost > 0) {
       // Frost: only light gets through. Friends' bites and iron just clink.
       // With Winter Coats on they bite through it, if not as hard.
-      const share = source === 'rebel' ? Math.max(REBEL.cracks, this.cfg.coats) : this.cfg.coats, bite = type !== 'light' && share > 0 && source !== 'barbs';
+      // While it is summer in the Grove, frost is no more than wet clothes.
+      const share = Math.max(source === 'rebel' ? REBEL.cracks : 0, this.cfg.coats, this.summerT > 0 ? LAST.soft : 0), bite = type !== 'light' && share > 0 && source !== 'barbs';
       if (type !== 'light' && !bite) { if (this.rand() < 0.3) this.events.push({ t: 'clink', x: e.x, y: e.y }); return; }
       const melt = (bite ? amount * share : amount * this.cfg.light.melt * this.lightMul(e, source)) * (e.slowT > 0 ? 1.5 : 1);
       this.stats.damageBy[source] = (this.stats.damageBy[source] ?? 0) + Math.min(melt, e.frost);
@@ -885,6 +893,7 @@ export class Battle {
     if (e.glow === 'green') amount *= 0.55; // bark for a shield
     let m = type === 'light' ? (source === 'sunburn' ? this.heatMul(e) : this.lightMul(e, source)) : DAMAGE_MATRIX[type][e.def.cls];
     if (e.slowT > 0) m *= 1.5; // frostbitten
+    if (this.summerT > 0 && LIVING.has(source)) m *= LAST.lively; // everything that lives wakes up
     if (e.def.numb && type !== 'light') m *= e.def.numb;
     if (e.def.boss) m *= this.bossTakes(e);
     let dealt = amount * m;
@@ -1160,7 +1169,7 @@ export class Battle {
   }
 
   /** Someone a Friend on the ground can go for: thawed, awake, not one of the Sleepless going home. */
-  private fair(e: Enemy) { return !e.dead && !e.fleeing && !e.calm && !e.def.floats && (e.frost <= 0 || this.cfg.coats > 0); }
+  private fair(e: Enemy) { return !e.dead && !e.fleeing && !e.calm && !e.def.floats && (e.frost <= 0 || this.cfg.coats > 0 || this.summerT > 0); }
 
   private bee(u: Unit, dt: number) {
     const b = this.cfg.bees;
@@ -1280,7 +1289,8 @@ export class Battle {
       if (e.calm) { if (e.def.villager) this.villager(e, dt); else this.sleepless(e, dt); continue; }
       if (e.holdT > 0) { e.holdT -= dt; e.attacking = null; continue; }
       if (e.handsT > 0) { e.handsT -= dt; e.attacking = null; continue; }
-      if (this.followT > 0 && !e.def.boss) { e.attacking = null; this.step(e, l.x, l.y, e.def.speed * 1.15, dt); continue; }
+      // The Bosses as well: Master Lykt leads everybody home.
+      if (this.followT > 0 && e.def.id !== 'king') { e.attacking = null; this.step(e, l.x, l.y, e.def.speed * 1.15, dt); continue; }
       if (e.lureT > 0) {
         // Master Lykt is leading him home. He seems to think that is where he is going.
         e.lureT -= dt;

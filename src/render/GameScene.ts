@@ -121,7 +121,7 @@ export class GameScene extends Phaser.Scene {
   private bye: Goodbye | null = null;
   /** Before the first Round: a light in the moss that nobody has touched yet. */
   private sleeper: { x: number; y: number; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; t: number; done: (() => void) | null } | null = null;
-  private pointer: Phaser.GameObjects.Image | null = null; private witness: Phaser.GameObjects.Image | null = null; private feathers: Phaser.GameObjects.Image[] = []; private kind: Phaser.GameObjects.Image[] = [];
+  private summer!: Phaser.GameObjects.Rectangle; private pointer: Phaser.GameObjects.Image | null = null; private witness: Phaser.GameObjects.Image | null = null; private feathers: Phaser.GameObjects.Image[] = []; private kind: Phaser.GameObjects.Image[] = [];
   private hand2: Reaching | null = null;
   /** The gentle end of a Boss: what happens, so that somebody can say something. */
   onMercy: ((kind: Mercy['kind'], what: 'start' | 'step' | 'done' | 'wait', n: number) => void) | null = null;
@@ -176,6 +176,7 @@ export class GameScene extends Phaser.Scene {
     this.hand = this.add.image(0, 0, 'hand').setOrigin(0.35, 0.05).setScale(ART_SCALE * 1.5).setDepth(6000).setVisible(false);
     this.soil = this.add.image(WORLD.cx, BASE_Y + 8, 'soil').setOrigin(0.5, 0).setDepth(-300).setAlpha(0);
     this.vines = this.add.graphics().setDepth(BASE_Y + 5);
+    this.summer = this.add.rectangle(360, 640, 900, 1500, 0xffc23a, 1).setDepth(5600).setAlpha(0);
     this.sky = this.add.rectangle(360, 640, 900, 1500, 0xffffff, 1).setDepth(7000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.bars = this.add.graphics().setDepth(5500);
     this.ground = this.add.graphics().setDepth(-480);
@@ -913,6 +914,17 @@ export class GameScene extends Phaser.Scene {
   private syncGround(b: Battle) {
     const g = this.ground; g.clear();
     const t = this.time.now / 1000;
+    // A last summer is out: warm light over all of the Grove, green ground round the tree, and everything in the air that flies in July.
+    const warm = b.summerT > 0 && !b.outcome ? Math.min(1, b.summerT / 1.5) : 0;
+    this.summer.setAlpha(this.summer.alpha + (warm * (0.15 + 0.02 * Math.sin(t * 2)) - this.summer.alpha) * 0.08);
+    if (this.summer.alpha > 0.01) {
+      const k = Math.min(1, this.summer.alpha / 0.13);
+      for (let i = 0; i < 6; i++) g.fillStyle(0x6fb23a, 0.2 * k).fillEllipse(WORLD.cx, sy(WORLD.cy), (1180 - i * 150) * k, (1180 - i * 150) * k * PERSP);
+      // Flowers, always in the same places.
+      for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 110 + ((i * 67) % 360), fx = WORLD.cx + Math.cos(a) * r, fy = WORLD.cy + Math.sin(a) * r; if (r < 560 * k && fx > 14 && fx < 706) { const y = sy(fy), s = 4.5 * k; g.fillStyle([0xffffff, 0xf7c52e, 0xe8607a, 0x6f8fe0][i % 4], k).fillCircle(fx - s, y, s).fillCircle(fx + s, y, s).fillCircle(fx, y - s, s).fillCircle(fx, y + s, s); g.fillStyle(0xffe27a, k).fillCircle(fx, y, s * 0.8); } }
+      if (Math.random() < 0.9 * k) this.fx.flies.emitParticleAt(40 + Math.random() * 640, 420 + Math.random() * 620, 1);
+      if (Math.random() < 0.25 * k) this.fx.stars.emitParticleAt(40 + Math.random() * 640, 420 + Math.random() * 620, 1);
+    }
     // Thrown axes, spinning on an arc toward the tree.
     while (this.axeImgs.length < b.axes.length) this.axeImgs.push(this.add.image(0, 0, 'axe').setScale(ART_SCALE * 1.6).setDepth(5480));
     this.axeImgs.forEach((img, i) => {

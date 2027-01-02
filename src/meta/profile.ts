@@ -297,10 +297,10 @@ export function compileConfig(p: Profile): RunConfig {
   };
   if (fed && p.branch) cfg.tree.maxHp *= 0.94;
   // What you gave back keeps your light warm; what the Winter King gives makes it colder.
-  if (winter || mid) cfg.light.damage *= 1 + (mid ? 0.06 : 0.13) * Object.values(p.folk).filter((v) => v === 'rest').length;
+  if (winter || mid) cfg.light.damage *= 1 + (mid ? 0.06 : 0.1) * Object.values(p.folk).filter((v) => v === 'rest').length;
   // What burned on the great fire burns a little in your light, too.
   if (mid) cfg.light.damage *= 1 + 0.05 * Object.values(p.folk).filter((v) => v === 'burnt').length;
-  if (p.visited.includes('earlyWinter')) cfg.light.melt = Math.max(0.5, 1 + 0.5 * Object.values(p.folk).filter((v) => v === 'rest').length - 0.15 * p.gifts.length);
+  if (p.visited.includes('earlyWinter')) cfg.light.melt = Math.max(0.5, 1.5 + 0.25 * Object.values(p.folk).filter((v) => v === 'rest').length - 0.15 * p.gifts.length);
   if (refused) cfg.tree.maxHp *= 1.3;
   for (const s of SKILLS) {
     // A skill of the other road does nothing (the bees leave the iron tree).

@@ -48,6 +48,7 @@ export const STORY = {
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
+    summer: 'Oh. Do you smell that? It is July. ...It is somebody\'s July.',
     tooLate: 'They are going home. There was nothing left of it to come for.',
     putDown: 'Look! He put his axe down. He is only warming his hands.',
     song: 'Hush. Do you hear that? It comes from the hill. They hear it, too.',

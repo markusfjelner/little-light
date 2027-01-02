@@ -96,7 +96,7 @@ export const FOLK: FolkDef[] = [
     id: 'halvar', name: 'Old Halvar', who: 'The smith. He is looking for the summer his girl learned to walk.',
     arrives: 'Someone is coming out of the hill! That is... Halvar. The old smith. Let him be. He is only looking for something.',
     move: 'He strikes the ground, and everyone near him is thrown back. Your friends too.',
-    spell: { name: 'Hammerfall', text: 'The ground shakes under your light. Frost cracks, and everyone near is struck down.' },
+    spell: { name: 'Hammerfall', text: 'The ground shakes. Frost cracks on everybody in the Grove, and whoever is near your light is struck down.' },
     plea: '"That is mine. That is the summer my girl learned to walk. She held on to my thumb, all the way down to the river."',
     rest: [
       '"She let go just there, by the river. Three steps. Ha! ...And then the nights stopped ending, and I never got to see the fourth."',
@@ -113,7 +113,7 @@ export const FOLK: FolkDef[] = [
     id: 'signe', name: 'Signe', who: 'She sings so that she will not forget her daughter. She has lost the colour of the ribbons.',
     arrives: 'Hush. Do you hear that? It is Signe. She has lost someone. When she sings, you cannot help but listen.',
     move: 'When she sings, everyone near her stops and listens. Your friends too.',
-    spell: { name: 'Stand Still', text: 'Every enemy stops where it stands, for five seconds.' },
+    spell: { name: 'Stand Still', text: 'Every enemy stops where it stands, for seven seconds.' },
     plea: '"Is that...? My girl had ribbons that summer. I have sung about them every night, and I do not know the colour any more. Please. I only want to see the colour."',
     rest: [
       '"Yellow. They were yellow. I had the fever, and she sat with me and held my hand. When morning came at last I was still here. She grew old, my girl. I did not."',
@@ -129,7 +129,7 @@ export const FOLK: FolkDef[] = [
     id: 'lykt', name: 'Master Lykt', who: 'The lamplighter. He promised that no child would ever have to walk home in the dark.',
     arrives: 'Master Lykt, with his lamp! He thinks everyone is a lost child. Mind the friends, they always did follow him.',
     move: 'He lifts his lamp, and everyone near follows him home. Your friends too.',
-    spell: { name: 'The Last Lamp', text: 'Everyone turns and walks towards your light, for six seconds.' },
+    spell: { name: 'The Last Lamp', text: 'Everyone turns and walks towards your light, for eight seconds.' },
     plea: '"Good evening! Are you lost? No, no, I see, you are a light yourself. And that is my summer you have there. Every window open, and music in all of them. May I?"',
     rest: [
       '"Look at them, dancing! I had lit all my lamps, that night. And the dusk never ended. So I lit them again. And again. There are always children out, you see."',
@@ -145,7 +145,7 @@ export const FOLK: FolkDef[] = [
     id: 'hild', name: 'Grandmother Hild', who: 'She delivered every child in the village, and made up all the beds in the hill. Nobody leaves the table until everyone is home.',
     arrives: '',
     move: 'She sings everyone near her to sleep, as she sang for all the children.',
-    spell: { name: 'The Long Table', text: 'For ten seconds, what your light takes from the enemies it gives to the tree, and to every friend inside it.' },
+    spell: { name: 'The Long Table', text: 'For thirteen seconds, what your light takes from the enemies it gives to the tree, and to every friend inside it.' },
     plea: '"Thank you, dear. Is that my summer you have there? You see, I cannot go to bed yet. There is one chair empty."',
     rest: [
       '"There. The whole village at one table, and nobody missing. Somebody has spilt the milk."',
