@@ -322,10 +322,10 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.frost.again = 1 - 0.18 * l; c.frost.reach = 1 + 0.15 * l; },
   },
   {
-    id: 'tighter', name: 'Hold It Tighter', branch: 'roots', maxLevel: 3, cost: grow(100, 2.0), deal: 'kept', chapter: 'autumn',
-    desc: 'The last summers you have kept grow stronger, the harder you hold on to them. "You are squeezing it, little light," says Uggla.',
-    show: (c) => [['What you kept is', `${Math.round(c.tight * 100)}% as strong`]],
-    apply: (c, l) => { c.tight = 1 + 0.3 * l; },
+    id: 'oncemore', name: 'Only Once More', branch: 'roots', maxLevel: 2, currency: 'amber', cost: (l) => 1 + l, deal: 'kept', chapter: 'autumn',
+    desc: 'Use every last summer you have kept once more each Round, and each one lasts longer. It takes Amber: other summers, so that one day does not have to end. Whoever it belongs to will notice.',
+    show: (c) => [['Uses each Round', `${1 + c.onceMore}`], ['They last', `${100 + 50 * c.onceMore}%`]],
+    apply: (c, l) => { c.onceMore = l; },
   },
   // One for each summer you have given back. Nobody is woken: it is what they left by the bed. See STORY.md, "Progression and story".
   {

@@ -48,6 +48,7 @@ export const STORY = {
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
+    tooLate: 'They are going home. There was nothing left of it to come for.',
     putDown: 'Look! He put his axe down. He is only warming his hands.',
     song: 'Hush. Do you hear that? It comes from the hill. They hear it, too.',
     lampLeft: 'The hearth lit itself again! ...Good old Lykt.',
@@ -125,6 +126,8 @@ export const STORY = {
     'A chimney. That camp is a works now. It will not stop growing on its own, little light.',
   ],
   /** Frostbite: Uggla sees what it does to you (at the first, fourth and tenth use). */
+  /** You spend other summers to make one of them last. She has heard it before: so did Glim, every night. */
+  onceMore: ['Only once more? ...I have heard somebody say that before.', 'And once more after that. Yes. That is how it went, that time, too.'],
   /** The fox: what opens his den is that you have driven off the foremen. */
   fox: 'There is a fox by the edge of the trees. The foremen felled the fir he lived under, and you sent them home. He wonders if there is room here.',
   paler: {

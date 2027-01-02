@@ -25,6 +25,7 @@ export function firstTime(what: string, midwinter: boolean, turned: boolean): Re
 export function folkRemark(id: FolkId, what: string, before: boolean, asleep = false): Remark {
   const f = folkById(id), name = f.name;
   if (what === 'helps' && asleep) return ['tova0', `${name} got out of bed! In the middle of the night!`]; // Uggla cannot say it
+  if (what === 'angry' && asleep) return ['tova0', `${name} is up, and not at all happy! Did you take something?`];
   if (what === 'comes') return uggla(before ? `${name} is out again tonight.` : f.arrives);
   if (what === 'angry') return uggla(before ? `${name} is back for that summer.` : f.back);
   return uggla(what === 'helps' ? `${name}! Out of bed, for us!` : `You have it! ${f.name} will wait in the hill for your answer.`);
@@ -60,6 +61,7 @@ export function remarkGroups(): RemarkGroup[] {
   out.push({ id: 'folk', chapter: 'autumn', title: 'The Sleepless', when: 'They come, they come back, they help', lines: FOLK.filter((f) => f.id !== 'hild').flatMap((f) => list({ [f.id]: folkRemark(f.id, 'comes', false), [f.id + '.again']: folkRemark(f.id, 'comes', true), [f.id + '.found']: folkRemark(f.id, 'found', false), [f.id + '.angry']: folkRemark(f.id, 'angry', false), [f.id + '.angry again']: folkRemark(f.id, 'angry', true), [f.id + '.helps']: folkRemark(f.id, 'helps', false) })) });
   out.push({ id: 'sleepy', chapter: 'earlyWinter', title: 'Half awake', when: 'Put in front of what Uggla says, once you have fed the fire', lines: lines(WINTER.sleepy, 'sleepy') });
   out.push({ id: 'cut', chapter: 'any', title: 'You cut a branch yourself', when: 'On the Tree screen', lines: list({ first: STORY.cutFirst, ...Object.fromEntries(STORY.cutAgain.map((t, i) => ['again' + (i + 1), t])) }) });
+  out.push({ id: 'onceMore', chapter: 'any', title: 'Only Once More', when: 'On the Tree screen, when you take it', lines: list(Object.fromEntries(STORY.onceMore.map((t, i) => ['level' + (i + 1), t]))) });
   out.push({ id: 'night', chapter: 'midwinter', title: 'The first time, in Midwinter', when: 'Somebody else has to say it: Uggla is asleep', lines: list(NIGHT.first) });
   out.push({ id: 'king', chapter: 'midwinter', title: 'The Winter King', when: 'In the last fight, by the tree', lines: list(NIGHT.king) });
   out.push({ id: 'fire', chapter: 'midwinter', title: 'The fire', when: 'It comes through the great lens. How it sounds depends on how much fire there is in you', lines: Object.entries(FIRE).flatMap(([k, f]) => list({ [k + '.lit']: f.lit, [k + '.then']: f.then, [k + '.out']: f.out })) });

@@ -21,7 +21,7 @@ import {
   affordableSkills, bestTime, buySkill, canAfford, canTravel, price, compileConfig, configAt, currentQuest, deed, greyness, level, markSeen, maxLevel, onYourRoad, saveProfile, seen, skillState, leadsSnow,
   type Profile, type RoundSummary,
 } from '../meta/profile';
-import { MERCY, RACE, type Battle } from '../sim/battle';
+import { ONCE_MORE, MERCY, RACE, type Battle } from '../sim/battle';
 import type { EndingId, FolkId, LastingId } from '../data/types';
 
 const root = () => document.getElementById('ui')!;
@@ -60,6 +60,7 @@ export interface Handlers {
   onSkill: () => void;
   cast: (index: number) => void;
   onCut: () => void;
+  onGrow: (id: string) => void;
   castLasting: (id: LastingId) => void;
   giveBack: (id: FolkId) => void;
   growth: (boughs: { id: string; at: [number, number]; levels: number }[]) => void;
@@ -294,13 +295,14 @@ export class UI {
     const key = b.lasting.map((l) => l.id).join();
     if (key !== this.lastKey) {
       this.lastKey = key;
-      e.lasting.innerHTML = b.lasting.map((l) => `<button class="last ${l.id} ${seen(this.p(), 'cast:' + l.id) ? '' : 'new'}" data-last="${l.id}" aria-label="${LASTING[l.id].name}"><b>${LASTING[l.id].icon}</b><i></i></button>`).join('');
+      e.lasting.innerHTML = b.lasting.map((l) => `<button class="last ${l.id} ${seen(this.p(), 'cast:' + l.id) ? '' : 'new'}" data-last="${l.id}" aria-label="${LASTING[l.id].name}"><b>${LASTING[l.id].icon}</b><i></i>${l.left > 1 && l.left < Infinity ? `<span class="times">${'<u></u>'.repeat(l.left)}</span>` : ''}</button>`).join('');
       e.lasting.querySelectorAll<HTMLElement>('[data-last]').forEach((el) => el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); this.h.castLasting(el.dataset.last as LastingId); el.classList.remove('new'); markSeen(this.p(), 'cast:' + el.dataset.last); }));
     }
     b.lasting.forEach((l, i) => {
-      const el = e.lasting.children[i] as HTMLElement, again = LASTING[l.id].again;
+      const el = e.lasting.children[i] as HTMLElement, again = LASTING[l.id].again ?? (l.cd < Infinity ? ONCE_MORE.breath : 0);
+      el.querySelectorAll('.times u').forEach((u, k) => u.classList.toggle('gone', k >= l.left));
       el.classList.toggle('spent', l.cd > 0);
-      (el.lastElementChild as HTMLElement).style.height = l.cd > 0 && again ? `${(l.cd / again) * 100}%` : '0';
+      (el.querySelector('i') as HTMLElement).style.height = l.cd > 0 && again ? `${(l.cd / again) * 100}%` : '0';
     });
   }
 
@@ -552,7 +554,7 @@ export class UI {
     on('cut', () => { const p = this.p(); if (cutBranch(p)) { sfx.treeHit(true); saveProfile(p); this.h.onCut(); this.refresh(); } });
     on('buy', () => {
       const p = this.p();
-      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refresh(); root().querySelector(`[data-bud="${this.selected}"] .disc`)?.classList.add('grew'); }
+      if (this.selected && buySkill(p, this.selected)) { sfx.buy(); saveProfile(p); this.h.onSkill(); this.refresh(); this.h.onGrow(this.selected); root().querySelector(`[data-bud="${this.selected}"] .disc`)?.classList.add('grew'); }
     });
   }
 

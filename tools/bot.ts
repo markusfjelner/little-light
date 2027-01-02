@@ -18,7 +18,9 @@ const MAX = Number(process.env.MAX ?? 40);
 function spend(p: Profile, rand: () => number) {
   for (;;) {
     // Amber and Logs first (they buy nothing else), then the cheapest bud, a little at random like a real player.
-    const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s))
+    // SAVE=oncemore: save Amber for this bud, and buy nothing else for Amber until it is yours.
+    const want = SKILLS.find((s) => s.id === process.env.SAVE && skillState(p, s) === 'available');
+    const opts = SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s) && s.id !== process.env.SKIP && !(want && s !== want && price(p, s).amber))
       .map((s) => ({ s, v: s.currency ? -1000 : price(p, s).rings * (0.7 + 0.6 * rand()) })).sort((a, b) => a.v - b.v);
     if (!opts.length || !buySkill(p, opts[0].s.id)) break;
   }
@@ -29,7 +31,7 @@ function play(p: Profile, seed: number) {
   const rand = () => ((r = (r * 16807) % 2147483647) - 1) / 2147483646;
   spend(p, rand);
   const b = new Battle(chapterById(p.chapter), compileConfig(p), { seed, digsSoFar: p.digsTotal, amberKnown: p.amberKnown });
-  let think = 0;
+  let think = 0, calm = 0;
   const T = (e: { x: number; y: number }) => dist(e.x, e.y, WORLD.cx, WORLD.cy);
   while (!b.outcome && b.time < 420) {
     if (b.fire) { // carry it out, or let it be (LENS=1)
@@ -50,7 +52,11 @@ function play(p: Profile, seed: number) {
       // Spells in a crowd, or against the Boss.
       const keep = !level(p, 'hedgehogs'); // the first piece is for the hedgehog
       if (!keep && b.amber.length && ((crowd >= 6 && hp < 0.5) || (boss && boss.state !== 'stagger' && (near >= 5 || boss.state === 'stuck')))) b.castAmber(0);
-      if (crowd >= 5 || (boss && near >= 3 && b.cfg.stance !== 'turned')) for (const l of b.lasting) if (l.cd <= 0) { b.castLasting(l.id); break; }
+      // Frostbite is ready again and again. The last summers are not: one at a time, when the tree is in trouble or the Boss is here.
+      if (crowd >= 5 || (boss && near >= 3 && b.cfg.stance !== 'turned')) {
+        const ready = b.lasting.filter((l) => l.cd <= 0), sum = ready.filter((l) => l.id !== 'frost'), frost = ready.find((l) => l.id === 'frost');
+        if (sum.length && b.time > calm && (hp < 0.5 || (boss && hp < 0.85))) { b.castLasting((hp < 0.5 ? sum.find((l) => l.id === 'hild') ?? sum[0] : sum[0]).id); calm = b.time + 6; } else if (frost) b.castLasting('frost');
+      }
       const shard = [...b.shards].sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0], mote = b.motes.sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0];
       const go = (e: { x: number; y: number }, j = 0) => b.setTarget(e.x + (rand() - 0.5) * j, e.y + (rand() - 0.5) * j);
       const weak = b.hearths.filter((h) => h.burn < b.cfg.hearth.burn * 0.3).sort((x, y) => dist(x.x, x.y, b.light.x, b.light.y) - dist(y.x, y.y, b.light.x, b.light.y))[0];

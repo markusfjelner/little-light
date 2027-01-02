@@ -190,6 +190,7 @@ const ui = new UI(() => profile, {
   toggleSound: () => { profile.sound = !profile.sound; setSound(profile.sound); saveProfile(profile); },
   onSkill: () => { scene.setLook(groveLook()); showMarks(); },
   cast: (i) => scene.battle?.castAmber(i),
+  onGrow: (id) => { if (id === 'oncemore' && profile.chapter !== 'midwinter') ui.say(STORY.onceMore[Math.min(level(profile, id), STORY.onceMore.length) - 1]); },
   onCut: () => { ui.say(profile.cuts === 1 ? STORY.cutFirst : pick(STORY.cutAgain), profile.chapter === 'midwinter' ? 'tova0' : ''); },
   castLasting: (id) => scene.battle?.castLasting(id),
   giveBack: (id) => {

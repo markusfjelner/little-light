@@ -68,7 +68,7 @@ export const ICONS: Record<string, string> = {
   shelter: p('M3 24Q5 5 24 5Q43 5 45 24Z', LEAF) + p('M22 24H26V42H22Z', WOOD, 1.8) + person(12, 32, 0.62) + at(36, 37, 0.5, hog),
   // What you have decided
   rime: amber(24, 24, 1.35, ICE) + flake(24, 25, 8, '#fff', 2.2),
-  tighter: c(24, 15, 9, GOLD) + p('M9 25Q12 19 17 23L31 23Q37 19 39 25L36 38Q24 44 12 38Z', SKIN) + line('M18 24V30M24 24V31M30 24V30', INK, 2),
+  oncemore: amber(24, 24, 0.95, GOLD) + line('M38 13A18 18 0 1 0 42 26', INK, 3.4) + p('M43 6L40 18L30 12Z', INK, 1),
   putdown: p('M10 31L35 15L38 20L13 36Z', WOOD, 2) + p('M31 7L44 24L37 29L24 12Z', IRON, 2) + line('M6 42H42', INK, 2.4),
   hersong: p('M24 20Q10 6 7 15Q6 24 24 21Q42 24 41 15Q38 6 24 20Z', SUN, 2) + p('M23 21L13 42L20 39L24 24L28 39L35 42L25 21Z', SUN, 2) + c(24, 20, 3.4, GOLD, 2),
   lampleft: p('M17 15H31L35 37H13Z', '#fff0b8', 2) + flame(24, 30, 0.6) + p('M14 15Q24 5 34 15Z', IRON, 2) + p('M12 37H36V42H12Z', IRON, 2) + line('M24 9V4', INK, 2.4),

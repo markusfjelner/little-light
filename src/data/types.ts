@@ -157,7 +157,7 @@ export interface RunConfig {
   /** What your decisions have grown into (the buds with `deal` in skills.ts). */
   frost: { again: number; reach: number }; // Deep Frost: how much sooner Frostbite comes back (share of the wait), and how far it reaches
 hiding: boolean; // you buried the blue stone: once a Round, Uggla shows you where she used to hide things
-  tight: number; // Hold It Tighter: how strong the last summers you kept are
+  onceMore: number; // Only Once More: how many extra times a Round you can use each last summer you kept
   asleep: { halvar: number; signe: number; lykt: number; hild: number }; // what those you let sleep left by the bed: seconds, seconds, hearths, share a second
   shelter: number; // Room Under the Tree: what Friends by the trunk mend a second
   pale: number; // Pale Light: how much slower everybody is whom your light has touched

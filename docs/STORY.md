@@ -150,6 +150,9 @@ choose:
   true about Glim: *"I made a lock once, for one who would not let go of things."* Master Lykt's summer shows him and Uggla laughing. Give back, and you
   hear about her; keep, and you hear about him.
 
+  **What grows from it: Only Once More.** You spend Amber (other summers) to make one day last, which is exactly what Glim did: *"only one more night"*. Each Spell works once more a
+  Round, and lasts longer. Use one twice, and its owner comes at once, makes one big move and goes home, because there is nothing left of it; Hild sends one of the others. It makes you colder, and nobody says so. Uggla: *"I have heard somebody say that before."*
+
 | | The big move | Their Spell | What they remember |
 |---|---|---|---|
 | Old Halvar | strikes the ground, everyone is thrown back | Hammerfall | the lock he made for the owl |

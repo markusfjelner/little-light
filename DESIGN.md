@@ -417,3 +417,15 @@ Round, and on what that person was good at:
 | Grandmother Hild | **A Place at the Table** | Friends below 35% walk home, eat (13 / 18 / 23% a second) and go out again; no enemy stops them on the way |
 
 They get out of bed once only: in Hild's fight, if the tree is about to fall.
+
+## v24: Only Once More
+
+Replaces *Hold It Tighter* (its Rings come back). If you keep somebody's last summer, this bud lets you use every Spell you kept **once more a Round** (level 2: twice more), 8 seconds apart,
+and each lasts half as long again per level (Hammerfall hits harder). The same 40 battles with the same tree: 170 s without it, 206 s at level 1, 232 s at level 2.
+
+- **Costs only Amber** (2, then 3; at 4 and 8 nobody ever reached level 2: you bring home about one piece every other Round). Amber is summers: you spend others to make one last. That is what the Winter King does, and the name is his: *"only one more night"*.
+- **The owner notices:** the second time you use a Spell in a Round, its owner comes out of the hill, angry, at once, makes one
+  big move, and goes home: there was nothing left of it to come for. (First they stayed, and the bud made you weaker: 16 Rounds in Early Winter instead of 10.) Hild sends one of the others whose summers you kept. Nobody comes in
+  the last fight against the Winter King.
+- **It makes you colder:** +0.05 a level, so his hand pulls harder. The bud does not say so, and nobody tells you that it is wrong.
+- **The simulated player** now saves the last summers for when the tree is in trouble or the Boss is there. `SAVE=oncemore` saves Amber for a bud, `SKIP=` leaves it alone.

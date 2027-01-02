@@ -186,7 +186,7 @@ built or renamed in code.
 | **Deep Frost** | What the blue amber becomes if you take it. Buried, it gives no power. | | `rime` |
 | **Hiding place** | An Amber spot close to the tree that Uggla points out with a feather, once a Round, if you buried the blue amber. | secret spot | `hiding` |
 | **Put It Down, Her Song, A Lamp Left On, A Place at the Table** | One bud for each last summer you gave back (Old Halvar, Signe, Master Lykt, Grandmother Hild). They sleep: it is what they left by the bed. | | `putdown`, `hersong`, `lampleft`, `table`; `cfg.asleep` |
-| **Hold It Tighter** | What the last summers you keep become. | | `tighter` |
+| **Only Once More** | What the last summers you keep become: each can be used again in the same Round, for Amber. Glim's own words. | | `oncemore`, `cfg.onceMore` |
 | **Nice and Warm / Pale Light** | What your light becomes when you say no to the Winter King, or yes. | | `nicewarm`, `pale` |
 | **Room Under the Tree** | The tree as a shelter for your Friends, if you kept it whole. | | `shelter` |
 

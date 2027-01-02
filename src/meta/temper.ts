@@ -12,8 +12,8 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const folk = (p: Profile, was: string) => (['halvar', 'signe', 'lykt', 'hild'] as FolkId[]).filter((id) => p.folk[id] === was);
 const said = (p: Profile, a: Answer) => p.talks.filter((t) => t === a).length;
 
-/** How hard the Winter King's hand pulls: his gifts, the last summers you kept, Frostbite, and what you have told him. */
-export const coldness = (p: Profile) => clamp(0.05 + 0.2 * p.gifts.length + 0.09 * folk(p, 'kept').length + 0.01 * Math.min(12, p.frostUses) - 0.05 * folk(p, 'rest').length + 0.08 * said(p, 'cold') - 0.08 * said(p, 'warm'));
+/** How hard the Winter King's hand pulls: his gifts, the last summers you kept (and made last: Only Once More), Frostbite, and what you have told him. */
+export const coldness = (p: Profile) => clamp(0.05 + 0.2 * p.gifts.length + 0.09 * folk(p, 'kept').length + 0.05 * (p.skills.oncemore ?? 0) + 0.01 * Math.min(12, p.frostUses) - 0.05 * folk(p, 'rest').length + 0.08 * said(p, 'cold') - 0.08 * said(p, 'warm'));
 /** How hard the fire pulls: the great fire, the summers that burned on it, and everything of yours that sets fire to things. */
 export const heat = (p: Profile) => clamp(0.06 + (p.fire === 'fed' ? 0.34 : 0) + 0.04 * folk(p, 'burnt').length + 0.08 * (p.skills.sunfire ?? 0) + 0.07 * (p.skills.wildfire ?? 0) + 0.05 * (p.skills.lens ?? 0) + 0.012 * Math.min(20, p.deeds.sunbeams ?? 0) + 0.08 * said(p, 'fire'));
 

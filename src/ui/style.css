@@ -395,3 +395,5 @@ em.fresh { background: var(--berry) !important; } em.dot { min-width: 12px !impo
 @keyframes nudge { 50% { transform: translateY(3px); } }
 .btabs:empty { border: 0; margin: 0; }
 .dec p small { display: block; font: 14px/1.3 var(--sans); color: var(--muted); margin-top: 3px; }
+.last .times { position: absolute; left: 0; right: 0; bottom: 3px; z-index: 2; display: flex; justify-content: center; gap: 4px; }
+.last .times u { width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); } .last .times u.gone { background: transparent; opacity: 0.45; }

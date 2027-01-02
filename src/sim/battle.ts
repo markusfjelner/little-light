@@ -58,6 +58,8 @@ export const RACE = { twoSpots: 0.5, dig: 2.4, carrySpeed: 0.92, shards: 3, last
 /** The log crew comes at regular intervals, and takes one Log each. */
 export const CREW = { first: 42, every: 34, count: 2, stamina: 3.4, tired: 0.45 };
 /** The Sleepless: when they walk, how long their red Amber glows, and how long it takes to dig. */
+/** Only Once More: how long before the same Spell can be used again. */
+export const ONCE_MORE = { breath: 8, longer: 0.5 };
 export const WALK = { at: 30, angryAt: 62, angryAlone: 40, spotLasts: 48, dig: 5 };
 /** What each of the Sleepless does to everyone near them: Halvar throws, Signe makes them listen, Master Lykt leads them. */
 export const POWER = { windup: 1.1, every: 12, angryEvery: 9, crowd: 3,
@@ -136,6 +138,7 @@ export interface Enemy {
   glow: AmberKind | null; // came back from the frost gate with your Amber
   shard: AmberKind | null; // carrying a Shard north
   iceT: number; // Frostbite: frozen solid
+  late: boolean; // you have used up his last summer: one big move, and then there is nothing to stay for
   handsT: number; // thawed, and he has put down his axe to warm his hands
   paleT: number; // Pale Light has touched it: slow and quiet
   dentT: number; // a hammer has struck it: light gets through its armour
@@ -289,7 +292,8 @@ export class Battle {
   followT = 0;
   /** Gathering Light: how far the light has come since its last pulse that hit, 0..1. */
   gathered = 0;
-  lasting: { id: LastingId; cd: number }[];
+  lasting: { id: LastingId; cd: number; left: number; used: number }[]; // left: how many more times this Round
+  private noticed = new Set<FolkId>(); // whose summer you have used twice: they come for it, once a Round
   /** 0..1: how thick the fog is right now. */
   fogNow = 0;
   private kinCome = 0;
@@ -356,7 +360,7 @@ export class Battle {
     this.amberKnown = [...(opts.amberKnown ?? [])];
     this.amber = [...cfg.amber];
     this.shardCount = cfg.shards;
-    this.lasting = cfg.lasting.map((id) => ({ id, cd: 0 }));
+    this.lasting = cfg.lasting.map((id) => ({ id, cd: 0, left: id === 'frost' ? Infinity : 1 + cfg.onceMore, used: 0 }));
     this.tree = { hp: cfg.tree.maxHp * cfg.startHp, max: cfg.tree.maxHp };
     this.light = { x: WORLD.cx, y: WORLD.cy - 260, tx: WORLD.cx, ty: WORLD.cy - 260, tickT: 0, trailT: 0 };
     this.streamAcc = chapter.streams.map(() => 0);
@@ -480,7 +484,7 @@ export class Battle {
     const p = x !== undefined ? { x, y: y! } : base.folk ? { x: BEDS_POS.x + (this.rand() - 0.5) * 160, y: BEDS_POS.y } : this.edgePoint();
     const frost = this.chapter.frosted && !base.folk && !base.villager && !base.shield && !base.snow && !base.floats && !(base.boss && this.chapter.winter) ? def.hp * this.chapter.frosted * (base.digger ? RACE.frost : 1) : 0;
     const e: Enemy = {
-      id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, handsT: 0, holdT: 0, scareT: 0, slowT: 0,
+      id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, late: false, handsT: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
       chops: 0, carrying: false, heavy: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
@@ -771,9 +775,14 @@ export class Battle {
     const sp = this.lasting.find((l) => l.id === id);
     if (!sp || sp.cd > 0 || this.outcome || this.fire) return;
     sp.cd = (LASTING[id].again ?? Infinity) * (id === 'frost' ? this.cfg.frost.again : 1);
-    if (this.cfg.gifts.includes('spells') && !this.spellBack) { sp.cd = 1.5; this.giveSpellBack(); }
+    sp.left--; sp.used++;
+    // Only Once More: the same day again, after a breath. And whoever it belongs to notices.
+    if (id !== 'frost' && sp.left > 0) sp.cd = ONCE_MORE.breath;
+    if (id !== 'frost' && this.cfg.onceMore && sp.used === 2) this.notices(id);
+    if (this.cfg.gifts.includes('spells') && !this.spellBack) { sp.cd = 1.5; sp.left++; this.giveSpellBack(); }
     this.stats.lasting[id] = (this.stats.lasting[id] ?? 0) + 1;
-    const l = this.light, left = this.enemies.filter((e) => !e.dead && !e.fleeing && !e.calm), T = this.cfg.tight;
+    const l = this.light, left = this.enemies.filter((e) => !e.dead && !e.fleeing && !e.calm);
+    const T = 1 + ONCE_MORE.longer * this.cfg.onceMore; // the day lasts longer, too
     this.events.push({ t: 'lasting', id, x: l.x, y: l.y });
     if (id === 'frost') for (const e of left) { if (dist(e.x, e.y, l.x, l.y) < this.cfg.light.radius * 3.4 * this.cfg.frost.reach) { e.iceT = e.def.boss ? LAST.iceBoss : LAST.ice; e.slowT = 8; e.attacking = null; } }
     if (id === 'halvar') for (const e of left) if (dist(e.x, e.y, l.x, l.y) < LAST.hammerReach + e.def.radius) {
@@ -787,6 +796,17 @@ export class Battle {
   }
 
   /** Nothing runs out: the first Spell of the Round comes back. */
+  /** You have used somebody's last summer twice in one Round: its owner comes to get it, now. Hild sits by the table and sends one of the others. */
+  private notices(id: FolkId) {
+    if (this.boss?.def.id === 'king') return;
+    const here = (f: FolkId) => this.noticed.has(f) || this.enemies.some((e) => !e.dead && e.def.folk === f);
+    const who = (id === 'hild' ? this.cfg.folkKept : [id]).find((f) => f !== 'hild' && !here(f));
+    if (!who) return;
+    this.noticed.add(who);
+    if (this.cfg.angry === who) this.stats.angryMet = who; // he would have come later: now he is here
+    const e = this.spawnEnemy(who); e.powerCd = 2; e.late = true;
+    this.events.push({ t: 'angry', id: who });
+  }
   private giveSpellBack() {
     this.spellBack = true; this.stats.giftsUsed.spells = 1;
     this.events.push({ t: 'gift', id: 'spells', x: this.light.x, y: this.light.y }); this.note('giftSpells');
@@ -2135,7 +2155,7 @@ export class Battle {
   /** You kept their last summer. They walk to the tree, and their big move is meant for you. */
   private angry(e: Enemy, dt: number): boolean {
     e.powerCd -= dt;
-    if (e.windT > 0) { e.attacking = null; if ((e.windT -= dt) <= 0) this.power(e); return true; }
+    if (e.windT > 0) { e.attacking = null; if ((e.windT -= dt) <= 0) { this.power(e); if (e.late) { e.calm = true; e.seek = null; this.note('tooLate'); } } return true; }
     const l = this.light, P = POWER[e.def.folk as 'halvar'];
     const someone = dist(l.x, l.y, e.x, e.y) < P.reach * 0.8 || dist(e.x, e.y, WORLD.cx, WORLD.cy) < 130 || this.units.some((u) => !u.dead && u.kind !== 'bee' && dist(u.x, u.y, e.x, e.y) < P.reach * 0.6);
     if (e.powerCd <= 0 && someone) { this.windUp(e, POWER.angryEvery); return true; }

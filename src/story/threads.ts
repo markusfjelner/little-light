@@ -11,7 +11,7 @@ export const THREADS: Thread[] = [
     ['plant', 'Come, Glim— come, little light'], ['hint', 'I knew someone who shone like that, once'], ['plant', 'Somebody and I used to hide Amber here'], ['hint', 'There was a light in the old tree, just like you'], ['hint', 'some other time, Gl— little light'], ['hint', 'We begged it for the morning, and it cried'], ['hint', 'an owl and a light, laughing'], ['hint', 'Glim. I am an owl. I can see in the dark'], ['reveal', 'And every night I said no'], ['echo', 'Glim. You have snow on you'],
   ] },
   { id: 'owl', title: 'The owl who should have died', asks: 'Who was the fifth bed for?', truth: 'What happened before', marks: [
-    ['hint', 'There is one chair empty'], ['hint', 'An owl lay ill up there'], ['hint', 'Only four of us came'], ['hint', 'There was a night when I was supposed to die'], ['reveal', 'One more night. That is all. Only one more'], ['echo', 'I have had a hundred summers too many'],
+    ['plant', 'I have heard somebody say that before'], ['hint', 'There is one chair empty'], ['hint', 'An owl lay ill up there'], ['hint', 'Only four of us came'], ['hint', 'There was a night when I was supposed to die'], ['reveal', 'One more night. That is all. Only one more'], ['echo', 'I have had a hundred summers too many'],
   ] },
   { id: 'gate', title: 'The frost gate', asks: 'What was the lock for?', truth: 'What happened before', marks: [
     ['plant', 'I had a hundred years to make one lock'], ['plant', 'I made a lock once'], ['hint', 'He keeps it safe'], ['reveal', 'Old Halvar was good at locks'], ['echo', 'the frost gate opens. From the inside'], ['echo', 'That lock rusted through long ago'],

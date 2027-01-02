@@ -103,6 +103,7 @@ export function migrate(p: Profile) {
     if (id === 'spikes') for (let l = 1; l <= p.skills[id]; l++) p.logsHeld += Math.round(6 * Math.pow(1.7, l - 1));
     else if (id === 'coldroots') for (let l = 1; l <= p.skills[id]; l++) p.rings += 90 * 2 ** (l - 1); // Blue Roots: you bury the stone to be rid of its power
     else if (id === 'beds') for (let l = 1; l <= p.skills[id]; l++) p.rings += Math.round(190 * 1.8 ** (l - 1)); // They Get Up: now they may sleep
+    else if (id === 'tighter') for (let l = 1; l <= p.skills[id]; l++) p.rings += 100 * 2 ** (l - 1); // Hold It Tighter: now Only Once More
     else p.rings += 100 * p.skills[id];
     delete p.skills[id];
   }
@@ -145,7 +146,7 @@ export const DEALT: Record<Deal, (p: Profile) => number> = {
 export const dealt = (p: Profile, s: SkillDef) => (!s.deal ? Infinity : s.folk && p.folk[s.folk] !== s.deal ? 0 : DEALT[s.deal](p));
 /** You have changed your mind, or the fire took it: what you paid for a bud that is closed now comes back. */
 function giveBackClosed(p: Profile) {
-  for (const s of SKILLS) if (!dealt(p, s)) { for (let l = level(p, s.id); l > 0; l--) p.rings += s.cost(l); delete p.skills[s.id]; }
+  for (const s of SKILLS) if (!dealt(p, s)) { for (let l = level(p, s.id); l > 0; l--) { if (s.currency === 'amber') { p.amberBank += s.cost(l); p.rings += s.ringCost?.(l) ?? 0; } else p.rings += s.cost(l); } delete p.skills[s.id]; }
 }
 /** You lead the snow: nothing on the tree opens to you, except what grows on the bark. */
 export const leadsSnow = (p: Profile) => p.stance === 'turned' && p.chapter === 'midwinter';
@@ -288,7 +289,7 @@ export function compileConfig(p: Profile): RunConfig {
     folk: folkThisRound(p),
     angry: angryThisRound(p),
     folkKept: keptFrom(p),
-    frost: { again: 1, reach: 1 }, hiding: p.blue === 'buried' && !mid && !winterWon(p), tight: 1, asleep: { halvar: 0, signe: 0, lykt: 0, hild: 0 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
+    frost: { again: 1, reach: 1 }, hiding: p.blue === 'buried' && !mid && !winterWon(p), onceMore: 0, asleep: { halvar: 0, signe: 0, lykt: 0, hild: 0 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
     torkel: stance === 'stand', snow: { more: 1, night: 240, bite: 1 },
     folkRest: (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === 'rest'),
     lasting: turned ? [] : lastingSpells(p),
