@@ -15,7 +15,7 @@ export const BOUGHS: Bough[] = [
   { id: 'heart', name: 'The heart', says: 'What you have decided. The tree remembers it.', at: [360, 520] },
   { id: 'trunk', name: 'The trunk', says: 'What you can build with Logs.', at: [186, 676] },
   { id: 'roots', name: 'The roots', says: 'What holds the tree up, down in the dark.', at: [360, 868], down: true },
-  { id: 'frost', name: 'Frost Flowers', says: 'The tree does not open to you any more. But something grows on its bark.', at: [360, 470] },
+  { id: 'frost', name: 'Frost Flowers', says: 'He leaves one for you every night. Choose.', at: [360, 470] },
 ];
 export const boughById = (id: BoughId) => BOUGHS.find((b) => b.id === id)!;
 export const boughOf = (s: SkillDef): BoughId => (s.turned ? 'frost' : s.deal || s.fire ? 'heart' : s.branch === 'winter' ? 'cold' : s.branch === 'iron' || s.branch === 'wood' ? 'trunk' : s.branch);
@@ -35,12 +35,12 @@ export const AT: Record<string, [number, number]> = {
 export const placeOf = (id: string, p: Profile): [number, number] => (p.road !== 'iron' && ['lens', 'barbs', 'horn'].includes(id) ? [{ lens: 0.3, barbs: 1.5, horn: 2.7 }[id]!, 2] : AT[id] ?? [1.5, 0]);
 
 /** What you have decided so far, in the order it happened: somebody's picture, one sentence, and the buds that grew from it. */
-export interface Decision { id: string; art: string; text: string; buds: string[]; bough?: BoughId }
+export interface Decision { id: string; art: string; text: string; buds: string[]; bough?: BoughId; after?: string } // after: what came of it, if it was not a bud
 const and = (l: string[]) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
 export function decisions(p: Profile): Decision[] {
   const out: Decision[] = [], who = (c: string) => (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === c).map((id) => folkById(id).name);
   if (p.road !== 'none') out.push({ id: 'road', art: 'forgemaster', bough: 'trunk', buds: [], text: p.road === 'iron' ? 'You let Ylva put iron on the tree.' : 'You said no to Ylva’s iron.' });
-  if (p.blue) out.push({ id: 'blue', art: 'blue', buds: [p.blue === 'took' ? 'rime' : 'coldroots'], text: p.blue === 'took' ? 'You kept the blue stone.' : 'You buried the blue stone under the roots.' });
+  if (p.blue) out.push({ id: 'blue', art: 'blue', buds: p.blue === 'took' ? ['rime'] : [], after: p.blue === 'buried' ? 'Uggla shows you where she used to hide things.' : undefined, text: p.blue === 'took' ? 'You kept the blue stone.' : 'You buried the blue stone under the roots.' });
   const kept = who('kept'), rest = who('rest'), burnt = who('burnt');
   if (rest.length) out.push({ id: 'rest', art: 'hild0', buds: ['beds'], text: `You gave ${and(rest)} their summer back.`.replace(/^You gave ([^,]+?) their summer/, (m, n: string) => (n.includes(' and ') ? m : `You gave ${n} ${n === 'Signe' || n.includes('Hild') ? 'her' : 'his'} summer`)) });
   if (kept.length) out.push({ id: 'kept', art: 'hild0', buds: ['tighter'], text: `You kept the last summer of ${and(kept)}.` });

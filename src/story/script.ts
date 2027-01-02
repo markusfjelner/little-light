@@ -10,6 +10,7 @@ import { NIGHT, endingLines } from '../data/midwinter';
 import { HAND, talkFor, tookIt, turnedRound, type Talk } from '../data/talks';
 import { temper, type Temper } from '../meta/temper';
 import {
+  noFlowers,
   answerGift, chooseBlue, chooseFire, chooseFolk, choosePact, currentQuest, deed, fireDue, giftDue, keptAll, markSeen, offerDue, pactDue, rebellionFails, seen, talkDue, tellEnding, winterRounds, winterWon,
   type Profile, type RoundSummary,
 } from '../meta/profile';
@@ -138,7 +139,7 @@ function* blueAmber(p: Profile): Script {
   const c = (yield { t: 'choice', id: 'blue', card: { kicker: 'The end of Late Summer', title: 'The blue amber', blue: true, says: `Uggla: ${unquote(BLUE_AMBER.uggla)}`, options: BLUE_AMBER.options } }) as 'took' | 'buried';
   chooseBlue(p, c);
   yield act('refresh');
-  yield say(BLUE_AMBER.after[c], BLUE_AMBER.leader[road], ...BLUE_AMBER.next);
+  yield say(BLUE_AMBER.after[c], ...(c === 'buried' ? [BLUE_AMBER.hiding] : []), BLUE_AMBER.leader[road], ...BLUE_AMBER.next);
 }
 
 // ── Early Winter ──
@@ -239,7 +240,7 @@ function* nightScenes(p: Profile): Script {
   const was = temper(p);
   yield scene('hand');
   const side = yield { t: 'hand', temper: was };
-  p.stance = side === 'hand' ? 'turned' : 'stand'; p.tries = 0;
+  p.stance = side === 'hand' ? 'turned' : 'stand'; p.tries = 0; noFlowers(p);
   yield act('showGrove'); yield act('marks');
   if (side === 'home') { yield scene('stand'); yield say(...turnedRound(was), ...NIGHT.stand({ fed: p.fire === 'fed', iron: p.road === 'iron' })); }
   else { yield scene('turned'); yield say(...tookIt(was), ...NIGHT.turned.slice(0, 2)); yield act('refresh'); yield act('puff'); yield say(...NIGHT.turned.slice(2)); }
@@ -285,6 +286,7 @@ export function afterRound(p: Profile, sum: RoundSummary, stats: RoundStats): { 
   if (stats.astray) add(7, STORY.warmTip, 'said:warm');
   if (stats.angryMet) add(5, STORY.angry, 'said:angry');
   if (p.rounds >= 3 && p.road === 'none') add(5, STORY.beeArrives, 'bee');
+  if (p.road === 'natural' && (p.skills.hedgehogs ?? 0) > 0 && !p.skills.fox && deed(p, 'foreman') >= 4) add(7.5, STORY.fox, 'said:fox');
   if (p.rounds >= 6 && p.chapter === 'grove' && !sum.chapterWon) add(6.5, STORY.flake, 'said:flake');
   // A new kind of Amber is explained after the Round, when there is time to read (not the first: Uggla's task does that).
   for (const k of sum.newAmber) if (k !== 'gold') add(4, STORY.amberLearn(AMBER[k].name, AMBER[k].text.replace(/^[A-Z][a-z]+ amber: /, '')));

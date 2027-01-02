@@ -169,7 +169,9 @@ export interface Mote { id: number; x: number; y: number } // Amber on its way t
 export interface Lamp { progress: number; t: number }
 export interface Hearth { id: number; x: number; y: number; burn: number; kindle: number; ice: number; pile: number }
 export interface Fallen { id: number; x: number; y: number; t: number; enemy: string; free: number }
-export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone'; folk?: FolkId }
+/** When Uggla points, and how far from the tree. */
+export const HIDING = { at: 24, reach: 190 };
+export interface DigSpot { id: number; x: number; y: number; progress: number; appearAt: number; expireAt: number; state: 'waiting' | 'open' | 'done' | 'gone'; folk?: FolkId; hidden?: boolean } // hidden: Uggla knew about it
 export interface TrailPatch { x: number; y: number; t: number; hot: number; mirror: boolean; cut: boolean }
 export interface Memory { id: number; n: number; x: number; y: number; progress: number }
 export interface Stone { x0: number; y0: number; x: number; y: number; tx: number; ty: number; t: number }
@@ -268,6 +270,7 @@ export class Battle {
   private villageT = VILLAGE.first;
   private militiaT = MILITIA.every;
   private shiftT = 0;
+  private hidAt = 0;
   private shields = 0;
   private nightUsed = false;
   private spellBack = false;
@@ -1345,8 +1348,6 @@ export class Battle {
           e.attackT = e.def.attackInterval * (e.slowT > 0 ? 1.6 : 1) * (e.paleT > 0 ? 1 + this.cfg.pale : 1);
           if (e.attacking === 'tree') {
             this.hitTree(e, e.def.damage);
-            // Blue Roots: the cold you buried goes up into the axe.
-            if (this.cfg.coldRoots && this.rand() < this.cfg.coldRoots) { e.iceT = LAST.ice; this.events.push({ t: 'freeze', x: e.x, y: e.y }); this.note('coldroots'); }
             const crew = e.def.id === 'logger';
             if (!this.chapter.midwinter && (crew || e.def.id === 'woodcutter' || e.def.id === 'foreman') && ++e.chops >= (crew ? 1 : LOG.chops) && !this.outcome) {
               if (crew) e.hp = Math.min(e.hp, e.maxHp * CREW.tired); // that Log is heavy
@@ -1964,7 +1965,7 @@ export class Battle {
       return true;
     }
     let spot: DigSpot | undefined, md = Infinity;
-    for (const d of this.digs) if (d.state === 'open') { const dd = dist(d.x, d.y, e.x, e.y) - (d.folk ? 150 : 0); if (dd < md) { md = dd; spot = d; } }
+    for (const d of this.digs) if (d.state === 'open' && !d.hidden) { const dd = dist(d.x, d.y, e.x, e.y) - (d.folk ? 150 : 0); if (dd < md) { md = dd; spot = d; } }
     if (!spot) { e.digT = 0; return false; } // nothing to dig: he walks to the tree like the rest
     e.attacking = null;
     if (dist(spot.x, spot.y, e.x, e.y) > 18) { this.step(e, spot.x, spot.y, this.pace(e), dt); e.digT = 0; return true; }
@@ -2349,6 +2350,12 @@ export class Battle {
     const l = this.light;
     // Glowing spots turn up by chance, now and then.
     const cold = this.cfg.stance === 'turned';
+    // Once a Round, Uggla shows you where she used to hide things. Always close to the tree, and on your side of it, where you can see it.
+    if (this.cfg.hiding && !this.hidAt && this.time >= HIDING.at && !this.boss && this.last === null) {
+      const a = (0.1 + this.rand() * 0.8) * Math.PI, r = HIDING.reach; this.hidAt = this.time;
+      this.digs.push({ id: this.nextId++, x: WORLD.cx + Math.cos(a) * r, y: WORLD.cy + Math.sin(a) * r, progress: 0, appearAt: this.time, expireAt: this.time + DIG.lasts * 1.5, state: 'waiting', hidden: true });
+      this.stats.digsSeen++; this.note('hiding');
+    }
     if (this.cfg.digChance > 0 && !this.boss && this.last === null && (this.digT -= dt) <= 0) {
       this.digT = cold ? TURNED.digEvery : DIG.every;
       const sure = this.cfg.digSure && this.time < DIG.first + 1;

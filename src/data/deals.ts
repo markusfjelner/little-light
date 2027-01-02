@@ -62,6 +62,8 @@ export const BLUE_AMBER = {
     took: 'It is only a stone, you say. Yes. That is what Torkel said, too.',
     buried: 'Thank you. You do not know what you just did for me. I hope you never have to.',
   } as Record<'took' | 'buried', string>,
+  /** Her thanks: not a power, only something that she knows. Who "somebody" was, you find out in Midwinter. */
+  hiding: 'Come, I will show you something. Somebody and I used to hide Amber here, when I was young. ...Never mind who. I will point, and you can dig.',
   leader: {
     iron: 'Ylva has the camp now. "Iron saved us," she says, again and again. She is right. It is how sure she sounds that worries me.',
     natural: 'The men have asked Torkel to stay and lead them. He said no twice, and then he wept. Ylva let herself out of her forge. She did not say a word to her brother. She took her most loyal people, and walked up the hill.',

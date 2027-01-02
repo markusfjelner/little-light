@@ -119,7 +119,7 @@ the village. The Forge-master sees what it has done to him and plans a rebellion
 **After the Boss: thaw him.** He is on his knees with the stone round his neck. Hold your light on him until it cracks. *"Is it morning?" "...Good morning, Uggla."*
 She has told you in Round 2 that he used to say that every day. In Spring he says it once more, to the tree.
 
-**Then: the blue Amber.** Take it (Frostbite, ready again and again in every Round) or bury it (nothing). It is
+**Then: the blue Amber.** Take it (Frostbite, ready again and again in every Round) or bury it (no power: you did it to be rid of one. Uggla shows you where somebody and she used to hide Amber. Somebody is Glim). It is
 the use that changes you, not the choice: every use makes your glow a little paler.
 
 **Who leads the village:** on the iron road the Forge-master, very sure of herself. On the natural road the
@@ -305,8 +305,9 @@ takes a long time. Uggla asks you to move it away. If you do, it stops.
 - **Never take away something the player has paid for,** and let them meet what they are about to lose.
 - **Few names.** Uggla, Tova, Ylva, Torkel, Glim, and the four Sleepless: old Halvar, Signe, Master Lykt and Grandmother Hild. Everybody else is who they are to the village:
   the Captain, the old man with the red sled. Somebody who comes back is worth more than somebody with a name.
-- **Every decision grows on the tree,** whichever way you answer, and plays the way the answer feels: taking is a Spell in your own hand, giving comes back by itself when you need it.
-  The table is in DESIGN.md, v20. A new decision needs a bud for each answer (`deal` in `src/data/skills.ts`).
+- **Every decision changes how you play,** whichever way you answer, and plays the way the answer feels: taking is a Spell in your own hand, giving comes back by itself when you need it.
+  The table is in DESIGN.md, v20. Most open a bud (`deal` in `src/data/skills.ts`), but what you get has to be
+  what the answer means: bury a power, and you do not get a power.
 - **Everything that is planted comes back.** `src/story/threads.ts` keeps track of it, and the build stops if a thread breaks.
 - **An earlier choice changes three things in a later Chapter:** who attacks, who helps, and one scene.
 

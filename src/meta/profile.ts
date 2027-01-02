@@ -101,9 +101,12 @@ export function migrate(p: Profile) {
   // Iron Spikes are gone: their Logs come back. Other skills that no longer exist give Rings.
   for (const id of Object.keys(p.skills)) if (!SKILLS.some((s) => s.id === id)) {
     if (id === 'spikes') for (let l = 1; l <= p.skills[id]; l++) p.logsHeld += Math.round(6 * Math.pow(1.7, l - 1));
+    else if (id === 'coldroots') for (let l = 1; l <= p.skills[id]; l++) p.rings += 90 * 2 ** (l - 1); // Blue Roots: you bury the stone to be rid of its power
     else p.rings += 100 * p.skills[id];
     delete p.skills[id];
   }
+  // Frost Flowers cost Rings before v22. Now the Winter King gives them.
+  if (!seen(p, 'flowers')) { for (const s of SKILLS) if (s.turned) for (let l = level(p, s.id); l > 0; l--) p.rings += Math.round((s.id === 'longnight' ? 260 : 240) * 1.7 ** (l - 1)); markSeen(p, 'flowers'); }
   // A skill that now ends sooner, or belongs to the other road: what you paid for it comes back.
   for (const s of SKILLS) {
     const most = s.road && p.road !== 'none' && s.road !== p.road ? 0 : maxLevel(p, s);
@@ -133,7 +136,7 @@ export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.pus
 export const maxLevel = (p: Profile, s: SkillDef) => Math.min(s.deal ? DEALT[s.deal](p) : Infinity, s.maxLevel + (s.grows ? 3 * (p.visited.length - 1) : 0));
 /** How far you have gone with a decision: a bud that grows from it can have this many levels. 0: you have decided something else. */
 export const DEALT: Record<Deal, (p: Profile) => number> = {
-  took: (p) => (p.blue === 'took' ? 9 : 0), buried: (p) => (p.blue === 'buried' ? 9 : 0),
+  took: (p) => (p.blue === 'took' ? 9 : 0),
   kept: (p) => (Object.values(p.folk).includes('kept') ? 9 : 0), rest: (p) => WALKERS.filter((id) => p.folk[id] === 'rest').length,
   cold: (p) => p.gifts.length, warm: (p) => (p.gifts.length ? 0 : p.giftAsked.length),
 };
@@ -178,11 +181,16 @@ export function onYourRoad(p: Profile, s: SkillDef) {
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
 /** What the next level costs: Amber skills cost Amber and Growth Rings; Iron skills cost Logs. */
 export function price(p: Profile, s: SkillDef) {
+  if (s.turned) return { amber: 0, rings: 0, logs: 0 }; // a Frost Flower is given, not bought
   const l = level(p, s.id) + 1;
   if (s.currency === 'logs') return { amber: s.amberCost ?? 0, rings: 0, logs: s.cost(l) };
   return s.currency === 'amber' ? { amber: s.cost(l), rings: s.ringCost?.(l) ?? 0, logs: 0 } : { amber: 0, rings: s.cost(l), logs: 0 };
 }
-export function canAfford(p: Profile, s: SkillDef) { const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings && c.logs <= p.logsHeld; }
+/** The Winter King leaves you one Frost Flower for every night that you lead the snow. */
+export const flowersLeft = (p: Profile) => p.tries + 1 - SKILLS.reduce((n, s) => n + (s.turned ? level(p, s.id) : 0), 0);
+/** A new night, and no flowers yet. */
+export function noFlowers(p: Profile) { for (const s of SKILLS) if (s.turned) delete p.skills[s.id]; markSeen(p, 'flowers'); }
+export function canAfford(p: Profile, s: SkillDef) { if (s.turned) return flowersLeft(p) > 0; const c = price(p, s); return c.amber <= p.amberBank && c.rings <= p.rings && c.logs <= p.logsHeld; }
 export const affordableSkills = (p: Profile) => SKILLS.filter((s) => skillState(p, s) === 'available' && canAfford(p, s));
 export const bestTime = (p: Profile, chapter = p.chapter) => p.bestTimes[chapter] ?? 0;
 
@@ -277,7 +285,7 @@ export function compileConfig(p: Profile): RunConfig {
     folk: folkThisRound(p),
     angry: angryThisRound(p),
     folkKept: keptFrom(p),
-    frost: { again: 1, reach: 1 }, coldRoots: 0, tight: 1, beds: { come: 0, heal: p.folk.hild === 'rest' ? 0.12 : 0.08 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
+    frost: { again: 1, reach: 1 }, hiding: p.blue === 'buried' && !mid && !winterWon(p), tight: 1, beds: { come: 0, heal: p.folk.hild === 'rest' ? 0.12 : 0.08 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
     torkel: stance === 'stand', snow: { more: 1, night: 240, bite: 1 },
     folkRest: (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === 'rest'),
     lasting: turned ? [] : lastingSpells(p),

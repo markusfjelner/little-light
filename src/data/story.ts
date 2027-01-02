@@ -48,7 +48,7 @@ export const STORY = {
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
-    coldroots: 'Did you see that? He hit the tree, and he froze! ...I take back what I said about that stone. Some of it.',
+hiding: 'There, under the moss! We thought that nobody would ever find that one.',
     dent: 'Clang, and then you! Those two go rather well together. I never said that.',
     pale: 'They go so quiet when you touch them. Is that supposed to happen?',
     logCut: 'He cut a Log out of the tree! Stop him before he gets home!',
@@ -121,6 +121,8 @@ export const STORY = {
     'A chimney. That camp is a works now. It will not stop growing on its own, little light.',
   ],
   /** Frostbite: Uggla sees what it does to you (at the first, fourth and tenth use). */
+  /** The fox: what opens his den is that you have driven off the foremen. */
+  fox: 'There is a fox by the edge of the trees. The foremen felled the fir he lived under, and you sent them home. He wonders if there is room here.',
   paler: {
     1: 'You used it. Of course you did, it works. It is only... you are a little paler this morning. It is probably the weather.',
     4: 'You are cold to sit next to, do you know that? You did not use to be.',

@@ -127,4 +127,4 @@ about you that is true about Glim, too.
 ## The Friends (decided)
 - **Hedgehogs:** guard the tree; their bite cracks armour. More of them sleep under the moss, and may wake when you dig.
 - **Bees:** fly anywhere, chase fast enemies, and stay off armour. **The Queen** stings through it.
-- **Foxes:** run far out, hunt whoever carries something away, and fetch Shards.
+- **Foxes:** run far out, hunt whoever carries something away, and fetch Shards. The first one comes because the foremen felled the fir he lived under, and you sent them home.

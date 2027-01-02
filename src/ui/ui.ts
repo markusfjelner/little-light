@@ -488,7 +488,7 @@ export class UI {
   private budHtml(v: BudView, style = '') {
     const p = this.p(), s = skillById(v.id), cost = price(p, s), shut = v.state === 'closed';
     return `<button class="bd ${v.state} ${v.selected ? 'sel' : ''} ${v.amber ? 'am' : ''}" data-bud="${v.id}" style="${style}"><span class="disc">${shut ? '' : iconSvg(v.id)}</span>${v.fresh && !shut ? '<em class="fresh dot"></em>' : ''}
-      ${shut ? '' : `<span class="tag"><b>${esc(s.name)}</b>${v.max > 1 ? `<span class="pips">${Array.from({ length: v.max }, (_, i) => `<i class="${i < v.level ? 'on' : ''}"></i>`).join('')}</span>` : ''}${v.state === 'owned' ? '<small class="done">fully grown</small>' : `<small>${priceText(cost).join(' ')}</small>`}</span>`}</button>`;
+      ${shut ? '' : `<span class="tag"><b>${esc(s.name)}</b>${v.max > 1 ? `<span class="pips">${Array.from({ length: v.max }, (_, i) => `<i class="${i < v.level ? 'on' : ''}"></i>`).join('')}</span>` : ''}${v.state === 'owned' ? '<small class="done">fully grown</small>' : `<small>${s.turned ? (canAfford(p, s) ? 'yours to take' : 'tomorrow night') : priceText(cost).join(' ')}</small>`}</span>`}</button>`;
   }
   /** Draws the open bough: its branches, and its buds with their names. */
   private drawBough() {
@@ -497,7 +497,7 @@ export class UI {
     const p = this.p(), b = boughById(this.bough), buds = this.budViews().filter((v) => v.bough === b.id);
     if (b.id === 'heart') {
       box.style.height = '';
-      box.innerHTML = decisions(p).map((d) => { const own = buds.filter((v) => d.buds.includes(v.id)); return `<section class="dec"><span class="who">${d.art === 'blue' ? BLUE_STONE : portraitSvg(d.art, 0.5)}</span><p>${esc(d.text)}</p>${own.length ? `<div class="decbuds">${own.map((v) => this.budHtml(v)).join('')}</div>` : d.bough ? `<button class="link" data-bough="${d.bough}">It grows on ${esc(boughById(d.bough).name.toLowerCase())}</button>` : ''}</section>`; }).join('');
+      box.innerHTML = decisions(p).map((d) => { const own = buds.filter((v) => d.buds.includes(v.id)); return `<section class="dec"><span class="who">${d.art === 'blue' ? BLUE_STONE : portraitSvg(d.art, 0.5)}</span><p>${esc(d.text)}${d.after ? `<small>${esc(d.after)}</small>` : ''}</p>${own.length ? `<div class="decbuds">${own.map((v) => this.budHtml(v)).join('')}</div>` : d.bough ? `<button class="link" data-bough="${d.bough}">It grows on ${esc(boughById(d.bough).name.toLowerCase())}</button>` : ''}</section>`; }).join('');
       this.bindBoughs();
     } else {
       const rows = Math.max(...buds.map((v) => placeOf(v.id, p)[1])) + 1, W = area.clientWidth, gap = Math.min(150, Math.max(107, (area.clientHeight - 26) / rows)), H = Math.max(area.clientHeight, rows * gap + 20), extra = (H - rows * gap) / 2;
@@ -596,7 +596,7 @@ export class UI {
     const next = st === 'owned' ? null : s.show(configAt(p, s.id, l + 1));
     const rows = now.map(([label, v], i) => `<div class="d-stat"><span>${esc(label)}</span><b>${esc(v)}${next ? ` <i>→</i> <em>${esc(next[i][1])}</em>` : ''}</b></div>`).join('');
     return `<div class="d-row tall"><div class="d-tx"><b>${esc(s.name)}</b>${maxLevel(p, s) > 1 ? ` <small>level ${l} of ${maxLevel(p, s)}</small>` : ''}<div class="d-desc">${esc(s.desc)}</div></div></div>${rows}
-      ${st === 'owned' ? '<div class="grownup">Fully grown</div>' : `<button class="grow ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}><b>${can ? 'Grow' : 'You need'}</b><span>${priceText(cost).join(' &nbsp; ')}</span></button>`}
+      ${st === 'owned' ? '<div class="grownup">Fully grown</div>' : `<button class="grow ${s.currency === 'amber' ? 'amberbuy' : ''}" data-a="buy" ${can ? '' : 'disabled'}><b>${s.turned ? (can ? 'Take it' : 'He leaves another tomorrow night') : can ? 'Grow' : 'You need'}</b><span>${priceText(cost).join(' &nbsp; ')}</span></button>`}
       ${st === 'available' && cost.logs > p.logsHeld && canCut(p) ? `<button class="cut" data-a="cut"><b>Cut a branch yourself</b><span>+${CUT.logs} 🪵 now. The tree starts the next Round a third weaker.</span></button>` : ''}`;
   }
 

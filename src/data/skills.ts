@@ -27,8 +27,8 @@ export const DEEDS: Record<Deed, (n: number) => string> = {
   falls: (n) => `Opens after the tree has fallen ${n} times`,
 };
 
-/** Something you have decided. Every decision opens a bud, whichever way you answer: see DEALT in profile.ts for how far it can grow. */
-export type Deal = 'took' | 'buried' | 'kept' | 'rest' | 'cold' | 'warm';
+/** Something you have decided that a bud grows from: see DEALT in profile.ts for how far it can grow. Not every decision has one: you bury the blue stone to be rid of its power. */
+export type Deal = 'took' | 'kept' | 'rest' | 'cold' | 'warm';
 
 export interface SkillDef {
   id: string;
@@ -321,12 +321,6 @@ export const SKILLS: SkillDef[] = [
     apply: (c, l) => { c.frost.again = 1 - 0.18 * l; c.frost.reach = 1 + 0.15 * l; },
   },
   {
-    id: 'coldroots', name: 'Blue Roots', branch: 'roots', maxLevel: 3, cost: grow(90, 2.0), deal: 'buried', chapter: 'autumn',
-    desc: 'You buried it, and the tree has grown round it. The cold is still down there, but now it is ours. Whoever strikes the trunk may freeze where he stands.',
-    show: (c) => [['Whoever strikes the tree freezes', c.coldRoots ? `${Math.round(c.coldRoots * 100)}% of the time` : 'never']],
-    apply: (c, l) => { c.coldRoots = 0.04 + 0.05 * l; },
-  },
-  {
     id: 'tighter', name: 'Hold It Tighter', branch: 'roots', maxLevel: 3, cost: grow(100, 2.0), deal: 'kept', chapter: 'autumn',
     desc: 'The last summers you have kept grow stronger, the harder you hold on to them. "You are squeezing it, little light," says Uggla.',
     show: (c) => [['What you kept is', `${Math.round(c.tight * 100)}% as strong`]],
@@ -352,21 +346,21 @@ export const SKILLS: SkillDef[] = [
   },
   // ── Frost Flowers: the tree does not open to you any more, but something grows on its bark ──
   {
-    id: 'moresnow', name: 'One More Snowman', branch: 'light', maxLevel: 3, cost: grow(240, 1.7), turned: true,
+    id: 'moresnow', name: 'One More Snowman', branch: 'light', maxLevel: 3, cost: () => 0, turned: true,
     desc: 'He rolls them, and you find the hats. There are more of them every night.',
     show: (c) => [['Those you lead', `${Math.round(c.snow.more * 100)}%`]],
     apply: (c, l) => { c.snow.more = 1 + 0.2 * l; },
   },
   {
-    id: 'longnight', name: 'A Longer Night', branch: 'light', maxLevel: 2, cost: grow(260, 1.7), turned: true,
+    id: 'longnight', name: 'A Longer Night', branch: 'light', maxLevel: 2, cost: () => 0, turned: true,
     desc: 'You hold on to the dark with him. It is not hard, when there are two of you.',
     show: (c) => [['Morning almost comes after', s(c.snow.night)]],
     apply: (c, l) => { c.snow.night += 30 * l; },
   },
   {
-    id: 'coldhands', name: 'Cold Hands', branch: 'light', maxLevel: 3, cost: grow(240, 1.7), turned: true,
-    desc: 'The bark remembers your light. It lets you closer than it ought to.',
-    show: (c) => [['Your light bites', `${Math.round(c.snow.bite * 100)}%`]],
+    id: 'coldhands', name: 'Cold Hands', branch: 'light', maxLevel: 3, cost: () => 0, turned: true,
+    desc: 'The bark remembers your light, and does not expect this from you. It goes deeper every time you shine on it.',
+    show: (c) => [['Your light fells', `${Math.round(c.snow.bite * 100)}%`]],
     apply: (c, l) => { c.snow.bite = 1 + 0.3 * l; },
   },
   // ── Roots: underground ──

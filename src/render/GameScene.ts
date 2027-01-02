@@ -121,7 +121,7 @@ export class GameScene extends Phaser.Scene {
   private bye: Goodbye | null = null;
   /** Before the first Round: a light in the moss that nobody has touched yet. */
   private sleeper: { x: number; y: number; me: Phaser.GameObjects.Image; glow: Phaser.GameObjects.Image; t: number; done: (() => void) | null } | null = null;
-  private witness: Phaser.GameObjects.Image | null = null; private feathers: Phaser.GameObjects.Image[] = []; private kind: Phaser.GameObjects.Image[] = [];
+  private pointer: Phaser.GameObjects.Image | null = null; private witness: Phaser.GameObjects.Image | null = null; private feathers: Phaser.GameObjects.Image[] = []; private kind: Phaser.GameObjects.Image[] = [];
   private hand2: Reaching | null = null;
   /** The gentle end of a Boss: what happens, so that somebody can say something. */
   onMercy: ((kind: Mercy['kind'], what: 'start' | 'step' | 'done' | 'wait', n: number) => void) | null = null;
@@ -994,7 +994,7 @@ export class GameScene extends Phaser.Scene {
     }
     for (const d of b.digs) {
       // In fog, a soft column of light rises over every open Dig spot. The Sleepless' Amber always shows, and glows red.
-      if ((b.fogNow > 0.4 || d.folk) && d.state === 'open') {
+      if ((b.fogNow > 0.4 || d.folk || d.hidden) && d.state === 'open') {
         const col = d.folk ? 0xff7a4a : 0xfff0b8, rim = d.folk ? 0xe8502a : 0xffd86a;
         const x = d.x, gy = sy(d.y), pulse = 0.75 + Math.sin(t * 3 + d.id) * 0.25;
         for (let i = 0; i < 6; i++) bc.fillStyle(col, 0.17 * pulse * (1 - i / 6)).fillRect(x - 14 + i * 2, gy - 220 + i * 6, 28 - i * 4, 220 - i * 6);
@@ -1003,6 +1003,12 @@ export class GameScene extends Phaser.Scene {
       let s = this.digSprites.get(d.id);
       if (!s) { s = this.add.image(d.x, sy(d.y), 'digspot').setScale(ART_SCALE * (d.folk ? 1.9 : 1.4)).setDepth(-490).setVisible(false); if (d.folk) s.setTint(0xff8a5a); else if (b.cfg.stance === 'turned') s.setTint(0x8cc4ff); this.digSprites.set(d.id, s); }
       const open = d.state === 'open';
+      // One of Uggla's old hiding places: a feather of hers hangs over it, pointing down.
+      if (d.hidden) {
+        if (open && !this.pointer) this.pointer = this.add.image(d.x, sy(d.y), 'feather').setScale(ART_SCALE * 2.3).setAngle(100).setDepth(BASE_Y + 46);
+        if (!open && this.pointer) { this.pointer.destroy(); this.pointer = null; }
+        this.pointer?.setY(sy(d.y) - 78 - Math.abs(Math.sin(t * 2.6)) * 16);
+      }
       s.setVisible(open);
       if (!open) continue;
       s.setAlpha(0.75 + Math.sin(t * 4) * 0.25);

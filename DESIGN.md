@@ -394,3 +394,12 @@ What everything means in the story is in [docs/STORY.md](docs/STORY.md). This is
 - **The heart** tells you what you have decided, in order, with whoever you decided it with, and the Buds that grew from it.
 - Inside a Bough: swipe or tap at the bottom to go to the next one, the tree at the top left to go back. A new Bud is chosen first, otherwise one you can afford. No Defend button.
 - Where things sit: `src/ui/boughs.ts`. `node tools/trees.mjs saves.json` and `node tools/first.mjs saves.json` take the pictures.
+
+## v22: what you get is what it means
+
+Every reward a decision gives is tried against the story, and Markus approves or rejects it.
+
+- **Burying the blue amber gives no power.** *Blue Roots* is gone (its Rings come back). Instead Uggla thanks you with a secret: once a Round, from Autumn until she falls
+  asleep, a feather of hers points at a **hiding place** close to the tree. The diggers do not know about it. "Somebody and I used to hide Amber here." Somebody is Glim.
+- **Frost Flowers are given, not bought.** The tree does not pay for what you use against it. The Winter King leaves one each night, and you choose which. Paid Rings come back.
+- **The fox has a reason to come:** the foremen felled the fir he lived under, and you sent them home. Uggla says so when his den opens.
