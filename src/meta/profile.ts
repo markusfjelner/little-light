@@ -102,6 +102,7 @@ export function migrate(p: Profile) {
   for (const id of Object.keys(p.skills)) if (!SKILLS.some((s) => s.id === id)) {
     if (id === 'spikes') for (let l = 1; l <= p.skills[id]; l++) p.logsHeld += Math.round(6 * Math.pow(1.7, l - 1));
     else if (id === 'coldroots') for (let l = 1; l <= p.skills[id]; l++) p.rings += 90 * 2 ** (l - 1); // Blue Roots: you bury the stone to be rid of its power
+    else if (id === 'beds') for (let l = 1; l <= p.skills[id]; l++) p.rings += Math.round(190 * 1.8 ** (l - 1)); // They Get Up: now they may sleep
     else p.rings += 100 * p.skills[id];
     delete p.skills[id];
   }
@@ -133,16 +134,18 @@ export const markSeen = (p: Profile, k: string) => { if (!seen(p, k)) p.seen.pus
 
 // ── Skills ──
 /** How far a skill can grow: some grow further in every chapter you reach. */
-export const maxLevel = (p: Profile, s: SkillDef) => Math.min(s.deal ? DEALT[s.deal](p) : Infinity, s.maxLevel + (s.grows ? 3 * (p.visited.length - 1) : 0));
+export const maxLevel = (p: Profile, s: SkillDef) => Math.min(dealt(p, s), s.maxLevel + (s.grows ? 3 * (p.visited.length - 1) : 0));
 /** How far you have gone with a decision: a bud that grows from it can have this many levels. 0: you have decided something else. */
 export const DEALT: Record<Deal, (p: Profile) => number> = {
   took: (p) => (p.blue === 'took' ? 9 : 0),
-  kept: (p) => (Object.values(p.folk).includes('kept') ? 9 : 0), rest: (p) => WALKERS.filter((id) => p.folk[id] === 'rest').length,
+  kept: (p) => (Object.values(p.folk).includes('kept') ? 9 : 0), rest: (p) => (Object.values(p.folk).includes('rest') ? 9 : 0),
   cold: (p) => p.gifts.length, warm: (p) => (p.gifts.length ? 0 : p.giftAsked.length),
 };
+/** The same for one bud: some belong to somebody, and grow only if it was his or her summer you gave back. */
+export const dealt = (p: Profile, s: SkillDef) => (!s.deal ? Infinity : s.folk && p.folk[s.folk] !== s.deal ? 0 : DEALT[s.deal](p));
 /** You have changed your mind, or the fire took it: what you paid for a bud that is closed now comes back. */
 function giveBackClosed(p: Profile) {
-  for (const s of SKILLS) if (s.deal && !DEALT[s.deal](p)) { for (let l = level(p, s.id); l > 0; l--) p.rings += s.cost(l); delete p.skills[s.id]; }
+  for (const s of SKILLS) if (!dealt(p, s)) { for (let l = level(p, s.id); l > 0; l--) p.rings += s.cost(l); delete p.skills[s.id]; }
 }
 /** You lead the snow: nothing on the tree opens to you, except what grows on the bark. */
 export const leadsSnow = (p: Profile) => p.stance === 'turned' && p.chapter === 'midwinter';
@@ -162,7 +165,7 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
   // The other road's skills never show. A closed Branch stays closed.
   if (s.road && p.road !== s.road) return 'hidden';
   if (s.fire && p.fire !== s.fire) return 'hidden';
-  if (!!s.turned !== leadsSnow(p) || (s.deal && !DEALT[s.deal](p))) return 'hidden';
+  if (!!s.turned !== leadsSnow(p) || !dealt(p, s)) return 'hidden';
   const ch = s.chapterOn?.[p.road as Road] ?? s.chapter, par = parentOf(p, s);
   if (ch && !p.visited.includes(ch)) return 'hidden';
   if (s.onlyIn && s.onlyIn !== p.chapter) return 'hidden';
@@ -176,7 +179,7 @@ export function skillState(p: Profile, s: SkillDef): SkillState {
 /** Could this skill open on the road you are on, once its parent grows? (Only then is its closed bud shown.) */
 export function onYourRoad(p: Profile, s: SkillDef) {
   const ch = s.chapterOn?.[p.road as Road] ?? s.chapter;
-  return !!s.turned === leadsSnow(p) && (!s.deal || DEALT[s.deal](p) > 0) && (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch)) && (!s.onlyIn || s.onlyIn === p.chapter);
+  return !!s.turned === leadsSnow(p) && dealt(p, s) > 0 && (!s.road || s.road === p.road) && (!s.fire || s.fire === p.fire) && (!ch || p.visited.includes(ch)) && (!s.onlyIn || s.onlyIn === p.chapter);
 }
 export const visibleSkills = (p: Profile) => SKILLS.filter((s) => { const st = skillState(p, s); return st === 'available' || st === 'owned'; });
 /** What the next level costs: Amber skills cost Amber and Growth Rings; Iron skills cost Logs. */
@@ -285,7 +288,7 @@ export function compileConfig(p: Profile): RunConfig {
     folk: folkThisRound(p),
     angry: angryThisRound(p),
     folkKept: keptFrom(p),
-    frost: { again: 1, reach: 1 }, hiding: p.blue === 'buried' && !mid && !winterWon(p), tight: 1, beds: { come: 0, heal: p.folk.hild === 'rest' ? 0.12 : 0.08 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
+    frost: { again: 1, reach: 1 }, hiding: p.blue === 'buried' && !mid && !winterWon(p), tight: 1, asleep: { halvar: 0, signe: 0, lykt: 0, hild: 0 }, shelter: 0, pale: 0, mend: 0, dent: false, shift: 0,
     torkel: stance === 'stand', snow: { more: 1, night: 240, bite: 1 },
     folkRest: (Object.keys(p.folk) as FolkId[]).filter((id) => p.folk[id] === 'rest'),
     lasting: turned ? [] : lastingSpells(p),
@@ -300,7 +303,7 @@ export function compileConfig(p: Profile): RunConfig {
   if (refused) cfg.tree.maxHp *= 1.3;
   for (const s of SKILLS) {
     // A skill of the other road does nothing (the bees leave the iron tree).
-    if ((s.road && s.road !== p.road) || (s.fire && s.fire !== p.fire) || (s.deal && !DEALT[s.deal](p)) || (s.turned && !turned)) continue;
+    if ((s.road && s.road !== p.road) || (s.fire && s.fire !== p.fire) || !dealt(p, s) || (s.turned && !turned) || (s.deal === 'rest' && turned)) continue;
     const l = level(p, s.id); if (l > 0) s.apply(cfg, l);
   }
   if (turned) { cfg.digChance = 0.9; cfg.digSure = false; }

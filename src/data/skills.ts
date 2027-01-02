@@ -1,4 +1,4 @@
-import type { AmberKind, Fire, Road, RunConfig } from './types';
+import type { FolkId, AmberKind, Fire, Road, RunConfig } from './types';
 
 /**
  * The skill tree IS the guardian tree. Buds sit on the real tree in the scene:
@@ -38,6 +38,7 @@ export interface SkillDef {
   cost: (nextLevel: number) => number;
   parent?: { skill: string; level: number };
   gate?: { deed: Deed; count: number }; // opens when you have done this, all told
+  folk?: FolkId; // whose last summer it comes from
   deal?: Deal; // only if you have decided this, and never further than you have gone with it
   turned?: boolean; // Frost Flowers: only if you went with the Winter King, when nothing else on the tree opens to you
   fire?: Fire; // only if you answered the Forge-master this way in Early Winter
@@ -326,11 +327,30 @@ export const SKILLS: SkillDef[] = [
     show: (c) => [['What you kept is', `${Math.round(c.tight * 100)}% as strong`]],
     apply: (c, l) => { c.tight = 1 + 0.3 * l; },
   },
+  // One for each summer you have given back. Nobody is woken: it is what they left by the bed. See STORY.md, "Progression and story".
   {
-    id: 'beds', name: 'They Get Up', branch: 'roots', maxLevel: 3, cost: grow(190, 1.8), deal: 'rest', chapter: 'earlyWinter',
-    desc: 'You let them go to bed, and they have not forgotten it. Once a Round, when the tree is in trouble, somebody gets up and helps. One more for each level, as long as there is anybody up in the hill who sleeps because of you.',
-    show: (c) => [['When the tree is half gone', c.beds.come ? `${c.beds.come} of them get${c.beds.come > 1 ? '' : 's'} up` : 'they sleep on'], ['Each gives the tree', `${Math.round(c.beds.heal * 100)}%`]],
-    apply: (c, l) => { c.beds.come = l; },
+    id: 'putdown', name: 'Put It Down', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'halvar', chapter: 'autumn',
+    desc: 'Old Halvar left his hammer by the door when he went to bed. Whoever your light thaws does the same with his axe, and stands there warming his hands for a while.',
+    show: (c) => [['Thawed men warm their hands', c.asleep.halvar ? s(c.asleep.halvar) : 'not at all']],
+    apply: (c, l) => { c.asleep.halvar = 1 + l; },
+  },
+  {
+    id: 'hersong', name: 'Her Song', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'signe', chapter: 'autumn',
+    desc: 'Signe sleeps, but her song is still in the hill. When a Friend falls you can hear it, and every enemy near him stops to listen.',
+    show: (c) => [['When a Friend falls, they listen', c.asleep.signe ? s(c.asleep.signe) : 'not at all']],
+    apply: (c, l) => { c.asleep.signe = 1 + l; },
+  },
+  {
+    id: 'lampleft', name: 'A Lamp Left On', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'lykt', chapter: 'earlyWinter',
+    desc: 'Master Lykt turned down his lamp, but he did not put it out. There are always children out. A hearth that goes out lights itself again, and in fog you see what you are looking for from further away.',
+    show: (c) => [['Hearths that light again, each Round', `${c.asleep.lykt}`]],
+    apply: (c, l) => { c.asleep.lykt = l; },
+  },
+  {
+    id: 'table', name: 'A Place at the Table', branch: 'roots', maxLevel: 3, cost: grow(100, 1.9), deal: 'rest', folk: 'hild', chapter: 'autumn',
+    desc: 'Nobody has to fight on an empty stomach, said Grandmother Hild. Friends who are badly hurt walk home to the tree, eat something, and go out again. Nobody stops them on the way.',
+    show: (c) => [['A meal gives back', c.asleep.hild ? `${Math.round(c.asleep.hild * 100)}% a second` : 'nothing']],
+    apply: (c, l) => { c.asleep.hild = 0.08 + 0.05 * l; },
   },
   {
     id: 'pale', name: 'Pale Light', branch: 'light', maxLevel: 3, cost: grow(210, 1.8), deal: 'cold', chapter: 'earlyWinter',

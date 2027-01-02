@@ -48,7 +48,11 @@ export const STORY = {
   better: ['Longer than ever before! The tree is learning.', 'That was your best defence yet. Hoo!'],
   /** Said during a Round, so short: one glance. Longer explanations wait for the Tree screen. */
   first: {
-hiding: 'There, under the moss! We thought that nobody would ever find that one.',
+    putDown: 'Look! He put his axe down. He is only warming his hands.',
+    song: 'Hush. Do you hear that? It comes from the hill. They hear it, too.',
+    lampLeft: 'The hearth lit itself again! ...Good old Lykt.',
+    table: 'He is going home to eat something. Let him. He will be back.',
+    hiding: 'There, under the moss! We thought that nobody would ever find that one.',
     dent: 'Clang, and then you! Those two go rather well together. I never said that.',
     pale: 'They go so quiet when you touch them. Is that supposed to happen?',
     logCut: 'He cut a Log out of the tree! Stop him before he gets home!',

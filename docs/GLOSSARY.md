@@ -185,7 +185,8 @@ built or renamed in code.
 | **Frost Flowers** | The three buds that grow on the bark when you lead the snow. The Winter King gives you one each night, and you choose which. | ice skills | `turned` |
 | **Deep Frost** | What the blue amber becomes if you take it. Buried, it gives no power. | | `rime` |
 | **Hiding place** | An Amber spot close to the tree that Uggla points out with a feather, once a Round, if you buried the blue amber. | secret spot | `hiding` |
-| **They Get Up / Hold It Tighter** | What the last summers become, given back or kept. | | `beds`, `tighter` |
+| **Put It Down, Her Song, A Lamp Left On, A Place at the Table** | One bud for each last summer you gave back (Old Halvar, Signe, Master Lykt, Grandmother Hild). They sleep: it is what they left by the bed. | | `putdown`, `hersong`, `lampleft`, `table`; `cfg.asleep` |
+| **Hold It Tighter** | What the last summers you keep become. | | `tighter` |
 | **Nice and Warm / Pale Light** | What your light becomes when you say no to the Winter King, or yes. | | `nicewarm`, `pale` |
 | **Room Under the Tree** | The tree as a shelter for your Friends, if you kept it whole. | | `shelter` |
 

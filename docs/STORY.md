@@ -142,6 +142,8 @@ choose:
 
 - **Give it back:** they sleep, and tell you something about that night. Uggla gets another grey feather. *(Not told: Hild is a
   little less worried for each of them. And if the tree is about to fall in her fight, they get out of bed once and help.)*
+  Each of them leaves something by the bed, and it grows into a bud: **Put It Down** (whoever you thaw puts down his axe), **Her Song** (they listen when a Friend falls),
+  **A Lamp Left On** (a hearth lights itself again, and you see further in fog), **A Place at the Table** (hurt Friends go home and eat). Nobody is woken by it.
 - **Keep it:** a strong Spell, once every Round, and *"Then I will come and get it."* One of them comes **every Round**, in turn,
   with their big move turned against you and the tree, and all of them come to Hild's table. You can think better of it: their page
   in Uggla's Book has *Give it back*. Then the Spell goes too. **They tell you something else than if you give it back,** and what they say about you is

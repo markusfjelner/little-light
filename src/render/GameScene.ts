@@ -2,7 +2,7 @@
 // It reads the simulation and never changes game rules; input only moves the light's target.
 import Phaser from 'phaser';
 import { WINTER_AMBER } from '../data/quests';
-import { Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, HEARTH, HEARTHS, TREE_HEARTH, VIDE, VILLAGE, SUNBEAMS, ENGINE, KING, FIRE, MERCY, dist, type Mercy } from '../sim/battle';
+import { ASLEEP, Battle, PERSP, WORLD, BURROW_POS, HIVE_POS, CAMP_POS, BEDS_POS, GATE_POS, LAMP, LAMP_POS, LOG, MOVES, POWER, RACE, HILD, HEARTH, HEARTHS, TREE_HEARTH, VIDE, VILLAGE, SUNBEAMS, ENGINE, KING, FIRE, MERCY, dist, type Mercy } from '../sim/battle';
 import { PULL, pullAt, pullStep } from '../sim/pull';
 import type { ChapterDef } from '../data/types';
 import type { AmberKind, FolkId, LastingId } from '../data/types';
@@ -757,7 +757,7 @@ export class GameScene extends Phaser.Scene {
       const boss = !!en.def.boss, id = en.def.id;
       const crowForm = id === 'rimeHag' && en.state === 'crows', glimForm = id === 'king' && en.phase >= 1;
       const e = this.ent(en.id, id + '0');
-      const moving = boss ? ['walk', 'dash', 'stagger', 'crows'].includes(en.state) : en.attacking === null && en.holdT <= 0 && en.iceT <= 0 && en.windT <= 0 && !en.waits && !(en.def.villager && (en.warmT > 0.15 && en.mood !== 'home'));
+      const moving = boss ? ['walk', 'dash', 'stagger', 'crows'].includes(en.state) : en.attacking === null && en.handsT <= 0 && en.holdT <= 0 && en.iceT <= 0 && en.windT <= 0 && !en.waits && !(en.def.villager && (en.warmT > 0.15 && en.mood !== 'home'));
       const k = glimForm ? 'glim' : crowForm ? 'crow' + (Math.floor(t * 8) % 2) : id + (moving || en.def.floats ? Math.floor((en.def.floats ? t * 4 : en.walk / 12)) % 2 : 0);
       if (e.body.texture.key !== k) e.body.setTexture(k);
       let lift = glimForm ? (en.phase >= 2 ? 62 : 30) + Math.sin(t * 2.6) * 6 : crowForm ? 60 : en.def.floats ? 14 + Math.sin(t * 3 + en.id) * 5 : 0;
@@ -902,6 +902,7 @@ export class GameScene extends Phaser.Scene {
       else if (u.freezeT > 0) e.body.setTint(0xbfe8ff).setTintMode(Phaser.TintModes.MULTIPLY);
       else if (u.lureT > 0) e.body.setTint(0xf0f4a0).setTintMode(Phaser.TintModes.MULTIPLY); // following Master Lykt
       else e.body.clearTint();
+      if (u.eats && u.hp > u.maxHp * 0.36 && Math.random() < 0.05) this.fx.steam.emitParticleAt(u.x, s - 20, 1); // soup
       const ice = this.overlay(e, u.freezeT > 0 ? 'ice' : u.stunT > 0 && u.kT <= 0 ? 'dizzy' : null);
       if (ice && u.freezeT > 0) ice.setPosition(u.x, s - 14).setScale(ART_SCALE * 1.3).setDepth(s + 1).setAlpha(0.85).setRotation(0);
       else if (ice) ice.setPosition(u.x, s - 44).setScale(ART_SCALE * 1.3).setDepth(5401).setAlpha(1).setRotation(Math.sin(t * 6) * 0.2);
@@ -1074,7 +1075,7 @@ export class GameScene extends Phaser.Scene {
     const t = this.time.now / 1000, l = b.light, R = b.cfg.light.radius, bc = this.beacons, live = new Set<number>();
     for (const m of b.memories) {
       live.add(m.id);
-      const d = dist(m.x, m.y, l.x, l.y), seen = b.fogNow < 0.3 || d < R * b.cfg.light.reveal, y = sy(m.y);
+      const d = dist(m.x, m.y, l.x, l.y), seen = b.fogNow < 0.3 || d < R * b.cfg.light.reveal + ASLEEP.sight * b.cfg.asleep.lykt, y = sy(m.y);
       let img = this.memoryImgs.get(m.id);
       if (!img) { img = this.add.image(m.x, y, 'memory').setScale(ART_SCALE * 1.05).setDepth(6460).setAlpha(0); this.memoryImgs.set(m.id, img); }
       img.setPosition(m.x, y - 26 + Math.sin(t * 2 + m.id) * 6).setAlpha(img.alpha + ((seen ? 1 : 0) - img.alpha) * 0.12);
@@ -1501,6 +1502,18 @@ export class GameScene extends Phaser.Scene {
         case 'amberDrop': this.fx.sparkle.emitParticleAt(ev.x, sy(ev.y), 10); this.burst(ev.x, sy(ev.y), 40, 0xf2b632); break;
         case 'amberPick': this.fx.stars.emitParticleAt(ev.x, sy(ev.y), 24); this.burst(ev.x, sy(ev.y), 60, 0xf2b632); sfx.dig(); if (!ev.kind) this.onDig?.(null, false); break;
         case 'amberAway': this.fx.sparkle.emitParticleAt(ev.x, sy(ev.y) - 20, 16); break;
+        case 'putDown': {
+          // The axe lies in the grass beside him for as long as he warms his hands.
+          const axe = this.add.image(ev.x + 24, sy(ev.y) + 4, 'axe').setScale(ART_SCALE * 2.3).setAngle(78).setDepth(sy(ev.y) + 3);
+          this.tweens.add({ targets: axe, alpha: 0, delay: b.cfg.asleep.halvar * 1000 - 300, duration: 300, onComplete: () => axe.destroy() }); break;
+        }
+        case 'song': {
+          const ring = this.add.ellipse(ev.x, sy(ev.y), 40, 40 * PERSP).setStrokeStyle(3, 0xffc62a, 1).setDepth(5402);
+          this.tweens.add({ targets: ring, scale: ev.r / 20, alpha: 0.15, duration: 1100, ease: 'Quad.out', onComplete: () => ring.destroy() });
+          for (const o of [-34, 0, 34]) { const n = this.add.text(ev.x + o, sy(ev.y) - 36, o < 0 ? '♪' : '♫', { fontSize: '52px', color: '#ffe27a', stroke: '#33261f', strokeThickness: 8 }).setOrigin(0.5).setDepth(6400); this.tweens.add({ targets: n, y: n.y - 90, alpha: 0, duration: 2200, ease: 'Quad.in', onComplete: () => n.destroy() }); }
+          sfx.folk(); break;
+        }
+        case 'fed': this.fx.stars.emitParticleAt(ev.x, sy(ev.y) - 16, 5); break;
         case 'thaw': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 26, 5); this.fx.stars.emitParticleAt(ev.x, sy(ev.y) - 26, 2); sfx.thaw(); break;
         case 'clink': this.fx.steam.emitParticleAt(ev.x, sy(ev.y) - 24, 1); sfx.clink(); break;
         case 'burst': this.fx.stars.emitParticleAt(ev.x, sy(ev.y), 30); this.burst(ev.x, sy(ev.y), 110, AMBER_TINT[ev.kind]); sfx.shatter(); break;

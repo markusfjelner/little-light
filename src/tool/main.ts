@@ -101,7 +101,7 @@ function book(chapter: string) {
 
 // ── Map ──
 /** The buds on the tree that an answer opens. */
-const buds = (id: string, o: string) => SKILLS.filter((s) => (id === 'road' ? s.road === o : id === 'fire' ? s.fire === o : id === 'hand' ? !!s.turned && o === 'hand' : !!s.deal && s.deal === (id === 'blue' ? o : ['halvar', 'signe', 'lykt', 'hild'].includes(id) ? (o === 'later' ? 'rest' : o) : ['night', 'friends', 'spells', 'again'].includes(id) ? (o === 'yes' ? 'cold' : 'warm') : '')) && !(id === 'hild' && o !== 'kept')).map((s) => s.name);
+const buds = (id: string, o: string) => SKILLS.filter((s) => (id === 'road' ? s.road === o : id === 'fire' ? s.fire === o : id === 'hand' ? !!s.turned && o === 'hand' : !!s.deal && s.deal === (id === 'blue' ? o : ['halvar', 'signe', 'lykt', 'hild'].includes(id) ? (o === 'later' ? 'rest' : o) : ['night', 'friends', 'spells', 'again'].includes(id) ? (o === 'yes' ? 'cold' : 'warm') : '')) && (!s.folk || s.folk === id)).map((s) => s.name);
 const affects = (c: string) => W.order.filter((o) => (W.influence[o.id] ?? []).includes(c) && o.id !== CHOICE_AT[c]);
 function choiceHtml(id: string) {
   const c = choiceById(id), off = c.when && !c.when(S.path), list = affects(id), open = S.open.has('c:' + id);

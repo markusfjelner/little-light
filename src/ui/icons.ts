@@ -69,7 +69,10 @@ export const ICONS: Record<string, string> = {
   // What you have decided
   rime: amber(24, 24, 1.35, ICE) + flake(24, 25, 8, '#fff', 2.2),
   tighter: c(24, 15, 9, GOLD) + p('M9 25Q12 19 17 23L31 23Q37 19 39 25L36 38Q24 44 12 38Z', SKIN) + line('M18 24V30M24 24V31M30 24V30', INK, 2),
-  beds: p('M5 41V19M43 41V29M5 36H43', 'none', 3) + p('M6 29H43V36H6Z', '#8fb4d9') + c(14, 24, 5, SKIN, 2) + moon(34, 13, 0.72),
+  putdown: p('M10 31L35 15L38 20L13 36Z', WOOD, 2) + p('M31 7L44 24L37 29L24 12Z', IRON, 2) + line('M6 42H42', INK, 2.4),
+  hersong: p('M24 20Q10 6 7 15Q6 24 24 21Q42 24 41 15Q38 6 24 20Z', SUN, 2) + p('M23 21L13 42L20 39L24 24L28 39L35 42L25 21Z', SUN, 2) + c(24, 20, 3.4, GOLD, 2),
+  lampleft: p('M17 15H31L35 37H13Z', '#fff0b8', 2) + flame(24, 30, 0.6) + p('M14 15Q24 5 34 15Z', IRON, 2) + p('M12 37H36V42H12Z', IRON, 2) + line('M24 9V4', INK, 2.4),
+  table: p('M4 29H44V34H4Z', WOOD, 2) + line('M9 34V44M39 34V44', INK, 3) + p('M13 20H35Q34 29 24 29Q14 29 13 20Z', '#8fb4d9', 2) + line('M19 15Q16 11 19 7M26 15Q23 11 26 7M32 15Q29 11 32 8', '#f0802f', 2.2),
   pale: rays(24, 24, 12, 18, 8, '#8fb9dd') + c(24, 24, 9.5, pale) + flake(24, 24, 6, '#4f8fc4', 1.7),
   nicewarm: light(17, 16, 7) + person(33, 31, 1, GOLD) + line('M8 34Q11 30 8 26M16 38Q19 34 16 30', '#f0802f', 2.6),
   // Frost Flowers

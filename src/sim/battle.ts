@@ -88,6 +88,8 @@ export const VILLAGE = { first: 20, everyFed: 25, everyRefused: 17, warm: 1.0, c
 /** Captain Vide: the wall of ice shields, raising the fallen, and putting out the hearths. */
 export const VIDE = { shieldReach: 104, wall: 5, wallEvery: 11, raiseEvery: 8, snuffEvery: 17, windup: 1.4, fallen: 14, free: 0.22, most: 16, least: 5, rush: 5, takes: [0.12, 0.6, 1.1, 1.4], darkBlow: 1.7 };
 /** Midwinter: memories in the fog, and the Winter King. */
+/** What those who sleep left by the bed. song: how far it carries, and how long until you hear it again. lamp: how high the hearth burns. */
+export const ASLEEP = { song: 170, songRest: 5, lamp: 0.6, hungry: 0.35, full: 0.9, table: 96, sight: 90 };
 export const MEMORY = { first: 8, next: 13, near: 320, far: 540, atOnce: 1 };
 /** The nights in the fog. They only end one way: worse and worse, until the tree is about to fall and he says stop. */
 export const FOGNIGHT = { more: 1.35, worse: 26, from: 35, topsy: 64, topsyEvery: 11, sooner: 1.6, least: 5, stop: 0.04, breath: 4.6, frozen: 3.4, latest: 150 };
@@ -134,6 +136,7 @@ export interface Enemy {
   glow: AmberKind | null; // came back from the frost gate with your Amber
   shard: AmberKind | null; // carrying a Shard north
   iceT: number; // Frostbite: frozen solid
+  handsT: number; // thawed, and he has put down his axe to warm his hands
   paleT: number; // Pale Light has touched it: slow and quiet
   dentT: number; // a hammer has struck it: light gets through its armour
   kx: number; ky: number; kT: number; // thrown through the air
@@ -157,6 +160,7 @@ export interface Unit {
   attackT: number; dir: number; flash: number; dead: boolean; fromBurrow: boolean; spot: number; walk: number; warm: boolean; freezeT: number; chill: number;
   stunT: number; kx: number; ky: number; kT: number; queen: boolean;
   stings: number; restT: number; // bees: stings since the last rest, and how long they rest
+  eats: boolean; // badly hurt: on his way to the table, or sitting at it
   healing: boolean; // a fox back at its Den
   lureT: number; lureBy: number; // following Master Lykt
   leapT: number; leapCd: number; lx: number; ly: number; rollHits: number[]; // a fox pouncing, a hedgehog rolling
@@ -193,6 +197,7 @@ export type BattleEvent =
   | { t: 'logPick'; x: number; y: number }
   | { t: 'logAway'; x: number; y: number }
   | { t: 'amberDrop'; x: number; y: number } | { t: 'amberPick'; x: number; y: number; kind: AmberKind | null } | { t: 'amberAway'; x: number; y: number }
+  | { t: 'putDown'; x: number; y: number } | { t: 'song'; x: number; y: number; r: number } | { t: 'fed'; x: number; y: number }
   | { t: 'thaw'; x: number; y: number } | { t: 'clink'; x: number; y: number }
   | { t: 'burst'; x: number; y: number; kind: AmberKind } | { t: 'shard'; x: number; y: number; full: AmberKind | null } | { t: 'shardLost'; x: number; y: number; kind: AmberKind }
   | { t: 'lamp'; what: 'lit' | 'done' | 'out' }
@@ -278,6 +283,8 @@ export class Battle {
   private crewT = CREW.first;
   private shardsNorth = 0;
   private helpT = 0;
+  private songAt = 0;
+  private lampsLeft = 0; // hearths that Master Lykt's lamp has lit again
   /** The Last Lamp: seconds left in which everyone walks to your light. */
   followT = 0;
   /** Gathering Light: how far the light has come since its last pulse that hit, 0..1. */
@@ -473,7 +480,7 @@ export class Battle {
     const p = x !== undefined ? { x, y: y! } : base.folk ? { x: BEDS_POS.x + (this.rand() - 0.5) * 160, y: BEDS_POS.y } : this.edgePoint();
     const frost = this.chapter.frosted && !base.folk && !base.villager && !base.shield && !base.snow && !base.floats && !(base.boss && this.chapter.winter) ? def.hp * this.chapter.frosted * (base.digger ? RACE.frost : 1) : 0;
     const e: Enemy = {
-      id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, holdT: 0, scareT: 0, slowT: 0,
+      id: this.nextId++, def, x: p.x, y: p.y, hp: def.hp, maxHp: def.hp, sunT: 0, sunDps: 0, handsT: 0, holdT: 0, scareT: 0, slowT: 0,
       attackT: def.attackInterval * this.rand(), attacking: null, dir: 1, flash: 0, dead: false, fleeing: false,
       curve: (this.rand() - 0.5) * 0.8, walk: this.rand() * 10, litT: 0, jumpCd: 0, dashT: 0, dashX: 0, dashY: 0,
       chops: 0, carrying: false, heavy: false, rootHp: 0, rootT: 0, inTrail: false, trailCd: 0, spreadT: 0.6,
@@ -550,7 +557,7 @@ export class Battle {
     this.units.push({
       id: this.nextId++, kind, x: x + (this.rand() - 0.5) * 20, y: y + (this.rand() - 0.5) * 20, hp, maxHp: hp, target: null, attackT: 0,
       dir: 1, flash: 0, dead: false, chill: 0, fromBurrow, spot: this.rand() * Math.PI * 2, walk: 0, warm: false, freezeT: 0,
-      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, healing: false, lureT: 0, lureBy: 0, leapT: 0, leapCd: 1 + this.rand() * 3, lx: 0, ly: 0, rollHits: [], downT: 0, cold: false, lifeT: 0, torkel: false,
+      stunT: 0, kx: 0, ky: 0, kT: 0, queen, stings: 0, restT: 0, eats: false, healing: false, lureT: 0, lureBy: 0, leapT: 0, leapCd: 1 + this.rand() * 3, lx: 0, ly: 0, rollHits: [], downT: 0, cold: false, lifeT: 0, torkel: false,
     });
     this.events.push({ t: 'unitSpawn', x, y, kind });
     return this.units[this.units.length - 1];
@@ -821,6 +828,14 @@ export class Battle {
     if (e.frost <= 0) return;
     e.frost = 0; e.thawT = COLD.after; this.stats.thawed++;
     this.events.push({ t: 'thaw', x: e.x, y: e.y });
+    if (this.cfg.asleep.halvar && !e.def.boss && !e.def.folk) { e.handsT = this.cfg.asleep.halvar; this.events.push({ t: 'putDown', x: e.x, y: e.y }); this.note('putDown'); }
+  }
+  /** Her Song: a Friend has fallen, and everyone near stops to listen. */
+  private song(u: Unit) {
+    if (!this.cfg.asleep.signe || u.kind === 'bee' || u.kind === 'sapling' || this.time < this.songAt) return;
+    this.songAt = this.time + this.cfg.asleep.signe + ASLEEP.songRest;
+    for (const e of this.enemies) if (!e.dead && !e.calm && !e.fleeing && dist(e.x, e.y, u.x, u.y) < ASLEEP.song) e.holdT = Math.max(e.holdT, e.def.boss ? 0.8 : this.cfg.asleep.signe);
+    this.events.push({ t: 'song', x: u.x, y: u.y, r: ASLEEP.song }); this.note('song');
   }
 
   damage(e: Enemy, amount: number, type: DamageType, source: string, big = false) {
@@ -1002,6 +1017,7 @@ export class Battle {
       }
       // Friends are slow on frozen ground, unless the frost is in them already.
       const d = !u.cold && !this.cfg.coats && this.isCold(u.x, u.y) ? dt * COLD.slow : dt;
+      if (this.cfg.asleep.hild && u.kind !== 'bee' && this.eating(u, d)) continue;
       if (u.kind === 'bee') this.bee(u, d); else if (u.kind === 'fox') this.fox(u, d); else if (u.kind === 'rebel' || u.kind === 'militia') this.rebel(u, d); else this.hedgehog(u, d);
     }
     // Keep friends apart, so you can see how many there are.
@@ -1182,10 +1198,10 @@ export class Battle {
     u.hp -= amount; u.flash = 0.12;
     if (u.hp <= 0 && !u.dead && u.downT <= 0 && this.cfg.gifts.includes('friends') && u.lifeT <= 0 && u.kind !== 'sapling') {
       u.downT = GIFT.friends; u.target = null; this.stats.giftsUsed.friends = (this.stats.giftsUsed.friends ?? 0) + 1;
-      this.events.push({ t: 'gift', id: 'friends', x: u.x, y: u.y }); this.note('giftFriends');
+      this.events.push({ t: 'gift', id: 'friends', x: u.x, y: u.y }); this.note('giftFriends'); this.song(u);
       return;
     }
-    if (u.hp <= 0 && !u.dead && u.downT <= 0) { u.dead = true; this.events.push({ t: 'unitDie', x: u.x, y: u.y }); }
+    if (u.hp <= 0 && !u.dead && u.downT <= 0) { u.dead = true; this.events.push({ t: 'unitDie', x: u.x, y: u.y }); this.song(u); }
   }
 
   private freezeUnit(u: Unit, dur: number) {
@@ -1243,6 +1259,7 @@ export class Battle {
       }
       if (e.calm) { if (e.def.villager) this.villager(e, dt); else this.sleepless(e, dt); continue; }
       if (e.holdT > 0) { e.holdT -= dt; e.attacking = null; continue; }
+      if (e.handsT > 0) { e.handsT -= dt; e.attacking = null; continue; }
       if (this.followT > 0 && !e.def.boss) { e.attacking = null; this.step(e, l.x, l.y, e.def.speed * 1.15, dt); continue; }
       if (e.lureT > 0) {
         // Master Lykt is leading him home. He seems to think that is where he is going.
@@ -1384,9 +1401,18 @@ export class Battle {
   }
 
   /** Close enough to the trunk to have room under the tree. */
+  /** A Place at the Table: badly hurt, he goes home to the tree and eats, and then he goes out again. */
+  private eating(u: Unit, dt: number) {
+    if (!u.eats && u.hp < u.maxHp * ASLEEP.hungry && this.tree.hp > 0) { u.eats = true; u.target = null; this.note('table'); }
+    if (!u.eats) return false;
+    const x = WORLD.cx + Math.cos(u.spot) * ASLEEP.table, y = WORLD.cy + Math.abs(Math.sin(u.spot)) * ASLEEP.table;
+    if (dist(u.x, u.y, x, y) > 26) this.step(u, x, y, 105, dt);
+    else if ((u.hp = Math.min(u.maxHp, u.hp + u.maxHp * this.cfg.asleep.hild * dt)) >= u.maxHp * ASLEEP.full) { u.eats = false; this.events.push({ t: 'fed', x: u.x, y: u.y }); }
+    return true;
+  }
   private atTrunk(u: Unit) { return dist(u.x, u.y, WORLD.cx, WORLD.cy) < TREE_HEARTH.reach; }
   private blocker(e: Enemy) {
-    for (const u of this.units) if (!u.dead && u.downT <= 0 && u.kind !== 'bee' && dist(u.x, u.y, e.x, e.y) < e.def.radius + 15) return u;
+    for (const u of this.units) if (!u.dead && !u.eats && u.downT <= 0 && u.kind !== 'bee' && dist(u.x, u.y, e.x, e.y) < e.def.radius + 15) return u;
     return undefined;
   }
 
@@ -1434,6 +1460,7 @@ export class Battle {
     h.burn = 0; h.kindle = 0; this.stats.hearthsOut++;
     const dry = this.hearths[0].pile;
     if (dry > 0 && this.dark <= 0) { this.hearths[0].pile--; h.burn = this.cfg.hearth.burn * HEARTH.pile; this.events.push({ t: 'hearth', what: 'fed', x: h.x, y: h.y }); this.note('pile'); return; }
+    if (this.lampsLeft < this.cfg.asleep.lykt && this.dark <= 0) { this.lampsLeft++; h.burn = this.cfg.hearth.burn * ASLEEP.lamp; this.events.push({ t: 'hearth', what: 'fed', x: h.x, y: h.y }); this.note('lampLeft'); return; }
     this.events.push({ t: 'hearth', what: 'out', x: h.x, y: h.y }); this.note('hearthOut');
   }
   private kindle(h: Hearth, burn: number) {
@@ -2162,10 +2189,6 @@ export class Battle {
   private updateChosen(dt: number) {
     const c = this.cfg, calm = this.fire || this.last !== null;
     if (calm) return;
-    if (c.beds.come && this.stats.helped.length < c.beds.come && this.tree.hp > 0 && (this.helpT -= dt) <= 0 && (this.stats.helped.length || this.tree.hp < this.tree.max * 0.5)) {
-      const id = c.folkRest.find((f) => f !== 'hild' && !this.stats.helped.includes(f)) as 'halvar' | undefined;
-      if (id) this.getUp(id, c.beds.heal);
-    }
     if (c.mend || c.shelter) for (const u of this.units) if (!u.dead && u.kind !== 'bee' && u.downT <= 0 && u.hp < u.maxHp) {
       const per = (u.warm ? c.mend : 0) + (c.shelter && this.atTrunk(u) ? c.shelter : 0);
       if (per) u.hp = Math.min(u.maxHp, u.hp + u.maxHp * per * dt);

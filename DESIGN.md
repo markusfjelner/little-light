@@ -403,3 +403,17 @@ Every reward a decision gives is tried against the story, and Markus approves or
   asleep, a feather of hers points at a **hiding place** close to the tree. The diggers do not know about it. "Somebody and I used to hide Amber here." Somebody is Glim.
 - **Frost Flowers are given, not bought.** The tree does not pay for what you use against it. The Winter King leaves one each night, and you choose which. Paid Rings come back.
 - **The fox has a reason to come:** the foremen felled the fir he lived under, and you sent them home. Uggla says so when his den opens.
+
+## v23: what they left by the bed
+
+*They Get Up* woke those you had let sleep, every Round. It is gone (its Rings come back). Each last summer you give back is a bud of its own instead, built on what is already in the
+Round, and on what that person was good at:
+
+| You let sleep | Bud | What it does (levels 1 / 2 / 3) |
+|---|---|---|
+| Old Halvar | **Put It Down** | whoever you thaw puts down his axe and warms his hands for 2 / 3 / 4 s |
+| Signe | **Her Song** | when a Friend falls, every enemy near stops and listens for 2 / 3 / 4 s (then a pause of 5 s) |
+| Master Lykt | **A Lamp Left On** | 1 / 2 / 3 hearths a Round light again by themselves; you see memories in the fog from further away |
+| Grandmother Hild | **A Place at the Table** | Friends below 35% walk home, eat (13 / 18 / 23% a second) and go out again; no enemy stops them on the way |
+
+They get out of bed once only: in Hild's fight, if the tree is about to fall.
